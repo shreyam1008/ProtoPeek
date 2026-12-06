@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/security/)
 
-**Stable · v0.7.0.** Published v0.7.0 provides explicit website/TLS/header evidence, fixed HEAD path checks and separate historical-name lookup; no security score.
+**Stable · v0.8.0.** Inspect website, TLS and header evidence, fixed HEAD path checks and historical names as separate observations; no security score.
 
 Status: one passive historical-name lookup and one direct website observation ship in v0.5.0.
 v0.7.0 also provides copy/save reports, rejected-certificate metadata, a five-path HEAD

@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/http-workbench/)
 
-**Stable · v0.7.0.** Published v0.7.0 includes environment templates, request libraries and reviewed cURL import. Import prepares an unsent editor; credentials remain session-only.
+**Stable · v0.8.0.** HTTP includes environment templates, request libraries and reviewed cURL import. Import prepares an unsent editor; credentials remain session-only.
 
 v0.7.0 places request settings and response evidence in vertical tabs beside the editors.
 Request and response remain visible together at desktop widths; narrow screens expose a pane
@@ -137,4 +137,4 @@ ProtoPeek does not currently provide automatic OpenAPI endpoint discovery, OpenA
 
 - [See how network path evidence stays separate](https://protopeek.shreyam1008.com.np/network-workbench/).
 - [Read the transport and workspace boundary](https://protopeek.shreyam1008.com.np/transport-boundaries/).
-- [Install stable ProtoPeek v0.7.0](https://protopeek.shreyam1008.com.np/install/).
+- [Install stable ProtoPeek](https://protopeek.shreyam1008.com.np/install/).

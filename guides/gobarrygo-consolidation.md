@@ -1,6 +1,7 @@
 # GoBarryGo consolidation
 
-Current release: **v0.7.0**, including bundled aria2 on Windows x64. The original v0.5.0 migration
+In v0.7.0, Windows x64 bundled aria2. From v0.8.0, aria2 is a separate companion and standard
+HTTP(S) downloads work without it. The original v0.5.0 migration
 design and product-area names below are retained as historical context; see the [current roadmap](feature-roadmap.md).
 
 Status: the transfer, migration, crawlable documentation, public deployment, and owned-package

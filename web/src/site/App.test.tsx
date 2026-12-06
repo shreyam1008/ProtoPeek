@@ -314,7 +314,7 @@ describe('public site', () => {
     for (const [name, href] of Object.entries(destinations)) {
       expect(within(family).getByRole('link', { name })).toHaveAttribute('href', href);
     }
-    expect(family).toHaveTextContent('included in v0.7.0');
+    expect(family).toHaveTextContent('Stable includes expanded diagnostics');
     expect(family).toHaveTextContent('installed-tool and native acceptance remain separate');
     expect(family).toHaveTextContent('full 1–65,535 range');
     expect(family).toHaveTextContent('Core reader: no Wireshark install');

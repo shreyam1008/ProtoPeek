@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/route-and-nmap-evidence/)
 
-**Stable · v0.7.0.** Published v0.7.0 includes macOS probing, Nmap-to-map previews and snapshot comparison. Installed-tool and real intermediate-hop acceptance remain separate.
+**Stable · v0.8.0.** The workbench includes macOS probing, Nmap-to-map previews and snapshot comparison. Installed-tool and real intermediate-hop acceptance remain separate.
 
 ProtoPeek keeps network-evidence workflows separate because they have different authority and
 trust models. Next-hop lookup reads the local kernel without probes. Network Path sends a bounded,

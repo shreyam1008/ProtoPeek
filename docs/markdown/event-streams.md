@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/event-streams/)
 
-**Stable · v0.7.0.** Published v0.7.0 includes WebSocket/SSE. Sessions start only with Connect and stop on Disconnect, navigation or their limits.
+**Stable · v0.8.0.** WebSocket and SSE sessions start only with Connect and stop on Disconnect, navigation or their limits.
 
 Open **Inspect → Event streams** to observe a service’s live messages through the local Go
 process. WebSocket and Server-Sent Events are available in stable v0.6.1. They retain their own

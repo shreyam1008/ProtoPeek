@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/install/)
 
-**Stable · v0.7.0.** Published v0.7.0; verified resolvers select stable releases. Package manifests independently identify their packaged version.
+**Stable · v0.8.0.** Verified installers select the latest published stable release. Package manifests independently identify their packaged version.
 
 The default resolver installs the [latest published stable release](https://github.com/shreyam1008/ProtoPeek/releases/latest)
 from immutable, checksum-verified GitHub assets. It never falls back to a draft or prerelease.
@@ -48,11 +48,11 @@ command unless an unrelated `pp` already occupies the install directory; that
 file is never overwritten. Older verified archives that contain only
 `protopeek` are supported by deriving the alias from that verified binary.
 
-The published v0.6.1 and v0.7.0 Windows x64 archives embed pinned aria2 1.37.0. It is extracted
-only when Downloader starts and no configured or PATH engine exists. The current Nightly Windows x64
-archive is lightweight and offers aria2 separately; other published platforms use installed aria2.
-Other workspaces do not start the transfer engine. Current source also includes a built-in HTTP(S)
-fallback for fresh profiles; it has not been released and has fewer advanced transfer options.
+Starting with v0.8.0, ordinary HTTP(S) downloads work without aria2. The built-in engine uses one
+connection per download and needs a strong ETag for safe resume. Configured and installed aria2
+retain their advanced transfer options. Windows x64 can add pinned aria2 1.37.0 from
+**Extensions**, use the verified `protopeek-aria2-1.37.0-win-64bit-build1.zip` beside the executable,
+or reuse a verified v0.7.0 cache. The older v0.6.1 and v0.7.0 Windows x64 archives embed aria2.
 
 Windows PowerShell installs per user and updates the user PATH without requiring
 administrator access:
@@ -84,9 +84,9 @@ Use `-NoShortcuts` for a CLI-only installation or `-ShortcutDir` for a custom St
 A shortcut pointing at a different installation is preserved. The console process remains the server:
 closing the browser leaves downloads running; stopping the server requires queue recovery on next start.
 
-The bundled engine adds about 2.36 MiB compressed to Windows x64 builds. Its upstream Windows
-TLS implementation does not support TLS 1.3-only servers; configure another aria2 build if needed.
-Source and notices are documented in `internal/bundledaria2/README.md` and accompany the release.
+The Windows x64 companion’s upstream TLS implementation does not support TLS 1.3-only servers;
+use the built-in engine or another configured aria2 build if needed. Source and notices are
+documented in `internal/bundledaria2/README.md` and accompany the release.
 
 The installers accept a pinned immutable tag that has published release assets. These examples
 deliberately select the historical v0.6.1 release, for reproducing that version or rolling back;
@@ -135,7 +135,7 @@ Stable resolution never falls back to either preview channel.
 
 ## Upgrade from the CLI or UI
 
-These commands are included in published v0.7.0 and in compatible Nightly builds. The v0.6.1
+These commands are included in stable v0.7.0 and later and in compatible Nightly builds. The v0.6.1
 binary lacks them and needs one installer upgrade to a published build containing the updater.
 Then either name works:
 
@@ -153,8 +153,7 @@ revision, since its version tag is reused.
 
 Open **Settings → Updates** for installed version/platform, release notes, an update-available
 notice and a checked release preview. Checking contacts GitHub only when requested.
-In v0.7.0, installation requires a separate confirmation. In current source, choose
-**Install ProtoPeek version** to confirm the displayed release. Cancel stops checking or
+In v0.8.0, choose **Install ProtoPeek version** to confirm the displayed release. Cancel stops checking or
 downloading; once file replacement starts, it completes or rolls back safely.
 
 Direct installs download a size-bounded official archive, verify SHA-256, validate both

@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/this-pc/)
 
-**Stable · v0.7.0.** Published v0.7.0 includes native macOS aggregate counters and ICMP. Native acceptance remains separate; socket/process ownership is unavailable there.
+**Stable · v0.8.0.** macOS supports native aggregate counters and ICMP. Socket and process ownership are unavailable there.
 
 Status: **available under Network in v0.6.1**.
 

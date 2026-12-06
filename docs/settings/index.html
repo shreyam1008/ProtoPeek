@@ -71,7 +71,7 @@
               <p>Which settings stay in this browser or host?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.7.0
+      <i aria-hidden="true"></i>Stable · v0.8.0
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
@@ -147,7 +147,7 @@
 <p>Theme, density, and keyboard-hint preferences stay in this browser profile. Changing them does not write a server account, external database, or ProtoPeek cloud workspace.</p>
 <p>HTTP saved requests also belong to this browser origin. Manage them in <strong>Inspect → HTTP → Saved requests</strong>: 50 recipes / 512 KiB total, with body storage explicitly enabled per saved request. Auth values are excluded. Delete and Reset affect the library; Export creates a portable JSON record. Global Ctrl+K can load a recipe without sending it.</p>
 <p>Missing or malformed interface preferences fall back to defaults. If a preference write fails, the live choice still applies and Settings shows that it is session-only. Retrying the affected choice can save it after storage becomes available; saving a different preference does not hide the earlier failure.</p>
-<p>In current source, <strong>Settings → Workspace data</strong> shows the browser address used by this workspace and links to HTTP libraries, gRPC workspace export, Network history, and the host download queue. Use an export before changing browser profiles or console addresses. An empty workspace at a different address does not mean the browser deleted the older data.</p>
+<p>In v0.8.0, <strong>Settings → Workspace data</strong> shows the browser address used by this workspace and links to HTTP libraries, gRPC workspace export, Network history, and the host download queue. Use an export before changing browser profiles or console addresses. An empty workspace at a different address does not mean the browser deleted the older data.</p>
 <h2 id="preview-the-gobarrygo-bridge">Preview the GoBarryGo bridge</h2>
 <p>The stable bridge is read-first:</p>
 <ol><li><div class="pp-doc-list-title">preview the one known local GoBarryGo profile;</div></li><li><div class="pp-doc-list-title">review bounded preferences and session state;</div></li><li><div class="pp-doc-list-title">import only after an explicit action; and</div></li><li><div class="pp-doc-list-title">keep a private receipt for guarded rollback.</div></li></ol>
@@ -161,9 +161,9 @@
 <table tabindex="0" aria-labelledby="know-where-each-value-lives"><thead><tr><th>Setting</th><th>Storage boundary</th><th>Release state</th></tr></thead><tbody><tr><td>Theme, density, keyboard hints</td><td>This browser profile</td><td>Stable v0.5.0</td></tr><tr><td>GoBarryGo preview, import, rollback receipt</td><td>Local process and private state</td><td>Stable v0.5.0</td></tr><tr><td>Downloader engine and resource controls</td><td>Private host configuration</td><td>Stable v0.6.1 onward</td></tr></tbody></table>
 <h2 id="go-deeper">Go deeper</h2>
 <p>Published v0.7.0 also includes <strong>AI agents</strong>, a secondary workspace for pairing a local MCP/CLI agent and watching its actual calls. Access starts off; write actions are a separate choice. The private pairing file belongs to the host and activity results stay in memory. See the <a href="/ai-agents/">local AI agent guide</a>. Older v0.6.1 binaries do not include this workspace.</p>
-<ul><li><a href="/downloader/">Use Downloader and inspect its external aria2 boundary</a>.</li><li><a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/gobarrygo-consolidation.md" rel="noreferrer" target="_blank">Read the GoBarryGo consolidation record</a>.</li><li><a href="/install/">Install stable ProtoPeek v0.7.0</a>.</li></ul>
-<h2 id="updates-new-on-nightly">Updates (new on Nightly)</h2>
-<p>Choose <strong>Settings → Updates</strong> to inspect the installed version, platform and installation method. <strong>Check for updates</strong> contacts GitHub on demand and shows the selected stable/nightly/legacy-edge release, download size and release notes. Nothing checks or installs automatically. Direct installations show the checked release with progress, cancellation and an explicit server-restart notice. Managed installations show the correct manager command. <code>pp update</code> and <code>protopeek update</code> use the same backend on Windows, macOS and Linux. See the <a href="../install/">installation guide</a> for first-time bootstrap and recovery. In current source, <strong>Install ProtoPeek version</strong> confirms the displayed release in one step.</p>
+<ul><li><a href="/downloader/">Use Downloader and inspect its external aria2 boundary</a>.</li><li><a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/gobarrygo-consolidation.md" rel="noreferrer" target="_blank">Read the GoBarryGo consolidation record</a>.</li><li><a href="/install/">Install stable ProtoPeek</a>.</li></ul>
+<h2 id="updates">Updates</h2>
+<p>Choose <strong>Settings → Updates</strong> to inspect the installed version, platform and installation method. <strong>Check for updates</strong> contacts GitHub on demand and shows the selected stable/nightly/legacy-edge release, download size and release notes. Nothing checks or installs automatically. Direct installations show the checked release with progress, cancellation and an explicit server-restart notice. Managed installations show the correct manager command. <code>pp update</code> and <code>protopeek update</code> use the same backend on Windows, macOS and Linux. See the <a href="../install/">installation guide</a> for first-time bootstrap and recovery. In v0.8.0, <strong>Install ProtoPeek version</strong> confirms the displayed release in one step.</p>
               </div>
             </article>
 
@@ -171,7 +171,7 @@
               <section class="pp-doc-side-card">
                 <div class="pp-doc-side-label">On this page</div>
                 <div class="pp-doc-toc">
-                  <a class="level-2" href="#shape-this-browser">Shape this browser</a><a class="level-2" href="#preview-the-gobarrygo-bridge">Preview the GoBarryGo bridge</a><a class="level-2" href="#configure-downloader-on-the-host">Configure Downloader on the host</a><a class="level-2" href="#know-where-each-value-lives">Know where each value lives</a><a class="level-2" href="#go-deeper">Go deeper</a><a class="level-2" href="#updates-new-on-nightly">Updates (new on Nightly)</a>
+                  <a class="level-2" href="#shape-this-browser">Shape this browser</a><a class="level-2" href="#preview-the-gobarrygo-bridge">Preview the GoBarryGo bridge</a><a class="level-2" href="#configure-downloader-on-the-host">Configure Downloader on the host</a><a class="level-2" href="#know-where-each-value-lives">Know where each value lives</a><a class="level-2" href="#go-deeper">Go deeper</a><a class="level-2" href="#updates">Updates</a>
                 </div>
               </section>
 
@@ -184,7 +184,7 @@
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
                 <div class="pp-doc-side-label">Product boundary</div>
-                <p>Published v0.7.0 includes local preferences, host controls and the manual updater. Older binaries need an initial installer upgrade; managed installs retain their manager.</p>
+                <p>Workspace data links to browser exports and the host queue. Updates are manual; managed installs use their package manager.</p>
               </section>
             </aside>
           </div>
@@ -211,7 +211,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.7.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

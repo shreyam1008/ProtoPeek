@@ -1,5 +1,24 @@
 # ProtoPeek distribution log
 
+## v0.8.0 release checkpoint — 6 December 2026
+
+Stable [v0.8.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0) is public at
+`471e5bb5a2f84ef28769c9bd68f341f8e295c4be`. Verified all 26 anonymous downloads, 23 manifest
+hashes, the separate Snap checksum and 24 attestations pinned to the exact source, stable
+release workflow and hosted runner. All eight archives contain both executable aliases,
+matching manuals and SBOMs.
+
+| Channel/check | Observed result |
+| --- | --- |
+| Source CI | [47681084372](https://github.com/shreyam1008/ProtoPeek/actions/runs/47681084372): all ten jobs passed in 2m52s, down from [9m16s on the previous master](https://github.com/shreyam1008/ProtoPeek/actions/runs/47678611374). Parallel execution kept aggregate runner time close: 930s versus 915s. |
+| Draft packaging | [47681463074](https://github.com/shreyam1008/ProtoPeek/actions/runs/47681463074): source gate, archives and attestations, native Snap and Windows Store contract passed in 6m37s, versus [14m53s for v0.7.0](https://github.com/shreyam1008/ProtoPeek/actions/runs/39940905720). Timing is workflow creation to final job completion; native installer verification is separate. |
+| Direct installers | [Draft](https://github.com/shreyam1008/ProtoPeek/actions/runs/47682164121) and [public](https://github.com/shreyam1008/ProtoPeek/actions/runs/47682356975) checks passed on Linux amd64, macOS arm64 and Windows amd64: fresh install, v0.7.0 upgrade, embedded app startup and default-path install. Public mode also verified unpinned Latest and the preferred-port Windows shortcut. |
+| Homebrew | [PR #5](https://github.com/shreyam1008/homebrew-tap/pull/5) pinned all four archives. [Native macOS and Linux checks](https://github.com/shreyam1008/homebrew-tap/actions/runs/47683168919) verified installation, aliases, manuals and linkage. |
+| Scoop | [PR #9](https://github.com/shreyam1008/scoop-bucket/pull/9) pinned all three archives. [Windows checks](https://github.com/shreyam1008/scoop-bucket/actions/runs/47682984207) passed installation, update, removal and three-architecture autoupdate. |
+| Signed APT | [Publication](https://github.com/shreyam1008/ProtoPeek/actions/runs/47682356677) and [native lifecycle](https://github.com/shreyam1008/ProtoPeek/actions/runs/47682572738) passed. Both public GPG signatures, all six plain/compressed indexes and all three redirected packages matched the signed hashes. Native install, v0.7.0 upgrade and removal passed on Ubuntu amd64. |
+| Microsoft Store | [The v0.8.0.0 candidate MSIX](https://github.com/shreyam1008/ProtoPeek/actions/runs/47682356641) wraps the verified public Windows x64 archive and companion. Store submission and Store-signed acceptance are still pending; the latest verified Store delivery remains v0.7.0.0. |
+| Snap | The attached v0.8.0 Snap passed actual classic installation, both commands and removal on hosted Ubuntu. Snap Store release requires desktop acceptance, credentials and store approval. |
+
 ## v0.7.0 release checkpoint — 23 October 2026
 
 All requested PRs are merged. Stable [v0.7.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.7.0)

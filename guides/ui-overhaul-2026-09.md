@@ -1,6 +1,6 @@
 # Workspace UI overhaul
 
-The historical UI overhaul was published in the [legacy Edge prerelease](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-edge) on 7 September 2026. Stable installers now select v0.7.0. [Nightly](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly) is the separate rolling preview; current source can contain later changes.
+The historical UI overhaul was published in the [legacy Edge prerelease](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-edge) on 7 September 2026. Installers select the [latest stable release](https://github.com/shreyam1008/ProtoPeek/releases/latest). [Nightly](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly) is the separate rolling preview.
 
 ## Design contract
 

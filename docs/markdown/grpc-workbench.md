@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/grpc-workbench/)
 
-**Stable · v0.7.0.** Published v0.7.0 includes direct Home entry and incremental native RPC evidence. Local cancellation never invents final server status.
+**Stable · v0.8.0.** Start a gRPC draft from Home. The file catalog loads on demand and native RPC evidence streams incrementally. Local cancellation never invents final server status.
 
 ProtoPeek keeps a gRPC request, its schema, and the evidence returned by the selected service in one local workspace. The workbench ships in stable v0.5.0.
 
@@ -79,4 +79,4 @@ When the selected service exposes canonical `grpc.health.v1.Health`, ProtoPeek c
 
 - [Learn the protocol concepts behind the workbench](https://protopeek.shreyam1008.com.np/learn-grpc/).
 - [See the shared transport and safety boundary](https://protopeek.shreyam1008.com.np/transport-boundaries/).
-- [Install stable ProtoPeek v0.7.0](https://protopeek.shreyam1008.com.np/install/).
+- [Install stable ProtoPeek](https://protopeek.shreyam1008.com.np/install/).

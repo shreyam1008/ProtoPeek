@@ -1,10 +1,10 @@
 # Local transfer
 
-> Send files directly between ProtoPeek devices with LAN discovery, TLS encryption, receiver approval and SHA-256 receipts. Available in v0.7.0.
+> Send files directly between ProtoPeek devices with LAN discovery, TLS encryption, receiver approval and SHA-256 receipts.
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/local-transfer/)
 
-**Stable · v0.7.0.** Published v0.7.0 includes approved direct encrypted transfers. Real cross-device LAN/VPN, firewall and throughput acceptance remain deployment-specific.
+**Stable · v0.8.0.** Direct encrypted transfers require recipient approval. Reachability and throughput depend on the LAN or existing VPN route.
 
 Open **Files → Local transfer** on both devices. Give each device a recognizable
 name, choose its receive folder, and select **Enable local transfer**. The session

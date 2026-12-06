@@ -199,13 +199,16 @@ describe('release metadata', () => {
     };
 
     const registry = JSON.parse(readRepositoryFile('web/src/site/public-pages.json')) as {
-      pages: Array<{ id: string; documentTitle: string }>;
+      pages: Array<{ id: string; documentTitle: string; status?: { tone: string; label: string } }>;
     };
     const document = new DOMParser().parseFromString(siteIndex, 'text/html');
     expect(document.title).toBe(registry.pages.find((page) => page.id === 'home')?.documentTitle);
     expect(document.title).toContain('gRPC, HTTP');
     expect(siteIndex).toContain(`"softwareVersion": "${stableVersion}"`);
     expect(siteIndex).toContain(`/releases/tag/v${stableVersion}`);
+    for (const page of registry.pages.filter((entry) => entry.status?.tone === 'stable')) {
+      expect(page.status?.label).toBe(`Stable · v${stableVersion}`);
+    }
     expect(siteIndex).toContain(
       'six areas: Home, Inspect, Network, Extensions, Files, and Settings'
     );
@@ -217,7 +220,9 @@ describe('release metadata', () => {
     expect(manifest.theme_color).toBe('#0b5cff');
     expect(llms).toContain(`v${stableVersion} is the current stable release`);
     expect(llms).toContain('Homebrew and Scoop manifests identify their package versions');
-    expect(llms).toContain('Windows x64 includes pinned aria2 1.37.0');
+    expect(llms).toContain(
+      'Windows x64 can add pinned aria2 1.37.0 as a verified separate companion'
+    );
     expect(llms).toContain('Headscale HTTPS login-server flow and native NetBird');
     expect(llms).toContain(
       'Native macOS socket/process ownership and foreground publishing remain unavailable'

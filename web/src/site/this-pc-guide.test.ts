@@ -13,7 +13,7 @@ describe('This Device release guide', () => {
   it('documents the six-destination release and platform evidence boundaries', () => {
     const readme = readRepositoryFile('README.md');
     const guide = readRepositoryFile('guides/this-pc.md');
-    const generator = readRepositoryFile('scripts/generate-site-docs.mjs');
+    const discovery = readRepositoryFile('docs/llms.txt');
 
     const product = JSON.parse(readRepositoryFile('product.json')) as {
       latestRelease: { version: string };
@@ -54,11 +54,11 @@ describe('This Device release guide', () => {
     expect(guide).not.toContain('macOS and Windows report listeners');
     expect(guide).not.toContain('for the planned native Windows backend');
     expect(guide).toContain('single-flow HTTPS connection quality to Cloudflare edge');
-    expect(generator).toContain(
+    expect(discovery).toContain(
       `v${product.latestRelease.version} is the current stable release with Home, Inspect, Network, Extensions, Files and Settings`
     );
-    expect(generator).not.toContain('Current source adds a seventh route-lazy area, This PC');
-    expect(generator).not.toContain('Current source also adds an eighth route-lazy area');
+    expect(discovery).not.toContain('Current source adds a seventh route-lazy area, This PC');
+    expect(discovery).not.toContain('Current source also adds an eighth route-lazy area');
   });
 
   it('keeps the source registry and crawlable compatibility path aligned', () => {
