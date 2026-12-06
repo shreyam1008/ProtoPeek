@@ -210,7 +210,7 @@ func (s *Service) nativeDownload(ctx context.Context, j Job) error {
 		if err := s.nativeFile(ctx, j, j.Request.URL, "page.html"); err != nil {
 			return err
 		}
-		manifest, _ := json.MarshalIndent(map[string]any{"url": j.Request.URL, "savedAt": time.Now().UTC(), "format": "original response; linked assets are not bundled"}, "", "  ")
+		manifest, _ := json.MarshalIndent(map[string]any{"url": savedSourceURL(j.Request.URL), "savedAt": time.Now().UTC(), "format": "original response; linked assets are not bundled"}, "", "  ")
 		return os.WriteFile(filepath.Join(j.Directory, "source.json"), manifest, 0600)
 	}
 	p, err := s.Inspect(ctx, j.Request.URL)

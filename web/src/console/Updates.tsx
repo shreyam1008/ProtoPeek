@@ -62,7 +62,6 @@ export function Updates() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
-  const [confirmed, setConfirmed] = useState(false);
   const [copied, setCopied] = useState('');
   const operation = useRef<AbortController | null>(null);
   const mounted = useRef(true);
@@ -112,6 +111,7 @@ export function Updates() {
   }, [active]);
 
   async function run(action: 'check' | 'apply') {
+    if (operation.current || (action === 'apply' && !canInstall)) return;
     const c = new AbortController();
     operation.current = c;
     setBusy(action);
@@ -120,7 +120,6 @@ export function Updates() {
     );
     setError('');
     setCopied('');
-    setConfirmed(false);
     try {
       const value = await request(
         action,
@@ -272,7 +271,6 @@ export function Updates() {
                     disabled={active}
                     onChange={(event) => {
                       setChannel(event.target.value);
-                      setConfirmed(false);
                       setError('');
                     }}
                   >
@@ -348,24 +346,16 @@ export function Updates() {
                     <>
                       <p>
                         Both owned commands will be updated. The existing server keeps running until
-                        you restart it. Local settings, downloads, and browser data are kept.
+                        you restart it. Finish active work first, then reopen the same local address
+                        to keep using your browser data.
                       </p>
-                      <label className="updates-confirm">
-                        <input
-                          type="checkbox"
-                          checked={confirmed}
-                          onChange={(event) => setConfirmed(event.target.checked)}
-                        />
-                        I’ve reviewed this release and will restart after active work finishes.
-                      </label>
                       <button
                         type="button"
                         className="updates-primary"
-                        disabled={!confirmed}
                         onClick={() => void run('apply')}
                       >
                         <Download size={16} />
-                        Install update
+                        Install ProtoPeek {plan.version}
                       </button>
                     </>
                   )}

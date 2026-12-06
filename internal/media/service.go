@@ -146,7 +146,10 @@ func NewAt(root string) (*Service, error) {
 		s.jobs = s.jobs[len(s.jobs)-128:]
 	}
 	for _, j := range s.jobs {
-		if j != nil && (j.Status == "queued" || j.Status == "downloading" || j.Status == "processing" || j.Status == "cancelling") {
+		if j.Status == "completed" {
+			j.Request.URL = savedSourceURL(j.Request.URL)
+		}
+		if j.Status == "queued" || j.Status == "downloading" || j.Status == "processing" || j.Status == "cancelling" {
 			j.Status, j.Message = "cancelled", "Interrupted when ProtoPeek stopped. Retry to restart unfinished work."
 		}
 	}
@@ -162,8 +165,9 @@ func (s *Service) Close() { s.cancel(); s.wg.Wait(); _ = s.lease.Release() }
 func (s *Service) Snapshot() Snapshot {
 	home, _ := os.UserHomeDir()
 	result := Snapshot{Jobs: []Job{}, Directory: filepath.Join(home, "Downloads")}
+	tools := make(map[string]Tool)
 	for _, name := range []string{"native-go", "yt-dlp", "gallery-dl", "archivebox", "ffmpeg", "deno", "node"} {
-		result.Tools = append(result.Tools, s.tool(name))
+		result.Tools = append(result.Tools, s.inspectTool(name, tools))
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -198,6 +202,19 @@ func validateRequest(r *Request) error {
 		return errors.New("destination directory does not exist")
 	}
 	return nil
+}
+
+func savedSourceURL(source string) string {
+	address, err := url.Parse(source)
+	if err != nil || address.Hostname() == "" || (address.Scheme != "http" && address.Scheme != "https") {
+		return ""
+	}
+	address.User = nil
+	address.RawQuery = ""
+	address.ForceQuery = false
+	address.Fragment = ""
+	address.RawFragment = ""
+	return address.String()
 }
 
 func (s *Service) Add(r Request) (Job, error) {
@@ -289,6 +306,9 @@ func (s *Service) saveLocked() error {
 	}
 	defer os.Remove(f.Name())
 	err = json.NewEncoder(f).Encode(s.jobs)
+	if err == nil {
+		err = f.Sync()
+	}
 	if e := f.Close(); err == nil {
 		err = e
 	}
@@ -334,6 +354,7 @@ func (s *Service) worker() {
 				job.Status, job.Message = "failed", err.Error()
 			} else {
 				job.Status, job.Message = "completed", "Saved to the destination folder."
+				job.Request.URL = savedSourceURL(job.Request.URL)
 				if job.Request.Engine == "archivebox" {
 					job.Message = "ArchiveBox finished. Open index.html in the destination folder to inspect which formats succeeded."
 				}

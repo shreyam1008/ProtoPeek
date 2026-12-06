@@ -10,12 +10,14 @@ import {
   sendStreamMessage,
 } from './event-stream-api';
 import { ProtocolInfo } from './ProtocolInfo';
+import { shouldHandleWorkbenchShortcut } from './workbench-shortcut';
 import './event-stream.css';
 
 type TimelineEvent = Omit<StreamEvent, 'kind'> & {
   kind: StreamEvent['kind'] | 'sent';
   key: number;
 };
+const timelineLimit = 200;
 
 export function EventStreamWorkbench() {
   const [protocol, setProtocol] = useState<EventProtocol>('websocket');
@@ -36,17 +38,41 @@ export function EventStreamWorkbench() {
   const sendController = useRef<AbortController | null>(null);
   const sequence = useRef(0);
   const started = useRef(0);
+  const pendingEvents = useRef<TimelineEvent[]>([]);
+  const frame = useRef<number | null>(null);
   useEffect(
     () => () => {
       connection.current?.abort();
+      connection.current = null;
       sendController.current?.abort();
+      sendController.current = null;
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+      frame.current = null;
+      pendingEvents.current = [];
     },
     []
   );
 
   function append(event: StreamEvent | Omit<TimelineEvent, 'key'>) {
-    const row = { ...event, key: ++sequence.current };
-    setEvents((current) => [...current.slice(-199), row]);
+    const batch = pendingEvents.current;
+    if (batch.length === timelineLimit) batch.shift();
+    batch.push({ ...event, key: ++sequence.current });
+    if (frame.current === null) frame.current = requestAnimationFrame(flushTimeline);
+  }
+
+  function flushTimeline() {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = null;
+    const batch = pendingEvents.current;
+    pendingEvents.current = [];
+    if (batch.length) setEvents((current) => [...current, ...batch].slice(-timelineLimit));
+  }
+
+  function clearTimeline() {
+    pendingEvents.current = [];
+    flushTimeline();
+    setEvents([]);
+    setSelected(null);
   }
 
   async function connect() {
@@ -82,8 +108,7 @@ export function EventStreamWorkbench() {
     const controller = new AbortController();
     connection.current = controller;
     started.current = performance.now();
-    setEvents([]);
-    setSelected(null);
+    clearTimeline();
     setSessionId('');
     setBusy(true);
     setStatus('Connecting…');
@@ -109,6 +134,7 @@ export function EventStreamWorkbench() {
       }
     } finally {
       if (connection.current === controller) {
+        flushTimeline();
         connection.current = null;
         sendController.current?.abort();
         setBusy(false);
@@ -125,7 +151,7 @@ export function EventStreamWorkbench() {
   }
 
   async function send() {
-    if (!sessionId || sending) return;
+    if (!sessionId || sendController.current) return;
     setError('');
     const controller = new AbortController();
     sendController.current = controller;
@@ -159,6 +185,12 @@ export function EventStreamWorkbench() {
       </PageHeader>
       <form
         className="pp-events-connect"
+        onKeyDown={(event) => {
+          if (!busy && shouldHandleWorkbenchShortcut(event.nativeEvent, event.currentTarget)) {
+            event.preventDefault();
+            void connect();
+          }
+        }}
         onSubmit={(event) => {
           event.preventDefault();
           void connect();
@@ -191,7 +223,12 @@ export function EventStreamWorkbench() {
             maxLength={8192}
             value={url}
             disabled={busy}
-            onChange={(event) => setURL(event.target.value)}
+            onChange={(event) => {
+              const address = event.target.value;
+              setURL(address);
+              if (/^\s*wss?:\/\//i.test(address)) setProtocol('websocket');
+              else if (/^\s*https?:\/\//i.test(address)) setProtocol('sse');
+            }}
             spellCheck={false}
           />
         </label>
@@ -257,15 +294,10 @@ export function EventStreamWorkbench() {
       </details>
       <div className="pp-events-status">
         <span role="status">{status}</span>
-        <span>Latest {events.length} events · keeps 200</span>
-        <button
-          type="button"
-          disabled={!events.length}
-          onClick={() => {
-            setEvents([]);
-            setSelected(null);
-          }}
-        >
+        <span>
+          Latest {events.length} events · keeps {timelineLimit}
+        </span>
+        <button type="button" disabled={!events.length} onClick={clearTimeline}>
           Clear events
         </button>
       </div>

@@ -72,7 +72,11 @@ survive a restart. Use `-UIPort` to choose another port if it is occupied, or `-
 CLI-only installation. `-ShortcutDir` supports a custom Start-menu destination. A shortcut pointing
 at a different installation is preserved. The console process remains the server: closing the
 browser leaves downloads running; stopping the server requires queue recovery on next start.
-Reopen the existing browser address while the server is running instead of starting a second copy.
+In current source, a plain `protopeek` or `pp` launch also prefers `http://127.0.0.1:8844/`.
+Repeat launches reopen the authenticated running workspace. If another program occupies that port,
+the plain launcher uses a temporary address and reports why the browser opens with separate data.
+Explicit `-port 0` still requests an available port. To recover data saved at an older port,
+reopen that same address with `pp -port PORT` in the same browser profile and export from the tool.
 
 The bundled engine adds about 2.36 MiB compressed to Windows x64 builds. Its upstream Windows
 TLS implementation does not support TLS 1.3-only servers; configure another aria2 build if needed.

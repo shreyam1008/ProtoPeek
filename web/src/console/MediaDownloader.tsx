@@ -113,22 +113,33 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
   const moving = snapshot?.jobs.some(active) ?? false;
   useEffect(() => {
     const controller = new AbortController();
+    void refresh(controller.signal);
+    return () => controller.abort();
+  }, [refresh]);
+  useEffect(() => {
+    if (!moving) return;
+    const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let refreshing = false;
+    function schedule() {
+      clearTimeout(timer);
+      if (!document.hidden && !controller.signal.aborted && !refreshing) {
+        timer = setTimeout(update, 1500);
+      }
+    }
     async function update() {
       if (document.hidden || controller.signal.aborted) return;
+      refreshing = true;
       await refresh(controller.signal);
-      if (moving && !controller.signal.aborted) timer = setTimeout(update, 1500);
+      refreshing = false;
+      schedule();
     }
-    function visibility() {
-      clearTimeout(timer);
-      if (!document.hidden) void update();
-    }
-    void update();
-    document.addEventListener('visibilitychange', visibility);
+    schedule();
+    document.addEventListener('visibilitychange', schedule);
     return () => {
       controller.abort();
       clearTimeout(timer);
-      document.removeEventListener('visibilitychange', visibility);
+      document.removeEventListener('visibilitychange', schedule);
     };
   }, [refresh, moving]);
   useEffect(() => () => operation.current?.abort(), []);

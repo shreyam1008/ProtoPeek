@@ -21,6 +21,11 @@ the live choice still applies and Settings shows that it is session-only. Retryi
 choice can save it after storage becomes available; saving a different preference does not hide
 the earlier failure.
 
+In current source, **Settings → Workspace data** shows the browser address used by this workspace
+and links to HTTP libraries, gRPC workspace export, Network history, and the host download queue.
+Use an export before changing browser profiles or console addresses. An empty workspace at a
+different address does not mean the browser deleted the older data.
+
 ## Preview the GoBarryGo bridge
 
 The stable bridge is read-first:
@@ -70,7 +75,8 @@ See the [local AI agent guide](/ai-agents/). Older v0.6.1 binaries do not includ
 Choose **Settings → Updates** to inspect the installed version, platform and installation
 method. **Check for updates** contacts GitHub on demand and shows the selected stable/nightly/legacy-edge
 release, download size and release notes. Nothing checks or installs automatically.
-Direct installations offer a separate confirmation and **Install update**, with progress,
+Direct installations show the checked release with progress,
 cancellation and an explicit server-restart notice. Managed installations show the correct
 manager command. `pp update` and `protopeek update` use the same backend on Windows, macOS
 and Linux. See the [installation guide](../install/) for first-time bootstrap and recovery.
+In current source, **Install ProtoPeek version** confirms the displayed release in one step.

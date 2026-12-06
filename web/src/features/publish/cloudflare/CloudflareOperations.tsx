@@ -26,7 +26,6 @@ export function CloudflareOperations({
   const [retentionWarning, setRetentionWarning] = useState('');
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
-  const [confirmed, setConfirmed] = useState(false);
   const [url, setURL] = useState('');
   const [hostname, setHostname] = useState('');
   const [path, setPath] = useState('');
@@ -48,7 +47,6 @@ export function CloudflareOperations({
     setRevision(deployment.configRevision);
     setPlan(recoverCanonicalPlan(deployment.configPath, deployment.configRevision));
     setResult(null);
-    setConfirmed(false);
     setError('Config observation changed. Review before continuing.');
   }, [deployment.configPath, deployment.configRevision]);
   const eligible =
@@ -56,12 +54,12 @@ export function CloudflareOperations({
     deployment.managementMode === 'local' &&
     Boolean(deployment.configPath && revision);
   const run = async (operation: string) => {
-    if (active.current || !eligible) return;
+    const modifiesConfig = operation === 'apply' || operation === 'rollback';
+    if (active.current || !eligible || (modifiesConfig && !plan)) return;
     const controller = new AbortController();
     active.current = controller;
     setBusy(operation);
     setError('');
-    setConfirmed(false);
     try {
       const response = await canonicalOperation(
         {
@@ -71,7 +69,7 @@ export function CloudflareOperations({
           url,
           route: { hostname, path, service },
           planId: plan?.id,
-          confirmed,
+          confirmed: modifiesConfig,
         },
         controller.signal
       );
@@ -117,7 +115,6 @@ export function CloudflareOperations({
   };
   const invalidate = () => {
     setPlan(null);
-    setConfirmed(false);
   };
   const download = () => {
     if (result?.operation !== 'report' || result.status !== 'completed' || !result.data) return;
@@ -290,23 +287,13 @@ export function CloudflareOperations({
                 Applying re-serializes YAML and may change formatting. Review the canonical file
                 locally; secret values stay on the host.
               </p>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={confirmed}
-                  disabled={Boolean(busy)}
-                  onChange={(event) => setConfirmed(event.target.checked)}
-                />
-                I reviewed the path and hashes and approve{' '}
-                {plan.applied ? 'restoring the original file' : 'replacing this canonical file'}.
-              </label>
               <button
                 type="button"
                 className="pp-tunnel-button"
-                disabled={!confirmed || Boolean(busy)}
+                disabled={Boolean(busy)}
                 onClick={() => void run(plan.applied ? 'rollback' : 'apply')}
               >
-                {plan.applied ? 'Roll back this change' : 'Apply reviewed change'}
+                {plan.applied ? 'Restore original config file' : 'Replace canonical config file'}
               </button>
             </div>
           ) : null}

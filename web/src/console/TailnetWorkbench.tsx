@@ -44,7 +44,6 @@ export function TailnetWorkbench() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [consent, setConsent] = useState(false);
   const [output, setOutput] = useState<{
     action: TailAction;
     text: string;
@@ -90,7 +89,6 @@ export function TailnetWorkbench() {
       if (controller.signal.aborted) return;
       setSnapshot(next);
       setDraft(null);
-      setConsent(false);
       setSelected((current) =>
         next.peers.some((item) => item.id === current) ? current : (next.peers[0]?.id ?? '')
       );
@@ -106,8 +104,12 @@ export function TailnetWorkbench() {
     }
   }
   function prepare(action: TailAction, target = '', label = '', path = '') {
+    if (action === 'ping' || action === 'netcheck') {
+      setDraft(null);
+      void execute({ action, target, label, path });
+      return;
+    }
     setDraft({ action, target, label, path });
-    setConsent(false);
     setOutput(null);
     setError('');
   }
@@ -118,17 +120,19 @@ export function TailnetWorkbench() {
     if (draft) {
       setSnapshot(null);
       setDraft(null);
-      setConsent(false);
     }
     setMessage(
-      'Operation cancelled. A daemon change or file transfer may already have occurred; refresh to check.'
+      draft
+        ? 'Operation cancelled. A daemon change or file transfer may already have occurred; refresh to check.'
+        : 'Stopped waiting for Tailscale evidence.'
     );
   }
-  async function execute() {
-    if (!snapshot || !draft || !consent || request.current) return;
+  async function execute(operation: Draft) {
+    if (!snapshot || request.current) return;
     const controller = new AbortController();
     request.current = controller;
-    setBusy(tailActions[draft.action].label);
+    setOutput(null);
+    setBusy(tailActions[operation.action].label);
     setError('');
     setMessage('');
     try {
@@ -136,20 +140,19 @@ export function TailnetWorkbench() {
       if (controller.signal.aborted) return;
       const result = await performTailnetAction(
         {
-          action: draft.action,
-          target: draft.target,
-          path: draft.path,
+          action: operation.action,
+          target: operation.target,
+          path: operation.path,
           revision: snapshot.revision,
-          consent,
+          consent: true,
         },
         controller.signal
       );
       if (controller.signal.aborted) return;
-      setOutput({ action: draft.action, text: result.output, observedAt: result.observedAt });
+      setOutput({ action: operation.action, text: result.output, observedAt: result.observedAt });
       setDraft(null);
-      setConsent(false);
       setSnapshot(result.snapshot ?? null);
-      if (draft.action === 'login-server' && result.previousProfileId)
+      if (operation.action === 'login-server' && result.previousProfileId)
         setPreviousProfile(result.previousProfileId);
       setMessage(
         result.outcome && result.outcome !== 'completed'
@@ -225,7 +228,6 @@ export function TailnetWorkbench() {
                     setSection(name);
                     if (!busy) {
                       setDraft(null);
-                      setConsent(false);
                     }
                   }}
                 >
@@ -360,11 +362,13 @@ export function TailnetWorkbench() {
                         <button
                           type="button"
                           disabled={!!busy || !peer.ips.length}
+                          aria-describedby="tailnet-peer-check"
                           onClick={() => prepare('ping', peer.id, peer.name)}
                         >
                           Check peer connection
                         </button>
                       </div>
+                      <small id="tailnet-peer-check">{tailActions.ping.detail}</small>
                     </aside>
                   ) : null}
                 </div>
@@ -491,12 +495,14 @@ export function TailnetWorkbench() {
               {section === 'Diagnostics' ? (
                 <>
                   <h2>Connection diagnostics</h2>
-                  <p>
-                    Read local client health above, or explicitly probe NAT, UDP and relay
-                    reachability.
-                  </p>
-                  <button type="button" disabled={!!busy} onClick={() => prepare('netcheck')}>
-                    Prepare network diagnostics
+                  <p id="tailnet-network-check">{tailActions.netcheck.detail}</p>
+                  <button
+                    type="button"
+                    disabled={!!busy}
+                    aria-describedby="tailnet-network-check"
+                    onClick={() => prepare('netcheck')}
+                  >
+                    Run network diagnostics
                   </button>
                   <details>
                     <summary>Installed client</summary>
@@ -557,9 +563,7 @@ export function TailnetWorkbench() {
               <TailnetOperationReview
                 draft={draft}
                 busy={!!busy}
-                consent={consent}
-                onConsent={setConsent}
-                onRun={() => void execute()}
+                onRun={() => void execute(draft)}
                 onDismiss={() => setDraft(null)}
               />
             </Suspense>

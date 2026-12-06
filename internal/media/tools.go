@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/shreyam1008/ProtoPeek/internal/safepromote"
@@ -55,18 +56,33 @@ type Tool struct {
 	warning      string
 }
 
-func assetFor(name string) (Asset, bool) {
+var localAssets = sync.OnceValue(func() map[string]Asset {
 	var assets []Asset
-	_ = json.Unmarshal(toolManifest, &assets)
+	if err := json.Unmarshal(toolManifest, &assets); err != nil {
+		return nil
+	}
+	local := make(map[string]Asset)
 	for _, a := range assets {
-		if a.Engine == name && a.Platform == runtime.GOOS+"/"+runtime.GOARCH {
-			return a, true
+		if a.Platform == runtime.GOOS+"/"+runtime.GOARCH {
+			local[a.Engine] = a
 		}
 	}
-	return Asset{}, false
+	return local
+})
+
+func assetFor(name string) (Asset, bool) {
+	asset, ok := localAssets()[name]
+	return asset, ok
 }
 
 func (s *Service) tool(name string) Tool {
+	return s.inspectTool(name, nil)
+}
+
+func (s *Service) inspectTool(name string, tools map[string]Tool) Tool {
+	if observed, ok := tools[name]; ok {
+		return observed
+	}
 	t := Tool{Name: name}
 	invalidLocal := false
 	if name == "native-go" {
@@ -108,10 +124,10 @@ func (s *Service) tool(name string) Tool {
 	case "yt-dlp":
 		var invalid []string
 		for _, dependency := range []string{"deno", "ffmpeg"} {
-			if dependency == "deno" && s.tool("node").Path != "" {
+			if dependency == "deno" && s.inspectTool("node", tools).Path != "" {
 				continue
 			}
-			dep := s.tool(dependency)
+			dep := s.inspectTool(dependency, tools)
 			if dep.Invalid || dep.Incomplete {
 				invalid = append(invalid, dependency)
 				continue
@@ -140,6 +156,9 @@ func (s *Service) tool(name string) Tool {
 		t.Help = "Optional JavaScript runtime for YouTube extraction (Node 22+)."
 	case "deno":
 		t.Help = "Optional JavaScript runtime for YouTube extraction."
+	}
+	if tools != nil {
+		tools[name] = t
 	}
 	return t
 }

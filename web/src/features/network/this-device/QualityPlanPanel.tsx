@@ -104,11 +104,9 @@ export function QualityPlanPanel({
   message,
   profileID,
   uploadEnabled,
-  acknowledged,
   onOpen,
   onProfile,
   onUpload,
-  onAcknowledged,
   onStart,
   onCancel,
   onStop,
@@ -119,11 +117,9 @@ export function QualityPlanPanel({
   message: string;
   profileID: ThisPCBenchmarkProfileID;
   uploadEnabled: boolean;
-  acknowledged: boolean;
   onOpen: () => void;
   onProfile: (profile: ThisPCBenchmarkProfileID) => void;
   onUpload: (enabled: boolean) => void;
-  onAcknowledged: (acknowledged: boolean) => void;
   onStart: () => void;
   onCancel: () => void;
   onStop: () => void;
@@ -152,9 +148,6 @@ export function QualityPlanPanel({
         {stage === 'consent' ? (
           <ConsentPrompt
             title="Run one bounded Cloudflare benchmark"
-            acknowledged={acknowledged}
-            onAcknowledged={onAcknowledged}
-            acknowledgement="I understand this sends the selected synthetic traffic to Cloudflare once."
             onConfirm={onStart}
             onCancel={onCancel}
             confirmLabel="Start one run"

@@ -3,12 +3,14 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { previewPorts } from './port-scan';
 import { scanHostPorts } from './port-scan-api';
+import { readPortScannerDraft } from './port-scan-store';
 import { createProtoPeekRouter } from './router';
 
 vi.mock('./port-scan-api', () => ({ scanHostPorts: vi.fn() }));
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  vi.restoreAllMocks();
   vi.resetAllMocks();
 });
 describe('port scanner', () => {
@@ -103,7 +105,7 @@ it('explains remote scan capabilities and links to subnet discovery', async () =
   expect(screen.getByText(/Remote scans cannot report PIDs/)).toBeVisible();
   expect(screen.getByRole('link', { name: /My network/ })).toHaveAttribute(
     'href',
-    '#/network/local'
+    '/network/local'
   );
   expect(screen.getByRole('link', { name: 'Open Nmap' })).toBeVisible();
   expect(scanHostPorts).not.toHaveBeenCalled();
@@ -119,4 +121,21 @@ it('selects all TCP ports without starting a scan', async () => {
   expect(screen.getByLabelText('Ports')).toHaveValue('1-65535');
   expect(screen.getByRole('button', { name: 'Scan ports' })).toBeEnabled();
   expect(scanHostPorts).not.toHaveBeenCalled();
+});
+
+it('coalesces successive edits and flushes the newest draft when leaving the tool', async () => {
+  const view = render(
+    <RouterProvider
+      router={createProtoPeekRouter(createMemoryHistory({ initialEntries: ['/network/ports'] }))}
+    />
+  );
+  const ports = await screen.findByLabelText('Ports');
+  const write = vi.spyOn(Storage.prototype, 'setItem');
+  fireEvent.change(ports, { target: { value: '4' } });
+  fireEvent.change(ports, { target: { value: '44' } });
+  fireEvent.change(ports, { target: { value: '443' } });
+  expect(write.mock.calls.filter(([key]) => key === 'protopeek.portScanner.v1')).toHaveLength(0);
+  view.unmount();
+  expect(write.mock.calls.filter(([key]) => key === 'protopeek.portScanner.v1')).toHaveLength(1);
+  expect(readPortScannerDraft().ports).toBe('443');
 });

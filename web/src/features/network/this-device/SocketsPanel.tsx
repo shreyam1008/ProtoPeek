@@ -10,7 +10,7 @@ const handoffActions = [
   ['http-url-draft', 'HTTP'],
   ['grpc-target-draft', 'gRPC'],
   ['next-hop-target-draft', 'Route'],
-  ['publish-origin-draft', 'Publish'],
+  ['publish-origin-draft', 'Plan Cloudflare route'],
 ] as const satisfies readonly [ListenerHandoffKind, string][];
 
 function formatEndpoint(endpoint: ThisPCSocket['local']) {

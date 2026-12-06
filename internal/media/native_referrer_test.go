@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -46,6 +47,13 @@ func TestNativeDownloadNeverDisclosesPageReferrer(t *testing.T) {
 				t.Fatal(err)
 			}
 			done := awaitJob(t, s, job.ID, "completed")
+			if done.Request.URL != page.URL+"/page" {
+				t.Fatalf("completed source was not redacted: %q", done.Request.URL)
+			}
+			saved, err := os.ReadFile(filepath.Join(s.root, "jobs.json"))
+			if err != nil || strings.Contains(string(saved), "page-secret") {
+				t.Fatalf("completed job persisted a query or could not be read: %v", err)
+			}
 			matches, err := filepath.Glob(filepath.Join(done.Directory, "001.*"))
 			if err != nil || len(matches) != 1 {
 				t.Fatalf("missing downloaded fixture: %v %v", matches, err)
@@ -60,6 +68,28 @@ func TestNativeDownloadNeverDisclosesPageReferrer(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestNativePageManifestOmitsQueryAndFragment(t *testing.T) {
+	s := testService(t)
+	page := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("token") != "fixture-key" {
+			http.Error(w, "missing token", http.StatusForbidden)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html")
+		io.WriteString(w, "<html><body>fixture page</body></html>")
+	}))
+	defer page.Close()
+	job, err := s.Add(Request{URL: page.URL + "/page?token=fixture-key#private", Engine: "native-go", Format: "page", Directory: t.TempDir(), Start: 1, End: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := awaitJob(t, s, job.ID, "completed")
+	source, err := os.ReadFile(filepath.Join(done.Directory, "source.json"))
+	if err != nil || !strings.Contains(string(source), page.URL+"/page") || strings.Contains(string(source), "fixture-key") || strings.Contains(string(source), "#private") {
+		t.Fatalf("wrong source manifest: %s (%v)", source, err)
 	}
 }
 

@@ -233,6 +233,10 @@ describe('Media downloader', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(0);
     });
+    expect(snapshots).toBe(1);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
     expect(screen.getByRole('alert')).toHaveTextContent('Queue temporarily unavailable.');
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1500);
@@ -246,7 +250,7 @@ describe('Media downloader', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1500);
     });
-    expect(snapshots).toBeGreaterThanOrEqual(4);
+    expect(snapshots).toBe(4);
     expect(screen.getByRole('alert')).toHaveTextContent('Cancel was rejected.');
   });
 

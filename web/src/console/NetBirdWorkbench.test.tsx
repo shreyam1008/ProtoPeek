@@ -86,11 +86,9 @@ it('requires review and consent, sends the observed revision, and shows reobserv
   render(<NetBirdWorkbench />);
   fireEvent.click(screen.getByRole('button', { name: 'Inspect NetBird' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Review disconnect' }));
-  expect(screen.getByRole('button', { name: 'Run selected operation' })).toBeDisabled();
-  fireEvent.click(
-    screen.getByRole('checkbox', { name: 'I authorize this operation on this computer.' })
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Run selected operation' }));
+  expect(fetch).toHaveBeenCalledOnce();
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Disconnect this device' }));
   await screen.findByText('Daemon observed after CLI completion.');
   expect(
     JSON.parse(String((fetch.mock.calls[1] as unknown as [string, RequestInit])[1].body))
@@ -113,10 +111,7 @@ it('aborts an action, invalidates controls and discards a late daemon response',
   render(<NetBirdWorkbench />);
   fireEvent.click(screen.getByRole('button', { name: 'Inspect NetBird' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Review disconnect' }));
-  fireEvent.click(
-    screen.getByRole('checkbox', { name: 'I authorize this operation on this computer.' })
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Run selected operation' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Disconnect this device' }));
   fireEvent.click(screen.getByRole('button', { name: 'Cancel operation' }));
   expect(signal.aborted).toBe(true);
   expect(screen.getByRole('status')).toHaveTextContent(

@@ -14,7 +14,6 @@ export function NetBirdWorkbench() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [action, setAction] = useState<'connect' | 'disconnect' | ''>('');
-  const [consent, setConsent] = useState(false);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState('');
   const [port, setPort] = useState('80');
@@ -36,8 +35,7 @@ export function NetBirdWorkbench() {
     if (action) heading.current?.focus();
   }, [action]);
   async function run(operation: 'inspect' | 'action') {
-    if (controller.current || (operation === 'action' && (!snapshot || !action || !consent)))
-      return;
+    if (controller.current || (operation === 'action' && (!snapshot || !action))) return;
     const request = new AbortController();
     controller.current = request;
     setBusy(operation);
@@ -52,7 +50,7 @@ export function NetBirdWorkbench() {
         ...(operation === 'action'
           ? {
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action, revision: snapshot?.revision, consent }),
+              body: JSON.stringify({ action, revision: snapshot?.revision, consent: true }),
             }
           : {}),
       });
@@ -60,7 +58,6 @@ export function NetBirdWorkbench() {
       const next = 'outcome' in result ? result.snapshot : result;
       setSnapshot(next);
       setAction('');
-      setConsent(false);
       setSelected((current) =>
         next?.peers.some((item) => item.id === current) ? current : (next?.peers[0]?.id ?? '')
       );
@@ -77,7 +74,6 @@ export function NetBirdWorkbench() {
         if (operation === 'action') {
           setSnapshot(null);
           setAction('');
-          setConsent(false);
         }
       }
     } finally {
@@ -93,7 +89,6 @@ export function NetBirdWorkbench() {
     if (busy === 'action') {
       setSnapshot(null);
       setAction('');
-      setConsent(false);
     }
     setBusy('');
     setMessage(
@@ -174,20 +169,14 @@ export function NetBirdWorkbench() {
             <button
               type="button"
               disabled={!!busy || !snapshot.connectAllowed}
-              onClick={() => {
-                setAction('connect');
-                setConsent(false);
-              }}
+              onClick={() => setAction('connect')}
             >
               Review reconnect
             </button>
             <button
               type="button"
               disabled={!!busy || !snapshot.disconnectAllowed}
-              onClick={() => {
-                setAction('disconnect');
-                setConsent(false);
-              }}
+              onClick={() => setAction('disconnect')}
             >
               Review disconnect
             </button>
@@ -210,21 +199,8 @@ export function NetBirdWorkbench() {
                   : 'Disconnect this computer from Management and its peers. Active private-network connections will be interrupted.'}{' '}
                 A fresh revision is checked before execution.
               </p>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={consent}
-                  disabled={!!busy}
-                  onChange={(event) => setConsent(event.target.checked)}
-                />
-                I authorize this operation on this computer.
-              </label>
-              <button
-                type="button"
-                disabled={!!busy || !consent}
-                onClick={() => void run('action')}
-              >
-                Run selected operation
+              <button type="button" disabled={!!busy} onClick={() => void run('action')}>
+                {action === 'connect' ? 'Reconnect saved profile' : 'Disconnect this device'}
               </button>
               <button type="button" disabled={!!busy} onClick={() => setAction('')}>
                 Dismiss operation

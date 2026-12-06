@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { type KeyboardEvent, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { EmptyState } from '@/console/shell/EmptyState';
 import { PageHeader } from '@/console/shell/PageHeader';
 import { AccessibleTabs } from './AccessibleTabs';
@@ -13,6 +13,7 @@ import {
 } from './capnp-api';
 import type { CapnpBindings, CapnpPlanStep } from './capnp-plan-api';
 import { ProtocolInfo } from './ProtocolInfo';
+import { shouldHandleWorkbenchShortcut } from './workbench-shortcut';
 import './capnp.css';
 
 type SchemaInput = { schemaBase64?: string; files?: CapnpSource[]; root?: string };
@@ -234,6 +235,12 @@ export function CapnpWorkbench() {
       }
     }
   }
+  function callShortcut(event: KeyboardEvent<HTMLElement>) {
+    if (!shouldHandleWorkbenchShortcut(event.nativeEvent, event.currentTarget)) return;
+    event.preventDefault();
+    void send();
+  }
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(response);
@@ -388,6 +395,7 @@ export function CapnpWorkbench() {
       <section className="pp-capnp-main" aria-label="Cap’n Proto call workspace">
         <form
           className="pp-capnp-connect"
+          onKeyDown={callShortcut}
           onSubmit={(event) => {
             event.preventDefault();
             void send();
@@ -536,7 +544,7 @@ export function CapnpWorkbench() {
                   {method.interfaceId} / {method.ordinal}
                 </small>
               </header>
-              <details>
+              <details open={method.fields.length > 0}>
                 <summary>Parameter fields · {method.fields.length}</summary>
                 <p>
                   Omit fields to use schema defaults. Int64/UInt64 responses use exact strings; Data
@@ -557,6 +565,7 @@ export function CapnpWorkbench() {
               <label className="pp-capnp-json">
                 Request JSON
                 <textarea
+                  onKeyDown={callShortcut}
                   ref={requestInput}
                   aria-label="Cap’n Proto request JSON"
                   value={params}

@@ -217,10 +217,8 @@ export function ThisDeviceRoute() {
                           capabilities={capabilities}
                           state={actions.publicIdentity}
                           consentOpen={actions.publicConsent}
-                          acknowledged={actions.publicAcknowledged}
                           families={actions.publicFamilies}
                           onOpen={actions.openPublicConsent}
-                          onAcknowledged={actions.setPublicAcknowledged}
                           onFamilies={actions.setPublicFamilies}
                           onConfirm={actions.checkPublicIdentity}
                           onCancel={() => actions.setPublicConsent(false)}
@@ -269,11 +267,9 @@ export function ThisDeviceRoute() {
                     message={quality.message}
                     profileID={quality.profile}
                     uploadEnabled={quality.uploadEnabled}
-                    acknowledged={quality.acknowledged}
                     onOpen={quality.openPlan}
                     onProfile={quality.setProfile}
                     onUpload={quality.setUploadEnabled}
-                    onAcknowledged={quality.setAcknowledged}
                     onStart={() => void quality.startPlan()}
                     onCancel={quality.cancelPlan}
                     onStop={quality.stopPlan}

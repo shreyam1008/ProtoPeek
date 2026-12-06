@@ -164,7 +164,8 @@ var (
 	reflection = optionalBoolFlag{val: true}
 
 	port = flags.Int("port", 0, prettify(`
-		The port on which the web UI is exposed.`))
+		The port on which the web UI is exposed. A plain launcher prefers loopback port
+		8844 to retain browser data. Explicitly pass 0 to use an available port.`))
 	bind = flags.String("bind", "127.0.0.1", prettify(`
 		The address on which the web UI is exposed.`))
 	allowNonLoopbackBind = flags.Bool("allow-non-loopback-bind", false, prettify(`
@@ -596,6 +597,10 @@ func Run() {
 			return
 		}
 		if existingURL != "" {
+			if *port != 0 && existingURL != browserURL(*bind, *port, "/", "/") {
+				fail(fmt.Errorf("the workspace is running at %s", existingURL), "The requested port %d differs from the active workspace", *port)
+				return
+			}
 			fmt.Fprintf(os.Stdout, "ProtoPeek is already running at %s\n", existingURL)
 			if *openBrowser {
 				if err := browser.OpenURL(existingURL); err != nil {
@@ -930,9 +935,19 @@ func Run() {
 		handler = localAccessHandler(instance.handler(handler), false)
 	}
 
-	listener, err := net.Listen("tcp", net.JoinHostPort(requestHostname(*bind), strconv.Itoa(*port)))
+	listenPort := *port
+	if instance != nil && listenPort == 0 {
+		listenPort = defaultLauncherPort
+	}
+	host := requestHostname(*bind)
+	listener, err := net.Listen("tcp", net.JoinHostPort(host, strconv.Itoa(listenPort)))
+	if err != nil && listenPort != *port {
+		warn("Workspace port %d is unavailable. Using a temporary address; browser data remains at the usual address", listenPort)
+		listenPort = *port
+		listener, err = net.Listen("tcp", net.JoinHostPort(host, strconv.Itoa(listenPort)))
+	}
 	if err != nil {
-		fail(err, "Failed to listen on port %d. Close its owner or choose -port 0 for an available port; ProtoPeek did not stop another process", *port)
+		fail(err, "Failed to listen on port %d. Close its owner or choose -port 0 for an available port; ProtoPeek did not stop another process", listenPort)
 		return
 	}
 

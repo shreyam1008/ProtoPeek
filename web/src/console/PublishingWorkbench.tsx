@@ -18,7 +18,6 @@ export function PublishingWorkbench() {
     minutes: 15,
   });
   const [preview, setPreview] = useState<PublishPreview | null>(null);
-  const [consent, setConsent] = useState(false);
   const [session, setSession] = useState<PublishSession | null>(null);
   const [checked, setChecked] = useState(false);
   const [uncertain, setUncertain] = useState(false);
@@ -28,6 +27,7 @@ export function PublishingWorkbench() {
   const active = useRef<AbortController | null>(null);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
   const running = session && ['starting', 'running', 'stopping'].includes(session.state);
+  const sessionBlocked = running || uncertain || session?.cleanup === 'unconfirmed';
   useEffect(() => () => active.current?.abort(), []);
   useEffect(() => {
     if (preview) reviewHeading.current?.focus();
@@ -36,14 +36,13 @@ export function PublishingWorkbench() {
   function update(value: Partial<PublishRequest>) {
     setDraft((current) => ({ ...current, ...value }));
     setPreview(null);
-    setConsent(false);
     setError('');
   }
   async function run(operation: 'preview' | 'start' | 'stop' | 'status' | 'verify') {
-    if (active.current || (operation === 'start' && (!preview || !consent))) return;
+    if (active.current || (operation === 'start' && (!preview?.origin.connected || sessionBlocked)))
+      return;
     if (operation === 'start' && preview && Date.parse(preview.expiresAt) <= Date.now()) {
       setPreview(null);
-      setConsent(false);
       setError('The preview expired. Review the session again.');
       return;
     }
@@ -56,20 +55,18 @@ export function PublishingWorkbench() {
       operation === 'preview'
         ? draft
         : operation === 'start'
-          ? { revision: preview?.revision, confirmed: consent }
+          ? { revision: preview?.revision, confirmed: true }
           : operation === 'stop' || operation === 'verify'
             ? { id: session?.id }
             : undefined;
     if (operation === 'start') {
       setPreview(null);
-      setConsent(false);
     }
     try {
       const value = await publishRequest(operation, input, controller.signal);
       if (active.current !== controller || controller.signal.aborted) return;
       if (operation === 'preview') {
         setPreview(parsePublishPreview(value));
-        setConsent(false);
       } else if (operation === 'status') {
         if (!value || !Object.hasOwn(value, 'session'))
           throw new Error('Invalid publishing status.');
@@ -114,7 +111,6 @@ export function PublishingWorkbench() {
     if (busy === 'start' || busy === 'stop') setUncertain(true);
     setBusy('');
     setPreview(null);
-    setConsent(false);
     setMessage(
       'Request cancelled locally. An accepted session can continue; Check session to observe it and use Stop when needed.'
     );
@@ -142,7 +138,7 @@ export function PublishingWorkbench() {
           void run('preview');
         }}
       >
-        <fieldset disabled={!!busy || !!running || uncertain || session?.cleanup === 'unconfirmed'}>
+        <fieldset disabled={!!busy || sessionBlocked}>
           <legend>Audience & destination</legend>
           <label>
             Who can reach it?
@@ -255,23 +251,14 @@ export function PublishingWorkbench() {
               ))}
             </ol>
           </details>
-          <label className="pp-publish-consent">
-            <input
-              type="checkbox"
-              checked={consent}
-              disabled={!!busy}
-              onChange={(event) => setConsent(event.target.checked)}
-            />
-            {preview.audience === 'public internet'
-              ? 'I understand this service will be reachable from the public internet.'
-              : 'I confirm this service may be shared with my tailnet.'}
-          </label>
           <button
             type="button"
-            disabled={!consent || !preview.origin.connected || !!busy}
+            disabled={!preview.origin.connected || !!busy || sessionBlocked}
             onClick={() => void run('start')}
           >
-            Start reviewed session
+            {preview.request.mode === 'serve' ? 'Share with my tailnet' : 'Publish to the internet'}
+            {' for '}
+            {preview.request.minutes} min
           </button>
           <small>
             Preview expires at {new Date(preview.expiresAt).toLocaleTimeString()}. Start rechecks
