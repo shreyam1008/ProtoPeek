@@ -634,16 +634,17 @@ jobs:
 
           # Inspect actual shortcut arguments in a private directory. Legacy installs
           # and explicitly selected ports retain their fixed-port behavior.
-          $shortcutDir = Join-Path $fixture 'isolated-shortcuts'
+          $shortcutRoot = Join-Path $fixture 'isolated-shortcuts'
           $shortcutShell = New-Object -ComObject WScript.Shell
           Remove-Item Env:PROTOPEEK_NO_SHORTCUTS
           try {
             foreach ($case in @(
-              @{ Version = 'v0.8.0'; Options = @{}; Expected = '-open-browser=true' },
-              @{ Version = 'v0.8.0'; Options = @{ UIPort = 8844 }; Expected = '-open-browser=true -port 8844' },
-              @{ Version = 'v0.7.0'; Options = @{}; Expected = '-open-browser=true -port 8844' }
+              @{ Name = 'default'; Version = 'v0.8.0'; Options = @{}; Expected = '-open-browser=true' },
+              @{ Name = 'explicit'; Version = 'v0.8.0'; Options = @{ UIPort = 8844 }; Expected = '-open-browser=true -port 8844' },
+              @{ Name = 'legacy'; Version = 'v0.7.0'; Options = @{}; Expected = '-open-browser=true -port 8844' }
             )) {
               $options = $case.Options
+              $shortcutDir = Join-Path $shortcutRoot $case.Name
               & ./install.ps1 -Version $case.Version -DownloadUrl $archive -ChecksumUrl $checksums -InstallDir $installDir -ShortcutDir $shortcutDir -NoPathUpdate @options
               $shortcutPath = Join-Path $shortcutDir 'ProtoPeek.lnk'
               if (-not (Test-Path -LiteralPath $shortcutPath)) { throw 'Installer did not create the isolated shortcut.' }
