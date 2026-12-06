@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+import { registerWebMCP } from './webmcp';
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
@@ -33,7 +35,6 @@ describe('release metadata', () => {
     const status = JSON.parse(readRepositoryFile('web/site/public/.well-known/status.json'));
     const card = JSON.parse(readRepositoryFile('web/site/public/.well-known/mcp/server-card.json'));
     const openapi = JSON.parse(readRepositoryFile('web/site/public/openapi.json'));
-    const webmcp = readRepositoryFile('web/src/site/main.tsx');
     expect(status.version).toBe(stableVersion);
     expect(status.scope).toContain('run locally');
     expect(card.serverInfo.version).toBe(stableVersion);
@@ -42,8 +43,49 @@ describe('release metadata', () => {
     expect(card.capabilities.localOnly).toBe(true);
     expect(openapi.info.version).toBe(stableVersion);
     expect(openapi.openapi).toBe('3.1.0');
-    expect(webmcp).toContain(`version: '${stableVersion}'`);
-    expect(webmcp).toContain(`/releases/tag/v${stableVersion}`);
+  });
+
+  it('registers browser agent tools with their API receiver and published release data', async () => {
+    type Context = NonNullable<Document['modelContext']>;
+    const registerTool = vi.fn<NonNullable<Context['registerTool']>>();
+    const modern: Context = {
+      registerTool(tool) {
+        expect(this).toBe(modern);
+        return registerTool(tool);
+      },
+    };
+    const legacy = { provideContext: vi.fn() };
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    Object.defineProperty(document, 'modelContext', { value: modern, configurable: true });
+    Object.defineProperty(navigator, 'modelContext', { value: legacy, configurable: true });
+    try {
+      await registerWebMCP();
+      expect(legacy.provideContext).not.toHaveBeenCalled();
+      expect(registerTool).toHaveBeenCalledTimes(2);
+      const [releaseTool, resourceTool] = registerTool.mock.calls.map(([tool]) => tool);
+      expect(releaseTool.name).toBe('get_protopeek_release');
+      expect(releaseTool.execute()).toEqual({
+        version: stableVersion,
+        url: product.latestRelease.url,
+      });
+      expect(resourceTool.name).toBe('open_protopeek_resource');
+      const markdown = new URL('/markdown/docs.md', window.location.origin).href;
+      expect(resourceTool.execute({ resource: 'markdownGuides' })).toEqual({ url: markdown });
+      expect(open).toHaveBeenCalledWith(markdown, '_blank', 'noopener,noreferrer');
+
+      Reflect.deleteProperty(document, 'modelContext');
+      await registerWebMCP();
+      expect(legacy.provideContext).toHaveBeenCalledWith({
+        tools: [
+          expect.objectContaining({ name: releaseTool.name }),
+          expect.objectContaining({ name: resourceTool.name }),
+        ],
+      });
+    } finally {
+      Reflect.deleteProperty(document, 'modelContext');
+      Reflect.deleteProperty(navigator, 'modelContext');
+      open.mockRestore();
+    }
   });
 
   it('keeps the stable release and independently promoted package versions explicit', () => {

@@ -219,6 +219,15 @@ try {
     if ($InstallPp) { Write-Host "Installed pp.exe to $PpTarget" }
     Write-Host "Resolved release: $ResolvedTag"
 
+    $UILaunchArguments = "-open-browser=true"
+    $UIAddress = "prefers loopback port 8844"
+    $StableVersion = $null
+    # Older releases and unknown preview builds still need the fixed port to retain browser data.
+    if ($PSBoundParameters.ContainsKey('UIPort') -or $ResolvedTag -notmatch '^v(\d+\.\d+\.\d+)$' -or
+        -not [version]::TryParse($Matches[1], [ref]$StableVersion) -or $StableVersion -lt [version]'0.8.0') {
+        $UILaunchArguments += " -port $UIPort"
+        $UIAddress = "uses loopback port $UIPort"
+    }
     if (-not $SkipShortcuts) {
         try {
             if (-not $ShortcutDir) { $ShortcutDir = Join-Path ([Environment]::GetFolderPath('Programs')) 'ProtoPeek' }
@@ -232,18 +241,18 @@ try {
                 Write-Warning "The existing ProtoPeek shortcut points to another installation; leaving it unchanged."
             } else {
                 $Shortcut.TargetPath = $ProtoPeekTarget
-                $Shortcut.Arguments = "-open-browser=true -port $UIPort"
+                $Shortcut.Arguments = $UILaunchArguments
                 $Shortcut.WorkingDirectory = $InstallDir
                 $Shortcut.Description = 'ProtoPeek local service workbench'
                 $Shortcut.WindowStyle = 7
                 $Shortcut.Save()
-                Write-Host "Start menu: ProtoPeek (local UI port $UIPort; preserves browser preferences between launches)."
+                Write-Host "Start menu: ProtoPeek ($UIAddress to retain browser data between launches)."
             }
         } catch {
             Write-Warning "ProtoPeek installed, but the Start menu shortcut could not be created: $($_.Exception.Message)"
         }
     }
-    Write-Host "Open now: & `"$ProtoPeekTarget`" -open-browser=true -port $UIPort"
+    Write-Host "Open now: & `"$ProtoPeekTarget`" $UILaunchArguments"
     Write-Host 'Keep the ProtoPeek process running while downloads are active; closing the browser is fine.'
     if ($ReleaseArch -eq 'x86_64') {
         $HasOfflineCompanion = Select-String -LiteralPath $ChecksumsPath -Quiet -CaseSensitive -Pattern '^[a-fA-F0-9]{64}\s+\*?protopeek-aria2-[\w.-]+-win-64bit-build\d+\.zip$'

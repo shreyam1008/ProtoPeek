@@ -66,17 +66,17 @@ Get-Content .\install.ps1
 ## Install a pinned release
 
 The Windows PowerShell 5.1 and PowerShell 7 compatible per-user installer
-adds a **ProtoPeek** Start-menu shortcut. It opens the browser and minimizes the console. The
-shortcut uses loopback port `8844`, keeping the browser origin stable so drafts and appearance
-survive a restart. Use `-UIPort` to choose another port if it is occupied, or `-NoShortcuts` for a
-CLI-only installation. `-ShortcutDir` supports a custom Start-menu destination. A shortcut pointing
-at a different installation is preserved. The console process remains the server: closing the
-browser leaves downloads running; stopping the server requires queue recovery on next start.
-In current source, a plain `protopeek` or `pp` launch also prefers `http://127.0.0.1:8844/`.
-Repeat launches reopen the authenticated running workspace. If another program occupies that port,
-the plain launcher uses a temporary address and reports why the browser opens with separate data.
-Explicit `-port 0` still requests an available port. To recover data saved at an older port,
+adds a **ProtoPeek** Start-menu shortcut. It opens the browser and minimizes the console. Starting
+with v0.8.0, the default shortcut follows the plain `protopeek` or `pp` launcher and prefers
+`http://127.0.0.1:8844/` so drafts and appearance survive a restart. Repeat launches reopen the
+authenticated running workspace. If another program occupies that port, the launcher reports the
+temporary address; it has separate browser data. Older installers and explicit `-UIPort` use a fixed
+address. Explicit `-port 0` requests an available port. To recover data saved at an older port,
 reopen that same address with `pp -port PORT` in the same browser profile and export from the tool.
+
+Use `-NoShortcuts` for a CLI-only installation or `-ShortcutDir` for a custom Start-menu destination.
+A shortcut pointing at a different installation is preserved. The console process remains the server:
+closing the browser leaves downloads running; stopping the server requires queue recovery on next start.
 
 The bundled engine adds about 2.36 MiB compressed to Windows x64 builds. Its upstream Windows
 TLS implementation does not support TLS 1.3-only servers; configure another aria2 build if needed.

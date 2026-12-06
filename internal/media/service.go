@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/url"
 	"os"
 	"os/exec"
@@ -129,11 +130,13 @@ func NewAt(root string) (*Service, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	s := &Service{lease: lease, root: root, ctx: ctx, cancel: cancel, cancels: make(map[string]context.CancelFunc), wake: make(chan struct{}, 1)}
 	// History is deliberately bounded. Interrupted work requires explicit retry.
+	historyRead := false
 	if f, err := os.Open(filepath.Join(root, "jobs.json")); err == nil {
-		defer f.Close()
 		if info, err := f.Stat(); err == nil && info.Size() <= 2<<20 {
-			_ = json.NewDecoder(f).Decode(&s.jobs)
+			decoder := json.NewDecoder(f)
+			historyRead = decoder.Decode(&s.jobs) == nil && decoder.Decode(new(json.RawMessage)) == io.EOF
 		}
+		_ = f.Close()
 	}
 	validJobs := s.jobs[:0]
 	for _, j := range s.jobs {
@@ -145,12 +148,24 @@ func NewAt(root string) (*Service, error) {
 	if len(s.jobs) > 128 {
 		s.jobs = s.jobs[len(s.jobs)-128:]
 	}
+	redacted := false
 	for _, j := range s.jobs {
 		if j.Status == "completed" {
-			j.Request.URL = savedSourceURL(j.Request.URL)
+			if source := savedSourceURL(j.Request.URL); source != j.Request.URL {
+				j.Request.URL = source
+				redacted = true
+			}
 		}
 		if j.Status == "queued" || j.Status == "downloading" || j.Status == "processing" || j.Status == "cancelling" {
 			j.Status, j.Message = "cancelled", "Interrupted when ProtoPeek stopped. Retry to restart unfinished work."
+		}
+	}
+	// Never replace a damaged history file as part of the automatic cleanup.
+	if historyRead && redacted {
+		if err := s.saveLocked(); err != nil {
+			cancel()
+			_ = lease.Release()
+			return nil, fmt.Errorf("persist redacted media history: %w", err)
 		}
 	}
 	s.wg.Add(2)

@@ -632,6 +632,30 @@ jobs:
           & (Join-Path $installDir 'protopeek.exe') -version
           & (Join-Path $installDir 'pp.exe') -version
 
+          # Inspect actual shortcut arguments in a private directory. Legacy installs
+          # and explicitly selected ports retain their fixed-port behavior.
+          $shortcutDir = Join-Path $fixture 'isolated-shortcuts'
+          $shortcutShell = New-Object -ComObject WScript.Shell
+          Remove-Item Env:PROTOPEEK_NO_SHORTCUTS
+          try {
+            foreach ($case in @(
+              @{ Version = 'v0.8.0'; Options = @{}; Expected = '-open-browser=true' },
+              @{ Version = 'v0.8.0'; Options = @{ UIPort = 8844 }; Expected = '-open-browser=true -port 8844' },
+              @{ Version = 'v0.7.0'; Options = @{}; Expected = '-open-browser=true -port 8844' }
+            )) {
+              $options = $case.Options
+              & ./install.ps1 -Version $case.Version -DownloadUrl $archive -ChecksumUrl $checksums -InstallDir $installDir -ShortcutDir $shortcutDir -NoPathUpdate @options
+              $shortcutPath = Join-Path $shortcutDir 'ProtoPeek.lnk'
+              if (-not (Test-Path -LiteralPath $shortcutPath)) { throw 'Installer did not create the isolated shortcut.' }
+              $shortcut = $shortcutShell.CreateShortcut($shortcutPath)
+              if ($shortcut.TargetPath -ne (Join-Path $installDir 'protopeek.exe') -or $shortcut.Arguments -ne $case.Expected) {
+                throw "Unexpected shortcut target or arguments for $($case.Version): $($shortcut.Arguments)"
+              }
+            }
+          } finally {
+            $env:PROTOPEEK_NO_SHORTCUTS = '1'
+          }
+
           $nightlyDir = Join-Path $fixture 'releases/v0.0.0-nightly'
           New-Item -ItemType Directory -Path $nightlyDir -Force | Out-Null
           $nightlyName = 'protopeek_0.0.0-nightly_windows_x86_64.zip'
