@@ -444,30 +444,24 @@ export function useGrpcWorkbench() {
   }, [activeTargetId]);
 
   useEffect(() => {
-    if (!bootstrap || bootstrap.services.length === 0) return;
-    let cancelled = false;
+    if (activeView !== 'structure' || !bootstrap?.services.length || protoCatalog) return;
+    const controller = new AbortController();
     async function loadProto() {
       try {
         const catalog = workspaceSessionId
-          ? await fetchWorkspaceProtoCatalog(workspaceSessionId)
-          : await fetchProtoCatalog();
-        if (cancelled) return;
+          ? await fetchWorkspaceProtoCatalog(workspaceSessionId, controller.signal)
+          : await fetchProtoCatalog(controller.signal);
+        if (controller.signal.aborted) return;
         setProtoCatalog(catalog);
-        const files = catalog.files.filter((file) => showWellKnownProto || !file.wellKnown);
-        setSelectedProtoFile((current) =>
-          files.some((file) => file.name === current) ? current : (files[0]?.name ?? '')
-        );
       } catch (error) {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setWorkspaceError(error instanceof Error ? error.message : 'Failed to load protos.');
         }
       }
     }
     void loadProto();
-    return () => {
-      cancelled = true;
-    };
-  }, [bootstrap, showWellKnownProto, workspaceSessionId]);
+    return () => controller.abort();
+  }, [activeView, bootstrap, protoCatalog, workspaceSessionId]);
 
   const query = deferredSearchText.trim().toLowerCase();
   const visibleServices = useMemo(
@@ -504,7 +498,10 @@ export function useGrpcWorkbench() {
     });
   }, [protoCatalog?.files, protoSearchText, showWellKnownProto]);
   const selectedProto = useMemo(
-    () => filteredProtoFiles.find((file) => file.name === selectedProtoFile) ?? null,
+    () =>
+      filteredProtoFiles.find((file) => file.name === selectedProtoFile) ??
+      filteredProtoFiles[0] ??
+      null,
     [filteredProtoFiles, selectedProtoFile]
   );
   const responsePayload = useMemo(
@@ -895,7 +892,7 @@ export function useGrpcWorkbench() {
       catalog: protoCatalog,
       filteredFiles: filteredProtoFiles,
       searchText: protoSearchText,
-      selectedFile: selectedProtoFile,
+      selectedFile: selectedProto?.name ?? '',
       selectedProto,
       showWellKnown: showWellKnownProto,
       setSearchText: setProtoSearchText,

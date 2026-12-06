@@ -5,10 +5,18 @@ version source of truth.
 
 ## Unreleased
 
+## v0.8.0 — 2026-12-06
+
+- Confirm reviewed actions directly in publishing, Cloudflare, Tailscale, NetBird, updates, and GoBarryGo migration. The action names the change, and previews still bind it to the reviewed state.
+- Plain launches reuse `http://127.0.0.1:8844/` when available, so saved browser work survives restarts. Settings → Workspace data points to the tools that manage it.
+- Load the gRPC file catalog on demand, batch live stream rendering, coalesce port draft writes, and avoid duplicate media progress reads. Completed media history omits URL query strings and fragments.
 - Open a guided tour of the current workbench with **Guide**. Each step highlights a real control. At narrow widths, **Search tools** opens the command palette directly.
-- Find 24 integrations under Extensions. Six companions support verified installation and removal on supported hosts. Use `pp extensions status` to inspect versions and installation options.
+- Find 37 entries under Extensions. Twenty companions support verified installation on supported hosts. Use `pp extensions status` to inspect versions and installation options.
+- Start standard HTTP(S) downloads with the built-in engine when aria2 is unavailable. Configured and installed aria2 remains available for advanced transfer controls.
 - Windows x64 release recipes keep aria2 outside the executables. Existing verified v0.7.0 caches work on upgrade. For first-time offline setup, copy the separate aria2 ZIP beside the executable.
 - Discover agent tools offline with `pp agent search` and `pp agent schema`. Paired agents can inspect managed tools and run bounded DNS, TLS and subnet diagnostics.
+- See actual workbench screenshots and task guides on the public homepage. Request Markdown from a guide's canonical URL or open its Markdown link.
+- Refresh the Go, browser and release tooling; require green default-branch CI on the exact commit before producing a stable draft.
 
 ## v0.7.0 — 2026-10-23
 

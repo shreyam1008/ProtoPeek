@@ -63,13 +63,12 @@ describe('Updates', () => {
     await screen.findByText('ProtoPeek v0.6.1');
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toContain('/state');
-    expect(screen.queryByRole('button', { name: 'Install update' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Install ProtoPeek/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Check for updates' }));
     await screen.findByText('Update available: v0.7.0');
-    const install = screen.getByRole('button', { name: 'Install update' });
-    expect(install).toBeDisabled();
-    fireEvent.click(screen.getByRole('checkbox'));
-    expect(install).toBeEnabled();
+    const install = screen.getByRole('button', { name: 'Install ProtoPeek v0.7.0' });
+    expect(calls).toHaveLength(2);
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     fireEvent.click(install);
     await screen.findByText('Update installed · restart required');
     expect(screen.getByText(/Reloading this browser tab alone/)).toBeInTheDocument();
@@ -77,7 +76,7 @@ describe('Updates', () => {
       id: 'reviewed-release',
       confirm: true,
     });
-    expect(screen.queryByRole('button', { name: 'Install update' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Install ProtoPeek/ })).not.toBeInTheDocument();
   });
   it.each([
     'nightly',
@@ -101,7 +100,7 @@ describe('Updates', () => {
           : /Edge is a legacy prerelease/
       )
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Install update' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Install ProtoPeek/ })).not.toBeInTheDocument();
     expect(screen.getByText(`pp update --channel ${channel}`)).toBeInTheDocument();
   });
   it('shows package-manager instructions without offering direct replacement', async () => {
@@ -122,7 +121,7 @@ describe('Updates', () => {
     render(<Updates />);
     await screen.findByText('scoop update protopeek');
     expect(screen.getByText('Managed by Scoop.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Install update' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Install ProtoPeek/ })).not.toBeInTheDocument();
   });
   it('cancels the request and recovers the server state', async () => {
     let aborted = false;
@@ -159,10 +158,9 @@ describe('Updates', () => {
     );
     render(<Updates />);
     await screen.findByText('Update available: v0.7.0');
-    fireEvent.click(screen.getByRole('checkbox'));
-    fireEvent.click(screen.getByRole('button', { name: 'Install update' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Install ProtoPeek v0.7.0' }));
     await screen.findByText('Checksum verification failed');
     expect(screen.queryByText('Update installed · restart required')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Install update' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Install ProtoPeek v0.7.0' })).toBeEnabled();
   });
 });

@@ -32,7 +32,9 @@ install:
 	go install -ldflags '-X "main.version=dev build $(dev_build_version)"' ./cmd/protopeek
 	go install -ldflags '-X "main.version=dev build $(dev_build_version)"' ./cmd/pp
 
-GORELEASER_VERSION := v2.17.1
+GORELEASER_VERSION := v2.20.5
+GORELEASER ?= go run github.com/goreleaser/goreleaser/v2@$(GORELEASER_VERSION)
+GOFMT ?= $(shell go env GOROOT)/bin/gofmt
 TOOLS_BIN := $(CURDIR)/.tmp/tools
 
 .PHONY: release-snapshot
@@ -41,9 +43,9 @@ release-snapshot:
 	bun test scripts/package-aria2-sources.test.ts
 	bun scripts/package-aria2-sources.ts .local/aria2-sources
 	tar -czf .local/aria2-1.37.0-companion-sources.tar.gz -C .local aria2-sources
-	go run github.com/goreleaser/goreleaser/v2@$(GORELEASER_VERSION) check --config .goreleaser.yml
-	go run github.com/goreleaser/goreleaser/v2@$(GORELEASER_VERSION) check --config .goreleaser.edge.yml
-	go run github.com/goreleaser/goreleaser/v2@$(GORELEASER_VERSION) release --snapshot --clean --config .goreleaser.yml
+	$(GORELEASER) check --config .goreleaser.yml
+	$(GORELEASER) check --config .goreleaser.edge.yml
+	$(GORELEASER) release --snapshot --clean --config .goreleaser.yml
 
 .PHONY: docker
 docker:
@@ -71,11 +73,11 @@ checkgenerate: generate
 
 .PHONY: checkgofmt
 checkgofmt:
-	@git ls-files --cached --others --exclude-standard -- '*.go' | xargs gofmt -s -w
-	@if [ -n "$$(git ls-files --cached --others --exclude-standard -- '*.go' | xargs gofmt -s -l)" ]; then \
-		git diff; \
-		exit 1; \
-	fi
+	@unformatted="$$(git ls-files -z --cached --others --exclude-standard -- '*.go' | xargs -0 "$(GOFMT)" -s -l)" && \
+		if [ -n "$$unformatted" ]; then \
+			printf 'Run gofmt -s on:\n%s\n' "$$unformatted" >&2; \
+			exit 1; \
+		fi
 
 .PHONY: vet
 vet:
@@ -84,7 +86,7 @@ vet:
 .PHONY: staticcheck
 staticcheck:
 	@mkdir -p $(TOOLS_BIN)
-	@GOBIN=$(TOOLS_BIN) go install honnef.co/go/tools/cmd/staticcheck@v0.8.1
+	@GOBIN=$(TOOLS_BIN) go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
 	$(TOOLS_BIN)/staticcheck -checks "inherit,-SA1019" ./...
 
 .PHONY: ineffassign

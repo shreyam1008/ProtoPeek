@@ -193,8 +193,9 @@ const LazySettings = lazyRouteComponent(() => import('./Settings'), 'Settings');
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/settings',
-  validateSearch: (search: Record<string, unknown>): { section?: 'downloads' } => ({
-    section: search.section === 'downloads' ? 'downloads' : undefined,
+  validateSearch: (search: Record<string, unknown>): { section?: 'downloads' | 'data' } => ({
+    section:
+      search.section === 'downloads' || search.section === 'data' ? search.section : undefined,
   }),
   component: function SettingsRoute() {
     const { section } = settingsRoute.useSearch();

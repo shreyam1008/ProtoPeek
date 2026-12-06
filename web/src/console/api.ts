@@ -331,8 +331,8 @@ export async function watchHealth(
   await parseHealthWatchNDJSON(response.body, onEvent, signal);
 }
 
-export async function fetchProtoCatalog() {
-  return normalizeProtoCatalog(await fetchJSON<unknown>('api/protos'));
+export async function fetchProtoCatalog(signal?: AbortSignal) {
+  return normalizeProtoCatalog(await fetchJSON<unknown>('api/protos', { signal }));
 }
 
 function byteLength(value: string) {
@@ -751,8 +751,10 @@ export async function sendHTTPRequest(input: HTTPRequestInput, signal?: AbortSig
   return normalizeHTTPResponse(response);
 }
 
-export async function fetchWorkspaceProtoCatalog(sessionId: string) {
+export async function fetchWorkspaceProtoCatalog(sessionId: string, signal?: AbortSignal) {
   return normalizeProtoCatalog(
-    await fetchJSON<unknown>(`api/workspace/protos?session_id=${encodeURIComponent(sessionId)}`)
+    await fetchJSON<unknown>(`api/workspace/protos?session_id=${encodeURIComponent(sessionId)}`, {
+      signal,
+    })
   );
 }

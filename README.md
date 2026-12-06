@@ -11,6 +11,8 @@ A Go app runs on your machine; your browser provides the interface.
 > and verify its SHA-256 archive. The v0.7.0 stable release is published; package channels retain their independent receipts.
 > [Nightly](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly) is a separate,
 > rolling preview. Package channels promote their own pinned manifests independently.
+> The v0.8.0 candidate includes a stable launcher address, faster local workflows, and the
+> new workspace-data links. See the [candidate changelog](CHANGELOG.md#v080--2026-12-06).
 
 <a id="install"></a>
 
@@ -42,6 +44,10 @@ In the **v0.7.0 build**, Home is shorter: choose **HTTP request**, paste the URL
 choose **Open HTTP**, then **Send**. Opening a workbench does not send a request or run
 discovery. For gRPC, select **gRPC · TLS** or **gRPC · plaintext** deliberately, then connect
 with reflection or your schema. **Find a service instead** is available when you need protocol discovery.
+
+In current source, plain launches prefer `http://127.0.0.1:8844/`, so restarting the app
+reuses the same browser workspace. **Settings → Workspace data** links to the relevant ways to
+export and manage your work.
 
 [Homebrew, Scoop, APT, pinned installs and uninstall](guides/INSTALLING.md) · [HTTP guide](guides/http-workbench.md) · [gRPC guide](guides/grpc-workbench.md)
 
@@ -707,11 +713,12 @@ Questions and workflow feedback belong in [GitHub Discussions](https://github.co
 ## Development
 
 
-Requires [Bun](https://bun.sh/) ≥ 1.3.10 and [Go](https://go.dev/).
+Use [Bun](https://bun.sh/) as pinned in `package.json`, [Go](https://go.dev/) as pinned in
+`go.mod`, and Node.js as pinned in `.node-version` for the browser tests.
 
 ```sh
 bun install --frozen-lockfile     # install frontend deps
-bun run test                      # tsgo typecheck + Biome lint + Vitest
+bun run test                      # TypeScript, Biome, Vitest and Pages asset checks
 bun run build                     # build console/site and enforce bundle budgets
 go test ./...                     # Go test suite
 make install                      # install protopeek and pp locally

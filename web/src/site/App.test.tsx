@@ -10,24 +10,35 @@ const publishedVersion = product.latestRelease.version;
 afterEach(() => vi.restoreAllMocks());
 
 describe('public site', () => {
-  it('explains how the Nightly preview is refreshed', () => {
+  it('keeps Nightly an explicit opt-in beside the Stable install path', () => {
     render(<App />);
+    const install = screen.getByRole('region', { name: 'Ready when you are.' });
+    const nightly = within(install).getByText(
+      'Nightly is a manually refreshed preview from the default branch.'
+    );
+    expect(nightly.closest('details')).not.toHaveAttribute('open');
+    expect(within(install).getByRole('link', { name: 'Download Nightly' })).toHaveAttribute(
+      'href',
+      'https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly'
+    );
     expect(
-      screen.getByText('Nightly is a manually refreshed preview from the default branch.')
-    ).toBeInTheDocument();
+      within(install).getByRole('link', { name: 'Download a release archive' })
+    ).toHaveAttribute('href', product.latestRelease.url);
+    expect(within(install).getByText(`Stable v${publishedVersion}`)).toBeVisible();
   });
 
   it('keeps the mobile navigation small and keyboard dismissible', () => {
     render(<App />);
 
-    const toggle = screen.getByRole('button', { name: 'Open site navigation' });
+    const toggle = screen.getByLabelText('Site menu');
+    const disclosure = toggle.closest('details');
     const mobileNavigation = document.getElementById('mobile-site-navigation');
     expect(mobileNavigation).not.toBeNull();
     if (!mobileNavigation) throw new Error('Mobile navigation did not render.');
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(mobileNavigation).toHaveAttribute('hidden');
+    expect(disclosure).not.toHaveAttribute('open');
 
     fireEvent.click(toggle);
+    expect(disclosure).toHaveAttribute('open');
     expect(within(mobileNavigation).getByRole('link', { name: 'Guides' })).toHaveAttribute(
       'href',
       '/docs/'
@@ -35,35 +46,85 @@ describe('public site', () => {
     expect(within(mobileNavigation).getByRole('link', { name: 'GitHub' })).toBeVisible();
 
     fireEvent.keyDown(screen.getByRole('navigation', { name: 'Primary' }), { key: 'Escape' });
-    expect(screen.getByRole('button', { name: 'Open site navigation' })).toHaveFocus();
-    expect(mobileNavigation).toHaveAttribute('hidden');
+    expect(toggle).toHaveFocus();
+    expect(disclosure).not.toHaveAttribute('open');
   });
 
-  it('leads with a plain promise and question-led tasks', () => {
+  it('leads with a plain promise, a Stable install and a guide path', () => {
     render(<App />);
 
+    const hero = screen.getByRole('region', {
+      name: 'Find, reach, and inspect services locally.',
+    });
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Find, reach, and inspect services locally.' })
+      within(hero).getByRole('heading', {
+        level: 1,
+        name: 'Find, reach, and inspect services locally.',
+      })
     ).toBeVisible();
-    expect(screen.getByText('Local-first. No account.')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Find a tool or guide' })).toHaveAttribute(
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(within(hero).getByText('Local-first. No account.')).toBeVisible();
+    expect(
+      within(hero).getByRole('link', { name: `Install stable v${publishedVersion}` })
+    ).toHaveAttribute('href', '#install');
+    expect(within(hero).getByRole('link', { name: 'Read the guides' })).toHaveAttribute(
+      'href',
+      '/docs/'
+    );
+    expect(within(hero).getByRole('link', { name: 'Find a tool or guide' })).toHaveAttribute(
       'href',
       '#find-tool'
     );
+  });
 
-    const product = screen.getByRole('region', { name: 'Start with a question.' });
+  it('explains that a local app does the work and the browser is the interface', () => {
+    render(<App />);
+
+    const hero = screen.getByRole('region', {
+      name: 'Find, reach, and inspect services locally.',
+    });
+    expect(hero).toHaveTextContent(
+      'A local Go app does the work; your browser provides the interface.'
+    );
+    expect(within(hero).getByRole('heading', { level: 2, name: 'How it runs' })).toBeVisible();
+    expect(
+      within(hero)
+        .getAllByRole('listitem')
+        .map((step) => step.querySelector('strong')?.textContent)
+    ).toEqual(['Install once', 'Run pp', 'Your browser is the interface']);
+    expect(hero).toHaveTextContent('A local Go app starts on your machine and does the work.');
+    expect(hero).toHaveTextContent('There is no hosted account to sign into.');
+  });
+
+  it('leads from concrete jobs to question-led guides', () => {
+    render(<App />);
+
+    const product = screen.getByRole('region', { name: 'Start with the job in front of you.' });
     expect(
       within(product)
         .getAllByRole('heading', { level: 3 })
         .map((heading) => heading.textContent)
+    ).toEqual(['Inspect requests', 'Diagnose paths', 'Move files', 'Add optional tools']);
+    expect(
+      within(product)
+        .getAllByRole('heading', { level: 4 })
+        .map((heading) => heading.textContent)
     ).toEqual([
       'Can I reach this service?',
-      'Why is this request slow?',
       'What can I verify about this public website?',
+      'Why is this request slow?',
       'What is happening on this device?',
       'Can I manage this download locally?',
+      'Can I send this file to another device?',
       'Which optional tool does this task need?',
     ]);
+    for (const destination of ['Inspect', 'Network', 'Files', 'Extensions']) {
+      expect(within(product).getByText(`In the app · ${destination}`)).toBeVisible();
+    }
+    expect(within(product).getByRole('link', { name: /see local transfer/i })).toHaveAttribute(
+      'href',
+      '/local-transfer/'
+    );
     expect(within(product).getByRole('link', { name: /meet downloader/i })).toHaveAttribute(
       'href',
       '/downloader/'
@@ -88,9 +149,6 @@ describe('public site', () => {
         .getAllByRole('link')
         .map((link) => link.getAttribute('href'))
     ).toEqual(['/http-workbench/', '/grpc-workbench/', '/event-streams/', '/capnp-workbench/']);
-    expect(
-      screen.getByRole('link', { name: `Install stable v${publishedVersion}` })
-    ).toHaveAttribute('href', '#install');
     expect(within(product).getByRole('link', { name: /trace the path/i })).toHaveAttribute(
       'href',
       '/network-workbench/#network-path'
@@ -103,6 +161,67 @@ describe('public site', () => {
       'href',
       '/docs/'
     );
+    expect(within(product).getByRole('link', { name: 'Workspace history' })).toHaveAttribute(
+      'href',
+      '/workspace-ui/'
+    );
+    expect(within(product).getByRole('link', { name: 'Connect an agent' })).toHaveAttribute(
+      'href',
+      '/ai-agents/'
+    );
+  });
+
+  it('keeps published fragments and every in-page link resolvable', () => {
+    const { container } = render(<App />);
+
+    for (const id of [
+      'top',
+      'product',
+      'find-tool',
+      'network-tools',
+      'screenshots',
+      'install',
+      'privacy',
+    ]) {
+      expect(container.querySelector(`#${id}`)).not.toBeNull();
+    }
+    const fragments = Array.from(container.querySelectorAll('a[href^="#"]'), (link) =>
+      link.getAttribute('href')
+    );
+    expect(fragments.length).toBeGreaterThan(0);
+    for (const fragment of fragments) {
+      expect(container.querySelector(fragment ?? '#missing')).not.toBeNull();
+    }
+  });
+
+  it('prerenders crawlable content and loads only first-party assets', () => {
+    const page = new DOMParser().parseFromString(renderToString(<App />), 'text/html');
+    const text = page.body.textContent ?? '';
+
+    expect(page.querySelectorAll('main h1')).toHaveLength(1);
+    for (const content of [
+      'Find, reach, and inspect services locally.',
+      'A local Go app does the work; your browser provides the interface.',
+      'Inspect requests',
+      'Diagnose paths',
+      'Move files',
+      'What is happening on this device?',
+      'From service checks to packet evidence.',
+      'Your machine stays yours.',
+    ]) {
+      expect(text).toContain(content);
+    }
+    for (const path of ['/docs/', '/install/', '/downloader/', '/http-workbench/', '/this-pc/']) {
+      expect(page.querySelector(`main a[href="${path}"]`)).not.toBeNull();
+    }
+    const images = Array.from(page.querySelectorAll('img'), (image) => image.getAttribute('src'));
+    expect(images).toHaveLength(3);
+    for (const src of images) expect(src).toMatch(/^\/assets\/protopeek-v0\.7\.0-/);
+    expect(page.querySelectorAll('script, iframe, video, audio, object, embed')).toHaveLength(0);
+    expect(
+      page.querySelectorAll('link:not([rel="preload"][as="image"][href^="/assets/"])')
+    ).toHaveLength(0);
+    expect(page.querySelectorAll('[style*="url("]')).toHaveLength(0);
   });
 
   it.each([
@@ -114,14 +233,14 @@ describe('public site', () => {
     ['Codex', '/ai-agents/'],
   ])('finds %s by tool name', (term, destination) => {
     render(<App />);
-    const product = screen.getByRole('region', { name: 'Start with a question.' });
+    const product = screen.getByRole('region', { name: 'Start with the job in front of you.' });
     fireEvent.change(within(product).getByRole('searchbox'), { target: { value: term } });
     expect(within(product).getAllByRole('link')[0]).toHaveAttribute('href', destination);
   });
 
   it('finds protocol workbenches and recovers from an empty search', () => {
     render(<App />);
-    const product = screen.getByRole('region', { name: 'Start with a question.' });
+    const product = screen.getByRole('region', { name: 'Start with the job in front of you.' });
     const field = within(product).getByRole('searchbox');
     fireEvent.change(field, { target: { value: 'port scan' } });
     expect(within(product).getAllByRole('listitem')[0]).toHaveTextContent('See port scanning');
@@ -161,6 +280,11 @@ describe('public site', () => {
     });
     expect(homeImages).toHaveLength(2);
     expect(homeImages[0]).toHaveAttribute('fetchpriority', 'high');
+    expect(homeImages[0]).not.toHaveAttribute('loading');
+    expect(homeImages[0]).toHaveAttribute('width', '1366');
+    expect(homeImages[0]).toHaveAttribute('height', '900');
+    expect(homeImages[0].closest('a')).toHaveAttribute('href', homeImages[0].getAttribute('src'));
+    expect(homeImages[0].closest('section')).toHaveAttribute('id', 'top');
     expect(screen.getByText(/captured 23 October 2026 before publication/)).toBeVisible();
   });
 

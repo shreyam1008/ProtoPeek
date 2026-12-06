@@ -11,9 +11,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   ubuntu:
-    runs-on: ubuntu-latest
+    # The native screen-reader acceptance checks Orca 46 dispatch on this image.
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,7 +36,7 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           GOFLAGS: -mod=readonly
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
 
       - name: Build and probe non-root scratch image
         if: ${{ !cancelled() }}
@@ -40,7 +45,12 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         if: ${{ !cancelled() }}
         with:
-          bun-version: 1.3.10
+          bun-version-file: package.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: ${{ !cancelled() }}
+        with:
+          node-version-file: .node-version
 
       - name: Install web dependencies
         if: ${{ !cancelled() }}
@@ -59,15 +69,10 @@ jobs:
         run: bun run build
 
       - name: Verify generated assets and prerender
-        if: ${{ !cancelled() }}
         shell: bash
         run: |
           test -z "$(git status --porcelain -- docs internal/resources/app/dist)"
-          grep -Fq 'What is happening on this device?' docs/index.html
-          if grep -Fq '<div id="root"></div>' docs/index.html; then
-            echo 'Homepage was not prerendered.' >&2
-            exit 1
-          fi
+          bun run check:site
 
       - name: Go test
         if: ${{ !cancelled() }}
@@ -124,17 +129,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: bash scripts/test-install-pipeline.sh
 
-      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
-        if: ${{ !cancelled() }}
-        with:
-          node-version: 24.19.0
-
-      - name: Build current embedded application
-        if: ${{ !cancelled() }}
-        run: |
-          bun install --frozen-lockfile
-          bun run build:app
-
       - name: Install locked browser test dependency
         if: ${{ !cancelled() }}
         run: npm ci --prefix scripts/browser-acceptance --ignore-scripts --no-audit --no-fund
@@ -163,21 +157,17 @@ jobs:
         if: ${{ !cancelled() }}
         run: bash scripts/test-snap-version.sh
 
-      - name: Check stable GoReleaser configuration
-        if: ${{ !cancelled() }}
-        uses: goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94 # v7.2.3
+      - name: Install GoReleaser
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
-          version: v2.17.1
-          args: check --config .goreleaser.yml
+          version: v2.20.5
+          install-only: true
 
-      - name: Check edge GoReleaser configuration
-        if: ${{ !cancelled() }}
-        uses: goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94 # v7.2.3
-        with:
-          distribution: goreleaser
-          version: v2.17.1
-          args: check --config .goreleaser.edge.yml
+      - name: Check stable and preview GoReleaser configurations
+        run: |
+          goreleaser check --config .goreleaser.yml
+          goreleaser check --config .goreleaser.edge.yml
 
       - name: Test aria2 source companion packaging
         if: ${{ !cancelled() }}
@@ -375,12 +365,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends orca speech-dispatcher speech-dispatcher-espeak-ng at-spi2-core dbus-x11 xvfb xauth openbox pulseaudio gsettings-desktop-schemas
           dpkg-query -W orca speech-dispatcher at-spi2-core
-          if [ ! -f scripts/browser-acceptance/node_modules/playwright/cli.js ]; then
-            npm ci --prefix scripts/browser-acceptance --ignore-scripts --no-audit --no-fund
-          fi
-          node scripts/browser-acceptance/node_modules/playwright/cli.js install --with-deps chromium
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/protopeek-playwright
       - name: "Orca - Build native launcher with committed embedded assets"
         if: ${{ !cancelled() }}
         run: go build -mod=readonly -tags protopeek_lite -o "$RUNNER_TEMP/protopeek-orca" ./cmd/pp
@@ -583,21 +567,21 @@ jobs:
           PROTOPEEK_CLOUDFLARED_INTEGRATION: '1'
         run: go test -count=1 -v ./internal/managedtools -run '^TestNativeCloudflaredLifecycle$'
 
-      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: ${{ !cancelled() }}
         with:
-          node-version: 24.19.0
+          node-version-file: .node-version
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         if: ${{ !cancelled() }}
         with:
-          bun-version: 1.3.10
+          bun-version-file: package.json
 
-      - name: Build current embedded application
+      - name: Build site and embedded app on Windows
         if: ${{ !cancelled() }}
         run: |
           bun install --frozen-lockfile
-          bun run build:app
+          bun run build
 
       - name: Install locked browser test dependency
         if: ${{ !cancelled() }}
@@ -615,18 +599,7 @@ jobs:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/protopeek-playwright
         run: node scripts/browser-acceptance/acceptance.mjs
 
-      - name: Install web dependencies
-        if: ${{ !cancelled() }}
-        run: bun install --frozen-lockfile
-
-      - name: Build site and embedded app on Windows
-        if: ${{ !cancelled() }}
-        run: |
-          bun run build:app
-          bun run build:site
-
       - name: Verify cross-platform generated assets
-        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $generatedChanges = git status --porcelain -- docs internal/resources/app/dist
@@ -634,6 +607,7 @@ jobs:
             $generatedChanges | Write-Error
             throw 'Windows generated assets differ from the committed build.'
           }
+          bun run check:site
 
       - name: Exercise verified installer and failure paths
         if: ${{ !cancelled() }}
@@ -657,6 +631,31 @@ jobs:
           if ($installSummary -notlike '*check the aria2 engine*') { throw 'Missing engine guidance for the archive without a companion.' }
           & (Join-Path $installDir 'protopeek.exe') -version
           & (Join-Path $installDir 'pp.exe') -version
+
+          # Inspect actual shortcut arguments in a private directory. Legacy installs
+          # and explicitly selected ports retain their fixed-port behavior.
+          $shortcutRoot = Join-Path $fixture 'isolated-shortcuts'
+          $shortcutShell = New-Object -ComObject WScript.Shell
+          Remove-Item Env:PROTOPEEK_NO_SHORTCUTS
+          try {
+            foreach ($case in @(
+              @{ Name = 'default'; Version = 'v0.8.0'; Options = @{}; Expected = '-open-browser=true' },
+              @{ Name = 'explicit'; Version = 'v0.8.0'; Options = @{ UIPort = 8844 }; Expected = '-open-browser=true -port 8844' },
+              @{ Name = 'legacy'; Version = 'v0.7.0'; Options = @{}; Expected = '-open-browser=true -port 8844' }
+            )) {
+              $options = $case.Options
+              $shortcutDir = Join-Path $shortcutRoot $case.Name
+              & ./install.ps1 -Version $case.Version -DownloadUrl $archive -ChecksumUrl $checksums -InstallDir $installDir -ShortcutDir $shortcutDir -NoPathUpdate @options
+              $shortcutPath = Join-Path $shortcutDir 'ProtoPeek.lnk'
+              if (-not (Test-Path -LiteralPath $shortcutPath)) { throw 'Installer did not create the isolated shortcut.' }
+              $shortcut = $shortcutShell.CreateShortcut($shortcutPath)
+              if ($shortcut.TargetPath -ne (Join-Path $installDir 'protopeek.exe') -or $shortcut.Arguments -ne $case.Expected) {
+                throw "Unexpected shortcut target or arguments for $($case.Version): $($shortcut.Arguments)"
+              }
+            }
+          } finally {
+            $env:PROTOPEEK_NO_SHORTCUTS = '1'
+          }
 
           $nightlyDir = Join-Path $fixture 'releases/v0.0.0-nightly'
           New-Item -ItemType Directory -Path $nightlyDir -Force | Out-Null

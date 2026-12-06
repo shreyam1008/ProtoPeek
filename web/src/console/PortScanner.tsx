@@ -44,21 +44,30 @@ export function PortScanner() {
   const [query, setQuery] = useState('');
   const controller = useRef<AbortController | null>(null);
   const hostInput = useRef<HTMLInputElement>(null);
+  const pendingDraft = useRef<ReturnType<typeof readPortScannerDraft> | null>(null);
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => {
-    const save = () =>
-      setStorageNotice(writePortScannerDraft({ host, ports, family, timeout, result, observedAt }));
-    const timer = window.setTimeout(save, 250);
+    const draft = { host, ports, family, timeout, result, observedAt };
+    pendingDraft.current = draft;
+    const timer = window.setTimeout(() => {
+      if (pendingDraft.current !== draft) return;
+      pendingDraft.current = null;
+      setStorageNotice(writePortScannerDraft(draft));
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [host, ports, family, timeout, result, observedAt]);
+  useEffect(() => {
     const flush = () => {
-      writePortScannerDraft({ host, ports, family, timeout, result, observedAt });
+      if (!pendingDraft.current) return;
+      writePortScannerDraft(pendingDraft.current);
+      pendingDraft.current = null;
     };
     window.addEventListener('pagehide', flush);
     return () => {
-      window.clearTimeout(timer);
       window.removeEventListener('pagehide', flush);
       flush();
     };
-  }, [host, ports, family, timeout, result, observedAt]);
+  }, []);
   const preview = useMemo(() => {
     try {
       return { ports: previewPorts(ports, 65535), error: '' };
@@ -66,14 +75,17 @@ export function PortScanner() {
       return { ports: [], error: cause instanceof Error ? cause.message : 'Invalid ports' };
     }
   }, [ports]);
-  const data = useMemo(
-    () =>
-      (result?.results ?? emptyResults).filter(
-        (row) =>
-          (filter === 'all' || row.state === filter) &&
-          `${row.port} ${serviceHint(row.port)}`.toLowerCase().includes(query.toLowerCase())
-      ),
-    [result, filter, query]
+  const data = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return (result?.results ?? emptyResults).filter(
+      (row) =>
+        (filter === 'all' || row.state === filter) &&
+        (!needle || `${row.port} ${serviceHint(row.port)}`.toLowerCase().includes(needle))
+    );
+  }, [result, filter, query]);
+  const openCount = useMemo(
+    () => result?.results.filter((row) => row.state === 'open').length ?? 0,
+    [result]
   );
   const table = usePagination(data);
   async function scan() {
@@ -127,7 +139,6 @@ export function PortScanner() {
     controller.current?.abort();
     setNotice('Scan cancelled');
   }
-  const openCount = result?.results.filter((row) => row.state === 'open').length ?? 0;
   return (
     <section className="pp-ports" aria-label="Port scanner">
       <PageHeader>
@@ -146,10 +157,10 @@ export function PortScanner() {
           <strong>This device</strong>
           <span>Check TCP ports on loopback</span>
         </button>
-        <a href="#/network/local">
+        <Link to="/network/local">
           <strong>My network</strong>
           <span>Discover devices in a private subnet</span>
-        </a>
+        </Link>
         <button type="button" disabled={busy} onClick={() => hostInput.current?.focus()}>
           <strong>One IP or hostname</strong>
           <span>Enter the address below to inspect its ports</span>

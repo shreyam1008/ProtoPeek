@@ -26,7 +26,10 @@
         "responses": {
           "200": {
             "description": "Documentation hub",
-            "content": { "text/html": { "schema": { "type": "string" } } }
+            "content": {
+              "text/html": { "schema": { "type": "string" } },
+              "text/markdown": { "schema": { "type": "string" } }
+            }
           }
         }
       }
@@ -38,7 +41,10 @@
         "responses": {
           "200": {
             "description": "Agent integration guide",
-            "content": { "text/html": { "schema": { "type": "string" } } }
+            "content": {
+              "text/html": { "schema": { "type": "string" } },
+              "text/markdown": { "schema": { "type": "string" } }
+            }
           }
         }
       }

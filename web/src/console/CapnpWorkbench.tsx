@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { type KeyboardEvent, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { EmptyState } from '@/console/shell/EmptyState';
 import { PageHeader } from '@/console/shell/PageHeader';
 import { AccessibleTabs } from './AccessibleTabs';
@@ -13,6 +13,7 @@ import {
 } from './capnp-api';
 import type { CapnpBindings, CapnpPlanStep } from './capnp-plan-api';
 import { ProtocolInfo } from './ProtocolInfo';
+import { shouldHandleWorkbenchShortcut } from './workbench-shortcut';
 import './capnp.css';
 
 type SchemaInput = { schemaBase64?: string; files?: CapnpSource[]; root?: string };
@@ -45,6 +46,7 @@ export function CapnpWorkbench() {
   const [sourceOpen, setSourceOpen] = useState(true);
   const [pastedSource, setPastedSource] = useState('');
   const active = useRef<AbortController | null>(null);
+  const workspace = useRef<HTMLElement | null>(null);
   const requestInput = useRef<HTMLTextAreaElement | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -194,7 +196,9 @@ export function CapnpWorkbench() {
       setMobilePane('response');
       if (window.matchMedia?.('(max-width: 760px)').matches) {
         requestAnimationFrame(() => {
-          const tab = document.getElementById('capnp-mobile-pane-tab-response');
+          const tab = workspace.current?.querySelector<HTMLButtonElement>(
+            '#capnp-mobile-pane-tab-response[aria-selected="true"]'
+          );
           tab?.focus();
           tab?.scrollIntoView?.({ block: 'start' });
         });
@@ -234,6 +238,12 @@ export function CapnpWorkbench() {
       }
     }
   }
+  function callShortcut(event: KeyboardEvent<HTMLElement>) {
+    if (!shouldHandleWorkbenchShortcut(event.nativeEvent, event.currentTarget)) return;
+    event.preventDefault();
+    void send();
+  }
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(response);
@@ -260,7 +270,12 @@ export function CapnpWorkbench() {
         <ProtocolInfo protocol="capnp" />
       </PageHeader>
       <aside className="pp-capnp-sidebar" aria-label="Cap’n Proto schema and methods">
-        <details open={sourceOpen} onToggle={(event) => setSourceOpen(event.currentTarget.open)}>
+        <details
+          open={sourceOpen}
+          onToggle={(event) => {
+            if (event.target === event.currentTarget) setSourceOpen(event.currentTarget.open);
+          }}
+        >
           <summary>Schema {schema ? `· ${schema.nodeCount} nodes` : '· not loaded'}</summary>
           <label>
             Schema files
@@ -385,9 +400,10 @@ export function CapnpWorkbench() {
           </>
         ) : null}
       </aside>
-      <section className="pp-capnp-main" aria-label="Cap’n Proto call workspace">
+      <section ref={workspace} className="pp-capnp-main" aria-label="Cap’n Proto call workspace">
         <form
           className="pp-capnp-connect"
+          onKeyDown={callShortcut}
           onSubmit={(event) => {
             event.preventDefault();
             void send();
@@ -449,7 +465,9 @@ export function CapnpWorkbench() {
           <details
             className="pp-capnp-tls"
             open={advancedOpen}
-            onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
+            onToggle={(event) => {
+              if (event.target === event.currentTarget) setAdvancedOpen(event.currentTarget.open);
+            }}
           >
             <summary>
               {method.typeParameters?.length || method.implicitParameters?.length
@@ -536,7 +554,7 @@ export function CapnpWorkbench() {
                   {method.interfaceId} / {method.ordinal}
                 </small>
               </header>
-              <details>
+              <details open={method.fields.length > 0}>
                 <summary>Parameter fields · {method.fields.length}</summary>
                 <p>
                   Omit fields to use schema defaults. Int64/UInt64 responses use exact strings; Data
@@ -557,6 +575,7 @@ export function CapnpWorkbench() {
               <label className="pp-capnp-json">
                 Request JSON
                 <textarea
+                  onKeyDown={callShortcut}
                   ref={requestInput}
                   aria-label="Cap’n Proto request JSON"
                   value={params}

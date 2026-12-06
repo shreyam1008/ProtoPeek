@@ -64,18 +64,15 @@ it('is quiet until asked and requires reviewed public consent before starting', 
   await waitFor(() =>
     expect(screen.getByRole('heading', { name: 'Review · public internet' })).toHaveFocus()
   );
-  expect(screen.getByRole('button', { name: 'Start reviewed session' })).toBeDisabled();
-  fireEvent.click(
-    screen.getByLabelText('I understand this service will be reachable from the public internet.')
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Start reviewed session' }));
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Publish to the internet for 15 min' }));
   await screen.findByLabelText('Owned publishing session');
   expect(calls[1]).toEqual({ operation: 'start', body: { revision: identity, confirmed: true } });
   expect(screen.getByText(/Leaving this page keeps it running/)).toBeInTheDocument();
   expect(screen.queryByLabelText('Publishing preview')).not.toBeInTheDocument();
 });
 
-it('invalidates preview and consent when the origin or audience changes', async () => {
+it('invalidates the actionable preview when the origin or audience changes', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (_url: URL, options: RequestInit) =>
@@ -85,14 +82,13 @@ it('invalidates preview and consent when the origin or audience changes', async 
   render(<PublishingWorkbench />);
   fireEvent.click(screen.getByRole('button', { name: 'Review session' }));
   await screen.findByLabelText('Publishing preview');
-  fireEvent.click(screen.getByLabelText('I confirm this service may be shared with my tailnet.'));
   fireEvent.change(screen.getByLabelText('Local origin URL'), {
     target: { value: 'http://127.0.0.1:4000' },
   });
   expect(screen.queryByLabelText('Publishing preview')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Review session' }));
   await screen.findByLabelText('Publishing preview');
-  expect(screen.getByRole('button', { name: 'Start reviewed session' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Share with my tailnet for 15 min' })).toBeEnabled();
   fireEvent.change(screen.getByLabelText('Who can reach it?'), { target: { value: 'funnel' } });
   expect(screen.queryByLabelText('Publishing preview')).not.toBeInTheDocument();
 });
@@ -120,8 +116,7 @@ it('recovers an accepted but locally cancelled start and stops only its owned id
   render(<PublishingWorkbench />);
   fireEvent.click(screen.getByRole('button', { name: 'Review session' }));
   await screen.findByLabelText('Publishing preview');
-  fireEvent.click(screen.getByLabelText('I confirm this service may be shared with my tailnet.'));
-  fireEvent.click(screen.getByRole('button', { name: 'Start reviewed session' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Share with my tailnet for 15 min' }));
   await screen.findByRole('button', { name: 'Cancel request' });
   fireEvent.click(screen.getByRole('button', { name: 'Cancel request' }));
   expect(startSignal?.aborted).toBe(true);
@@ -151,7 +146,7 @@ it('surfaces native prerequisite failure without offering a start', async () => 
   render(<PublishingWorkbench />);
   fireEvent.click(screen.getByRole('button', { name: 'Review session' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('preserved');
-  expect(screen.queryByRole('button', { name: 'Start reviewed session' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Share with my tailnet/ })).not.toBeInTheDocument();
 });
 
 it('blocks another session until an explicit native cleanup recheck confirms recovery', async () => {

@@ -232,3 +232,30 @@ func TestInterruptedHistory(t *testing.T) {
 		t.Error("unexpected automatic resume")
 	}
 }
+
+func TestExistingCompletedMediaURLsAreRedactedOnDisk(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "jobs.json")
+	saved := `[{"id":"complete","status":"completed","request":{"url":"https://example.test/finished?token=complete#view"}},
+{"id":"retry","status":"failed","request":{"url":"https://example.test/retry?token=retry"}}]`
+	if err := os.WriteFile(path, []byte(saved), 0600); err != nil {
+		t.Fatal(err)
+	}
+	service, err := NewAt(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer service.Close()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var jobs []Job
+	if err := json.Unmarshal(data, &jobs); err != nil {
+		t.Fatal(err)
+	}
+	if len(jobs) != 2 || jobs[0].Request.URL != "https://example.test/finished" ||
+		jobs[1].Request.URL != "https://example.test/retry?token=retry" {
+		t.Fatalf("unexpected media history after reopening: %s", data)
+	}
+}

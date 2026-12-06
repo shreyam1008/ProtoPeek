@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/url"
 	"os"
 	"os/exec"
@@ -129,11 +130,13 @@ func NewAt(root string) (*Service, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	s := &Service{lease: lease, root: root, ctx: ctx, cancel: cancel, cancels: make(map[string]context.CancelFunc), wake: make(chan struct{}, 1)}
 	// History is deliberately bounded. Interrupted work requires explicit retry.
+	historyRead := false
 	if f, err := os.Open(filepath.Join(root, "jobs.json")); err == nil {
-		defer f.Close()
 		if info, err := f.Stat(); err == nil && info.Size() <= 2<<20 {
-			_ = json.NewDecoder(f).Decode(&s.jobs)
+			decoder := json.NewDecoder(f)
+			historyRead = decoder.Decode(&s.jobs) == nil && decoder.Decode(new(json.RawMessage)) == io.EOF
 		}
+		_ = f.Close()
 	}
 	validJobs := s.jobs[:0]
 	for _, j := range s.jobs {
@@ -145,9 +148,24 @@ func NewAt(root string) (*Service, error) {
 	if len(s.jobs) > 128 {
 		s.jobs = s.jobs[len(s.jobs)-128:]
 	}
+	redacted := false
 	for _, j := range s.jobs {
-		if j != nil && (j.Status == "queued" || j.Status == "downloading" || j.Status == "processing" || j.Status == "cancelling") {
+		if j.Status == "completed" {
+			if source := savedSourceURL(j.Request.URL); source != j.Request.URL {
+				j.Request.URL = source
+				redacted = true
+			}
+		}
+		if j.Status == "queued" || j.Status == "downloading" || j.Status == "processing" || j.Status == "cancelling" {
 			j.Status, j.Message = "cancelled", "Interrupted when ProtoPeek stopped. Retry to restart unfinished work."
+		}
+	}
+	// Never replace a damaged history file as part of the automatic cleanup.
+	if historyRead && redacted {
+		if err := s.saveLocked(); err != nil {
+			cancel()
+			_ = lease.Release()
+			return nil, fmt.Errorf("persist redacted media history: %w", err)
 		}
 	}
 	s.wg.Add(2)
@@ -162,8 +180,9 @@ func (s *Service) Close() { s.cancel(); s.wg.Wait(); _ = s.lease.Release() }
 func (s *Service) Snapshot() Snapshot {
 	home, _ := os.UserHomeDir()
 	result := Snapshot{Jobs: []Job{}, Directory: filepath.Join(home, "Downloads")}
+	tools := make(map[string]Tool)
 	for _, name := range []string{"native-go", "yt-dlp", "gallery-dl", "archivebox", "ffmpeg", "deno", "node"} {
-		result.Tools = append(result.Tools, s.tool(name))
+		result.Tools = append(result.Tools, s.inspectTool(name, tools))
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -198,6 +217,19 @@ func validateRequest(r *Request) error {
 		return errors.New("destination directory does not exist")
 	}
 	return nil
+}
+
+func savedSourceURL(source string) string {
+	address, err := url.Parse(source)
+	if err != nil || address.Hostname() == "" || (address.Scheme != "http" && address.Scheme != "https") {
+		return ""
+	}
+	address.User = nil
+	address.RawQuery = ""
+	address.ForceQuery = false
+	address.Fragment = ""
+	address.RawFragment = ""
+	return address.String()
 }
 
 func (s *Service) Add(r Request) (Job, error) {
@@ -289,6 +321,9 @@ func (s *Service) saveLocked() error {
 	}
 	defer os.Remove(f.Name())
 	err = json.NewEncoder(f).Encode(s.jobs)
+	if err == nil {
+		err = f.Sync()
+	}
 	if e := f.Close(); err == nil {
 		err = e
 	}
@@ -334,6 +369,7 @@ func (s *Service) worker() {
 				job.Status, job.Message = "failed", err.Error()
 			} else {
 				job.Status, job.Message = "completed", "Saved to the destination folder."
+				job.Request.URL = savedSourceURL(job.Request.URL)
 				if job.Request.Engine == "archivebox" {
 					job.Message = "ArchiveBox finished. Open index.html in the destination folder to inspect which formats succeeded."
 				}

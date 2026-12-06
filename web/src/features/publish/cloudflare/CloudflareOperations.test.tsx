@@ -86,12 +86,11 @@ it('previews before consent and preserves private rollback through the refreshed
     target: { value: '/api' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Preview validated change' }));
-  const apply = await screen.findByRole('button', { name: 'Apply reviewed change' });
-  expect(apply).toBeDisabled();
+  const apply = await screen.findByRole('button', { name: 'Replace canonical config file' });
   expect(requests).toHaveLength(1);
-  fireEvent.click(screen.getByRole('checkbox'));
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   fireEvent.click(apply);
-  await screen.findByRole('button', { name: 'Roll back this change' });
+  await screen.findByRole('button', { name: 'Restore original config file' });
   expect(requests[1]).toMatchObject({
     operation: 'apply',
     planId: plan.id,
@@ -105,9 +104,7 @@ it('previews before consent and preserves private rollback through the refreshed
       onRefresh={refresh}
     />
   );
-  expect(screen.getByRole('button', { name: 'Roll back this change' })).toBeDisabled();
-  fireEvent.click(screen.getByRole('checkbox'));
-  fireEvent.click(screen.getByRole('button', { name: 'Roll back this change' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Restore original config file' }));
   await screen.findByText('rollback: completed');
   expect(requests[2]).toMatchObject({
     operation: 'rollback',
@@ -127,9 +124,11 @@ it('invalidates the preview when edited inputs change', async () => {
   fireEvent.click(screen.getByText('Add a route to this canonical config'));
   fireEvent.change(screen.getByLabelText('Hostname'), { target: { value: 'new.test' } });
   fireEvent.click(screen.getByRole('button', { name: 'Preview validated change' }));
-  await screen.findByRole('button', { name: 'Apply reviewed change' });
+  await screen.findByRole('button', { name: 'Replace canonical config file' });
   fireEvent.change(screen.getByLabelText('Hostname'), { target: { value: 'other.test' } });
-  expect(screen.queryByRole('button', { name: 'Apply reviewed change' })).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: 'Replace canonical config file' })
+  ).not.toBeInTheDocument();
 });
 
 it('keeps Cancel reachable and ignores a late result after cancellation', async () => {

@@ -12,6 +12,7 @@
     <meta name="theme-color" content="#0b5cff" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="canonical" href="https://protopeek.shreyam1008.com.np/settings/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/settings.md" title="Markdown guide" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="stylesheet" href="/docs.css" />
@@ -32,7 +33,7 @@
     <meta name="twitter:description" content="Configure ProtoPeek’s local appearance and preferences, review the reversible GoBarryGo bridge, and manage Downloader host settings." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Settings","description":"Configure ProtoPeek’s local appearance and preferences, review the reversible GoBarryGo bridge, and manage Downloader host settings.","url":"https://protopeek.shreyam1008.com.np/settings/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/settings/","dateModified":"2026-10-23","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/settings.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Settings","item":"https://protopeek.shreyam1008.com.np/settings/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Settings","description":"Configure ProtoPeek’s local appearance and preferences, review the reversible GoBarryGo bridge, and manage Downloader host settings.","url":"https://protopeek.shreyam1008.com.np/settings/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/settings/","dateModified":"2026-12-06","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/settings.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Settings","item":"https://protopeek.shreyam1008.com.np/settings/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -146,6 +147,7 @@
 <p>Theme, density, and keyboard-hint preferences stay in this browser profile. Changing them does not write a server account, external database, or ProtoPeek cloud workspace.</p>
 <p>HTTP saved requests also belong to this browser origin. Manage them in <strong>Inspect → HTTP → Saved requests</strong>: 50 recipes / 512 KiB total, with body storage explicitly enabled per saved request. Auth values are excluded. Delete and Reset affect the library; Export creates a portable JSON record. Global Ctrl+K can load a recipe without sending it.</p>
 <p>Missing or malformed interface preferences fall back to defaults. If a preference write fails, the live choice still applies and Settings shows that it is session-only. Retrying the affected choice can save it after storage becomes available; saving a different preference does not hide the earlier failure.</p>
+<p>In current source, <strong>Settings → Workspace data</strong> shows the browser address used by this workspace and links to HTTP libraries, gRPC workspace export, Network history, and the host download queue. Use an export before changing browser profiles or console addresses. An empty workspace at a different address does not mean the browser deleted the older data.</p>
 <h2 id="preview-the-gobarrygo-bridge">Preview the GoBarryGo bridge</h2>
 <p>The stable bridge is read-first:</p>
 <ol><li><div class="pp-doc-list-title">preview the one known local GoBarryGo profile;</div></li><li><div class="pp-doc-list-title">review bounded preferences and session state;</div></li><li><div class="pp-doc-list-title">import only after an explicit action; and</div></li><li><div class="pp-doc-list-title">keep a private receipt for guarded rollback.</div></li></ol>
@@ -161,7 +163,7 @@
 <p>Published v0.7.0 also includes <strong>AI agents</strong>, a secondary workspace for pairing a local MCP/CLI agent and watching its actual calls. Access starts off; write actions are a separate choice. The private pairing file belongs to the host and activity results stay in memory. See the <a href="/ai-agents/">local AI agent guide</a>. Older v0.6.1 binaries do not include this workspace.</p>
 <ul><li><a href="/downloader/">Use Downloader and inspect its external aria2 boundary</a>.</li><li><a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/gobarrygo-consolidation.md" rel="noreferrer" target="_blank">Read the GoBarryGo consolidation record</a>.</li><li><a href="/install/">Install stable ProtoPeek v0.7.0</a>.</li></ul>
 <h2 id="updates-new-on-nightly">Updates (new on Nightly)</h2>
-<p>Choose <strong>Settings → Updates</strong> to inspect the installed version, platform and installation method. <strong>Check for updates</strong> contacts GitHub on demand and shows the selected stable/nightly/legacy-edge release, download size and release notes. Nothing checks or installs automatically. Direct installations offer a separate confirmation and <strong>Install update</strong>, with progress, cancellation and an explicit server-restart notice. Managed installations show the correct manager command. <code>pp update</code> and <code>protopeek update</code> use the same backend on Windows, macOS and Linux. See the <a href="../install/">installation guide</a> for first-time bootstrap and recovery.</p>
+<p>Choose <strong>Settings → Updates</strong> to inspect the installed version, platform and installation method. <strong>Check for updates</strong> contacts GitHub on demand and shows the selected stable/nightly/legacy-edge release, download size and release notes. Nothing checks or installs automatically. Direct installations show the checked release with progress, cancellation and an explicit server-restart notice. Managed installations show the correct manager command. <code>pp update</code> and <code>protopeek update</code> use the same backend on Windows, macOS and Linux. See the <a href="../install/">installation guide</a> for first-time bootstrap and recovery. In current source, <strong>Install ProtoPeek version</strong> confirms the displayed release in one step.</p>
               </div>
             </article>
 
@@ -177,6 +179,7 @@
                 <div class="pp-doc-side-label">Source</div>
                 <div class="pp-doc-source-path">guides/settings.md</div>
                 <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/settings.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/settings.md">Read Markdown</a>
               </section>
 
               <section class="pp-doc-side-card pp-doc-boundary-card">

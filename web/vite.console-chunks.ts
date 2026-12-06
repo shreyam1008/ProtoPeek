@@ -37,7 +37,7 @@ const routerPackagePattern = /\/node_modules\/@tanstack\/(?:history|react-router
 
 export function isSharedLucideIconModule(moduleID: string) {
   const id = normalizeModuleID(moduleID);
-  const icon = id.match(/\/node_modules\/lucide-react\/dist\/esm\/icons\/([^/]+)\.js$/)?.[1];
+  const icon = id.match(/\/node_modules\/lucide-react\/dist\/esm\/icons\/([^/]+)\.m?js$/)?.[1];
   return Boolean(icon && sharedLucideIcons.has(icon));
 }
 

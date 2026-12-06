@@ -1,4 +1,4 @@
-.TH PP 1 "October 2026" "ProtoPeek 0.7.0" "User Commands"
+.TH PP 1 "December 2026" "ProtoPeek 0.8.0" "User Commands"
 .SH NAME
 pp \- short executable name for ProtoPeek
 .SH SYNOPSIS
@@ -43,10 +43,10 @@ ProtoPeek provides
 .BR "pp download" .
 It accepts exactly one absolute HTTP(S) URL without user information, an
 optional safe output filename with no directory components, and an optional
-exact 64-hexadecimal-character SHA-256 digest. It uses a configured or system
-.BR aria2c ;
-Windows x64 also includes bundled aria2 as a fallback. Other platforms require
-installed aria2.
+exact 64-hexadecimal-character SHA-256 digest. It can use a configured or system
+.BR aria2c ,
+or the built-in HTTP(S) engine when aria2 is unavailable. Windows x64 offers pinned
+aria2 1.37.0 as a separate companion.
 .PP
 Homebrew and Scoop declare aria2 as a package dependency and provide both
 Downloader and migration commands.
@@ -54,7 +54,7 @@ Downloader and migration commands.
 The one-shot command owns its local engine session instead of attaching to an
 already-running ProtoPeek process. It writes progress to standard error and the
 completed path to standard output. An interrupt returns status 130 and
-preserves partial data plus the aria2 session. See
+preserves partial data and any aria2 session. See
 .BR protopeek (1)
 for the complete lifecycle and flag constraints.
 .SH GOBARRYGO MIGRATION COMMAND

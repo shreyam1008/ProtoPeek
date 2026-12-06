@@ -566,10 +566,10 @@ describe('Settings', () => {
     expect(await screen.findByText('2 entries · 1.0 KiB')).toBeVisible();
     fireEvent.click(screen.getByText('Review preserved differences'));
     expect(screen.getByText('Native notifications stay preserved in GoBarryGo.')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Import into ProtoPeek' })).toBeDisabled();
-
-    fireEvent.click(screen.getByRole('checkbox', { name: /Keep GoBarryGo untouched/i }));
-    fireEvent.click(screen.getByRole('button', { name: 'Import into ProtoPeek' }));
+    expect(
+      fetchMock.mock.calls.some(([input]) => new URL(String(input)).pathname.endsWith('/import'))
+    ).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Copy selected data into ProtoPeek' }));
 
     expect(await screen.findByText(/original files were left untouched/i)).toBeVisible();
     expect(snapshotReads).toBe(2);
@@ -587,11 +587,10 @@ describe('Settings', () => {
       expectedRevision: 'a'.repeat(64),
     });
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /Allow guarded rollback/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Roll back this import' }));
     expect(await screen.findByText(/restored from the migration receipt/i)).toBeVisible();
     expect(snapshotReads).toBe(3);
-    expect(screen.getByRole('button', { name: 'Import into ProtoPeek' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Copy selected data into ProtoPeek' })).toBeEnabled();
     const rollbackCall = fetchMock.mock.calls.find(([input]) =>
       new URL(String(input)).pathname.endsWith('/rollback')
     );
@@ -645,12 +644,9 @@ describe('Settings', () => {
     await screen.findByRole('heading', { name: 'Settings' });
     fireEvent.click(screen.getByRole('button', { name: /Check for GoBarryGo/i }));
 
-    expect(await screen.findByRole('checkbox', { name: /Allow guarded rollback/i })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Roll back this import' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Import into ProtoPeek' })).toBeDisabled();
-
-    fireEvent.click(screen.getByRole('checkbox', { name: /Allow guarded rollback/i }));
-    fireEvent.click(screen.getByRole('button', { name: 'Roll back this import' }));
+    const rollback = await screen.findByRole('button', { name: 'Roll back this import' });
+    expect(rollback).toHaveAccessibleDescription(/only if the current ProtoPeek config/);
+    fireEvent.click(rollback);
 
     expect(await screen.findByText(/restored from the migration receipt/i)).toBeVisible();
     const rollbackCall = fetchMock.mock.calls.find(([input]) =>
@@ -717,8 +713,7 @@ describe('Settings', () => {
     await screen.findByRole('heading', { name: 'Settings' });
     fireEvent.click(screen.getByRole('button', { name: /Check for GoBarryGo/i }));
     await screen.findByText('Ready for explicit import');
-    fireEvent.click(screen.getByRole('checkbox', { name: /Keep GoBarryGo untouched/i }));
-    fireEvent.click(screen.getByRole('button', { name: 'Import into ProtoPeek' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy selected data into ProtoPeek' }));
 
     expect(await screen.findByText('GoBarryGo preferences imported into ProtoPeek.')).toBeVisible();
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -726,7 +721,7 @@ describe('Settings', () => {
     );
     expect(screen.getByRole('button', { name: /Check for GoBarryGo/i })).toBeVisible();
     expect(
-      screen.queryByRole('checkbox', { name: /Keep GoBarryGo untouched/i })
+      screen.queryByRole('button', { name: 'Copy selected data into ProtoPeek' })
     ).not.toBeInTheDocument();
     expect(importCalls).toBe(1);
     expect(snapshotReads).toBe(2);
@@ -784,11 +779,7 @@ describe('Settings', () => {
     fireEvent.click(await screen.findByRole('tab', { name: 'Migration' }));
     await screen.findByRole('heading', { name: 'Settings' });
     fireEvent.click(screen.getByRole('button', { name: /Check for GoBarryGo/i }));
-    const rollbackApproval = await screen.findByRole('checkbox', {
-      name: /Allow guarded rollback/i,
-    });
-    fireEvent.click(rollbackApproval);
-    fireEvent.click(screen.getByRole('button', { name: 'Roll back this import' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Roll back this import' }));
 
     expect(
       await screen.findByText('ProtoPeek transfer state restored from the migration receipt.')
@@ -797,9 +788,7 @@ describe('Settings', () => {
       /Rollback succeeded, but current migration state could not be reloaded/i
     );
     expect(screen.getByRole('button', { name: /Check for GoBarryGo/i })).toBeVisible();
-    expect(
-      screen.queryByRole('checkbox', { name: /Allow guarded rollback/i })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Roll back this import' })).not.toBeInTheDocument();
     expect(rollbackCalls).toBe(1);
     expect(snapshotReads).toBe(2);
   });
@@ -848,13 +837,12 @@ describe('Settings', () => {
     await screen.findByRole('heading', { name: 'Settings' });
     fireEvent.click(screen.getByRole('button', { name: /Check for GoBarryGo/i }));
     await screen.findByText('Ready for explicit import');
-    fireEvent.click(screen.getByRole('checkbox', { name: /Keep GoBarryGo untouched/i }));
-    fireEvent.click(screen.getByRole('button', { name: 'Import into ProtoPeek' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy selected data into ProtoPeek' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/state changed after this preview/i);
     expect(importCalls).toBe(1);
     expect(
-      screen.queryByRole('checkbox', { name: /Keep GoBarryGo untouched/i })
+      screen.queryByRole('button', { name: 'Copy selected data into ProtoPeek' })
     ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Check for GoBarryGo/i }));
     expect(await screen.findByText('Ready for explicit import')).toBeVisible();

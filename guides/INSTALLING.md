@@ -66,13 +66,17 @@ Get-Content .\install.ps1
 ## Install a pinned release
 
 The Windows PowerShell 5.1 and PowerShell 7 compatible per-user installer
-adds a **ProtoPeek** Start-menu shortcut. It opens the browser and minimizes the console. The
-shortcut uses loopback port `8844`, keeping the browser origin stable so drafts and appearance
-survive a restart. Use `-UIPort` to choose another port if it is occupied, or `-NoShortcuts` for a
-CLI-only installation. `-ShortcutDir` supports a custom Start-menu destination. A shortcut pointing
-at a different installation is preserved. The console process remains the server: closing the
-browser leaves downloads running; stopping the server requires queue recovery on next start.
-Reopen the existing browser address while the server is running instead of starting a second copy.
+adds a **ProtoPeek** Start-menu shortcut. It opens the browser and minimizes the console. Starting
+with v0.8.0, the default shortcut follows the plain `protopeek` or `pp` launcher and prefers
+`http://127.0.0.1:8844/` so drafts and appearance survive a restart. Repeat launches reopen the
+authenticated running workspace. If another program occupies that port, the launcher reports the
+temporary address; it has separate browser data. Older installers and explicit `-UIPort` use a fixed
+address. Explicit `-port 0` requests an available port. To recover data saved at an older port,
+reopen that same address with `pp -port PORT` in the same browser profile and export from the tool.
+
+Use `-NoShortcuts` for a CLI-only installation or `-ShortcutDir` for a custom Start-menu destination.
+A shortcut pointing at a different installation is preserved. The console process remains the server:
+closing the browser leaves downloads running; stopping the server requires queue recovery on next start.
 
 The bundled engine adds about 2.36 MiB compressed to Windows x64 builds. Its upstream Windows
 TLS implementation does not support TLS 1.3-only servers; configure another aria2 build if needed.
@@ -143,8 +147,9 @@ revision, since its version tag is reused.
 
 Open **Settings → Updates** for installed version/platform, release notes, an update-available
 notice and a checked release preview. Checking contacts GitHub only when requested.
-Installation requires a separate confirmation. Cancel stops checking or downloading;
-once file replacement starts, it completes or rolls back safely.
+In v0.7.0, installation requires a separate confirmation. In current source, choose
+**Install ProtoPeek version** to confirm the displayed release. Cancel stops checking or
+downloading; once file replacement starts, it completes or rolls back safely.
 
 Direct installs download a size-bounded official archive, verify SHA-256, validate both
 Go executables, and stage replacements beside the install directory. An installation lock

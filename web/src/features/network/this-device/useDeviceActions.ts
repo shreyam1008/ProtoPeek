@@ -45,7 +45,6 @@ export function useDeviceActions(capabilities: Resource<ThisPCCapabilities>) {
     status: 'idle',
   });
   const [publicConsent, setPublicConsent] = useState(false);
-  const [publicAcknowledged, setPublicAcknowledged] = useState(false);
   const [publicFamilies, setPublicFamilies] = useState<ThisPCFamily[]>(['ipv4', 'ipv6']);
   const mountedRef = useRef(false);
   const actionGenerationRef = useRef(0);
@@ -179,7 +178,6 @@ export function useDeviceActions(capabilities: Resource<ThisPCCapabilities>) {
 
   function checkPublicIdentity() {
     setPublicConsent(false);
-    setPublicAcknowledged(false);
     const action = beginAction('public');
     setPublicIdentity({ status: 'loading' });
     void fetchThisPCPublicIdentity(publicFamilies, action.controller.signal).then(
@@ -206,25 +204,18 @@ export function useDeviceActions(capabilities: Resource<ThisPCCapabilities>) {
     );
   }
 
-  function openPublicConsent() {
-    setPublicAcknowledged(false);
-    setPublicConsent(true);
-  }
-
   return {
     activity,
     traffic,
     trafficDuration,
     publicIdentity,
     publicConsent,
-    publicAcknowledged,
     publicFamilies,
     inspectActivity,
     cancelActivity,
     setTrafficDuration,
     sampleTraffic,
-    openPublicConsent,
-    setPublicAcknowledged,
+    openPublicConsent: () => setPublicConsent(true),
     setPublicConsent,
     setPublicFamilies,
     checkPublicIdentity,

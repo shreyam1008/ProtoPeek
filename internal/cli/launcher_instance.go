@@ -25,6 +25,7 @@ import (
 const instanceEndpoint = "/.well-known/protopeek-instance"
 const instanceHeader = "X-ProtoPeek-Instance"
 const instanceChallengeHeader = "X-ProtoPeek-Challenge"
+const defaultLauncherPort = 8844
 
 func instanceProof(token, direction, nonce string) string {
 	mac := hmac.New(sha256.New, []byte(token))
@@ -40,12 +41,13 @@ type launcherInstance struct {
 }
 
 func reusableLauncherLaunch(launcher bool, initialScanTarget string) bool {
-	if initialScanTarget != "" || !launcher || *port != 0 || *bind != "127.0.0.1" || *basePath != "/" || *unsafeAllowRemote || *allowNonLoopbackBind {
+	if initialScanTarget != "" || !launcher || (*port != 0 && *port != defaultLauncherPort) || *bind != "127.0.0.1" || *basePath != "/" || *unsafeAllowRemote || *allowNonLoopbackBind {
 		return false
 	}
 	allowed := true
 	flags.Visit(func(value *flag.Flag) {
-		if value.Name != "open-browser" {
+		// The Windows Start menu explicitly requests the default address.
+		if value.Name != "open-browser" && !(value.Name == "port" && *port == defaultLauncherPort) {
 			allowed = false
 		}
 	})

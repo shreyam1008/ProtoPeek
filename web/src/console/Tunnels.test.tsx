@@ -949,10 +949,9 @@ describe('Tunnels', () => {
     fireEvent.click(await screen.findByText('Add a route to this canonical config'));
     fireEvent.change(screen.getByLabelText('Hostname'), { target: { value: plan.route.hostname } });
     fireEvent.click(screen.getByRole('button', { name: 'Preview validated change' }));
-    const apply = await screen.findByRole('button', { name: 'Apply reviewed change' });
-    fireEvent.click(screen.getByRole('checkbox'));
+    const apply = await screen.findByRole('button', { name: 'Replace canonical config file' });
     fireEvent.click(apply);
-    await screen.findByRole('button', { name: 'Roll back this change' });
+    await screen.findByRole('button', { name: 'Restore original config file' });
     await waitFor(() =>
       expect(request.mock.calls.filter(([url]) => String(url).endsWith('/snapshot'))).toHaveLength(
         2
@@ -963,7 +962,9 @@ describe('Tunnels', () => {
       screen.queryByRole('region', { name: 'Canonical cloudflared operations' })
     ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Diagnostics' }));
-    expect(await screen.findByRole('button', { name: 'Roll back this change' })).toBeDisabled();
+    expect(
+      await screen.findByRole('button', { name: 'Restore original config file' })
+    ).toBeEnabled();
     expect(sessionStorage.getItem('protopeek.canonical-rollback.v1')).not.toContain(
       'PRIVATE_ROUTE'
     );
@@ -972,13 +973,13 @@ describe('Tunnels', () => {
     const calls = request.mock.calls.length;
     renderTunnels();
     expect(request).toHaveBeenCalledTimes(calls);
-    expect(screen.queryByRole('button', { name: 'Roll back this change' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Restore original config file' })
+    ).not.toBeInTheDocument();
     await inspectLocalHost();
     fireEvent.click(screen.getByRole('tab', { name: 'Diagnostics' }));
-    const rollback = await screen.findByRole('button', { name: 'Roll back this change' });
-    expect(rollback).toBeDisabled();
+    const rollback = await screen.findByRole('button', { name: 'Restore original config file' });
     expect(operations.map((entry) => entry.operation)).toEqual(['plan', 'apply']);
-    fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(rollback);
     await screen.findByText('rollback: completed');
     expect(operations[2]).toMatchObject({

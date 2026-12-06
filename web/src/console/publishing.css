@@ -93,17 +93,6 @@
   gap: 12px;
   justify-content: space-between;
 }
-.pp-publishing .pp-publish-consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 14px 0;
-}
-.pp-publishing .pp-publish-consent input {
-  width: auto;
-  flex: 0 0 auto;
-  margin-top: 4px;
-}
 @media (max-width: 600px) {
   .pp-publishing {
     padding: 12px;

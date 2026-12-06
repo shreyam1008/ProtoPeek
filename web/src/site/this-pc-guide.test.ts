@@ -127,8 +127,9 @@ describe('This Device release guide', () => {
     const stableRelease = readRepositoryFile('.goreleaser.yml');
     const edgeRelease = readRepositoryFile('.goreleaser.edge.yml');
 
-    expect(packageMetadata.dependencies['@cloudflare/speedtest']).toBe('1.12.1');
-    expect(notice).toContain('`@cloudflare/speedtest` 1.12.1');
+    const version = packageMetadata.dependencies['@cloudflare/speedtest'];
+    expect(version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(notice).toContain(`\`@cloudflare/speedtest\` ${version}`);
     expect(notice).toContain('Copyright (c) 2023 Cloudflare');
     expect(notice).toContain('MIT License');
     expect(stableRelease).toContain('- THIRD_PARTY_NOTICES.md');

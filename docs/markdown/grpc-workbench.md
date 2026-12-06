@@ -1,0 +1,82 @@
+# gRPC workbench
+
+> Use ProtoPeek’s local gRPC workbench for reflection, proto files, streaming RPCs, metadata, trailers, Health checks, repeat runs, and saved requests.
+
+[Read the HTML guide](https://protopeek.shreyam1008.com.np/grpc-workbench/)
+
+**Stable · v0.7.0.** Published v0.7.0 includes direct Home entry and incremental native RPC evidence. Local cancellation never invents final server status.
+
+ProtoPeek keeps a gRPC request, its schema, and the evidence returned by the selected service in one local workspace. The workbench ships in stable v0.5.0.
+
+## Connect one target
+
+In v0.7.0, Home can prepare the target directly: select **gRPC · TLS** or
+**gRPC · plaintext**, enter the address, and choose **Open gRPC**. This does not connect or
+run discovery. The target form keeps the selected transport visible before **Connect**.
+
+Enter a host and port, then choose plaintext or verified TLS deliberately. Successful targets can stay in this browser so moving between local services does not require restarting ProtoPeek.
+
+The bounded target check distinguishes four useful outcomes: reflected gRPC, gRPC without reflection, an HTTP response, or open TCP. It does not silently probe arbitrary public networks.
+
+## Choose the schema source
+
+ProtoPeek can learn a service through:
+
+- server reflection;
+- one temporary browser-selected `.proto` folder;
+- host `.proto` files and import roots available to the ProtoPeek process; or
+- a compiled protoset produced by a build pipeline.
+
+A browser folder is a bounded in-memory snapshot. ProtoPeek saves no browser handle, file bytes, folder name, or host path, so the folder must be selected again after reload.
+
+v0.7.0 shows required host proto/protoset fields beside the schema selector. Enter in
+the address field submits Connect; multiline path fields retain normal newline editing. Discovery
+starts from an explicit action or a target supplied on the command line.
+
+For host schemas in v0.7.0, an entry such as `test.proto` resolves against the import
+roots in order. Preflight file-size checks use the same resolution as the compiler, including
+absolute entries and duplicate filenames across roots. CA, client-certificate and key paths are
+files on the machine running ProtoPeek; a custom CA preserves certificate verification.
+
+## Send the native RPC shape
+
+Search the service and method rail, then edit the schema-generated JSON request. Unary, server-streaming, client-streaming, and bidirectional methods stay visibly different.
+
+The request keeps metadata, Bearer auth, deadlines, TLS choices, and cancellation beside the payload. Binary metadata and credential-like values are excluded from automatic history and default exports.
+
+## Read the response in order
+
+ProtoPeek separates:
+
+1. response headers;
+2. ordered response messages;
+3. response trailers;
+4. the final gRPC status; and
+5. lifecycle timing observed by the local ProtoPeek handler and browser relay.
+
+Those timings are not packet arrival, server processing time, or universal TTFB. If a local response limit ends the call, retained messages remain visible and the unobserved server status is not invented.
+
+v0.7.0 puts request/metadata and response-evidence tabs beside the editors. Arrow Up/Down
+navigates those lists. Copy actions report success or failure, and changing the displayed response
+invalidates pending clipboard feedback.
+
+On narrow screens, invoking reveals Response immediately with cancellation still available.
+Later messages do not move focus. A failed method-schema load keeps the method navigator and
+target controls available, with Retry and a way to reconnect. Startup failures have a separate
+retry. Leaving this tool cancels its active call.
+
+## Reuse a request carefully
+
+Saved requests, environments, assertions, recent calls, and workspace import/export stay in local browser storage. Default exports redact sensitive metadata, but saved request bodies are deliberate workspace data and must be reviewed before sharing.
+
+Unary Repeat runs 2–50 sequential real RPCs with cancellation, explicit deadlines, partial evidence, and separate transport versus gRPC-status outcomes. It is a diagnostic aid, not a load generator; every call may change server data.
+
+## Ask Health directly
+
+When the selected service exposes canonical `grpc.health.v1.Health`, ProtoPeek can run one Check or a bounded Watch. Watch is one user-started server stream, never background polling or fleet-wide health proof.
+
+## Go deeper
+
+- [Learn the protocol concepts behind the workbench](https://protopeek.shreyam1008.com.np/learn-grpc/).
+- [See the shared transport and safety boundary](https://protopeek.shreyam1008.com.np/transport-boundaries/).
+- [Install stable ProtoPeek v0.7.0](https://protopeek.shreyam1008.com.np/install/).

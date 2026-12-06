@@ -53,10 +53,8 @@ export function PublicAddressPanel({
   capabilities,
   state,
   consentOpen,
-  acknowledged,
   families,
   onOpen,
-  onAcknowledged,
   onFamilies,
   onConfirm,
   onCancel,
@@ -64,10 +62,8 @@ export function PublicAddressPanel({
   capabilities: Resource<ThisPCCapabilities>;
   state: IdleResource<ThisPCPublicIdentity>;
   consentOpen: boolean;
-  acknowledged: boolean;
   families: ThisPCFamily[];
   onOpen: () => void;
-  onAcknowledged: (value: boolean) => void;
   onFamilies: (families: ThisPCFamily[]) => void;
   onConfirm: () => void;
   onCancel: () => void;
@@ -117,9 +113,6 @@ export function PublicAddressPanel({
       {consentOpen ? (
         <ConsentPrompt
           title="Check public IPv4 and IPv6"
-          acknowledged={acknowledged}
-          onAcknowledged={onAcknowledged}
-          acknowledgement="I understand this makes the disclosed external requests once."
           onConfirm={onConfirm}
           onCancel={onCancel}
           confirmLabel="Check selected families"
@@ -155,7 +148,7 @@ export function PublicAddressPanel({
           type="button"
           className="this-pc-button is-wide"
           onClick={onOpen}
-          disabled={disabled}
+          disabled={disabled || state.status === 'loading'}
         >
           <Globe2 aria-hidden="true" />
           {state.status === 'ready' ? 'Check public identity again' : 'Check public identity'}

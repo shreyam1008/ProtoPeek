@@ -418,6 +418,17 @@ def remove_new_empty_directories(home, directories):
     return retained
 
 
+def verify_default_windows_shortcut(tag, link, executable):
+    version = TAG.fullmatch(tag)
+    require(version, "Exact stable version required for default shortcut acceptance")
+    preferred = tuple(map(int, version.groups())) >= (0, 8, 0)
+    arguments = "-open-browser=true" if preferred else "-open-browser=true -port 8844"
+    require(Path(link["target"]).resolve() == executable.resolve() and link["arguments"] == arguments,
+            "Default shortcut target/launch arguments mismatch")
+    return {"targetMatchesInstalledBinary": True, "browserFlag": True, "port": 8844,
+            "portMode": "preferred" if preferred else "fixed"}
+
+
 def ephemeral_default(installer, value, output, windows, draft):
     runner_temp = os.environ.get("RUNNER_TEMP")
     require(os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted" and runner_temp and output.is_relative_to(Path(runner_temp).resolve()), "Default-path acceptance is restricted to an ephemeral GitHub-hosted runner sandbox")
@@ -451,8 +462,7 @@ def ephemeral_default(installer, value, output, windows, draft):
             env["PROTOPEEK_VERIFY_SHORTCUT"] = str(shortcut)
             raw = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", code], env=windows_powershell_environment(env), capture_output=True, timeout=20, check=True)
             link = json.loads(raw.stdout)
-            require(Path(link["target"]).resolve() == (prefix / "protopeek.exe").resolve() and link["arguments"] == "-open-browser=true -port 8844", "Default shortcut target/launch arguments mismatch")
-            result["defaultShortcut"] = {"targetMatchesInstalledBinary": True, "browserFlag": True, "port": 8844}
+            result["defaultShortcut"] = verify_default_windows_shortcut(value["tag"], link, prefix / "protopeek.exe")
         else:
             require(all((digest(path.read_bytes()) if path.exists() else None) == before for path, before in profiles.items()), "Default Unix install changed a shell profile")
         return result

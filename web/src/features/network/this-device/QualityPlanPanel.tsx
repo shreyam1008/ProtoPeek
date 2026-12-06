@@ -1,5 +1,4 @@
 import { Gauge, Play, Square, Upload } from 'lucide-react';
-
 import {
   createThisPCBenchmarkConfig,
   type ThisPCBenchmarkProfileID,
@@ -7,6 +6,7 @@ import {
   thisPCBenchmarkPayloadBytes,
   thisPCBenchmarkProfiles,
 } from '@/console/this-pc-benchmark';
+import { dependencies } from '../../../../../package.json';
 
 import { ConsentPrompt } from './ConsentPrompt';
 import { formatMilliseconds, formatPayloadBytes, formatRate } from './device-format';
@@ -104,11 +104,9 @@ export function QualityPlanPanel({
   message,
   profileID,
   uploadEnabled,
-  acknowledged,
   onOpen,
   onProfile,
   onUpload,
-  onAcknowledged,
   onStart,
   onCancel,
   onStop,
@@ -119,11 +117,9 @@ export function QualityPlanPanel({
   message: string;
   profileID: ThisPCBenchmarkProfileID;
   uploadEnabled: boolean;
-  acknowledged: boolean;
   onOpen: () => void;
   onProfile: (profile: ThisPCBenchmarkProfileID) => void;
   onUpload: (enabled: boolean) => void;
-  onAcknowledged: (acknowledged: boolean) => void;
   onStart: () => void;
   onCancel: () => void;
   onStop: () => void;
@@ -152,9 +148,6 @@ export function QualityPlanPanel({
         {stage === 'consent' ? (
           <ConsentPrompt
             title="Run one bounded Cloudflare benchmark"
-            acknowledged={acknowledged}
-            onAcknowledged={onAcknowledged}
-            acknowledgement="I understand this sends the selected synthetic traffic to Cloudflare once."
             onConfirm={onStart}
             onCancel={onCancel}
             confirmLabel="Start one run"
@@ -277,7 +270,7 @@ export function QualityPlanPanel({
         <dl>
           <div>
             <dt>Engine</dt>
-            <dd>@cloudflare/speedtest 1.12.1</dd>
+            <dd>@cloudflare/speedtest {dependencies['@cloudflare/speedtest']}</dd>
           </div>
           <div>
             <dt>Start</dt>

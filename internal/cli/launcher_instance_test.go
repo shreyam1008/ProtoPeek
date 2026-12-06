@@ -2,6 +2,8 @@ package cli
 
 import (
 	"context"
+	"flag"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -92,5 +94,37 @@ func TestLauncherExplicitTargetIsNeverSilentlyReused(t *testing.T) {
 		if reusableLauncherLaunch(true, target) {
 			t.Fatalf("explicit target %s was discarded by launcher reuse", target)
 		}
+	}
+}
+
+func TestLauncherPortFlagsPreserveExplicitSelection(t *testing.T) {
+	originalFlags, originalPort, originalBind := flags, port, bind
+	t.Cleanup(func() { flags, port, bind = originalFlags, originalPort, originalBind })
+
+	for _, test := range []struct {
+		name string
+		args []string
+		want bool
+	}{
+		{name: "plain", want: true},
+		{name: "native shortcut", args: []string{"-open-browser=true"}, want: true},
+		{name: "legacy shortcut", args: []string{"-open-browser=true", "-port", "8844"}, want: true},
+		{name: "temporary", args: []string{"-port", "0"}},
+		{name: "custom", args: []string{"-port", "9000"}},
+		{name: "explicit bind", args: []string{"-bind", "127.0.0.1"}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			flags = flag.NewFlagSet(test.name, flag.ContinueOnError)
+			flags.SetOutput(io.Discard)
+			port = flags.Int("port", 0, "")
+			bind = flags.String("bind", "127.0.0.1", "")
+			flags.Bool("open-browser", true, "")
+			if err := flags.Parse(test.args); err != nil {
+				t.Fatal(err)
+			}
+			if got := reusableLauncherLaunch(true, ""); got != test.want {
+				t.Fatalf("launcher reuse = %t, want %t for %v", got, test.want, test.args)
+			}
+		})
 	}
 }

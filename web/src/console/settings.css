@@ -263,28 +263,35 @@
   grid-column: 1 / -1;
 }
 
+.pp-settings-data-links {
+  display: grid;
+  gap: 0.8rem;
+  padding-inline-start: 1rem;
+}
+
+.pp-settings-data-links a {
+  color: var(--pp-accent-signal);
+  text-decoration: underline;
+}
+
+.pp-settings-data-links p {
+  margin: 0.25rem 0 0;
+}
+
 .pp-migration-selection strong,
-.pp-migration-selection small,
-.pp-migration-rollback-check strong,
-.pp-migration-rollback-check small {
+.pp-migration-selection small {
   display: block;
 }
 
-.pp-migration-selection strong,
-.pp-migration-rollback-check strong {
+.pp-migration-selection strong {
   font-size: 0.68rem;
 }
 
-.pp-migration-selection small,
-.pp-migration-rollback-check small {
+.pp-migration-selection small {
   margin-top: 0.18rem;
   color: var(--pp-text-muted);
   font-size: 0.61rem;
   line-height: 1.45;
-}
-
-.pp-migration-rollback-check small {
-  overflow-wrap: anywhere;
 }
 
 .pp-settings-migration-error svg,
@@ -513,12 +520,6 @@
   background: var(--pp-surface-raised);
 }
 
-.pp-migration-selection label.pp-migration-preservation {
-  grid-column: 1 / -1;
-  border-color: color-mix(in srgb, var(--pp-success-signal) 34%, var(--pp-stroke));
-  background: color-mix(in srgb, var(--pp-success-signal) 6%, var(--pp-surface));
-}
-
 .pp-migration-selection input {
   width: 1rem;
   height: 1rem;
@@ -527,6 +528,7 @@
 
 .pp-migration-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.55rem;
 }
@@ -541,23 +543,6 @@
   border-color: var(--pp-danger-signal);
   background: color-mix(in srgb, var(--pp-danger-signal) 10%, var(--pp-surface));
   color: var(--pp-danger-signal);
-}
-
-.pp-migration-rollback-check {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 0.6rem;
-  border: 1px solid color-mix(in srgb, var(--pp-warning-signal) 38%, var(--pp-stroke));
-  border-radius: 0.4rem;
-  padding: 0.68rem;
-  background: color-mix(in srgb, var(--pp-warning-signal) 6%, var(--pp-surface));
-}
-
-.pp-migration-rollback-check input {
-  width: 1rem;
-  height: 1rem;
-  accent-color: var(--pp-warning-signal);
 }
 
 .pp-settings-migration-error,
@@ -605,10 +590,6 @@
   .pp-migration-status-grid > div + div {
     border-top: 1px solid var(--pp-stroke);
     border-left: 0;
-  }
-
-  .pp-migration-selection label.pp-migration-preservation {
-    grid-column: auto;
   }
 
   .pp-migration-details dl > div {

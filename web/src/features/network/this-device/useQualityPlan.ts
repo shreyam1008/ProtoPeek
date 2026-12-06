@@ -17,7 +17,6 @@ export function useQualityPlan(onOpenView: () => void) {
   const [message, setMessage] = useState('');
   const [profile, setProfile] = useState<ThisPCBenchmarkProfileID>('quick');
   const [uploadEnabled, setUploadEnabled] = useState(false);
-  const [acknowledged, setAcknowledged] = useState(false);
   const controlRef = useRef<ThisPCBenchmarkControl | null>(null);
   const controllerRef = useRef<AbortController | null>(null);
 
@@ -31,16 +30,16 @@ export function useQualityPlan(onOpenView: () => void) {
 
   function openPlan() {
     controllerRef.current?.abort();
+    controllerRef.current = null;
     controlRef.current?.pause();
     controlRef.current = null;
     onOpenView();
     setStage('consent');
-    setAcknowledged(false);
     setMessage('');
   }
 
   async function startPlan() {
-    controllerRef.current?.abort();
+    if (stage !== 'consent' || controllerRef.current) return;
     const controller = new AbortController();
     controllerRef.current = controller;
     setStage('loading');
@@ -51,16 +50,18 @@ export function useQualityPlan(onOpenView: () => void) {
       const control = await startThisPCBenchmark(profile, uploadEnabled, {
         signal: controller.signal,
         onRunningChange(running) {
-          if (running) {
+          if (running && !controller.signal.aborted) {
             setStage('running');
             setMessage('One bounded run is active. Results are kept in memory only.');
           }
         },
         onProgress(nextSummary, nextPhase) {
+          if (controller.signal.aborted) return;
           setSummary(nextSummary);
           setPhase(nextPhase.replace(/([A-Z])/g, ' $1').toLowerCase());
         },
         onFinish(nextSummary) {
+          if (controller.signal.aborted) return;
           setSummary(nextSummary);
           const hasCompletedMeasurement =
             nextSummary.download !== undefined ||
@@ -74,11 +75,13 @@ export function useQualityPlan(onOpenView: () => void) {
           );
         },
         onError(nextMessage) {
+          if (controller.signal.aborted) return;
           setMessage(
             `Measurement warning: ${nextMessage || 'one sample failed; the bounded run is continuing.'}`
           );
         },
         onWallLimit(nextSummary) {
+          if (controller.signal.aborted) return;
           setSummary(nextSummary);
           setStage('stopped');
           setMessage(
@@ -86,9 +89,10 @@ export function useQualityPlan(onOpenView: () => void) {
           );
         },
       });
-      controlRef.current = control;
+      if (controller.signal.aborted) control.pause();
+      else controlRef.current = control;
     } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return;
+      if (controller.signal.aborted) return;
       setStage('error');
       setMessage(deviceErrorMessage(error, 'The benchmark engine could not start.'));
     }
@@ -110,11 +114,9 @@ export function useQualityPlan(onOpenView: () => void) {
     message,
     profile,
     uploadEnabled,
-    acknowledged,
     openPlan,
     setProfile,
     setUploadEnabled,
-    setAcknowledged,
     startPlan,
     cancelPlan: () => setStage('idle'),
     stopPlan,

@@ -6,6 +6,7 @@ VERSION
 *.iml
 .tmp/
 .local/
+.artifacts/
 .playwright-cli/
 output/
 node_modules/

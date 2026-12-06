@@ -52,7 +52,7 @@
         "changefreq": "weekly",
         "priority": "1.0"
       },
-      "lastModified": "2026-10-23"
+      "lastModified": "2026-12-06"
     },
     {
       "id": "docs",
@@ -64,7 +64,7 @@
       "documentTitle": "ProtoPeek Features & Guides | Local Systems Workbench",
       "description": "Browse ProtoPeek guides for gRPC and HTTP, network and host evidence, optional tool setup, Cloudflare Tunnel, local downloads, security, and settings.",
       "section": "Guides",
-      "lastModified": "2026-10-23",
+      "lastModified": "2026-12-06",
       "highlights": ["Choose a task", "See real evidence", "Know the limits"],
       "visual": "hub",
       "sitemap": {
@@ -113,7 +113,7 @@
         "changefreq": "monthly",
         "priority": "0.9"
       },
-      "lastModified": "2026-10-23"
+      "lastModified": "2026-12-06"
     },
     {
       "id": "http-workbench",
@@ -617,7 +617,7 @@
       "question": "Is cloudflared installed, current, and running on this host?",
       "section": "Released workbench",
       "sourcePath": "guides/cloudflare-tunnels.md",
-      "lastModified": "2026-10-23",
+      "lastModified": "2026-12-06",
       "keywords": [
         "cloudflared service",
         "Cloudflare Tunnel",
@@ -858,7 +858,7 @@
         "changefreq": "weekly",
         "priority": "0.8"
       },
-      "lastModified": "2026-10-23"
+      "lastModified": "2026-12-06"
     },
     {
       "id": "feature-roadmap",

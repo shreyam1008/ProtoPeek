@@ -354,6 +354,7 @@ describe('This PC workspace', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Check public identity' }));
     const dialog = screen.getByRole('dialog', { name: 'Check public IPv4 and IPv6' });
     expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(within(dialog).getByRole('heading')).toHaveFocus();
     expect(
       within(dialog).queryByRole('checkbox', { name: /I understand/ })
     ).not.toBeInTheDocument();
@@ -381,6 +382,7 @@ describe('This PC workspace', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Run bounded benchmark' }));
     const dialog = screen.getByRole('dialog', { name: 'Run one bounded Cloudflare benchmark' });
     expect(speedtestMock.instances).toHaveLength(0);
+    expect(within(dialog).getByRole('heading')).toHaveFocus();
     expect(
       within(dialog).getByRole('checkbox', { name: /Include upload samples/i })
     ).not.toBeChecked();

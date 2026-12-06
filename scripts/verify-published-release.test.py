@@ -364,6 +364,25 @@ class PublishedReleaseVerification(unittest.TestCase):
             verify.ephemeral_default(Path("unused"), {}, Path(directory), True, False)
         install.assert_not_called()
 
+    def test_default_windows_shortcut_tracks_the_release_launcher(self):
+        executable = Path("bin/protopeek.exe")
+        fixed = "-open-browser=true -port 8844"
+        preferred = "-open-browser=true"
+        for tag, arguments, mode, wrong in (
+            ("v0.7.0", fixed, "fixed", preferred),
+            ("v0.8.0", preferred, "preferred", fixed),
+            ("v1.0.0", preferred, "preferred", fixed),
+        ):
+            with self.subTest(tag=tag):
+                link = {"target": str(executable), "arguments": arguments}
+                evidence = verify.verify_default_windows_shortcut(tag, link, executable)
+                self.assertEqual(evidence["port"], 8844)
+                self.assertEqual(evidence["portMode"], mode)
+                with self.assertRaisesRegex(ValueError, "target/launch arguments mismatch"):
+                    verify.verify_default_windows_shortcut(tag, {**link, "arguments": wrong}, executable)
+                with self.assertRaisesRegex(ValueError, "target/launch arguments mismatch"):
+                    verify.verify_default_windows_shortcut(tag, {**link, "target": "bin/other.exe"}, executable)
+
     def test_public_default_exercises_latest_resolver_while_draft_and_private_are_pinned(self):
         for windows in (False, True):
             for draft in (False, True):

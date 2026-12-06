@@ -676,7 +676,8 @@
   gap: 0.15rem;
 }
 
-.this-pc-consent > header strong {
+.this-pc-consent > header h3 {
+  margin: 0;
   font-size: 0.72rem;
 }
 

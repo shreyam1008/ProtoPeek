@@ -4,15 +4,11 @@ import { type TailAction, tailActions } from './tailnet-api';
 export function TailnetOperationReview({
   draft,
   busy,
-  consent,
-  onConsent,
   onRun,
   onDismiss,
 }: {
   draft: { action: TailAction; label: string; path: string };
   busy: boolean;
-  consent: boolean;
-  onConsent: (value: boolean) => void;
   onRun: () => void;
   onDismiss: () => void;
 }) {
@@ -60,18 +56,9 @@ export function TailnetOperationReview({
           Path: <code>{draft.path}</code>
         </p>
       ) : null}
-      <label>
-        <input
-          type="checkbox"
-          checked={consent}
-          disabled={busy}
-          onChange={(event) => onConsent(event.target.checked)}
-        />{' '}
-        I authorize this operation on this computer.
-      </label>
       <div className="pp-tailnet-toolbar">
-        <button type="button" disabled={busy || !consent} onClick={onRun}>
-          Run selected operation
+        <button type="button" disabled={busy} onClick={onRun}>
+          {tailActions[draft.action].label}
         </button>
         <button type="button" disabled={busy} onClick={onDismiss}>
           Dismiss operation

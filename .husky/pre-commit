@@ -2,6 +2,6 @@
 
 set -eu
 
-bun run format
+git diff --cached --check
 bun run test
 go test ./...

@@ -77,12 +77,10 @@ it('requires an explicit reviewed action and sends the observed revision', async
   fireEvent.click(screen.getByRole('button', { name: 'Inspect Tailscale' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Accounts' }));
   fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }));
-  expect(await screen.findByRole('button', { name: 'Run selected operation' })).toBeDisabled();
+  const disconnect = await screen.findByRole('button', { name: 'Disconnect Tailscale' });
   expect(fetch).toHaveBeenCalledTimes(1);
-  fireEvent.click(
-    screen.getByRole('checkbox', { name: 'I authorize this operation on this computer.' })
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Run selected operation' }));
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  fireEvent.click(disconnect);
   await screen.findByText('done');
   const init = fetch.mock.calls[1][1] as RequestInit;
   expect(JSON.parse(String(init.body))).toEqual({
@@ -166,17 +164,14 @@ it('previews a separate HTTPS Headscale login and offers a reviewed switch back'
   fireEvent.change(server, { target: { value: 'https://headscale.example.test' } });
   fireEvent.click(screen.getByRole('button', { name: 'Review custom login' }));
   expect(fetch).toHaveBeenCalledOnce();
-  expect(await screen.findByRole('button', { name: 'Run selected operation' })).toBeDisabled();
+  const login = await screen.findByRole('button', { name: 'Add custom control-server account' });
   expect(screen.getByText('Finish sign-in on this computer')).toBeInTheDocument();
   expect(screen.getByText(/native terminal prints the private browser/)).toBeInTheDocument();
   expect(screen.getByText(/On Linux, login may require sudo/)).toBeInTheDocument();
   expect(
     screen.getAllByText("tailscale login '--login-server=https://headscale.example.test/'")
   ).toHaveLength(2);
-  fireEvent.click(
-    screen.getByRole('checkbox', { name: 'I authorize this operation on this computer.' })
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Run selected operation' }));
+  fireEvent.click(login);
   expect(
     await screen.findByRole('button', { name: 'Review switch back to previous account' })
   ).toBeInTheDocument();
@@ -188,7 +183,7 @@ it('previews a separate HTTPS Headscale login and offers a reviewed switch back'
   });
   fireEvent.click(screen.getByRole('button', { name: 'Review switch back to previous account' }));
   expect(fetch).toHaveBeenCalledTimes(2);
-  expect(screen.getByRole('button', { name: 'Run selected operation' })).toBeDisabled();
+  expect(await screen.findByRole('button', { name: 'Switch account' })).toBeEnabled();
 });
 
 it('normalizes Unicode control-server URL quotes before showing shell-safe native commands', async () => {
@@ -235,10 +230,7 @@ it('retains the failed409 outcome and newly observed daemon state without report
   fireEvent.click(screen.getByRole('button', { name: 'Inspect Tailscale' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Accounts' }));
   fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }));
-  fireEvent.click(
-    await screen.findByRole('checkbox', { name: 'I authorize this operation on this computer.' })
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Run selected operation' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Disconnect Tailscale' }));
   expect(
     await screen.findByText(
       'Operation did not complete. Review the observed state before retrying.'
@@ -272,10 +264,7 @@ it('clears stale controls but retains failed409 output when native reobservation
   fireEvent.click(screen.getByRole('button', { name: 'Inspect Tailscale' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Accounts' }));
   fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }));
-  fireEvent.click(
-    await screen.findByRole('checkbox', { name: 'I authorize this operation on this computer.' })
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Run selected operation' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Disconnect Tailscale' }));
   expect(
     await screen.findByText('The native client reported a permission restriction.')
   ).toBeVisible();

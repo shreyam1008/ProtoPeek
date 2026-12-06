@@ -20,9 +20,8 @@ export type BundleBudget = {
 };
 
 const kibibyte = 1024;
-// Gzip measurements use release CI's pinned Bun 1.3.10 node:zlib implementation.
-// Bun 1.4/Node compress the identical assets differently. The release baseline is
-// 363,160 JS / 61,743 CSS gzip bytes; raw and initial-transfer ceilings are unchanged.
+// Use the repository's pinned Bun for gzip measurements. Node and other Bun
+// versions may compress identical assets differently.
 
 export const consoleBundleBudgets: BundleBudget[] = [
   // Local transfer is an independently lazy native workflow; startup caps stay fixed.
@@ -574,7 +573,9 @@ export const consoleBundleBudgets: BundleBudget[] = [
     // Media adds a separately capped 18 KiB view and 3 KiB mode switch.
     // The expanded Extensions and Downloader views measure 1,434,888 raw /
     // 495,127 gzip bytes across the suite. Startup caps stay fixed.
-    maxRawBytes: 1404 * kibibyte,
+    // December dependency refresh: 1,449,742 raw bytes. The new benchmark
+    // engine adds 8,800 bytes and still loads only when a run is started.
+    maxRawBytes: 1419 * kibibyte,
     maxGzipBytes: 484 * kibibyte,
   },
   {

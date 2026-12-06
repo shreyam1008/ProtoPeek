@@ -51,6 +51,7 @@ const settingsSections = [
   { value: 'appearance', label: 'Appearance' },
   { value: 'preferences', label: 'Preferences' },
   { value: 'downloads', label: 'Downloads' },
+  { value: 'data', label: 'Workspace data' },
   { value: 'migration', label: 'Migration' },
 ];
 
@@ -121,8 +122,6 @@ export function Settings({ initialSection = 'appearance' }: { initialSection?: s
   const [migrationError, setMigrationError] = useState('');
   const [importPreferences, setImportPreferences] = useState(true);
   const [importSession, setImportSession] = useState(true);
-  const [preservationAccepted, setPreservationAccepted] = useState(false);
-  const [rollbackAccepted, setRollbackAccepted] = useState(false);
   const mountedRef = useRef(true);
 
   const refreshHostSettings = useCallback(async (signal?: AbortSignal) => {
@@ -241,8 +240,6 @@ export function Settings({ initialSection = 'appearance' }: { initialSection?: s
       setMigrationPreview(preview);
       setImportPreferences(preview.preferencesFound);
       setImportSession(preview.sessionFound);
-      setPreservationAccepted(false);
-      setRollbackAccepted(false);
     } catch (cause) {
       setMigrationPreview(null);
       setMigrationError(
@@ -256,8 +253,9 @@ export function Settings({ initialSection = 'appearance' }: { initialSection?: s
   async function importGoBarry() {
     if (
       migrationBusy ||
-      !migrationPreview ||
-      !preservationAccepted ||
+      !migrationPreview?.canImport ||
+      !migrationPreview.previewRevision ||
+      migrationPreview.alreadyImported ||
       (!importPreferences && !importSession)
     ) {
       return;
@@ -273,8 +271,6 @@ export function Settings({ initialSection = 'appearance' }: { initialSection?: s
       const successMessage = result.message || 'GoBarryGo state imported into ProtoPeek.';
       setNotice(successMessage);
       setMigrationPreview(null);
-      setPreservationAccepted(false);
-      setRollbackAccepted(false);
       try {
         const refreshed = await previewGoBarryMigration();
         setMigrationPreview(refreshed);
@@ -292,8 +288,6 @@ export function Settings({ initialSection = 'appearance' }: { initialSection?: s
       }
     } catch (cause) {
       setMigrationPreview(null);
-      setPreservationAccepted(false);
-      setRollbackAccepted(false);
       setMigrationError(
         cause instanceof Error ? cause.message : 'GoBarryGo state could not be imported.'
       );
@@ -303,7 +297,7 @@ export function Settings({ initialSection = 'appearance' }: { initialSection?: s
   }
 
   async function rollbackGoBarry() {
-    if (migrationBusy || !migrationPreview?.lastReceiptId || !rollbackAccepted) {
+    if (migrationBusy || !migrationPreview?.lastReceiptId) {
       return;
     }
     setMigrationBusy(true);
@@ -314,8 +308,6 @@ export function Settings({ initialSection = 'appearance' }: { initialSection?: s
         result.message || 'ProtoPeek transfer state restored from the migration receipt.';
       setNotice(successMessage);
       setMigrationPreview(null);
-      setPreservationAccepted(false);
-      setRollbackAccepted(false);
       try {
         const refreshed = await previewGoBarryMigration();
         setMigrationPreview(refreshed);
@@ -333,8 +325,6 @@ export function Settings({ initialSection = 'appearance' }: { initialSection?: s
       }
     } catch (cause) {
       setMigrationPreview(null);
-      setPreservationAccepted(false);
-      setRollbackAccepted(false);
       setMigrationError(
         cause instanceof Error ? cause.message : 'The GoBarryGo migration could not be rolled back.'
       );
@@ -528,6 +518,47 @@ export function Settings({ initialSection = 'appearance' }: { initialSection?: s
           </TabPanel>
           <TabPanel
             id="settings"
+            tab="data"
+            active={section === 'data'}
+            className="pp-settings-section"
+          >
+            <section className="pp-settings-panel" aria-labelledby="workspace-data-title">
+              <header>
+                <Server aria-hidden="true" />
+                <div>
+                  <h2 id="workspace-data-title">Workspace data</h2>
+                  <p>
+                    Drafts, saved work and appearance belong to this browser profile at{' '}
+                    <code>{window.location.origin}</code>. Reopen the same address after restart.
+                  </p>
+                </div>
+              </header>
+              <ul className="pp-settings-data-links">
+                <li>
+                  <Link to="/protocols/http">HTTP saved requests</Link>
+                  <p>Use Saved requests to export, import or delete recipes in this browser.</p>
+                </li>
+                <li>
+                  <Link to="/protocols/grpc">gRPC workspace</Link>
+                  <p>Open Workspace to export or import targets, requests and environments.</p>
+                </li>
+                <li>
+                  <Link to="/network/history">Network history</Link>
+                  <p>Manage and export saved workspaces and evidence from this browser.</p>
+                </li>
+                <li>
+                  <Link to="/downloader">Downloads and files</Link>
+                  <p>The queue, settings and downloaded files belong to this computer.</p>
+                </li>
+              </ul>
+              <p>
+                Use the relevant export before changing browsers or local addresses. Live
+                credentials and unsaved observations can disappear when the tool closes.
+              </p>
+            </section>
+          </TabPanel>
+          <TabPanel
+            id="settings"
             tab="migration"
             active={section === 'migration'}
             className="pp-settings-section"
@@ -577,12 +608,8 @@ export function Settings({ initialSection = 'appearance' }: { initialSection?: s
                   busy={migrationBusy}
                   importPreferences={importPreferences}
                   importSession={importSession}
-                  preservationAccepted={preservationAccepted}
-                  rollbackAccepted={rollbackAccepted}
                   onImportPreferences={setImportPreferences}
                   onImportSession={setImportSession}
-                  onPreservationAccepted={setPreservationAccepted}
-                  onRollbackAccepted={setRollbackAccepted}
                   onRefresh={() => void checkGoBarryState()}
                   onImport={() => void importGoBarry()}
                   onRollback={() => void rollbackGoBarry()}
@@ -978,12 +1005,8 @@ type GoBarryMigrationPanelProps = {
   busy: boolean;
   importPreferences: boolean;
   importSession: boolean;
-  preservationAccepted: boolean;
-  rollbackAccepted: boolean;
   onImportPreferences: (value: boolean) => void;
   onImportSession: (value: boolean) => void;
-  onPreservationAccepted: (value: boolean) => void;
-  onRollbackAccepted: (value: boolean) => void;
   onRefresh: () => void;
   onImport: () => void;
   onRollback: () => void;
@@ -994,12 +1017,8 @@ function GoBarryMigrationPanel({
   busy,
   importPreferences,
   importSession,
-  preservationAccepted,
-  rollbackAccepted,
   onImportPreferences,
   onImportSession,
-  onPreservationAccepted,
-  onRollbackAccepted,
   onRefresh,
   onImport,
   onRollback,
@@ -1108,38 +1127,16 @@ function GoBarryMigrationPanel({
             </small>
           </span>
         </label>
-        <label className="pp-migration-preservation">
-          <input
-            type="checkbox"
-            checked={preservationAccepted}
-            onChange={(event) => onPreservationAccepted(event.target.checked)}
-          />
-          <span>
-            <strong>Keep GoBarryGo untouched</strong>
-            <small>
-              I understand this is a copy. ProtoPeek will not delete, rename, uninstall, or rewrite
-              the original files.
-            </small>
-          </span>
-        </label>
       </fieldset>
+      <p className="pp-settings-migration-note" id="gobarry-copy-scope">
+        Copying leaves the original GoBarryGo files untouched. Imported jobs are paused.
+      </p>
 
       {preview.lastReceiptId ? (
-        <label className="pp-migration-rollback-check">
-          <input
-            type="checkbox"
-            checked={rollbackAccepted}
-            disabled={busy}
-            onChange={(event) => onRollbackAccepted(event.target.checked)}
-          />
-          <span>
-            <strong>Allow guarded rollback</strong>
-            <small>
-              Restore receipt {preview.lastReceiptId}. ProtoPeek will refuse if its config or
-              session changed after import, preserving the newer state instead.
-            </small>
-          </span>
-        </label>
+        <p className="pp-settings-migration-note" id="gobarry-rollback-scope">
+          Rollback restores the state in receipt {preview.lastReceiptId} only if the current
+          ProtoPeek config and session still match the import.
+        </p>
       ) : null}
 
       <div className="pp-migration-actions">
@@ -1149,12 +1146,12 @@ function GoBarryMigrationPanel({
         <button
           type="button"
           onClick={onImport}
+          aria-describedby="gobarry-copy-scope"
           disabled={
             busy ||
             preview.alreadyImported ||
             !preview.canImport ||
             !preview.previewRevision ||
-            !preservationAccepted ||
             nothingSelected
           }
         >
@@ -1163,14 +1160,15 @@ function GoBarryMigrationPanel({
           ) : (
             <ArchiveRestore aria-hidden="true" />
           )}
-          {preview.alreadyImported ? 'Already imported' : 'Import into ProtoPeek'}
+          {preview.alreadyImported ? 'Already imported' : 'Copy selected data into ProtoPeek'}
         </button>
         {preview.lastReceiptId ? (
           <button
             type="button"
             className="is-danger"
             onClick={onRollback}
-            disabled={busy || !rollbackAccepted}
+            aria-describedby="gobarry-rollback-scope"
+            disabled={busy}
           >
             <RotateCcw aria-hidden="true" /> Roll back this import
           </button>

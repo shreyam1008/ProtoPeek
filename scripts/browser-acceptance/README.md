@@ -2,7 +2,7 @@
 
 This development-only harness runs the current native launcher in an isolated profile and drives real Chromium on desktop and mobile/touch viewports. It imports the application's feature and tour definitions directly, walks each registered route and guide, checks targets and conditional fallbacks, and reports page errors. It also exercises an owned loopback HTTP fixture, its TCP port, offline subnet planning and managed-tool inventory. No installation or public target is requested. Unexpected browser requests and mutations are blocked and fail the run.
 
-Requirements: Node.js 24.19.0, npm 11, Go as specified in `go.mod`, and Bun 1.3.10. Playwright 1.65.0 is pinned in this directory's separate lockfile and is not shipped with ProtoPeek. From the repository root:
+Use Node.js from `.node-version`, npm, Go from `go.mod`, and Bun from the root `package.json`. Playwright is pinned in this directory's separate lockfile and is not shipped with ProtoPeek. From the repository root:
 
 ```sh
 bun install --frozen-lockfile
@@ -18,7 +18,7 @@ The launcher, configuration, pairing path and temporary files are created in a u
 
 ## Isolated Linux checks
 
-The [screen-reader job](../../.github/workflows/ci.yml) starts Orca and headed Chromium in a private display and D-Bus session. It tabs through the HTTP workbench, records the dispatch of the Request URL and Send labels, and submits a loopback request. Its evidence covers the speech dispatcher and keyboard focus. Audio playback and other screen readers require their own checks.
+The [screen-reader check](../../.github/workflows/ci.yml) uses Ubuntu 24.04's Orca 46 and headed Chromium in a private display and D-Bus session. It tabs through the HTTP workbench, records the dispatch of the Request URL and Send labels, and submits a loopback request. Its evidence covers the speech dispatcher and keyboard focus. Audio playback and other screen readers require their own checks.
 
 The [native network checks](../../.github/workflows/ci.yml) run Nmap and a bounded live packet capture against an owned HTTP listener. Another check connects two Linux network namespaces with one private link. It checks the observed service port, the receiving peer's approval, and the transferred bytes and SHA-256. The namespaces have no default route.
 

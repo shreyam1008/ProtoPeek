@@ -45,6 +45,9 @@ Native macOS socket/process ownership and foreground publishing remain unavailab
 
 ## Public features and guides
 
+[Browse all guides in Markdown](https://protopeek.shreyam1008.com.np/markdown/docs.md), or send `Accept: text/markdown`
+to a guide’s canonical URL to read its Markdown version.
+
 - Install ProtoPeek: https://protopeek.shreyam1008.com.np/install/ — Stable · v0.7.0
 - HTTP workbench: https://protopeek.shreyam1008.com.np/http-workbench/ — Stable · v0.7.0
 - gRPC workbench: https://protopeek.shreyam1008.com.np/grpc-workbench/ — Stable · v0.7.0
