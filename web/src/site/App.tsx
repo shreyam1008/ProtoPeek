@@ -633,14 +633,14 @@ function NetworkFamily() {
       aria-labelledby="network-tools-title"
     >
       <div className="site-container py-14 sm:py-20">
-        <p className="site-eyebrow text-wire">Network family · v0.7.0</p>
+        <p className="site-eyebrow text-wire">Network family</p>
         <h2 id="network-tools-title" className="site-title mt-3">
           From service checks to packet evidence.
         </h2>
         <p className="mt-4 max-w-3xl text-base leading-relaxed text-neutral-600 sm:text-lg">
           Use protocol clients for requests, network checks for connection evidence, and capture
-          files for recorded traffic. Expanded diagnostics, full-range batches and TCP payload
-          evidence are included in v0.7.0; installed-tool and native acceptance remain separate.
+          files for recorded traffic. Stable includes expanded diagnostics, full-range batches and
+          TCP payload evidence; installed-tool and native acceptance remain separate.
         </p>
         <div className="mt-10 border-t border-black/15">
           {networkJourneys.map((journey, index) => (
@@ -883,8 +883,8 @@ function Install() {
                 {copyState === 'manual'
                   ? null
                   : activeId === 'windows'
-                    ? `Installs stable ProtoPeek v${stableVersion}. Windows x64 includes aria2 and a Start-menu shortcut.`
-                    : 'Downloads the stable GitHub release. Uses your installed aria2 for downloads.'}
+                    ? 'Installs the stable GitHub release and adds a Start-menu shortcut. Windows x64 can add aria2 on demand.'
+                    : 'Downloads the stable GitHub release. Built-in HTTP(S) downloads work without aria2.'}
               </p>
               <noscript>
                 <p className="mt-4 break-all text-xs leading-relaxed text-neutral-300">
@@ -901,9 +901,9 @@ function Install() {
             </summary>
             <p className="mt-2 text-neutral-600">
               The GitHub installer above is the default. Signed APT, Homebrew and Scoop are also
-              available. A checksummed Snap candidate is attached to v0.7.0. Snap Store publication
-              requires maintainer credentials, desktop acceptance and classic review. No Snap Store
-              or Flatpak publication is claimed.
+              available. A checksummed Snap candidate is attached to v{stableVersion}. Snap Store
+              publication requires maintainer credentials, desktop acceptance and classic review. No
+              Snap Store or Flatpak publication is claimed.
             </p>
             <p className="mt-3 text-neutral-600">
               Use the official{' '}

@@ -6,13 +6,12 @@ A Go app runs on your machine; your browser provides the interface.
 
 [Website](https://protopeek.shreyam1008.com.np/) · [Guides](https://protopeek.shreyam1008.com.np/docs/) · [Releases](https://github.com/shreyam1008/ProtoPeek/releases) · [Issues](https://github.com/shreyam1008/ProtoPeek/issues)
 
-> **v0.7.0 brings a connected local workbench.** The installers below select the
+> **[Stable v0.8.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0)** adds a
+> consistent workspace address, guided tools and built-in HTTP(S) downloads. The installers below select the
 > [latest published stable release](https://github.com/shreyam1008/ProtoPeek/releases/latest)
-> and verify its SHA-256 archive. The v0.7.0 stable release is published; package channels retain their independent receipts.
+> and verify its SHA-256 archive.
 > [Nightly](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly) is a separate,
-> rolling preview. Package channels promote their own pinned manifests independently.
-> The v0.8.0 candidate includes a stable launcher address, faster local workflows, and the
-> new workspace-data links. See the [candidate changelog](CHANGELOG.md#v080--2026-12-06).
+> rolling preview. Package channels promote their own pinned manifests.
 
 <a id="install"></a>
 
@@ -40,14 +39,14 @@ pp
 2. Choose a method and add headers or a body only if needed.
 3. Choose **Send**. Read the status, body, headers and timing beside the request.
 
-In the **v0.7.0 build**, Home is shorter: choose **HTTP request**, paste the URL, and
+From Home, choose **HTTP request**, paste the URL, and
 choose **Open HTTP**, then **Send**. Opening a workbench does not send a request or run
 discovery. For gRPC, select **gRPC · TLS** or **gRPC · plaintext** deliberately, then connect
 with reflection or your schema. **Find a service instead** is available when you need protocol discovery.
 
-In current source, plain launches prefer `http://127.0.0.1:8844/`, so restarting the app
-reuses the same browser workspace. **Settings → Workspace data** links to the relevant ways to
-export and manage your work.
+Plain launches prefer `http://127.0.0.1:8844/`, so restarting the app reuses the same browser
+workspace when that address is available. **Settings → Workspace data** links to existing export
+and management tools.
 
 [Homebrew, Scoop, APT, pinned installs and uninstall](guides/INSTALLING.md) · [HTTP guide](guides/http-workbench.md) · [gRPC guide](guides/grpc-workbench.md)
 
@@ -61,24 +60,24 @@ export and manage your work.
 | Inspect a Cap’n Proto service | [Cap’n Proto](guides/capnp-workbench.md) | Source/compiled schema, exact integers, transport and native RPC results |
 | Find a connection problem | [Network diagnostics](guides/network-diagnostics.md) | v0.7.0: 13 bounded diagnostics for DNS, TCP/TLS, proxies, protocol checks and offline subnet planning; explicit Run/Cancel |
 | Understand the host or path | [This Device](guides/this-pc.md), [Network](guides/network-workbench.md) | Local listeners, selected routes, measured hops, packet evidence and saved maps |
-| Set up an optional tool | [Extensions](guides/extensions.md) | v0.7.0: 20 optional entries with install guidance and clearly labelled integration levels; no automatic checks or installs |
+| Set up an optional tool | [Extensions](guides/extensions.md) | 37 entries with clearly labelled integration levels; install supported companions when needed |
 | Send a local file | [Local transfer](guides/local-transfer.md) | v0.7.0: encrypted direct ProtoPeek-to-ProtoPeek transfer over LAN or existing VPN routes; receiver approval and SHA-256 receipts |
 | Download an artifact | [Downloader](https://protopeek.shreyam1008.com.np/downloader/) | Resumable local queue and SHA-256 evidence |
 | Save media or a page | [Media downloads](guides/media-downloads.md) | v0.7.0: native direct files and HTML media; optional verified site engines and webpage archives |
 
-In published v0.7.0, Windows x64 includes an aria2 fallback for Downloader; other platforms use installed aria2.
 TCP port scans and bounded private-network discovery are built in. Nmap, live capture through
 dumpcap, and provider access/publishing integrations use separately installed tools.
 They remain optional: opening the workbench does not download them or start their work.
 
-In current source and Nightly, choose **Guide** for an interactive tour of the active workbench. Current source offers 20 managed companions in **Extensions**, including standalone networking and diagnostics tools. Available packages depend on the host platform. The published Nightly contains the earlier six companions.
+Choose **Guide** for an interactive tour of the active workbench. Stable v0.8.0 offers 20 managed
+companions in **Extensions**, including standalone networking and diagnostics tools. Availability
+depends on the host platform.
 Run `pp extensions status --json` to inspect versions or `pp agent search subnet` to discover an agent workflow.
-See the [extension guide](guides/extensions.md) for supported hosts. The published Nightly's
-lightweight Windows x64 package can install aria2 from Extensions or use a
+See the [extension guide](guides/extensions.md) for supported hosts. On Windows x64, install aria2
+from Extensions or use the separate
 [verified offline ZIP](internal/bundledaria2/README.md#optional-windows-x64-lightweight-local-preview).
-Published v0.7.0 embeds aria2 on Windows x64.
 
-Current source also includes a built-in HTTP(S) downloader for fresh profiles without aria2.
+The built-in HTTP(S) downloader works on fresh profiles without aria2.
 It uses one connection per download, supports bounded concurrent jobs and safe resume when the
 server provides a strong ETag, and preserves partial files when safe resume is unavailable.
 Configured or installed aria2 remains available for its advanced connection and allocation options.
@@ -92,10 +91,10 @@ Configured or installed aria2 remains available for its advanced connection and 
 | **Stable** | Default installers select the [latest published stable archive](https://github.com/shreyam1008/ProtoPeek/releases/latest), never a draft or prerelease. |
 | **Package channels** | Homebrew, Scoop and APT pin independently promoted versions. Check the installed version and the channel's current manifest. |
 | **Nightly** | Manually refreshed opt-in preview from main/master; read the [release page](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly) for the archive’s source. Stable/package promotion is separate. |
-| **v0.7.0 build** | The published stable build includes 20 optional extension entries, 23 local agent tools and 13 diagnostics. Publication, native/provider acceptance and package promotion are separate gates. |
+| **v0.8.0 build** | The published build includes 37 extension entries, a built-in HTTP(S) engine and workspace data links. See the [release notes](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0). |
 | **Legacy Edge** | Older manual preview archives and dated screenshots, retained as historical evidence. It is not the recommended rolling channel. |
 
-The v0.7.0 build uses **Home, Inspect, Network, Extensions, Files and Settings**. Existing deep
+Stable uses **Home, Inspect, Network, Extensions, Files and Settings**. Existing deep
 links remain valid. **This Device** under Network retains `/this-pc`; optional tools live under
 Extensions. The [roadmap](guides/feature-roadmap.md) separates shipped features, current source
 and external acceptance. The [workspace guide](guides/ui-overhaul-2026-09.md) explains navigation.
@@ -114,7 +113,7 @@ host checks; they do not establish provider or Store-signed installation accepta
 ![ProtoPeek legacy Edge desktop workspace](web/site/public/assets/protopeek-workspace-edge-desktop.png)
 
 Real **legacy Edge** capture from 7 September 2026. It documents the earlier navigation, not
-the v0.7.0 quickstart. [Dated browser acceptance](guides/ui-overhaul-2026-09.md) and
+today’s quickstart. [Dated browser acceptance](guides/ui-overhaul-2026-09.md) and
 the [screenshot manifest](guides/screenshots.json) retain the original evidence.
 
 </details>
@@ -141,8 +140,7 @@ The captured library reported 20 optional entries. Availability checks ran only 
 
 Debian / Ubuntu: [add the signed APT repository once](guides/apt.md), then run
 `sudo apt update && sudo apt install protopeek`. Includes the `pp` alias.
-Ubuntu amd64 installation and removal through the public HTTPS repository passed
-on 12 September 2026. Snap Store publication is still pending.
+See the [APT verification record](guides/apt.md) for the signed indexes and native lifecycle evidence.
 
 Homebrew on macOS or Linux:
 
@@ -175,13 +173,12 @@ Windows PowerShell, per user:
 irm https://raw.githubusercontent.com/shreyam1008/ProtoPeek/master/install.ps1 | iex
 ```
 
-The verified installers select the latest stable release and verify its published SHA-256 archive.
-Windows x64 bundles pinned aria2 1.37.0, with its notices and source companion included in release
-packaging. A configured executable takes priority, followed by PATH and then the bundle. Homebrew
-and Scoop can supply aria2 as a package dependency; see their manifests for the packaged version.
+The installers verify the SHA-256 of the selected stable archive. Windows x64 offers pinned
+aria2 1.37.0 as a separate companion; the archive includes its notices. Homebrew and Scoop supply
+aria2 as a dependency. Without aria2, use the built-in engine for standard HTTP(S) downloads.
 The [install guide](guides/INSTALLING.md) covers updates, pinned releases, PATH, rollback and uninstall.
 
-**Included in v0.7.0:** run `pp update` or `protopeek update` on Windows, macOS, or Linux.
+**Since v0.7.0:** run `pp update` or `protopeek update` on Windows, macOS, or Linux.
 Use `--check` to check only and `--channel stable|nightly|edge` to choose a channel; the default
 follows the installed channel. **Settings → Updates** provides the same release preview,
 explicit install confirmation, cancellation and restart guidance. Direct installs verify
@@ -201,14 +198,11 @@ go install github.com/shreyam1008/ProtoPeek/cmd/pp@latest
 
 ## Distribution status
 
-Distribution checked 23 October 2026: GitHub, signed APT, Homebrew and Scoop provide
-v0.7.0. Public installers passed fresh installation and real v0.6.1 upgrades on
-Windows, Linux and macOS. Microsoft Store v0.7.0 passed fresh installation, packaged
-runtime and removal checks on the current Windows host. A prior Store-version upgrade
-and Start-menu/browser opening remain unverified.
-The checksummed Snap candidate is on GitHub; desktop acceptance,
-maintainer credentials and Store approval remain separate. Snap Store and Flatpak
-publication are not claimed. See the [dated verification record](guides/distribution-log.md).
+GitHub Releases, signed APT, Homebrew and Scoop provide **v0.8.0**. Public installers
+passed fresh installation and real v0.7.0 upgrades on Windows, Linux and macOS.
+The checksummed v0.8.0 Snap candidate passed hosted install and removal checks.
+Microsoft Store’s last verified version is v0.7.0; a v0.8.0.0 MSIX was built for submission.
+See the [distribution log](guides/distribution-log.md) for channel-specific evidence.
 See the [shared publication status](https://shreyam1008.com.np/projects/#distribution-protopeek).
 
 Official downloads and package links: [ProtoPeek distribution tracker](https://shreyam1008.com.np/projects/#distribution-protopeek). Stable release, Homebrew and Scoop links are kept separate from planned distribution channels.
@@ -229,7 +223,7 @@ cloudflared. The Snap Store candidate workflow is manual and credential-gated;
 publication is not claimed until the package has passed a Linux desktop smoke
 test.
 
-The v0.7.0 release workflow builds and verifies the GitHub Snap candidate before
+The stable release workflow builds and verifies the GitHub Snap candidate before
 publication. A local maintainer build starts from the exact stable tag and runs
 `bash scripts/prepare-snap-version.sh "$TAG"` with that tag before `snapcraft`; the isolated
 build reads that validated tag file and refuses a missing version. The manual
@@ -417,8 +411,8 @@ The CLI contract remains deliberately smaller:
 pp download [--output NAME] [--sha256 64_HEX] URL
 ```
 
-It accepts exactly one absolute HTTP(S) URL. Published v0.7.0 uses configured or PATH `aria2c`,
-with a bundled Windows x64 fallback; current source can also use the built-in HTTP engine.
+It accepts exactly one absolute HTTP(S) URL. Use configured or installed `aria2c`,
+or the built-in HTTP engine when aria2 is unavailable.
 The command owns its local engine session, writes progress to stderr, prints only the completed
 path to stdout, and preserves partial data and resumable state when interrupted. It does not attach
 to an already-running ProtoPeek process. The command

@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/network-workbench/)
 
-**Stable · v0.7.0.** Published v0.7.0 includes packet evidence, snapshot comparison and reviewed Nmap-to-map conversion. Optional capture/tool and native acceptance gates remain explicit.
+**Stable · v0.8.0.** Read packet evidence, compare snapshots and review Nmap-to-map conversion. Live capture requires installed tools and host permissions.
 
 The v0.7.0 workbench connects service requests, connection checks, port observations and
 recorded traffic without treating them as the same evidence. These capabilities ship in v0.7.0;

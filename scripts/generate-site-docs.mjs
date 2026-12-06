@@ -12,6 +12,8 @@ const { screenshots } = JSON.parse(await fs.readFile(path.join(repoRoot, 'guides
 const siteBase = '';
 const siteRoot = 'https://protopeek.shreyam1008.com.np';
 const repoRootURL = 'https://github.com/shreyam1008/ProtoPeek';
+const { latestRelease } = JSON.parse(await fs.readFile(path.join(repoRoot, 'product.json'), 'utf8'));
+const stableTag = `v${latestRelease.version}`;
 const registryPath = path.join(repoRoot, 'web', 'src', 'site', 'public-pages.json');
 const registry = JSON.parse(await fs.readFile(registryPath, 'utf8'));
 const publicPages = registry.pages;
@@ -161,26 +163,26 @@ Repository: ${repoRootURL}
 
 - Downloader product page: ${siteRoot}/downloader/
 
-- v0.7.0 is the current stable release with Home, Inspect, Network, Extensions, Files and Settings.
+- ${stableTag} is the current stable release with Home, Inspect, Network, Extensions, Files and Settings. Release notes: ${latestRelease.url}
 - Nightly is the opt-in rolling preview built from main/master, not a stable promotion. Read its release page for the source in the current archive: ${repoRootURL}/releases/tag/v0.0.0-nightly. Source guides can describe changes that have not reached a published archive.
-- v0.7.0 and compatible Nightly builds include pp update and protopeek update for verified direct installs on Windows, macOS and Linux. Settings > Updates provides manual checks, confirmation, cancellation and restart guidance. Managed installs show their package-manager commands. Older binaries, including v0.6.1, need one installer upgrade first. Stable and package-manager promotion remain separate.
+- Stable builds since v0.7.0 and compatible Nightly builds include pp update and protopeek update for verified direct installs on Windows, macOS and Linux. Settings > Updates provides manual checks, confirmation, cancellation and restart guidance. Managed installs show their package-manager commands. Older binaries, including v0.6.1, need one installer upgrade first.
 - Legacy Edge (v0.0.0-edge) is an older manual prerelease retained with dated browser evidence. It is not the rolling preview channel; stable installers do not select it. Historical acceptance: ${siteRoot}/workspace-ui/.
 - Stable Inspect provides gRPC, HTTP saved requests, WebSocket/SSE, Cap’n Proto bootstrap RPC and bounded capability plans and explicit website/TLS/header/path evidence. Stable Network includes bounded diagnostics, Linux/Windows/macOS paths, TCP port scans, private discovery, Nmap input, packet metadata with opt-in TCP payload evidence, snapshots and device evidence. See each guide for platform and local-tool requirements.
 - Stable Cloudflare Tunnel provides host/config inspection and guarded canonical service operations. Reviewed config writes and Windows/Linux publishing have separate native/provider prerequisites; account administration remains user-owned.
-- Windows x64 includes pinned aria2 1.37.0, extracted on demand after configured and PATH engines. Other platforms require installed aria2. Release archives include notices and a separate source companion.
+- Built-in HTTP(S) downloads work without aria2. Safe resume requires a strong ETag. Configured or installed aria2 offers advanced options. Windows x64 can add pinned aria2 1.37.0 as a verified separate companion or reuse its verified v0.7.0 cache.
 - The verified resolvers install latest stable from checksum-pinned archives. Homebrew and Scoop manifests identify their package versions and supply aria2 as a dependency.
-- Drafts, saved HTTP recipes, appearance and path snapshots use browser-origin storage. Host download settings, queue and bounded history use local files. Closing the browser leaves Downloader jobs running while the server stays open; server restart restores recoverable jobs for explicit resume.
+- Plain launches prefer http://127.0.0.1:8844/. Drafts, saved HTTP recipes, appearance and path snapshots use browser-origin storage. Host download settings, queue and bounded history use local files. Settings > Workspace data links to existing tools and exports. Closing the browser leaves jobs running while the server stays open.
 - Nmap, dumpcap, Tailscale and cloudflared require their respective installed tools. Cap’n Proto source compilation uses the optional capnp compiler; compiled schemas work without it.
 - Hop country/ASN attribution is optional provider evidence, not proof of a datacenter or return path. Port hints are not verified protocols. Website checks never produce a security score.
 - GoBarryGo files and history remain independent; its public redirect and retirement are not complete.
 
-## Published v0.7.0 capabilities
+## Published capabilities
 
-v0.7.0 uses Home, Inspect, Network, Extensions, Files and Settings. Home prepares unsent HTTP or explicit TLS/plaintext gRPC drafts; discovery is a separate action. Published software does not establish native-client, provider-account or independently promoted package acceptance.
+Home prepares unsent HTTP or explicit TLS/plaintext gRPC drafts; discovery is a separate action. Choose Guide for a tour of the current workbench, or Search tools to open the command palette. Published software does not establish native-client, provider-account or independently promoted package acceptance.
 
 ${currentCapabilities}
 
-Extensions contains 20 optional entries: six Native workbenches, seven Command guides, four MCP setup guides, two Endpoint guides and one ChatGPT web External link. Opening the catalog does not load every detail pack, inspect tools, download vendors/models or sign in. Check this host is explicit for one selected detectable entry; it uses process PATH and reviewed fixed paths without executing the tool. aria2 may read and verify an existing cached bundle. Pins and manual setup-platform choices retain only catalog and platform IDs in this browser, without credentials or results. ChatGPT web has no direct ProtoPeek stdio connector or hosted relay; local Codex setup is separate. Guide: ${siteRoot}/extensions/.
+Extensions contains 37 entries, including six native workbenches and 20 managed companions. Opening the catalog does not load every detail pack, inspect tools, start installations or sign in. A selected detectable entry can check process PATH and reviewed locations; managed entries check their own local installation status on opening. Pins and setup-platform choices stay in this browser. ChatGPT web has no direct ProtoPeek stdio connector or hosted relay; local Codex setup is separate. Guide: ${siteRoot}/extensions/.
 
 Native macOS socket/process ownership and foreground publishing remain unavailable. Integrated sign-in/elevation and provider administration remain user-owned. Local AI setup and activity: ${siteRoot}/ai-agents/.
 
@@ -225,8 +227,9 @@ async function writeDownloaderPage() {
     applicationSubCategory: 'Local download manager',
     operatingSystem: ['Linux', 'macOS', 'Windows'],
     isAccessibleForFree: true,
+    softwareVersion: latestRelease.version,
     softwareRequirements:
-      'ProtoPeek v0.7.0 with bundled aria2 on Windows x64; installed aria2 on other platforms.',
+      'Standard HTTP(S) downloads use the built-in engine when aria2 is unavailable. Windows x64 offers a separate verified aria2 companion.',
     screenshot: [
       `${siteRoot}/assets/protopeek-downloader-development.jpg`,
       `${siteRoot}/assets/protopeek-downloader-development-mobile.jpg`,
@@ -282,7 +285,7 @@ async function writeDownloaderPage() {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ProtoPeek Downloader | Local aria2c Transfer Workbench</title>
+    <title>${escapeHtml(downloaderPage.documentTitle)}</title>
     <meta name="description" content="${escapeAttr(downloaderDescription)}" />
     <meta name="author" content="Shreyam Adhikari" />
     <meta name="creator" content="Shreyam Adhikari" />
@@ -296,7 +299,7 @@ async function writeDownloaderPage() {
     <link rel="stylesheet" href="${siteBase}/docs.css" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ProtoPeek" />
-    <meta property="og:title" content="ProtoPeek Downloader | Local aria2c Transfer Workbench" />
+    <meta property="og:title" content="${escapeAttr(downloaderPage.documentTitle)}" />
     <meta property="og:description" content="${escapeAttr(downloaderDescription)}" />
     <meta property="og:url" content="${downloaderCanonicalURL}" />
     <meta property="og:locale" content="en_US" />
@@ -307,7 +310,7 @@ async function writeDownloaderPage() {
     <meta property="og:image:height" content="1058" />
     <meta property="og:image:alt" content="ProtoPeek v0.5.0 Downloader with completed local aria2 transfers and expected SHA-256 evidence" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="ProtoPeek Downloader | Local aria2c Transfer Workbench" />
+    <meta name="twitter:title" content="${escapeAttr(downloaderPage.documentTitle)}" />
     <meta name="twitter:description" content="${escapeAttr(downloaderDescription)}" />
     <meta name="twitter:image" content="${siteRoot}/assets/protopeek-downloader-development.jpg" />
     <meta name="twitter:image:alt" content="ProtoPeek v0.5.0 Downloader with completed local aria2 transfers and expected SHA-256 evidence" />
@@ -325,7 +328,7 @@ async function writeDownloaderPage() {
             <div class="pp-download-hero-copy">
               <h1 id="downloader-title">Download locally. Keep every decision visible.</h1>
               <p>
-                ProtoPeek v0.7.0 gives users one explicit local queue for
+                ProtoPeek gives you one local queue for
                 HTTP(S) transfers: queue one or up to 32 independent jobs, see partial success,
                 pause or resume one job or the whole queue, retry, cancel, choose the destination,
                 and enforce a single-job expected SHA-256 without sending transfer details to a hosted service.
@@ -333,13 +336,13 @@ async function writeDownloaderPage() {
               ${renderStatus(downloaderPage.status)}
               <p class="pp-download-boundary">${escapeHtml(downloaderPage.status.detail)}</p>
               <div class="pp-download-actions">
-                <a class="pp-download-action-primary" href="${repoRootURL}/releases/tag/v0.7.0" rel="noreferrer" target="_blank">Open v0.7.0 release</a>
+                <a class="pp-download-action-primary" href="${escapeAttr(latestRelease.url)}" rel="noreferrer" target="_blank">Open ${stableTag} release</a>
                 <a class="pp-download-action-secondary" href="${siteBase}/install/">Read installation boundaries</a>
               </div>
               <dl class="pp-download-truth">
                 <div>
                   <dt>Available now</dt>
-                  <dd>Stable ProtoPeek v0.7.0</dd>
+                  <dd>Stable ProtoPeek ${stableTag}</dd>
                 </div>
                 <div>
                   <dt>Package channels</dt>
@@ -347,7 +350,7 @@ async function writeDownloaderPage() {
                 </div>
                 <div>
                   <dt>Transfer engine</dt>
-                  <dd>Bundled on Windows x64; installed aria2 elsewhere</dd>
+                  <dd>Built-in HTTP(S); optional aria2</dd>
                 </div>
               </dl>
             </div>
@@ -369,8 +372,8 @@ async function writeDownloaderPage() {
 
           <section class="pp-download-section" aria-labelledby="media-source-title">
             <div class="pp-download-section-heading">
-              <h2 id="media-source-title">Media, galleries and webpages in v0.7.0.</h2>
-              <p>Native Go saves direct files, discovers media links in HTML and saves original HTML snapshots. Optional yt-dlp and gallery-dl engines install with one click and verified checksums for supported social sites. Media jobs have bounded item ranges, cancellation and progress. ArchiveBox remains a separate optional application; native Windows is unsupported. These capabilities are included in the v0.7.0 release above; optional engine and supported-site acceptance remain separate.</p>
+              <h2 id="media-source-title">Media, galleries and webpages.</h2>
+              <p>Native Go saves direct files, discovers media links in HTML and saves original HTML snapshots. Optional yt-dlp and gallery-dl engines install with verified checksums for supported sites. Media jobs have bounded item ranges, cancellation and progress. ArchiveBox remains a separately installed application on supported hosts.</p>
             </div>
           </section>
 
@@ -387,13 +390,12 @@ async function writeDownloaderPage() {
           </section>
 
           <section aria-labelledby="local-transfer-title">
-            <h2 id="local-transfer-title">Direct device-to-device transfer in v0.7.0.</h2>
+            <h2 id="local-transfer-title">Direct device-to-device transfer.</h2>
             <p>Files → Local transfer discovers nearby ProtoPeek devices and streams accepted files
             over encrypted LAN or existing VPN connections, with progress, cancellation, and SHA-256
             verification. Both devices enable a temporary session. This is independent of Downloader
             and Taildrop; VPN setup and internet relays remain outside this feature.</p>
-            <p>This capability is included in published v0.7.0.
-            <a href="/local-transfer/">Read the local transfer guide</a>.</p>
+            <p><a href="/local-transfer/">Read the local transfer guide</a>.</p>
           </section>
 
           <section class="pp-download-split" aria-labelledby="cli-title">
@@ -431,20 +433,19 @@ async function writeDownloaderPage() {
 
           <section class="pp-download-section pp-download-requirements" aria-labelledby="requirements-title">
             <div>
-              <h2 id="requirements-title">Ready to download on Windows x64.</h2>
+              <h2 id="requirements-title">Built-in transfers, with optional aria2.</h2>
               <p>
-                Windows x64 includes a pinned aria2 companion, extracted only when needed. A configured
-                executable or PATH engine takes priority. Linux, macOS, Windows ARM64 and 32-bit
-                Windows use installed aria2. The release includes license notices and a source
-                companion. Up to 16 connections can improve suitable transfers; speed depends on
-                the server and connection. Closing the browser leaves downloads running while
-                ProtoPeek stays open. Queue state and bounded history persist on the local host.
+                The built-in engine uses one connection per download and needs a strong ETag for safe
+                resume. A configured or installed aria2 provides advanced settings. Windows x64 can
+                add the pinned companion on demand or use the verified ZIP beside the executable.
+                Closing the browser leaves downloads running while ProtoPeek stays open. Queue
+                state and bounded history persist on the local host.
               </p>
             </div>
             <div class="pp-download-requirement-links">
               <a href="${siteBase}/docs/">Published documentation</a>
               <a href="${repoRootURL}/blob/master/README.md" rel="noreferrer" target="_blank">Release setup</a>
-              <a href="${repoRootURL}/releases/tag/v0.7.0" rel="noreferrer" target="_blank">Stable v0.7.0 release</a>
+              <a href="${escapeAttr(latestRelease.url)}" rel="noreferrer" target="_blank">Stable ${stableTag} release</a>
             </div>
           </section>
 
@@ -1166,7 +1167,7 @@ function renderFooter() {
       <nav aria-label="Footer">
         <a href="${siteBase}/docs/">Guides</a>
         <a href="${siteBase}/install/">Download</a>
-        <a href="${repoRootURL}/releases/tag/v0.7.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="${escapeAttr(latestRelease.url)}" rel="noreferrer" target="_blank">Release notes</a>
         <a href="${repoRootURL}" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

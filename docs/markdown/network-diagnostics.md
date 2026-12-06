@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/network-diagnostics/)
 
-**Stable · v0.7.0.** Published v0.7.0 includes 13 bounded diagnostic modes. Connection and protocol observations do not establish application health.
+**Stable · v0.8.0.** Choose from 13 bounded diagnostic modes. Connection and protocol observations do not establish application health.
 
 Published v0.7.0 includes **Network → Diagnostics** at `/network/diagnostics`. Choose a question,
 enter one target and run it explicitly. The page makes no network requests on opening or

@@ -1,10 +1,10 @@
 # Manage Cloudflare Tunnel locally
 
-> ProtoPeek v0.7.0 can inspect cloudflared on the real host, compare versions, use guarded canonical-service controls, and trace config authority.
+> Inspect cloudflared on the real host, compare versions, use guarded canonical-service controls, and trace config authority.
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/cloudflare-tunnels/)
 
-**Stable · v0.7.0.** Published v0.7.0 includes reviewed config writes and guarded temporary Windows/Linux publishing. Installed tools, supported native lifetimes and real provider accounts remain prerequisites.
+**Stable · v0.8.0.** Review config writes and temporary Windows/Linux publishing before acting. Installed tools, supported native lifetimes and real provider accounts remain prerequisites.
 
 ProtoPeek’s **Cloudflare Tunnel** workspace gives a local machine one clear operations view without
 creating another repository, daemon, or dashboard. It reads the real Cloudflare primitives already

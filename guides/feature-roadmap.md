@@ -1,12 +1,16 @@
 # ProtoPeek roadmap
 
 
-## Source changes since v0.7.0
+## Stable v0.8.0 · 6 December 2026
 
+- Plain launches prefer `http://127.0.0.1:8844/`. **Settings → Workspace data** points to existing browser exports and host controls.
 - Choose **Guide** on any of the 29 registered workbenches or the Files media view. Follow the highlighted control, or read the prerequisite for an unavailable step. **Search tools** opens the command palette directly.
-- Search the Extensions library. Current source supports 20 managed companions on supported hosts, including 14 separately downloaded standalone tools. The portable Windows x64 core can fetch its pinned aria2 companion or reuse a verified v0.7.0 cache offline. The Store packaging recipe carries the offline companion beside the core. See [Extensions](extensions.md).
-- Current source includes a built-in HTTP(S) download engine for fresh profiles without aria2. It uses one connection per download and requires a strong ETag for safe resume; existing aria2 sessions and advanced settings remain separate. This is not yet a published release.
+- Search the Extensions library. It supports 20 managed companions on supported hosts, including 14 separately downloaded standalone tools. The Windows x64 release offers a verified aria2 companion separately and can reuse a verified v0.7.0 cache offline. See [Extensions](extensions.md).
+- Use built-in HTTP(S) downloads without aria2. The engine uses one connection per download and requires a strong ETag for safe resume; existing aria2 sessions and advanced settings remain separate.
 - Agents can search tools offline, inspect a single schema, read managed-companion availability, and request bounded DNS, TLS or subnet checks. See [agent setup](ai-agents.md).
+
+See the [release notes](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0) and
+[distribution log](distribution-log.md) for the published artifacts and independent package checks.
 
 ## Published checkpoint · 23 October 2026
 

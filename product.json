@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "slug": "protopeek",
   "name": "ProtoPeek",
-  "summary": "A lightweight local workbench for finding, reaching, and inspecting services with native gRPC and HTTP, bounded network evidence, and local aria2-backed transfers.",
+  "summary": "A lightweight local workbench for finding, reaching, and inspecting services with native gRPC and HTTP, bounded network evidence, and local downloads.",
   "visibility": "public",
   "portfolioApproved": true,
   "lifecycle": "released",
@@ -10,13 +10,9 @@
   "canonicalUrl": "https://protopeek.shreyam1008.com.np/",
   "creatorUrl": "https://shreyam1008.com.np/",
   "latestRelease": {
-    "version": "0.7.0",
-    "status": "published",
-    "url": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.7.0"
-  },
-  "releaseCandidate": {
     "version": "0.8.0",
-    "status": "prepared"
+    "status": "published",
+    "url": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0"
   },
   "versionSource": "Git tag consumed by .goreleaser.yml",
   "verifyCommand": "make ci",
@@ -30,41 +26,42 @@
       "channel": "Product website",
       "status": "live",
       "url": "https://protopeek.shreyam1008.com.np/",
-      "verifiedAt": "2026-10-23"
+      "verifiedAt": "2026-12-06"
     },
     {
       "channel": "GitHub Releases",
       "status": "live",
-      "url": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.7.0",
-      "version": "0.7.0",
-      "verifiedAt": "2026-10-23"
+      "url": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0",
+      "version": "0.8.0",
+      "verifiedAt": "2026-12-06"
     },
     {
       "channel": "Homebrew Tap",
       "status": "live",
       "url": "https://github.com/shreyam1008/homebrew-tap/blob/main/Formula/protopeek.rb",
-      "version": "0.7.0",
-      "verifiedAt": "2026-10-23"
+      "version": "0.8.0",
+      "verifiedAt": "2026-12-06"
     },
     {
       "channel": "Scoop Bucket",
       "status": "live",
       "url": "https://github.com/shreyam1008/scoop-bucket/blob/main/bucket/protopeek.json",
-      "version": "0.7.0",
-      "verifiedAt": "2026-10-23"
+      "version": "0.8.0",
+      "verifiedAt": "2026-12-06"
     },
     {
       "channel": "Snap candidate",
       "status": "prepared",
-      "url": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.7.0",
-      "version": "0.7.0"
+      "url": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0",
+      "version": "0.8.0",
+      "verifiedAt": "2026-12-06"
     },
     {
       "channel": "Signed APT",
       "status": "live",
       "url": "https://github.com/shreyam1008/ProtoPeek/blob/master/guides/apt.md",
-      "version": "0.7.0",
-      "verifiedAt": "2026-10-23"
+      "version": "0.8.0",
+      "verifiedAt": "2026-12-06"
     },
     {
       "channel": "Microsoft Store",

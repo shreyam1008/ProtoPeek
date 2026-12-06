@@ -86,9 +86,9 @@
       "section": "Install guide",
       "sourcePath": "guides/INSTALLING.md",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0; verified resolvers select stable releases. Package manifests independently identify their packaged version."
+        "detail": "Verified installers select the latest published stable release. Package manifests independently identify their packaged version."
       },
       "highlights": ["macOS, Linux, Windows", "Checksum verification", "Rollback path"],
       "visual": "install",
@@ -129,9 +129,9 @@
       "section": "Stable feature",
       "sourcePath": "guides/http-workbench.md",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 includes environment templates, request libraries and reviewed cURL import. Import prepares an unsent editor; credentials remain session-only."
+        "detail": "HTTP includes environment templates, request libraries and reviewed cURL import. Import prepares an unsent editor; credentials remain session-only."
       },
       "highlights": ["Explicit request", "TLS and redirects", "Timing and response evidence"],
       "visual": "http",
@@ -172,9 +172,9 @@
       "section": "Stable feature",
       "sourcePath": "guides/grpc-workbench.md",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 includes direct Home entry and incremental native RPC evidence. Local cancellation never invents final server status."
+        "detail": "Start a gRPC draft from Home. The file catalog loads on demand and native RPC evidence streams incrementally. Local cancellation never invents final server status."
       },
       "highlights": [
         "Reflection or proto files",
@@ -219,9 +219,9 @@
       "section": "Stable protocol foundation",
       "sourcePath": "guides/event-streams.md",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 includes WebSocket/SSE. Sessions start only with Connect and stop on Disconnect, navigation or their limits."
+        "detail": "WebSocket and SSE sessions start only with Connect and stop on Disconnect, navigation or their limits."
       },
       "highlights": [
         "WebSocket text and binary",
@@ -267,9 +267,9 @@
       "sourcePath": "guides/capnp-workbench.md",
       "visual": "capnp",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 includes bootstrap calls, generic bindings and bounded returned-capability plans. Source compilation and native endpoint acceptance remain separate."
+        "detail": "Cap’n Proto supports bootstrap calls, generic bindings and bounded returned-capability plans. Source compilation uses the optional capnp tool."
       },
       "highlights": [
         "Source or compiled schema",
@@ -313,9 +313,9 @@
       "section": "Stable core and report",
       "sourcePath": "guides/website-analysis-security.md",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 provides explicit website/TLS/header evidence, fixed HEAD path checks and separate historical-name lookup; no security score."
+        "detail": "Inspect website, TLS and header evidence, fixed HEAD path checks and historical names as separate observations; no security score."
       },
       "highlights": ["Historical certificate names", "One consented HEAD", "No security score"],
       "visual": "security",
@@ -356,9 +356,9 @@
       "section": "Technical guide",
       "sourcePath": "guides/learn-grpc.md",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Available in published v0.7.0. Read the guide for platform capabilities and local-tool requirements."
+        "detail": "Read the guide for platform capabilities and local-tool requirements."
       },
       "highlights": ["Proto contract", "Four RPC shapes", "HTTP/2 and trailers"],
       "visual": "learn-grpc",
@@ -382,9 +382,9 @@
       "section": "Released workbench",
       "sourcePath": "guides/network-workbench.md",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 includes packet evidence, snapshot comparison and reviewed Nmap-to-map conversion. Optional capture/tool and native acceptance gates remain explicit."
+        "detail": "Read packet evidence, compare snapshots and review Nmap-to-map conversion. Live capture requires installed tools and host permissions."
       },
       "highlights": [
         "TCP ports and capture files",
@@ -430,9 +430,9 @@
       "section": "Released workbench",
       "sourcePath": "guides/network-diagnostics.md",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 includes 13 bounded diagnostic modes. Connection and protocol observations do not establish application health."
+        "detail": "Choose from 13 bounded diagnostic modes. Connection and protocol observations do not establish application health."
       },
       "highlights": [
         "13 bounded diagnostic modes",
@@ -460,9 +460,9 @@
       "section": "Evidence guide",
       "sourcePath": "guides/route-and-nmap-evidence.md",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 includes macOS probing, Nmap-to-map previews and snapshot comparison. Installed-tool and real intermediate-hop acceptance remain separate."
+        "detail": "The workbench includes macOS probing, Nmap-to-map previews and snapshot comparison. Installed-tool and real intermediate-hop acceptance remain separate."
       },
       "highlights": ["Source RTT", "Authorized discovery", "No hidden Nmap execution"],
       "visual": "network-boundary",
@@ -495,9 +495,9 @@
         "public IP BGP origin"
       ],
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 includes native macOS aggregate counters and ICMP. Native acceptance remains separate; socket/process ownership is unavailable there."
+        "detail": "macOS supports native aggregate counters and ICMP. Socket and process ownership are unavailable there."
       },
       "highlights": [
         "Linux and Windows sockets",
@@ -536,21 +536,21 @@
       "group": "publish",
       "title": "Extensions and setup",
       "documentTitle": "Extensions: Optional Tools & Setup | ProtoPeek",
-      "description": "Explore optional networking tools and AI setup guides. The source preview adds verified CLI companions you can install when needed.",
+      "description": "Find optional networking tools and AI setup guides. Review host requirements and install verified CLI companions only when you need them.",
       "question": "Which optional tool does this task need?",
       "section": "Released workbench",
       "sourcePath": "guides/extensions.md",
-      "lastModified": "2026-11-07",
+      "lastModified": "2026-12-06",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 separates six native workbenches from fourteen guided or external entries. Native-client/account acceptance remains separate."
+        "detail": "The 37 entries include six native workbenches and 20 managed companions. Managed setup availability depends on the host."
       },
       "highlights": [
-        "20 optional entries",
+        "37 optional entries",
         "Clear integration levels",
         "No automatic checks or installs",
-        "Source preview: 14 managed CLI companions"
+        "20 managed companions"
       ],
       "visual": "extensions",
       "flow": [
@@ -570,9 +570,9 @@
           "detail": "Open a native workbench, merge a client fragment or prepare an unsent draft. Guided entries do not execute vendors."
         },
         {
-          "verb": "Preview",
-          "title": "On-demand CLI companions in current source",
-          "detail": "The unreleased source adds grpcurl, Caddy, jq, yq, doggo, xh, rclone, Vegeta, NATS CLI, websocat, oha, dnslookup, grpc-health-probe and k6. Install supported builds when needed for API and DNS inspection, file transfer, servers, messaging and load testing. Availability varies by platform; these are standalone command-line tools."
+          "verb": "Install",
+          "title": "Add a supported CLI when you need it",
+          "detail": "Choose from grpcurl, Caddy, jq, yq, doggo, xh, rclone, Vegeta, NATS CLI, websocat, oha, dnslookup, grpc-health-probe and k6. These are standalone command-line tools; supported builds and architectures vary."
         }
       ],
       "sitemap": {
@@ -613,7 +613,7 @@
       "group": "publish",
       "title": "Manage Cloudflare Tunnel locally",
       "documentTitle": "Manage Cloudflare Tunnel Locally | ProtoPeek",
-      "description": "ProtoPeek v0.7.0 can inspect cloudflared on the real host, compare versions, use guarded canonical-service controls, and trace config authority.",
+      "description": "Inspect cloudflared on the real host, compare versions, use guarded canonical-service controls, and trace config authority.",
       "question": "Is cloudflared installed, current, and running on this host?",
       "section": "Released workbench",
       "sourcePath": "guides/cloudflare-tunnels.md",
@@ -631,9 +631,9 @@
         "quick tunnel"
       ],
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 includes reviewed config writes and guarded temporary Windows/Linux publishing. Installed tools, supported native lifetimes and real provider accounts remain prerequisites."
+        "detail": "Review config writes and temporary Windows/Linux publishing before acting. Installed tools, supported native lifetimes and real provider accounts remain prerequisites."
       },
       "highlights": [
         "Real host and version evidence",
@@ -676,14 +676,14 @@
       "generator": "downloader",
       "group": "files",
       "title": "Downloader",
-      "documentTitle": "ProtoPeek Downloader | Local aria2c Transfer Workbench",
-      "description": "ProtoPeek v0.7.0 Downloader offers a saved local queue, resume and SHA-256 checks, with bundled Windows x64 aria2 and installed engines on other platforms.",
+      "documentTitle": "ProtoPeek Downloader | Local HTTP(S) and aria2 Transfers",
+      "description": "Queue HTTP(S) downloads locally with resume and SHA-256 checks. Use the built-in engine or add aria2 for advanced transfer options.",
       "question": "Can I manage this download locally?",
       "section": "Stable feature",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 provides local file and media queues. Windows x64 includes aria2; other platforms use installed aria2. Optional site engines are explicit."
+        "detail": "Standard HTTP(S) downloads work without aria2. Use configured or installed aria2 for advanced options, or add the verified companion on Windows x64."
       },
       "highlights": ["One to 32 HTTP(S) jobs", "Pause, resume, retry, cancel", "SHA-256 evidence"],
       "visual": "downloader",
@@ -708,7 +708,7 @@
         "changefreq": "weekly",
         "priority": "0.9"
       },
-      "lastModified": "2026-10-23",
+      "lastModified": "2026-12-06",
       "keywords": ["aria2", "aria2c", "resumable"]
     },
     {
@@ -724,11 +724,11 @@
       "question": "How can I save media, a gallery, or an original webpage?",
       "section": "Files",
       "sourcePath": "guides/media-downloads.md",
-      "lastModified": "2026-10-23",
+      "lastModified": "2026-12-06",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 includes native media/page downloads and optional installed engines. Supported-site, provider and native-platform acceptance remain separate."
+        "detail": "Save direct media and pages with native Go. Optional site engines are installed only on request, with support varying by site and platform."
       },
       "highlights": ["Native direct media", "Optional site engines", "Bounded local queue"],
       "visual": "downloader",
@@ -761,15 +761,15 @@
       "group": "files",
       "title": "Local transfer",
       "documentTitle": "ProtoPeek Local Transfer | Direct LAN and VPN File Sharing",
-      "description": "Send files directly between ProtoPeek devices with LAN discovery, TLS encryption, receiver approval and SHA-256 receipts. Available in v0.7.0.",
+      "description": "Send files directly between ProtoPeek devices with LAN discovery, TLS encryption, receiver approval and SHA-256 receipts.",
       "question": "How can I send files to a nearby device or an existing VPN peer?",
       "section": "Files",
       "sourcePath": "guides/local-transfer.md",
       "lastModified": "2026-10-23",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 includes approved direct encrypted transfers. Real cross-device LAN/VPN, firewall and throughput acceptance remain deployment-specific."
+        "detail": "Direct encrypted transfers require recipient approval. Reachability and throughput depend on the LAN or existing VPN route."
       },
       "highlights": [
         "Nearby device discovery",
@@ -796,9 +796,9 @@
       "section": "Agent connection",
       "sourcePath": "guides/ai-agents.md",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 includes 23 paired local tools. Setup fragments are not native-client acceptance; inspect the running catalog and explicit write controls."
+        "detail": "Search tools and inspect their schemas before pairing. Paired agents can inspect the managed-tool inventory and run bounded DNS, TLS and subnet diagnostics."
       },
       "highlights": [
         "Local MCP and JSON CLI",
@@ -810,7 +810,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-10-23",
+      "lastModified": "2026-12-06",
       "keywords": ["ChatGPT", "Codex", "Claude", "Gemini", "MCP", "CLI", "stdio", "pairing"]
     },
     {
@@ -827,9 +827,9 @@
       "section": "Stable core and controls",
       "sourcePath": "guides/settings.md",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 includes local preferences, host controls and the manual updater. Older binaries need an initial installer upgrade; managed installs retain their manager."
+        "detail": "Workspace data links to browser exports and the host queue. Updates are manual; managed installs use their package manager."
       },
       "highlights": [
         "Browser-only preferences",
@@ -869,15 +869,15 @@
       "group": "direction",
       "title": "Feature roadmap",
       "documentTitle": "ProtoPeek Feature Roadmap: Shipped, Next & Gated",
-      "description": "See published v0.7.0 ProtoPeek workflows, diagnostics and protocol evidence, with native, provider, package and publication gates kept explicit.",
+      "description": "See published ProtoPeek workflows, diagnostics and protocol evidence, with native, provider, package and publication gates kept explicit.",
       "question": "What is shipped, next, exploring, or gated?",
       "section": "Roadmap",
       "sourcePath": "guides/feature-roadmap.md",
-      "lastModified": "2026-10-23",
+      "lastModified": "2026-12-06",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "The v0.7.0 release checkpoint preserves v0.6.1 history and distinguishes published software from native/provider/package acceptance."
+        "detail": "Follow the current stable release and its verified distributions. Earlier release checkpoints remain available below."
       },
       "highlights": ["gRPC and HTTP", "Safety boundaries", "Gated plans"],
       "visual": "roadmap",
@@ -977,9 +977,9 @@
       "section": "Workspace guide",
       "sourcePath": "guides/ui-overhaul-2026-09.md",
       "status": {
-        "label": "Stable · v0.7.0",
+        "label": "Stable · v0.8.0",
         "tone": "stable",
-        "detail": "Published v0.7.0 uses six destinations including Extensions. The dated legacy Edge and unreleased preview captures remain historical evidence."
+        "detail": "The six destinations include Extensions. Dated legacy Edge and source preview captures document the builds they were taken from."
       },
       "highlights": [
         "Persistent tool navigation",
@@ -1076,7 +1076,7 @@
       "id": "extension-library",
       "label": "Optional extension library",
       "guide": "extensions",
-      "summary": "v0.7.0 provides 20 lazy optional entries with explicit integration levels and per-entry host checks. Six are native workbenches; fourteen are setup guides or links. Opening the library installs, downloads and executes nothing."
+      "summary": "v0.8.0 provides 37 optional entries and 20 managed companions with host-specific availability. Opening the library installs, downloads and executes nothing."
     }
   ]
 }

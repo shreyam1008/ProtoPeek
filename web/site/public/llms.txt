@@ -10,22 +10,22 @@ Repository: https://github.com/shreyam1008/ProtoPeek
 
 - Downloader product page: https://protopeek.shreyam1008.com.np/downloader/
 
-- v0.7.0 is the current stable release with Home, Inspect, Network, Extensions, Files and Settings.
+- v0.8.0 is the current stable release with Home, Inspect, Network, Extensions, Files and Settings. Release notes: https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0
 - Nightly is the opt-in rolling preview built from main/master, not a stable promotion. Read its release page for the source in the current archive: https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly. Source guides can describe changes that have not reached a published archive.
-- v0.7.0 and compatible Nightly builds include pp update and protopeek update for verified direct installs on Windows, macOS and Linux. Settings > Updates provides manual checks, confirmation, cancellation and restart guidance. Managed installs show their package-manager commands. Older binaries, including v0.6.1, need one installer upgrade first. Stable and package-manager promotion remain separate.
+- Stable builds since v0.7.0 and compatible Nightly builds include pp update and protopeek update for verified direct installs on Windows, macOS and Linux. Settings > Updates provides manual checks, confirmation, cancellation and restart guidance. Managed installs show their package-manager commands. Older binaries, including v0.6.1, need one installer upgrade first.
 - Legacy Edge (v0.0.0-edge) is an older manual prerelease retained with dated browser evidence. It is not the rolling preview channel; stable installers do not select it. Historical acceptance: https://protopeek.shreyam1008.com.np/workspace-ui/.
 - Stable Inspect provides gRPC, HTTP saved requests, WebSocket/SSE, Cap’n Proto bootstrap RPC and bounded capability plans and explicit website/TLS/header/path evidence. Stable Network includes bounded diagnostics, Linux/Windows/macOS paths, TCP port scans, private discovery, Nmap input, packet metadata with opt-in TCP payload evidence, snapshots and device evidence. See each guide for platform and local-tool requirements.
 - Stable Cloudflare Tunnel provides host/config inspection and guarded canonical service operations. Reviewed config writes and Windows/Linux publishing have separate native/provider prerequisites; account administration remains user-owned.
-- Windows x64 includes pinned aria2 1.37.0, extracted on demand after configured and PATH engines. Other platforms require installed aria2. Release archives include notices and a separate source companion.
+- Built-in HTTP(S) downloads work without aria2. Safe resume requires a strong ETag. Configured or installed aria2 offers advanced options. Windows x64 can add pinned aria2 1.37.0 as a verified separate companion or reuse its verified v0.7.0 cache.
 - The verified resolvers install latest stable from checksum-pinned archives. Homebrew and Scoop manifests identify their package versions and supply aria2 as a dependency.
-- Drafts, saved HTTP recipes, appearance and path snapshots use browser-origin storage. Host download settings, queue and bounded history use local files. Closing the browser leaves Downloader jobs running while the server stays open; server restart restores recoverable jobs for explicit resume.
+- Plain launches prefer http://127.0.0.1:8844/. Drafts, saved HTTP recipes, appearance and path snapshots use browser-origin storage. Host download settings, queue and bounded history use local files. Settings > Workspace data links to existing tools and exports. Closing the browser leaves jobs running while the server stays open.
 - Nmap, dumpcap, Tailscale and cloudflared require their respective installed tools. Cap’n Proto source compilation uses the optional capnp compiler; compiled schemas work without it.
 - Hop country/ASN attribution is optional provider evidence, not proof of a datacenter or return path. Port hints are not verified protocols. Website checks never produce a security score.
 - GoBarryGo files and history remain independent; its public redirect and retirement are not complete.
 
-## Published v0.7.0 capabilities
+## Published capabilities
 
-v0.7.0 uses Home, Inspect, Network, Extensions, Files and Settings. Home prepares unsent HTTP or explicit TLS/plaintext gRPC drafts; discovery is a separate action. Published software does not establish native-client, provider-account or independently promoted package acceptance.
+Home prepares unsent HTTP or explicit TLS/plaintext gRPC drafts; discovery is a separate action. Choose Guide for a tour of the current workbench, or Search tools to open the command palette. Published software does not establish native-client, provider-account or independently promoted package acceptance.
 
 - Media and webpages: v0.7.0 adds native direct files, HTML media discovery and original HTML snapshots, plus explicit optional site engines with verified installation. Media remains inside the lazy Files workflow. Guide: https://protopeek.shreyam1008.com.np/media-downloads/
 - Local transfer: v0.7.0 adds direct TLS 1.3 transfers between ProtoPeek devices with receiver approval, cancellation and SHA-256 receipts. Existing LAN/VPN routes carry traffic; VPN provisioning and relays are not included. Guide: https://protopeek.shreyam1008.com.np/local-transfer/
@@ -37,9 +37,9 @@ v0.7.0 uses Home, Inspect, Network, Extensions, Files and Settings. Home prepare
 - macOS native evidence: v0.7.0 implements native unprivileged ICMP and aggregate interface counters with native CI fixtures. Real runtime/intermediate-hop acceptance is separate; socket/process ownership remains unavailable. Guide: https://protopeek.shreyam1008.com.np/this-pc/
 - Private access: v0.7.0 adds a separate Headscale HTTPS login-server flow and native NetBird evidence/actions. Installed tools, accounts, permissions and real-provider acceptance remain explicit prerequisites. Guide: https://protopeek.shreyam1008.com.np/extensions/
 - Reviewed publishing: v0.7.0 implements guarded canonical-user-config writes and owned temporary publishing on Windows/Linux. Linux requires a direct native vendor Go command. Foreground publishing remains unavailable on macOS; provider/account and cleanup acceptance stay separate. Guide: https://protopeek.shreyam1008.com.np/cloudflare-tunnels/
-- Optional extension library: v0.7.0 provides 20 lazy optional entries with explicit integration levels and per-entry host checks. Six are native workbenches; fourteen are setup guides or links. Opening the library installs, downloads and executes nothing. Guide: https://protopeek.shreyam1008.com.np/extensions/
+- Optional extension library: v0.8.0 provides 37 optional entries and 20 managed companions with host-specific availability. Opening the library installs, downloads and executes nothing. Guide: https://protopeek.shreyam1008.com.np/extensions/
 
-Extensions contains 20 optional entries: six Native workbenches, seven Command guides, four MCP setup guides, two Endpoint guides and one ChatGPT web External link. Opening the catalog does not load every detail pack, inspect tools, download vendors/models or sign in. Check this host is explicit for one selected detectable entry; it uses process PATH and reviewed fixed paths without executing the tool. aria2 may read and verify an existing cached bundle. Pins and manual setup-platform choices retain only catalog and platform IDs in this browser, without credentials or results. ChatGPT web has no direct ProtoPeek stdio connector or hosted relay; local Codex setup is separate. Guide: https://protopeek.shreyam1008.com.np/extensions/.
+Extensions contains 37 entries, including six native workbenches and 20 managed companions. Opening the catalog does not load every detail pack, inspect tools, start installations or sign in. A selected detectable entry can check process PATH and reviewed locations; managed entries check their own local installation status on opening. Pins and setup-platform choices stay in this browser. ChatGPT web has no direct ProtoPeek stdio connector or hosted relay; local Codex setup is separate. Guide: https://protopeek.shreyam1008.com.np/extensions/.
 
 Native macOS socket/process ownership and foreground publishing remain unavailable. Integrated sign-in/elevation and provider administration remain user-owned. Local AI setup and activity: https://protopeek.shreyam1008.com.np/ai-agents/.
 
@@ -48,29 +48,29 @@ Native macOS socket/process ownership and foreground publishing remain unavailab
 [Browse all guides in Markdown](https://protopeek.shreyam1008.com.np/markdown/docs.md), or send `Accept: text/markdown`
 to a guide’s canonical URL to read its Markdown version.
 
-- Install ProtoPeek: https://protopeek.shreyam1008.com.np/install/ — Stable · v0.7.0
-- HTTP workbench: https://protopeek.shreyam1008.com.np/http-workbench/ — Stable · v0.7.0
-- gRPC workbench: https://protopeek.shreyam1008.com.np/grpc-workbench/ — Stable · v0.7.0
-- WebSocket and SSE workbench: https://protopeek.shreyam1008.com.np/event-streams/ — Stable · v0.7.0
-- Cap’n Proto workbench: https://protopeek.shreyam1008.com.np/capnp-workbench/ — Stable · v0.7.0
-- Website security evidence: https://protopeek.shreyam1008.com.np/security/ — Stable · v0.7.0
-- Learn gRPC: https://protopeek.shreyam1008.com.np/learn-grpc/ — Stable · v0.7.0
-- Network workbench: https://protopeek.shreyam1008.com.np/network-workbench/ — Stable · v0.7.0
-- Network diagnostics: https://protopeek.shreyam1008.com.np/network-diagnostics/ — Stable · v0.7.0
-- Network evidence boundaries: https://protopeek.shreyam1008.com.np/route-and-nmap-evidence/ — Stable · v0.7.0
-- This Device evidence: https://protopeek.shreyam1008.com.np/this-pc/ — Stable · v0.7.0
-- Extensions and setup: https://protopeek.shreyam1008.com.np/extensions/ — Stable · v0.7.0
-- Manage Cloudflare Tunnel locally: https://protopeek.shreyam1008.com.np/cloudflare-tunnels/ — Stable · v0.7.0
-- Downloader: https://protopeek.shreyam1008.com.np/downloader/ — Stable · v0.7.0
-- Media and webpages: https://protopeek.shreyam1008.com.np/media-downloads/ — Stable · v0.7.0
-- Local transfer: https://protopeek.shreyam1008.com.np/local-transfer/ — Stable · v0.7.0
-- Local AI agents: https://protopeek.shreyam1008.com.np/ai-agents/ — Stable · v0.7.0
-- Settings: https://protopeek.shreyam1008.com.np/settings/ — Stable · v0.7.0
-- Feature roadmap: https://protopeek.shreyam1008.com.np/feature-roadmap/ — Stable · v0.7.0
+- Install ProtoPeek: https://protopeek.shreyam1008.com.np/install/ — Stable · v0.8.0
+- HTTP workbench: https://protopeek.shreyam1008.com.np/http-workbench/ — Stable · v0.8.0
+- gRPC workbench: https://protopeek.shreyam1008.com.np/grpc-workbench/ — Stable · v0.8.0
+- WebSocket and SSE workbench: https://protopeek.shreyam1008.com.np/event-streams/ — Stable · v0.8.0
+- Cap’n Proto workbench: https://protopeek.shreyam1008.com.np/capnp-workbench/ — Stable · v0.8.0
+- Website security evidence: https://protopeek.shreyam1008.com.np/security/ — Stable · v0.8.0
+- Learn gRPC: https://protopeek.shreyam1008.com.np/learn-grpc/ — Stable · v0.8.0
+- Network workbench: https://protopeek.shreyam1008.com.np/network-workbench/ — Stable · v0.8.0
+- Network diagnostics: https://protopeek.shreyam1008.com.np/network-diagnostics/ — Stable · v0.8.0
+- Network evidence boundaries: https://protopeek.shreyam1008.com.np/route-and-nmap-evidence/ — Stable · v0.8.0
+- This Device evidence: https://protopeek.shreyam1008.com.np/this-pc/ — Stable · v0.8.0
+- Extensions and setup: https://protopeek.shreyam1008.com.np/extensions/ — Stable · v0.8.0
+- Manage Cloudflare Tunnel locally: https://protopeek.shreyam1008.com.np/cloudflare-tunnels/ — Stable · v0.8.0
+- Downloader: https://protopeek.shreyam1008.com.np/downloader/ — Stable · v0.8.0
+- Media and webpages: https://protopeek.shreyam1008.com.np/media-downloads/ — Stable · v0.8.0
+- Local transfer: https://protopeek.shreyam1008.com.np/local-transfer/ — Stable · v0.8.0
+- Local AI agents: https://protopeek.shreyam1008.com.np/ai-agents/ — Stable · v0.8.0
+- Settings: https://protopeek.shreyam1008.com.np/settings/ — Stable · v0.8.0
+- Feature roadmap: https://protopeek.shreyam1008.com.np/feature-roadmap/ — Stable · v0.8.0
 - Transport boundaries: https://protopeek.shreyam1008.com.np/transport-boundaries/ — Architecture guide
 - Competitive workflow decisions: https://protopeek.shreyam1008.com.np/competitive-landscape/ — Research record
 - VS Code and Open VSX spec: https://protopeek.shreyam1008.com.np/vscode-extension-spec/ — Planned · not shipped
-- Workspace navigation and design: https://protopeek.shreyam1008.com.np/workspace-ui/ — Stable · v0.7.0
+- Workspace navigation and design: https://protopeek.shreyam1008.com.np/workspace-ui/ — Stable · v0.8.0
 
 ## Stable install
 

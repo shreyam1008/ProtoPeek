@@ -131,4 +131,4 @@ ProtoPeek does not currently provide automatic OpenAPI endpoint discovery, OpenA
 
 - [See how network path evidence stays separate](/network-workbench/).
 - [Read the transport and workspace boundary](/transport-boundaries/).
-- [Install stable ProtoPeek v0.7.0](/install/).
+- [Install stable ProtoPeek](/install/).

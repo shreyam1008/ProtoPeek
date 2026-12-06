@@ -1,10 +1,9 @@
 # Optional tools with Extensions
 
-**Published v0.7.0:** Extensions contains **20 optional entries**: six native
-workbenches and fourteen guides or links with explicit integration levels. It replaces
-the Publish destination in the six-part layout: Home, Inspect, Network, Extensions, Files and
-Settings. Older v0.6.1 binaries retain their earlier layout. Native-client, account and
-independently promoted package acceptance remain separate from release availability.
+**Stable v0.8.0:** Extensions contains **37 entries**, including six native workbenches and
+**20 managed companions**. Managed setup availability depends on the host and architecture.
+The six destinations are Home, Inspect, Network, Extensions, Files and Settings. Older v0.6.1
+binaries use the earlier layout. Native-client/account acceptance remains separate.
 
 ## Start with what you need
 
@@ -20,20 +19,21 @@ aria2 may also read and verify an existing cached bundle checksum. Detection doe
 scan, capture, sign-in flow, model download or service. Cancelling a slow check detaches the browser;
 an OS filesystem lookup already waiting may still finish.
 
-In current source, choose **Guide** to walk through the selected tool. The tour shows the controls and prerequisites for the tool you have open.
-Current release recipes use the lightweight Windows x64 build. Install aria2 on demand or supply its
-verified offline ZIP beside the executable. The release recipes attach the Windows aria2 ZIP separately under its expected name. A previously prepared v0.7.0 engine can be reused after verification. Published v0.7.0 embeds the fallback. The Store package builder pairs a lightweight Windows release with its verified offline ZIP inside the MSIX. This keeps the Store download usable offline when the app folder is read-only. See the
+Choose **Guide** to walk through the controls and prerequisites of the selected tool.
+Stable v0.8.0 Windows x64 can install aria2 on demand, use its verified offline ZIP beside the
+executable, or reuse a verified v0.7.0 cache. The Store package builder pairs a lightweight
+Windows release with its verified offline ZIP inside the MSIX. See the
 [offline build instructions](https://github.com/shreyam1008/ProtoPeek/blob/master/internal/bundledaria2/README.md#optional-windows-x64-lightweight-local-preview).
 
 Setup applies to the **machine running ProtoPeek**, which may differ from the machine displaying
 your browser. A remote server or container needs its own accessible tools. Guidance uses the host
 operating system and points to official installation instructions.
 
-## Manage a local companion (current source)
+## Manage a local companion
 
 ![The November 2026 Windows preview showing the original six managed tools in Extensions](../web/site/public/assets/protopeek-managed-tools-20261106.png)
 
-Current source has 37 library entries, including 20 managed companions. The **Media** filter opens yt-dlp, gallery-dl, Deno or FFmpeg directly in its Files setup. Standalone companions open their own setup, where you can review the source and download size, install, and copy a command to run them. Availability varies by operating system and architecture. Video setup shows its selected helpers and combined download size. Stop active media jobs before removal.
+The **Media** filter opens yt-dlp, gallery-dl, Deno or FFmpeg directly in its Files setup. Standalone companions open their own setup, where you can review the source and download size, install, and copy a command to run them. Video setup shows its selected helpers and combined download size. Stop active media jobs before removal.
 
 Open **Cloudflare Tunnel** or **aria2** in Extensions and check the companion status. Review the version and install size, then confirm installation. Cloudflared downloads on request from its pinned release on Windows x64, Linux amd64/arm64 and macOS amd64/arm64. Its local binary can inspect a connector; on Windows and Linux it can also power an explicitly started Quick Tunnel. Temporary publishing remains unavailable on macOS. Publishing a service is a separate action. On Windows x64, aria2 prepares the archive for Downloader. Lightweight builds can download the pinned archive on request or use a sidecar supplied for offline setup. Once installed, open the associated workbench. Stop active use before choosing **Remove companion**. If a cached aria2 archive changes, **Repair companion** preserves it in quarantine and downloads a verified replacement. Files offers **Repair setup** for a partial media installation when its remaining files can be verified.
 
@@ -46,7 +46,7 @@ pp extensions install cloudflared
 pp extensions remove cloudflared
 ```
 
-Inventory covers all managed companions. Run a standalone tool with `pp extensions run grpcurl --help`, replacing `grpcurl` with its ID. This forwards the companion's input, output and exit status. Media installs can add missing supported helpers for yt-dlp. CLI media changes require the Files queue to be free. If the workbench owns the queue, use Files there or close the workbench before the CLI operation. A paired agent can inspect this inventory with `managed_tools`. These additions are in current source; use the published release instructions above when running v0.7.0.
+Inventory covers all managed companions. Run a standalone tool with `pp extensions run grpcurl --help`, replacing `grpcurl` with its ID. This forwards the companion's input, output and exit status. Media installs can add missing supported helpers for yt-dlp. CLI media changes require the Files queue to be free. If the workbench owns the queue, use Files there or close the workbench before the CLI operation. A paired agent can inspect this inventory with `managed_tools`.
 
 To contribute a standalone companion, submit a pull request to the [community catalog](https://github.com/shreyam1008/ProtoPeek/tree/master/internal/communitytools). Its JSON Schema defines the entry format, and the contribution guide explains pinned packages, licensing and platform verification.
 
@@ -68,10 +68,10 @@ Open a card to see its requirements and supported actions. Install a managed com
 
 ## Fourteen guided entries
 
-These v0.7.0 entries are setup and handoff paths, **not fourteen additional native adapters**.
+These entries are setup and handoff paths.
 Command examples are static text to review, copy and run yourself; opening a guide does not start
-services or authenticate with vendors. Current source additionally offers an explicitly installed
-managed Caddy CLI; its guide still works with an external installation on PATH.
+services or authenticate with vendors. The Caddy guide works with either the managed CLI or an
+external installation on PATH.
 
 | Entry | Integration level | Useful next step |
 | --- | --- | --- |
@@ -144,8 +144,9 @@ ProtoPeek uses the installed client; it does not provide the private-network ser
 
 Use Cloudflare's [cloudflared downloads](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/)
 for the tunnel connector. Its ProtoPeek workbench inspects the local host and canonical service.
-Current source can install a pinned cloudflared companion from Extensions. For published v0.7.0, install the connector through the vendor first. Sign-in and account setup take place in Cloudflare. v0.7.0 configuration
-writes require the supported user-owned canonical file, a fresh revision and explicit review.
+Use the pinned cloudflared companion from Extensions or your installed connector. Sign-in and
+account setup take place in Cloudflare. Configuration writes require the supported user-owned
+canonical file, a fresh revision and explicit review.
 See the [Cloudflare Tunnel guide](cloudflare-tunnels.md) for supported controls and configuration
 authority. Wrangler and Docker availability are diagnostic details, not additional working adapters.
 
@@ -182,9 +183,14 @@ its workbench and review the target and ports. ProtoPeek supports bounded TCP co
 service detection. These modes use ordinary TCP sockets; executable detection does not run a scan.
 See [Nmap scope and evidence limits](network-workbench.md#installed-nmap-in-current-source).
 
-Published v0.7.0 uses [aria2](https://aria2.github.io/) and includes a Windows x64 fallback. A configured executable or one on PATH can serve the workbench; the lightweight Nightly Windows x64 package can install a verified companion, use an adjacent offline ZIP, or reuse a verified v0.7.0 cache. [Official aria2 releases](https://github.com/aria2/aria2/releases).
+Advanced downloads use [aria2](https://aria2.github.io/) from a configured executable or PATH
+when available. Windows x64 can install a verified companion or use its adjacent offline ZIP.
+[Official aria2 releases](https://github.com/aria2/aria2/releases).
 
-Current source also includes a built-in HTTP(S) engine for fresh profiles without aria2. Check **Files → Downloader** for the selected engine. The built-in engine uses one connection per download and cannot overwrite existing files. Safe resume requires a strong ETag; when that is unavailable, partial data is preserved for inspection. Existing aria2 sessions remain separate, and aria2 provides its own advanced connection and allocation options. This source change is not yet in a published release.
+Check **Files → Downloader** for the selected engine. The built-in HTTP(S) engine uses one
+connection per download and cannot overwrite existing files. Safe resume requires a strong ETag;
+when unavailable, partial data is preserved. Existing aria2 sessions remain separate, with their
+advanced connection and allocation options.
 
 ### Recovering interrupted or changed files
 

@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/capnp-workbench/)
 
-**Stable · v0.7.0.** Published v0.7.0 includes bootstrap calls, generic bindings and bounded returned-capability plans. Source compilation and native endpoint acceptance remain separate.
+**Stable · v0.8.0.** Cap’n Proto supports bootstrap calls, generic bindings and bounded returned-capability plans. Source compilation uses the optional capnp tool.
 
 Open **Inspect → Cap’n Proto** for native Cap’n Proto RPC, implemented in Go. Stable v0.6.1
 supports concrete bootstrap calls. Published v0.7.0 also includes the generic bindings and bounded

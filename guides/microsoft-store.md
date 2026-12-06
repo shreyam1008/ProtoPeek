@@ -1,6 +1,13 @@
 # Microsoft Store preparation
 
-Historical checkpoint: 11 September 2026. **Submitted: Partner Center shows In certification, preprocessing in progress; not yet published.**
+## v0.8.0 candidate · 6 December 2026
+
+The [Store package build](https://github.com/shreyam1008/ProtoPeek/actions/runs/47682356641)
+produced `ProtoPeek_0.8.0.0_x64.msix` from the verified public stable Windows archive and offline
+aria2 companion. The package SHA-256 is
+`1821b2f01cf421a203793bb27c60aba3a2fa77db582a6819d06c5b2c9d1cd5bf`.
+The v0.8.0.0 candidate awaits Store submission, certification and Store-signed runtime acceptance.
+The last verified Store delivery is v0.7.0.0.
 
 ## Public listing checkpoint · 23 October 2026
 

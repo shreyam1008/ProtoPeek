@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import product from '../../../product.json';
 
 function readRepositoryFile(path: string) {
   return readFileSync(`${process.cwd()}/${path}`, 'utf8');
@@ -168,11 +169,11 @@ describe('connected public feature guides', () => {
     );
   });
 
-  it('documents the 20-entry library without treating every entry as a native adapter', () => {
+  it('documents the managed library and the original integration levels', () => {
     const page = registry.pages.find((candidate) => candidate.id === 'extensions');
-    expect(page?.status?.label).toBe('Stable · v0.7.0');
+    expect(page?.status?.label).toBe(`Stable · v${product.latestRelease.version}`);
     expect(page?.status?.detail).toContain('six native workbenches');
-    expect(page?.status?.detail).toContain('Native-client/account acceptance remains separate');
+    expect(page?.status?.detail).toContain('20 managed companions');
     const guide = parseHtml('docs/extensions/index.html');
     const text = guide.body.textContent?.replace(/\s+/g, ' ') ?? '';
     const catalog = JSON.parse(
@@ -203,10 +204,9 @@ describe('connected public feature guides', () => {
     expect(text).toContain('only catalog and platform IDs in this browser');
     expect(text).toContain('Check this host');
     expect(text).toContain('Never publish the Caddy admin port');
-    expect(text).toContain('Published v0.7.0 uses aria2 and includes a Windows x64 fallback');
-    expect(text).toContain(
-      'lightweight Nightly Windows x64 package can install a verified companion'
-    );
+    expect(text).toContain('Windows x64 can install a verified companion');
+    expect(text).toContain('Safe resume requires a strong ETag');
+    expect(text).toContain('Native-client/account acceptance remains separate');
     expect(text).toContain(
       'Store package builder pairs a lightweight Windows release with its verified offline ZIP'
     );

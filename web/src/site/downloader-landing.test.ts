@@ -19,13 +19,13 @@ describe('Downloader public landing page', () => {
     const downloader = parseHtml('docs/downloader/index.html');
     const homepage = parseHtml('docs/index.html');
 
-    expect(downloader.title).toBe('ProtoPeek Downloader | Local aria2c Transfer Workbench');
+    expect(downloader.title).toBe('ProtoPeek Downloader | Local HTTP(S) and aria2 Transfers');
     expect(downloader.title).not.toBe(homepage.title);
     expect(downloader.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       'https://protopeek.shreyam1008.com.np/downloader/'
     );
     expect(downloader.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(
-      'ProtoPeek v0.7.0 Downloader offers a saved local queue, resume and SHA-256 checks, with bundled Windows x64 aria2 and installed engines on other platforms.'
+      'Queue HTTP(S) downloads locally with resume and SHA-256 checks. Use the built-in engine or add aria2 for advanced transfer options.'
     );
     expect(downloader.querySelector('meta[name="description"]')?.getAttribute('content')).not.toBe(
       homepage.querySelector('meta[name="description"]')?.getAttribute('content')
@@ -40,7 +40,7 @@ describe('Downloader public landing page', () => {
     expect(downloader.querySelector('#main-content')).not.toBeNull();
   });
 
-  it('contains one parseable JSON-LD block with the v0.5.0 product boundary', () => {
+  it('contains one parseable JSON-LD block with the stable product boundary', () => {
     const downloader = parseHtml('docs/downloader/index.html');
     const structuredDataBlocks = Array.from(
       downloader.querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"]')
@@ -52,6 +52,7 @@ describe('Downloader public landing page', () => {
       '@type': string;
       name: string;
       url: string;
+      softwareVersion: string;
       softwareRequirements: string;
       screenshot: string[];
       additionalProperty: Array<{ name: string; value: string }>;
@@ -62,9 +63,10 @@ describe('Downloader public landing page', () => {
         '@type': 'SoftwareApplication',
         name: 'ProtoPeek Downloader',
         url: 'https://protopeek.shreyam1008.com.np/downloader/',
+        softwareVersion: product.latestRelease.version,
       })
     );
-    expect(structuredData.softwareRequirements).toMatch(/bundled aria2 on Windows x64/i);
+    expect(structuredData.softwareRequirements).toMatch(/separate verified aria2 companion/i);
     expect(structuredData.screenshot).toEqual([
       'https://protopeek.shreyam1008.com.np/assets/protopeek-downloader-development.jpg',
       'https://protopeek.shreyam1008.com.np/assets/protopeek-downloader-development-mobile.jpg',
@@ -97,7 +99,8 @@ describe('Downloader public landing page', () => {
     expect(screenshots.map((image) => image.getAttribute('src'))).toEqual(releaseScreenshotFiles);
     expect(renderedText).toContain(`Stable ProtoPeek v${product.latestRelease.version}`);
     expect(renderedText).toMatch(/Homebrew and Scoop/i);
-    expect(renderedText).toMatch(/Bundled on Windows x64; installed aria2 elsewhere/i);
+    expect(renderedText).toMatch(/Built-in HTTP\(S\); optional aria2/i);
+    expect(downloader.querySelector(`main a[href="${product.latestRelease.url}"]`)).not.toBeNull();
     expect(renderedText).toMatch(/up to 32 independent jobs/i);
     expect(renderedText).toMatch(/pause or resume one job or the whole queue/i);
     expect(renderedText).toMatch(/bounded headers, and User-Agent/i);

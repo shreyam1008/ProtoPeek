@@ -71,7 +71,7 @@
               <p>How do I install ProtoPeek?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.7.0
+      <i aria-hidden="true"></i>Stable · v0.8.0
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
@@ -153,7 +153,7 @@ scoop install shreyam/protopeek</code></pre>
 <h2 id="install-through-the-release-resolver">Install through the release resolver</h2>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="install-through-the-release-resolver"><code data-lang="sh">curl -fsSL https://raw.githubusercontent.com/shreyam1008/ProtoPeek/master/install.sh | sh</code></pre>
 <p>The installer verifies the selected archive against the matching <code>checksums.txt</code> before extraction. It provides <code>protopeek</code> and the short <code>pp</code> command unless an unrelated <code>pp</code> already occupies the install directory; that file is never overwritten. Older verified archives that contain only <code>protopeek</code> are supported by deriving the alias from that verified binary.</p>
-<p>The published v0.6.1 and v0.7.0 Windows x64 archives embed pinned aria2 1.37.0. It is extracted only when Downloader starts and no configured or PATH engine exists. The current Nightly Windows x64 archive is lightweight and offers aria2 separately; other published platforms use installed aria2. Other workspaces do not start the transfer engine. Current source also includes a built-in HTTP(S) fallback for fresh profiles; it has not been released and has fewer advanced transfer options.</p>
+<p>Starting with v0.8.0, ordinary HTTP(S) downloads work without aria2. The built-in engine uses one connection per download and needs a strong ETag for safe resume. Configured and installed aria2 retain their advanced transfer options. Windows x64 can add pinned aria2 1.37.0 from <strong>Extensions</strong>, use the verified <code>protopeek-aria2-1.37.0-win-64bit-build1.zip</code> beside the executable, or reuse a verified v0.7.0 cache. The older v0.6.1 and v0.7.0 Windows x64 archives embed aria2.</p>
 <p>Windows PowerShell installs per user and updates the user PATH without requiring administrator access:</p>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="install-through-the-release-resolver"><code data-lang="powershell">irm https://raw.githubusercontent.com/shreyam1008/ProtoPeek/master/install.ps1 | iex</code></pre>
 <p>To inspect the script first:</p>
@@ -163,7 +163,7 @@ Get-Content .\install.ps1
 <h2 id="install-a-pinned-release">Install a pinned release</h2>
 <p>The Windows PowerShell 5.1 and PowerShell 7 compatible per-user installer adds a <strong>ProtoPeek</strong> Start-menu shortcut. It opens the browser and minimizes the console. Starting with v0.8.0, the default shortcut follows the plain <code>protopeek</code> or <code>pp</code> launcher and prefers <code>http://127.0.0.1:8844/</code> so drafts and appearance survive a restart. Repeat launches reopen the authenticated running workspace. If another program occupies that port, the launcher reports the temporary address; it has separate browser data. Older installers and explicit <code>-UIPort</code> use a fixed address. Explicit <code>-port 0</code> requests an available port. To recover data saved at an older port, reopen that same address with <code>pp -port PORT</code> in the same browser profile and export from the tool.</p>
 <p>Use <code>-NoShortcuts</code> for a CLI-only installation or <code>-ShortcutDir</code> for a custom Start-menu destination. A shortcut pointing at a different installation is preserved. The console process remains the server: closing the browser leaves downloads running; stopping the server requires queue recovery on next start.</p>
-<p>The bundled engine adds about 2.36 MiB compressed to Windows x64 builds. Its upstream Windows TLS implementation does not support TLS 1.3-only servers; configure another aria2 build if needed. Source and notices are documented in <code>internal/bundledaria2/README.md</code> and accompany the release.</p>
+<p>The Windows x64 companion’s upstream TLS implementation does not support TLS 1.3-only servers; use the built-in engine or another configured aria2 build if needed. Source and notices are documented in <code>internal/bundledaria2/README.md</code> and accompany the release.</p>
 <p>The installers accept a pinned immutable tag that has published release assets. These examples deliberately select the historical v0.6.1 release, for reproducing that version or rolling back; omit <code>PROTOPEEK_VERSION</code> to select latest stable instead:</p>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="install-a-pinned-release"><code data-lang="sh">PROTOPEEK_VERSION=v0.6.1 sh -c &quot;$(curl -fsSL https://raw.githubusercontent.com/shreyam1008/ProtoPeek/master/install.sh)&quot;</code></pre>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="install-a-pinned-release"><code data-lang="powershell">$env:PROTOPEEK_VERSION = &#39;v0.6.1&#39;
@@ -182,13 +182,13 @@ try {
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="nightly-builds"><code data-lang="sh">curl -fsSL https://raw.githubusercontent.com/shreyam1008/ProtoPeek/master/install.sh | PROTOPEEK_CHANNEL=nightly PROTOPEEK_VERSION= sh</code></pre>
 <p>A pinned <code>PROTOPEEK_VERSION</code> overrides the channel, which is why these examples clear it. Subsequent <code>pp update</code> or <code>protopeek update</code> commands follow the installed Nightly channel. Use <code>--channel stable</code> to return to the latest published stable release. The historical v0.6.1 binary does not include the updater; switching to it removes that command. Legacy <code>PROTOPEEK_CHANNEL=edge</code> remains supported, but Edge is now published manually. Stable resolution never falls back to either preview channel.</p>
 <h2 id="upgrade-from-the-cli-or-ui">Upgrade from the CLI or UI</h2>
-<p>These commands are included in published v0.7.0 and in compatible Nightly builds. The v0.6.1 binary lacks them and needs one installer upgrade to a published build containing the updater. Then either name works:</p>
+<p>These commands are included in stable v0.7.0 and later and in compatible Nightly builds. The v0.6.1 binary lacks them and needs one installer upgrade to a published build containing the updater. Then either name works:</p>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="upgrade-from-the-cli-or-ui"><code data-lang="sh">pp update
 protopeek update --check
 pp update --channel nightly
 protopeek update --channel stable</code></pre>
 <p>Without a channel flag, the updater follows the running release&#39;s stable, nightly or legacy edge channel. Stable checks never fall back to edge and never silently downgrade a newer stable version. An explicit preview-to-stable switch can remove preview features. Nightly and Edge compare the source revision, since its version tag is reused.</p>
-<p>Open <strong>Settings → Updates</strong> for installed version/platform, release notes, an update-available notice and a checked release preview. Checking contacts GitHub only when requested. In v0.7.0, installation requires a separate confirmation. In current source, choose <strong>Install ProtoPeek version</strong> to confirm the displayed release. Cancel stops checking or downloading; once file replacement starts, it completes or rolls back safely.</p>
+<p>Open <strong>Settings → Updates</strong> for installed version/platform, release notes, an update-available notice and a checked release preview. Checking contacts GitHub only when requested. In v0.8.0, choose <strong>Install ProtoPeek version</strong> to confirm the displayed release. Cancel stops checking or downloading; once file replacement starts, it completes or rolls back safely.</p>
 <p>Direct installs download a size-bounded official archive, verify SHA-256, validate both Go executables, and stage replacements beside the install directory. An installation lock prevents concurrent updaters; stale previews and changed archives require a fresh check. Both <code>protopeek</code> and the owned <code>pp</code> are replaced; an unrelated <code>pp</code> is preserved. No shell installer runs, no privilege escalation is attempted, and browser/host preferences and transfer files are not changed. Existing manpages are maintained by the original installer.</p>
 <p>Homebrew, Scoop, detected system packages, Go-install paths, Nix, Snap and container images keep their own ownership. The CLI/UI shows the applicable manager command instead of replacing managed files. A read-only direct install must be updated by its installation owner.</p>
 <p><strong>Restart required:</strong> existing servers keep their current code and active transfers. Finish or pause work, stop the old process, then run <code>pp</code> or <code>protopeek</code> again; reloading the browser alone does not restart the server. Windows may retain previous executable backups in the reported <code>.protopeek-update-*</code> directory while old processes are running. Remove that exact backup directory after those processes exit. A failed replacement rolls back; if rollback is blocked, the error identifies retained recovery files. After a crash mid-replacement, stop old processes and rerun the verified installer to repair the pair.</p>
@@ -224,7 +224,7 @@ docker run --rm -p 127.0.0.1:8080:8080 protopeek:dev</code></pre>
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
                 <div class="pp-doc-side-label">Product boundary</div>
-                <p>Published v0.7.0; verified resolvers select stable releases. Package manifests independently identify their packaged version.</p>
+                <p>Verified installers select the latest published stable release. Package manifests independently identify their packaged version.</p>
               </section>
             </aside>
           </div>
@@ -251,7 +251,7 @@ docker run --rm -p 127.0.0.1:8080:8080 protopeek:dev</code></pre>
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.7.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>
