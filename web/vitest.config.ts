@@ -9,6 +9,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    maxWorkers: process.env.CI ? 4 : 2,
     globals: true,
     include: ['web/src/**/*.test.{ts,tsx}'],
     setupFiles: [path.resolve(__dirname, 'src', 'test', 'setup.ts')],

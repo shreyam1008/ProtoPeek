@@ -1,4 +1,13 @@
-import { type KeyboardEvent, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type KeyboardEvent,
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { EmptyState } from '@/console/shell/EmptyState';
 import { PageHeader } from '@/console/shell/PageHeader';
 import { AccessibleTabs } from './AccessibleTabs';
@@ -17,6 +26,7 @@ import { shouldHandleWorkbenchShortcut } from './workbench-shortcut';
 import './capnp.css';
 
 type SchemaInput = { schemaBase64?: string; files?: CapnpSource[]; root?: string };
+type WorkspacePane = { pane: 'request' | 'response'; focus?: boolean };
 const methodKey = (method: { interfaceId: string; ordinal: number }) =>
   `${method.interfaceId}/${method.ordinal}`;
 
@@ -28,7 +38,8 @@ export function CapnpWorkbench() {
   const [schema, setSchema] = useState<CapnpSchema | null>(null);
   const [input, setInput] = useState<SchemaInput | null>(null);
   const [selection, setSelection] = useState('');
-  const [mobilePane, setMobilePane] = useState<'request' | 'response'>('request');
+  const [mobileView, setMobileView] = useState<WorkspacePane>({ pane: 'request' });
+  const mobilePane = mobileView.pane;
   const [filter, setFilter] = useState('');
   const [address, setAddress] = useState('localhost:7000');
   const [transport, setTransport] = useState('tcp');
@@ -48,6 +59,21 @@ export function CapnpWorkbench() {
   const active = useRef<AbortController | null>(null);
   const workspace = useRef<HTMLElement | null>(null);
   const requestInput = useRef<HTMLTextAreaElement | null>(null);
+  const focusedView = useRef<WorkspacePane | null>(null);
+  useLayoutEffect(() => {
+    if (!mobileView.focus || focusedView.current === mobileView) return;
+    if (mobileView.pane === 'request' && busy) return;
+    focusedView.current = mobileView;
+    if (mobileView.pane === 'request') {
+      requestInput.current?.focus();
+    } else {
+      const tab = workspace.current?.querySelector<HTMLButtonElement>(
+        '#capnp-mobile-pane-tab-response[aria-selected="true"]'
+      );
+      tab?.focus();
+      tab?.scrollIntoView?.({ block: 'start' });
+    }
+  }, [busy, mobileView]);
   useEffect(() => {
     const controller = new AbortController();
     void capnpCapabilities(controller.signal)
@@ -88,7 +114,7 @@ export function CapnpWorkbench() {
     setResult(null);
     setError('');
     setMessage('');
-    setMobilePane('request');
+    setMobileView({ pane: 'request' });
   }
 
   function cancel() {
@@ -111,7 +137,7 @@ export function CapnpWorkbench() {
       setSchema(null);
       setResult(null);
       setSelection('');
-      setMobilePane('request');
+      setMobileView({ pane: 'request' });
     } catch (cause) {
       if (active.current === controller)
         setError(cause instanceof Error ? cause.message : 'Unable to read schema files.');
@@ -136,7 +162,7 @@ export function CapnpWorkbench() {
       setSchema(loaded);
       setSelection(loaded.methods[0] ? methodKey(loaded.methods[0]) : '');
       setFilter('');
-      setMobilePane('request');
+      setMobileView({ pane: 'request' });
       setParams('{}');
       setBindings({});
       setAdvancedOpen(false);
@@ -193,16 +219,7 @@ export function CapnpWorkbench() {
       if (steps) plan.encodeCapnpPlan({ ...target, steps });
       else plan.validateCapnpCall(call);
       setResult(null);
-      setMobilePane('response');
-      if (window.matchMedia?.('(max-width: 760px)').matches) {
-        requestAnimationFrame(() => {
-          const tab = workspace.current?.querySelector<HTMLButtonElement>(
-            '#capnp-mobile-pane-tab-response[aria-selected="true"]'
-          );
-          tab?.focus();
-          tab?.scrollIntoView?.({ block: 'start' });
-        });
-      }
+      setMobileView({ pane: 'response', focus: window.matchMedia?.('(max-width: 760px)').matches });
       dispatched = true;
       const value = steps
         ? await plan.callCapnpPlan({ ...target, steps }, controller.signal)
@@ -227,8 +244,7 @@ export function CapnpWorkbench() {
       if (active.current === controller) {
         setError(cause instanceof Error ? cause.message : 'Call failed.');
         if (!dispatched && !steps) {
-          setMobilePane('request');
-          requestAnimationFrame(() => requestInput.current?.focus());
+          setMobileView({ pane: 'request', focus: true });
         }
       }
     } finally {
@@ -535,7 +551,7 @@ export function CapnpWorkbench() {
               { value: 'response' as const, label: 'Response' },
             ]}
             value={mobilePane}
-            onChange={setMobilePane}
+            onChange={(pane) => setMobileView({ pane })}
             className="pp-capnp-pane-tabs"
           />
         ) : null}

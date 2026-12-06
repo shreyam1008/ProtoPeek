@@ -18,7 +18,7 @@
     "prepare": "husky",
     "test": "bun run typecheck && bun run lint && bun run test:pages-assets && bun run test:ui",
     "test:pages-assets": "bun test scripts/prepare-pages-assets.test.ts",
-    "test:ui": "vitest run --config web/vitest.config.ts --maxWorkers=2",
+    "test:ui": "vitest run --config web/vitest.config.ts",
     "typecheck": "tsc -p web/tsconfig.json --noEmit"
   },
   "dependencies": {

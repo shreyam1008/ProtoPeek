@@ -28,7 +28,11 @@ assert.ok(
   'temporary run directory escaped the temporary root'
 );
 const failureScreenshot = path.join(safeRoot, `${path.basename(run)}-failure.png`);
-const exe = path.join(run, process.platform === 'win32' ? 'pp.exe' : 'pp');
+const prebuiltLauncher = process.env.PROTOPEEK_BROWSER_BINARY;
+const exe = prebuiltLauncher
+  ? await realpath(prebuiltLauncher)
+  : path.join(run, process.platform === 'win32' ? 'pp.exe' : 'pp');
+assert.ok(exe.startsWith(safeRoot + path.sep), 'launcher must be in the private test area');
 const dirs = Object.fromEntries(
   ['home', 'config', 'cache', 'roaming', 'local', 'temp'].map((name) => [name, path.join(run, name)])
 );
@@ -82,19 +86,30 @@ const requiredInitialAnchors = new Set([
 ]);
 let tourDefinitions, helpDefinitions;
 async function startLauncher() {
-  const build = spawnSync('go', ['build', '-mod=readonly', '-tags', 'protopeek_lite', '-o', exe, './cmd/pp'], {
-    cwd: repository,
-    env: process.env,
-    encoding: 'utf8',
-    timeout: 360000,
-  });
-  check(build.status === 0, `launcher build failed: ${build.stderr}`);
+  if (!prebuiltLauncher) {
+    const build = spawnSync('go', ['build', '-mod=readonly', '-tags', 'protopeek_lite', '-o', exe, './cmd/pp'], {
+      cwd: repository,
+      env: process.env,
+      encoding: 'utf8',
+      timeout: 360000,
+    });
+    check(build.status === 0, `launcher build failed: ${build.stderr}`);
+  }
   const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: repository, encoding: 'utf8' });
   const changed = spawnSync('git', ['status', '--porcelain', '--untracked-files=normal'], {
     cwd: repository,
     encoding: 'utf8',
   });
   check(head.status === 0 && changed.status === 0, 'could not identify checkout');
+  if (prebuiltLauncher) {
+    const info = spawnSync('go', ['version', '-m', exe], { encoding: 'utf8', timeout: 10000 });
+    const settings = info.stdout?.split(/\r?\n/).map((line) => line.trim());
+    check(
+      info.status === 0 && settings.includes(`build\tvcs.revision=${head.stdout.trim()}`),
+      'the prebuilt launcher does not match the checkout revision'
+    );
+    check(!process.env.CI || settings.includes('build\tvcs.modified=false'), 'CI launcher build was not clean');
+  }
   const digest = createHash('sha256')
     .update(await readFile(exe))
     .digest('hex');

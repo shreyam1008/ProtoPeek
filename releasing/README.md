@@ -15,10 +15,11 @@ Microsoft Store packaging follows published stable releases, not rolling builds.
 3. Run `make release-snapshot` and inspect every archive for `protopeek`, `pp`,
    documentation, checksums, and SBOMs.
 4. Wait for CI on the exact `master` commit, then create and push an exact stable
-   SemVer tag such as `v0.2.0`. The release workflow checks that the default-branch
-   push run passed for the tagged commit.
-5. The release workflow creates a **draft** GitHub release and provenance
-   attestations. Wait for all its jobs, including Windows Store package validation,
+   SemVer tag such as `v0.2.0`. Release uses that push run as source-test evidence
+   and packages the same commit and its committed assets.
+5. The release workflow builds the **draft** archives, Snap candidate and Windows
+   Store contract in parallel. It attaches the independently tested Snap only
+   after the draft and Snap build both pass. Wait for all jobs and attestations,
    and run **Verify release downloads and installation** in draft mode for that
    SHA and the previous stable tag. It installs and upgrades on Linux, macOS,
    and Windows.
@@ -30,5 +31,7 @@ patch version.
 
 ## Edge release
 
-The edge workflow first completes a local snapshot build, then refreshes the
-rolling `v0.0.0-edge` prerelease. Edge is never a stable-install fallback.
+Nightly and Edge are manual and require green push CI on the requested branch
+head. Each builds and checks its exact versioned archives once, then publishes
+those bytes and verifies the public installation. Neither channel is a
+stable-install fallback.

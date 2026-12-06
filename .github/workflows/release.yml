@@ -11,22 +11,21 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
+  contents: read
 
 jobs:
-  release:
-    runs-on: ubuntu-latest
+  verify-source:
+    name: Verify exact tagged source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     permissions:
       actions: read
-      attestations: write
-      contents: write
-      id-token: write
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Guard stable tag and source branch
         shell: bash
@@ -45,14 +44,7 @@ jobs:
             echo "Release tag must point to a commit contained in origin/master." >&2
             exit 1
           }
-          verified_sha="$(gh api --method GET \
-            "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
-            -f head_sha="$source_sha" -f branch=master -f event=push -f per_page=1 \
-            --jq '.workflow_runs[] | select(.status == "completed" and .conclusion == "success") | .head_sha')"
-          if [[ "$verified_sha" != "$source_sha" ]]; then
-            echo "Stable tags require successful default-branch CI on $source_sha. Wait for CI or fix the failing checks." >&2
-            exit 1
-          fi
+          bash scripts/require-green-ci.sh master "$source_sha"
           release_version="${GITHUB_REF_NAME#v}"
           for manual in web/site/public/man/protopeek.1 web/site/public/man/pp.1; do
             manual_title="$(awk -F '"' 'NR == 1 { print $4 }' "$manual")"
@@ -63,30 +55,33 @@ jobs:
             fi
           done
 
+  release:
+    needs: verify-source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      attestations: write
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the release is unpublished before building
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: bash scripts/guard-release-draft.sh allow-absent
+
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
-
-      - name: Install web dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Validate tagged source and generated assets
-        shell: bash
-        run: |
-          set -euo pipefail
-          bun run test
-          bun run build
-          bun run check:site
-          go test ./...
-          test -z "$(git status --porcelain -- docs internal/resources/app/dist)"
 
       - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
@@ -94,11 +89,10 @@ jobs:
 
       - name: Prepare bundled aria2 source companion
         run: |
-          bun test scripts/package-aria2-sources.test.ts
           bun scripts/package-aria2-sources.ts .local/aria2-sources
           tar -czf .local/aria2-1.37.0-companion-sources.tar.gz -C .local aria2-sources
 
-      - name: Verify the release is unpublished before uploading
+      - name: Recheck draft state before uploading
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
@@ -164,12 +158,7 @@ jobs:
             grep -Fq "$(basename "$package")" dist/checksums.txt
           done
           test "$deb_count" -eq 3
-          # GoReleaser hashes checksum.extra_files at their source paths; it
-          # does not stage them in dist. Keep the full checksum check strict.
-          for extra in install.sh install.ps1 .local/aria2-1.37.0-companion-sources.tar.gz; do
-            cp "$extra" "dist/$(basename "$extra")"
-          done
-          cp internal/bundledaria2/assets/aria2-1.37.0-win-64bit-build1.zip dist/protopeek-aria2-1.37.0-win-64bit-build1.zip
+          bash scripts/stage-release-extras.sh
           test "$(wc -l < dist/checksums.txt)" -eq 23
           (cd dist && sha256sum --check checksums.txt)
           test -s .local/aria2-1.37.0-companion-sources.tar.gz
@@ -182,18 +171,16 @@ jobs:
           subject-checksums: ./dist/checksums.txt
 
   snap:
-    name: Attach Snap candidate
+    name: Build and test Snap candidate
     runs-on: ubuntu-24.04
-    needs: release
-    if: needs.release.result == 'success'
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
+    needs: verify-source
+    timeout-minutes: 20
+    outputs:
+      artifact-id: ${{ steps.stage.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
       - name: Prepare the exact Snap version inside the build source
         env:
@@ -204,16 +191,56 @@ jobs:
         id: snapcraft
         uses: snapcore/action-build@3bdaa03e1ba6bf59a65f84a751d943d549a54e79 # v1
 
-      - name: Attach verified Snap and checksum
+      - name: Verify and install the Snap candidate
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
+          SNAP_FILE: ${{ steps.snapcraft.outputs.snap }}
         run: |
           set -euo pipefail
           command -v unsquashfs >/dev/null || { sudo apt-get update; sudo apt-get install -y squashfs-tools; }
-          bash scripts/verify-snap.sh "$TAG" "${{ steps.snapcraft.outputs.snap }}"
+          bash scripts/verify-snap.sh "$TAG" "$SNAP_FILE"
           asset="protopeek_${TAG#v}_amd64.snap"
           bash scripts/test-snap-install.sh "$TAG" "dist/$asset"
+
+      - name: Stage the verified Snap bytes
+        id: stage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: protopeek-snap-${{ github.run_attempt }}
+          path: |
+            dist/*.snap
+            dist/*.snap.sha256
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+
+  attach-snap:
+    name: Attach verified Snap to draft
+    needs: [release, snap]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.snap.outputs.artifact-id }}
+          path: dist
+          merge-multiple: true
+
+      - name: Attach verified Snap and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          asset="protopeek_${TAG#v}_amd64.snap"
+          (cd dist && sha256sum "$asset" | cmp - "${asset}.sha256")
           bash scripts/guard-release-draft.sh require-draft
           gh release upload "$TAG" "dist/$asset" "dist/${asset}.sha256" \
             --repo "$GITHUB_REPOSITORY" --clobber
@@ -225,8 +252,9 @@ jobs:
 
   store-contract:
     name: Validate Windows Store package contract
-    needs: release
+    needs: verify-source
     runs-on: windows-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:

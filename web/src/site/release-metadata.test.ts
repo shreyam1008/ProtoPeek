@@ -134,18 +134,32 @@ describe('release metadata', () => {
   it('publishes preview builds manually and keeps stable promotion explicit', () => {
     const nightly = readRepositoryFile('.github/workflows/release-nightly.yml');
     const edge = readRepositoryFile('.github/workflows/release-edge.yml');
+    const preview = readRepositoryFile('.github/workflows/release-preview.yml');
     const stable = readRepositoryFile('.github/workflows/release.yml');
     const packaging = readRepositoryFile('.goreleaser.edge.yml');
-    expect(nightly).toContain('  workflow_dispatch:');
-    expect(nightly).not.toContain('  push:');
-    expect(nightly).toContain('refs/heads/main|refs/heads/master');
-    expect(nightly).toContain('git ls-remote --exit-code origin "$GITHUB_REF"');
-    expect(nightly).toContain('"$branch_head" != "$GITHUB_SHA"');
-    expect(nightly).toContain('GORELEASER_CURRENT_TAG: v0.0.0-nightly');
-    expect(nightly).toContain('subject-checksums: ./dist/checksums.txt');
-    expect(nightly).not.toContain('config .goreleaser.yml');
-    expect(edge).not.toContain('  push:');
+    for (const [workflow, channel] of [
+      [nightly, 'nightly'],
+      [edge, 'edge'],
+    ]) {
+      expect(workflow).toContain('  workflow_dispatch:');
+      expect(workflow).not.toContain('  push:');
+      expect(workflow).toContain('uses: ./.github/workflows/release-preview.yml');
+      expect(workflow).toContain(`channel: ${channel}`);
+    }
+    expect(preview).toContain('  workflow_call:');
+    expect(preview).not.toContain('  push:');
+    expect(preview).toContain('refs/heads/main|refs/heads/master');
+    expect(preview).toContain('scripts/require-green-ci.sh "$GITHUB_REF_NAME" "$GITHUB_SHA"');
+    expect(preview).toContain('git ls-remote --exit-code origin "$GITHUB_REF"');
+    expect(preview).toContain('"$branch_head" != "$GITHUB_SHA"');
+    expect(preview).toContain('GORELEASER_CURRENT_TAG="$TAG"');
+    expect(preview.match(/goreleaser release /g)).toHaveLength(1);
+    expect(preview).toContain('--skip=publish --clean --config .goreleaser.edge.yml');
+    expect(preview).toContain('--verify-tag --prerelease --latest=false');
+    expect(preview).toContain('subject-checksums: ./dist/checksums.txt');
     expect(stable).toContain("      - '!v*-*'");
+    expect(stable).toContain('scripts/require-green-ci.sh master "$source_sha"');
+    expect(stable).toContain('needs: [release, snap]');
     expect(packaging).toContain('prerelease: true');
     expect(packaging).toContain('make_latest: false');
     expect(packaging).not.toMatch(/^(brews|scoops|dockers):/m);
