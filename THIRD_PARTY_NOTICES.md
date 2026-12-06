@@ -27,7 +27,7 @@ extracted executable. The source companion archive is distributed with the same 
 See `internal/bundledaria2/README.md` in source for hashes, source versions, and build provenance.
 Stable ProtoPeek v0.5.0 does not include this companion.
 
-## `@cloudflare/speedtest` 1.12.1
+## `@cloudflare/speedtest` 1.17.0
 
 Copyright (c) 2023 Cloudflare
 

@@ -147,8 +147,9 @@ revision, since its version tag is reused.
 
 Open **Settings → Updates** for installed version/platform, release notes, an update-available
 notice and a checked release preview. Checking contacts GitHub only when requested.
-Installation requires a separate confirmation. Cancel stops checking or downloading;
-once file replacement starts, it completes or rolls back safely.
+In v0.7.0, installation requires a separate confirmation. In current source, choose
+**Install ProtoPeek version** to confirm the displayed release. Cancel stops checking or
+downloading; once file replacement starts, it completes or rolls back safely.
 
 Direct installs download a size-bounded official archive, verify SHA-256, validate both
 Go executables, and stage replacements beside the install directory. An installation lock

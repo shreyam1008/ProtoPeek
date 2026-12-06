@@ -14,10 +14,14 @@ Microsoft Store packaging follows published stable releases, not rolling builds.
 2. Move the changelog entries from `Unreleased` to a dated version heading.
 3. Run `make release-snapshot` and inspect every archive for `protopeek`, `pp`,
    documentation, checksums, and SBOMs.
-4. Create and push an exact stable SemVer tag such as `v0.2.0`.
+4. Wait for CI on the exact `master` commit, then create and push an exact stable
+   SemVer tag such as `v0.2.0`. The release workflow checks that the default-branch
+   push run passed for the tagged commit.
 5. The release workflow creates a **draft** GitHub release and provenance
    attestations. Wait for all its jobs, including Windows Store package validation,
-   and inspect and test the draft assets on Linux, macOS, and Windows.
+   and run **Verify release downloads and installation** in draft mode for that
+   SHA and the previous stable tag. It installs and upgrades on Linux, macOS,
+   and Windows.
 6. Publish the draft manually only after the website, installers, changelog, and
    artifacts all describe the same version.
 

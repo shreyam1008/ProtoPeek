@@ -46,6 +46,7 @@ export function CapnpWorkbench() {
   const [sourceOpen, setSourceOpen] = useState(true);
   const [pastedSource, setPastedSource] = useState('');
   const active = useRef<AbortController | null>(null);
+  const workspace = useRef<HTMLElement | null>(null);
   const requestInput = useRef<HTMLTextAreaElement | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -195,7 +196,9 @@ export function CapnpWorkbench() {
       setMobilePane('response');
       if (window.matchMedia?.('(max-width: 760px)').matches) {
         requestAnimationFrame(() => {
-          const tab = document.getElementById('capnp-mobile-pane-tab-response');
+          const tab = workspace.current?.querySelector<HTMLButtonElement>(
+            '#capnp-mobile-pane-tab-response[aria-selected="true"]'
+          );
           tab?.focus();
           tab?.scrollIntoView?.({ block: 'start' });
         });
@@ -267,7 +270,12 @@ export function CapnpWorkbench() {
         <ProtocolInfo protocol="capnp" />
       </PageHeader>
       <aside className="pp-capnp-sidebar" aria-label="Cap’n Proto schema and methods">
-        <details open={sourceOpen} onToggle={(event) => setSourceOpen(event.currentTarget.open)}>
+        <details
+          open={sourceOpen}
+          onToggle={(event) => {
+            if (event.target === event.currentTarget) setSourceOpen(event.currentTarget.open);
+          }}
+        >
           <summary>Schema {schema ? `· ${schema.nodeCount} nodes` : '· not loaded'}</summary>
           <label>
             Schema files
@@ -392,7 +400,7 @@ export function CapnpWorkbench() {
           </>
         ) : null}
       </aside>
-      <section className="pp-capnp-main" aria-label="Cap’n Proto call workspace">
+      <section ref={workspace} className="pp-capnp-main" aria-label="Cap’n Proto call workspace">
         <form
           className="pp-capnp-connect"
           onKeyDown={callShortcut}
@@ -457,7 +465,9 @@ export function CapnpWorkbench() {
           <details
             className="pp-capnp-tls"
             open={advancedOpen}
-            onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
+            onToggle={(event) => {
+              if (event.target === event.currentTarget) setAdvancedOpen(event.currentTarget.open);
+            }}
           >
             <summary>
               {method.typeParameters?.length || method.implicitParameters?.length

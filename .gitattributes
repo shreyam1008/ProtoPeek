@@ -7,3 +7,7 @@
 *.png binary
 *.woff2 binary
 *.zip binary
+
+# Bundled JavaScript can contain literal tabs inside strings.
+docs/assets/index-*.js -whitespace
+internal/resources/app/dist/assets/*.js -whitespace

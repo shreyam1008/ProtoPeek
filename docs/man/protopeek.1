@@ -1,4 +1,4 @@
-.TH PROTOPEEK 1 "October 2026" "ProtoPeek 0.7.0" "User Commands"
+.TH PROTOPEEK 1 "December 2026" "ProtoPeek 0.8.0" "User Commands"
 .SH NAME
 protopeek \- open the local ProtoPeek gRPC and HTTP workbench
 .SH SYNOPSIS
@@ -117,7 +117,10 @@ requests only for loopback Hosts and matching Origins. Use only when the outer
 container port is published on host loopback.
 .TP
 .BI \-port " port"
-Choose the browser listener port. Zero selects an available port.
+Choose the browser listener port. A plain launch prefers 127.0.0.1:8844
+and reopens an existing verified workspace there. If another program owns the
+port, the plain launcher reports the conflict and uses a temporary address.
+An explicit zero selects an available port.
 .TP
 .BI \-open-browser= bool
 Enable or disable automatic browser opening.
@@ -131,11 +134,12 @@ The
 .B download
 subcommand is available through release archives, Homebrew and Scoop.
 .PP
-It accepts exactly one absolute HTTP(S) URL without user information and uses
-an explicitly configured or system-installed
-.BR aria2c .
-Windows x64 includes pinned aria2 1.37.0 as a fallback after configured and PATH
-engines. Other platforms require installed aria2. URL fragments are ignored.
+It accepts exactly one absolute HTTP(S) URL without user information.
+It can use an explicitly configured or system-installed
+.BR aria2c ,
+or the built-in HTTP(S) engine when aria2 is unavailable.
+Windows x64 offers pinned aria2 1.37.0 as a separate companion.
+URL fragments are ignored.
 .TP
 .BI --output " NAME"
 Use one safe output filename, at most 255 characters, with no directory

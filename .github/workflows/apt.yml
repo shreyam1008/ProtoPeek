@@ -5,7 +5,6 @@ on:
     inputs:
       tag:
         description: Published stable release
-        default: v0.6.1
         required: true
   release:
     types: [published]
@@ -26,7 +25,7 @@ jobs:
       TAG: ${{ inputs.tag || github.event.release.tag_name }}
       APT_SIGNING_KEY_ID: ${{ vars.APT_SIGNING_KEY_ID }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: master
       - name: Verify packages and sign repository
@@ -35,6 +34,8 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          published="$(gh release view "$TAG" --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease) | not')"
+          test "$published" = true
           export GNUPGHOME="$RUNNER_TEMP/apt-gnupg"
           install -d -m 700 "$GNUPGHOME"
           printf '%s' "$APT_SIGNING_PRIVATE_KEY" | gpg --batch --import
@@ -78,11 +79,19 @@ jobs:
         run: |
           set -euo pipefail
           base=https://protopeek.shreyam1008.com.np/apt
+          published=false
           for attempt in $(seq 1 30); do
-            if curl -fsS "$base/dists/stable/main/binary-amd64/Packages" -o /tmp/protopeek-Packages && grep -qx "Version: ${TAG#v}" /tmp/protopeek-Packages; then break; fi
+            if curl -fsS --max-time 20 "$base/dists/stable/main/binary-amd64/Packages" -o "$RUNNER_TEMP/protopeek-Packages" && grep -qx "Version: ${TAG#v}" "$RUNNER_TEMP/protopeek-Packages"; then
+              published=true
+              break
+            fi
             sleep 10
           done
-          curl -fsS "$base/key.asc" -o /tmp/protopeek-key.asc
+          if [[ "$published" != true ]]; then
+            echo "The signed APT index did not reach the public deployment for $TAG." >&2
+            exit 1
+          fi
+          curl -fsS --max-time 20 "$base/key.asc" -o /tmp/protopeek-key.asc
           gpg --show-keys --with-colons /tmp/protopeek-key.asc | grep -q "fpr:::::::::$APT_SIGNING_KEY_ID:"
           sudo install -m 644 /tmp/protopeek-key.asc /usr/share/keyrings/protopeek.asc
           echo "deb [signed-by=/usr/share/keyrings/protopeek.asc] $base stable main" | sudo tee /etc/apt/sources.list.d/protopeek.list

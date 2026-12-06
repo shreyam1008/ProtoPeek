@@ -196,13 +196,14 @@ describe('release metadata', () => {
     expect(ppMan.split('\n')[0]?.split('"')[3]).toBe(`ProtoPeek ${packagedVersion}`);
     expect(protopeekMan).toContain('.B protopeek download');
     expect(protopeekMan).toContain('subcommand ships in ProtoPeek v0.5.0');
-    expect(protopeekMan).toContain('Windows x64 includes pinned aria2 1.37.0');
+    expect(protopeekMan).toContain('Windows x64 offers pinned aria2 1.37.0');
+    expect(protopeekMan).toContain('built-in HTTP(S) engine');
     expect(protopeekMan).toContain('does not attach to an\nalready-running ProtoPeek process');
     expect(protopeekMan).toContain('.B protopeek migrate-gobarry');
     expect(protopeekMan).toContain('observational preview');
     expect(ppMan).toContain('.B pp download');
     expect(ppMan).toContain('.B pp migrate-gobarry');
-    expect(ppMan).toContain('Windows x64 also includes bundled aria2');
+    expect(ppMan).toContain('aria2 1.37.0 as a separate companion');
   });
 
   it('keeps implemented source capabilities out of stale planned claims and labels legacy Edge', () => {
