@@ -43,7 +43,16 @@ function registerWebMCP() {
         properties: {
           resource: {
             type: 'string',
-            enum: ['docs', 'install', 'aiAgents', 'llms', 'skills', 'apiCatalog', 'openapi'],
+            enum: [
+              'docs',
+              'markdownGuides',
+              'install',
+              'aiAgents',
+              'llms',
+              'skills',
+              'apiCatalog',
+              'openapi',
+            ],
           },
         },
         required: ['resource'],
@@ -52,6 +61,7 @@ function registerWebMCP() {
       execute: (input = {}) => {
         const paths: Record<string, string> = {
           docs: '/docs/',
+          markdownGuides: '/markdown/docs.md',
           install: '/install/',
           aiAgents: '/ai-agents/',
           llms: '/llms.txt',

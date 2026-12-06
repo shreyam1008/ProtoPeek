@@ -7,9 +7,15 @@
   Content-Type: text/plain; charset=utf-8
 
 /llms.txt
+  Access-Control-Allow-Origin: *
+  Content-Type: text/markdown; charset=utf-8
+
+/markdown/*
+  Access-Control-Allow-Origin: *
   Content-Type: text/markdown; charset=utf-8
 
 /openapi.json
+  Access-Control-Allow-Origin: *
   Content-Type: application/openapi+json; charset=utf-8
 
 /.well-known/api-catalog
@@ -29,7 +35,9 @@
   Content-Type: application/json; charset=utf-8
 
 /.well-known/agent-skills/protopeek-docs.md
+  Access-Control-Allow-Origin: *
   Content-Type: text/markdown; charset=utf-8
 
 /auth.md
+  Access-Control-Allow-Origin: *
   Content-Type: text/markdown; charset=utf-8

@@ -71,22 +71,61 @@ test('keeps malformed paths, unrelated assets and non-GET methods in the existin
   }
 });
 
-test('preserves root Markdown negotiation, fallback and Vary', async () => {
+test('negotiates Markdown for GET and HEAD on the home page and guides', async () => {
   for (const method of ['GET', 'HEAD']) {
-    const fetch = mock(
-      async () => new Response(method === 'HEAD' ? null : '# Docs', { headers: { Vary: 'Origin' } })
-    );
+    for (const [route, alternate, canonical] of [
+      ['/', '/llms.txt', '/'],
+      ['/install/', '/markdown/install.md', '/install/'],
+      ['/install/index.html', '/markdown/install.md', '/install/'],
+    ]) {
+      const fetch = mock(
+        async (_: Request) =>
+          new Response(method === 'HEAD' ? null : '# Docs', { headers: { Vary: 'Origin' } })
+      );
+      const origin = 'https://protopeek.shreyam1008.com.np';
+      const response = await worker.fetch(
+        new Request(`${origin}${route}`, {
+          method,
+          headers: { Accept: 'text/html;q=0.5, text/markdown' },
+        }),
+        { ASSETS: { fetch } }
+      );
+      const fetched = fetch.mock.calls[0][0];
+      expect(new URL(fetched.url).pathname).toBe(alternate);
+      expect(fetched.method).toBe(method);
+      expect(await response.text()).toBe(method === 'HEAD' ? '' : '# Docs');
+      expect(response.headers.get('Content-Type')).toBe('text/markdown; charset=utf-8');
+      expect(response.headers.get('Vary')).toBe('Origin, Accept');
+      expect(response.headers.get('Link')).toContain(`<${origin}${canonical}>; rel="canonical"`);
+      expect(response.headers.get('Content-Location')).toBe(alternate);
+    }
+  }
+});
+
+test('honors explicit Markdown opt-in and media range quality', async () => {
+  for (const [accept, markdown] of [
+    ['*/*', false],
+    ['text/*', false],
+    ['text/markdown;q=0', false],
+    ['text/html, text/markdown;q=0.9', false],
+    ['text/*, text/markdown;q=0.9', false],
+    ['text/markdown;q=invalid', false],
+    ['text/markdown, */*;q=0.1', true],
+    ['text/html;q=0, text/*, TEXT/MARKDOWN;q=0.2', true],
+  ] as const) {
+    const fetch = mock(async (_: Request) => new Response('fixture'));
     const response = await worker.fetch(
-      new Request('https://protopeek.shreyam1008.com.np/', {
-        method,
-        headers: { Accept: 'text/html, text/markdown;q=0.9' },
-      }),
+      new Request('https://protopeek.shreyam1008.com.np/docs/', { headers: { Accept: accept } }),
       { ASSETS: { fetch } }
     );
-    expect(new URL(fetch.mock.calls[0][0].url).pathname).toBe('/llms.txt');
-    expect(response.headers.get('Content-Type')).toBe('text/markdown; charset=utf-8');
-    expect(response.headers.get('Vary')).toBe('Origin, Accept');
+    expect(new URL(fetch.mock.calls[0][0].url).pathname).toBe(
+      markdown ? '/markdown/docs.md' : '/docs/'
+    );
+    expect(response.headers.get('Vary')).toBe('Accept');
   }
+});
+
+test('falls back to HTML if the Markdown asset is missing', async () => {
   const fetch = mock(
     async (request: Request) =>
       new Response(request.url.endsWith('/llms.txt') ? 'missing' : 'HTML', {
@@ -99,6 +138,30 @@ test('preserves root Markdown negotiation, fallback and Vary', async () => {
   );
   expect(await response.text()).toBe('HTML');
   expect(response.headers.get('Vary')).toBe('Accept');
+});
+
+test('preserves a negotiated 304 and identifies the direct Markdown alternate', async () => {
+  const origin = 'https://protopeek.shreyam1008.com.np';
+  const fetch = mock(async (request: Request) =>
+    request.headers.has('If-None-Match')
+      ? new Response(null, { status: 304, headers: { ETag: '"guide"', Vary: '*' } })
+      : new Response('# Install')
+  );
+  const cached = await worker.fetch(
+    new Request(`${origin}/install/`, {
+      headers: { Accept: 'text/markdown', 'If-None-Match': '"guide"' },
+    }),
+    { ASSETS: { fetch } }
+  );
+  expect(cached.status).toBe(304);
+  expect(cached.headers.get('Vary')).toBe('*');
+  expect(fetch).toHaveBeenCalledTimes(1);
+
+  const direct = await worker.fetch(new Request(`${origin}/markdown/install.md`), {
+    ASSETS: { fetch },
+  });
+  expect(direct.headers.get('Content-Type')).toBe('text/markdown; charset=utf-8');
+  expect(direct.headers.get('Link')).toContain(`<${origin}/install/>; rel="canonical"`);
 });
 
 test('omits all six generated Debian copies, preserving source payloads, indexes and unrelated files', async () => {

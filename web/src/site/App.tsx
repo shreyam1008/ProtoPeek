@@ -8,8 +8,9 @@ import {
   SquareArrowOutUpRight,
   X,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
+import product from '../../../product.json';
 import publicPagesRegistry from './public-pages.json';
 
 function publicPagePath(id: string): string {
@@ -18,10 +19,12 @@ function publicPagePath(id: string): string {
   return page.path;
 }
 
+const { version: stableVersion, url: stableReleaseUrl } = product.latestRelease;
+const repositoryUrl = product.repository;
+
 const siteNavigation = [
   { href: '#product', label: 'Product' },
   { href: publicPagePath('docs'), label: 'Guides' },
-  { href: '#install', label: 'Download' },
 ] as const;
 
 const protocolGuides = [
@@ -31,44 +34,77 @@ const protocolGuides = [
   ['Cap’n Proto', 'capnp-workbench'],
 ] as const;
 
-const productQuestions = [
+const taskTracks = [
   {
-    question: 'Can I reach this service?',
-    answer: 'Call gRPC or HTTP and see exactly what came back.',
-    action: 'Make your first request',
-    href: publicPagePath('http-workbench'),
+    title: 'Inspect requests',
+    destination: 'Inspect',
+    summary:
+      'HTTP, gRPC, WebSocket/SSE and Cap’n Proto, each in a workbench built for its protocol.',
+    questions: [
+      {
+        question: 'Can I reach this service?',
+        answer: 'Call gRPC or HTTP and see exactly what came back.',
+        action: 'Make your first request',
+        href: publicPagePath('http-workbench'),
+      },
+      {
+        question: 'What can I verify about this public website?',
+        answer: 'See DNS, TLS, and response-header evidence when you ask.',
+        action: 'See website evidence',
+        href: publicPagePath('security'),
+      },
+    ],
   },
   {
-    question: 'Why is this request slow?',
-    answer: 'Check DNS, routes, hops, and timing in one path.',
-    action: 'Trace the path',
-    href: `${publicPagePath('network-workbench')}#network-path`,
+    title: 'Diagnose paths',
+    destination: 'Network',
+    summary:
+      'Follow a request from name lookup to the last hop, then check the device it started from.',
+    questions: [
+      {
+        question: 'Why is this request slow?',
+        answer: 'Check DNS, routes, hops, and timing in one path.',
+        action: 'Trace the path',
+        href: `${publicPagePath('network-workbench')}#network-path`,
+      },
+      {
+        question: 'What is happening on this device?',
+        answer: 'Network workspace: listeners, connections, IPs, and bounded speed evidence.',
+        action: 'Preview This Device',
+        href: publicPagePath('this-pc'),
+      },
+    ],
   },
   {
-    question: 'What can I verify about this public website?',
-    answer: 'See DNS, TLS, and response-header evidence when you ask.',
-    action: 'See website evidence',
-    href: publicPagePath('security'),
-  },
-  {
-    question: 'What is happening on this device?',
-    answer: 'Network workspace: listeners, connections, IPs, and bounded speed evidence.',
-    action: 'Preview This Device',
-    href: publicPagePath('this-pc'),
-  },
-  {
-    question: 'Can I manage this download locally?',
-    answer: 'Queue, pause, resume, and verify HTTP(S) transfers.',
-    action: 'Meet Downloader',
-    href: publicPagePath('downloader'),
-  },
-  {
-    question: 'Which optional tool does this task need?',
-    answer: 'Native workbenches and guided setup, with checks only when you ask.',
-    action: 'Explore Extensions',
-    href: publicPagePath('extensions'),
+    title: 'Move files',
+    destination: 'Files',
+    summary: 'Keep downloads in a local queue and send files straight to another device.',
+    questions: [
+      {
+        question: 'Can I manage this download locally?',
+        answer: 'Queue, pause, resume, and verify HTTP(S) transfers.',
+        action: 'Meet Downloader',
+        href: publicPagePath('downloader'),
+      },
+      {
+        question: 'Can I send this file to another device?',
+        answer:
+          'Send it directly to another ProtoPeek device with receiver approval and a SHA-256 receipt.',
+        action: 'See local transfer',
+        href: publicPagePath('local-transfer'),
+      },
+    ],
   },
 ] as const;
+
+const optionalTools = {
+  title: 'Add optional tools',
+  destination: 'Extensions',
+  question: 'Which optional tool does this task need?',
+  answer: 'Native workbenches and guided setup, with checks only when you ask.',
+  action: 'Explore Extensions',
+  href: publicPagePath('extensions'),
+} as const;
 
 const networkJourneys = [
   {
@@ -105,6 +141,14 @@ const networkJourneys = [
   },
 ] as const;
 
+const homeScreenshot = {
+  src: '/assets/protopeek-v0.7.0-home-20261023.png',
+  alt: 'ProtoPeek v0.7.0 Home with direct unsent HTTP or gRPC entry',
+  width: 1366,
+  height: 900,
+  label: 'v0.7.0 Windows package · Home',
+} as const;
+
 const verifiedScreenshots = [
   {
     src: '/assets/protopeek-v0.7.0-extensions-20261023.png',
@@ -113,13 +157,7 @@ const verifiedScreenshots = [
     height: 900,
     label: 'v0.7.0 Windows package · Extensions',
   },
-  {
-    src: '/assets/protopeek-v0.7.0-home-20261023.png',
-    alt: 'ProtoPeek v0.7.0 Home with direct unsent HTTP or gRPC entry',
-    width: 1366,
-    height: 900,
-    label: 'v0.7.0 Windows package · Home',
-  },
+  homeScreenshot,
 ] as const;
 
 const installOptions = [
@@ -140,11 +178,17 @@ type InstallOption = (typeof installOptions)[number];
 
 export function App() {
   return (
-    <div className="min-h-screen bg-white text-[#0a0a0a]">
+    <div className="min-h-screen bg-paper text-neutral-950">
+      <a
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-60 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3"
+        href="#main-content"
+      >
+        Skip to content
+      </a>
       <Nav />
-      <main>
+      <main id="main-content">
         <Hero />
-        <ProductQuestions />
+        <ProductTasks />
         <NetworkFamily />
         <Evidence />
         <Install />
@@ -165,7 +209,7 @@ function Nav() {
 
   return (
     <nav
-      className="sticky top-0 z-50 border-b border-black/10 bg-white/95 backdrop-blur-xl"
+      className="site-dark sticky top-0 z-50 border-b border-white/10 bg-ink text-white"
       aria-label="Primary"
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || !mobileOpen) return;
@@ -174,37 +218,48 @@ function Nav() {
         mobileToggleRef.current?.focus();
       }}
     >
-      <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
-        <a className="flex min-w-0 items-center gap-2.5" href="#top" aria-label="ProtoPeek home">
+      <div className="site-container flex min-h-14 items-center justify-between gap-4">
+        <a
+          className="flex min-h-11 min-w-0 items-center gap-2.5"
+          href="#top"
+          aria-label="ProtoPeek home"
+        >
           <ProtoPeekMark />
-          <strong className="text-sm tracking-[-0.02em]">ProtoPeek</strong>
+          <strong className="text-sm font-semibold">ProtoPeek</strong>
         </a>
 
-        <div className="hidden items-center gap-7 md:flex">
+        <div className="hidden items-center gap-1 md:flex">
           {siteNavigation.map((link) => (
             <a
               key={link.href}
-              className="text-sm text-neutral-600 transition-colors hover:text-black motion-reduce:transition-none"
+              className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm text-neutral-300 transition-colors hover:bg-white/10 hover:text-white"
               href={link.href}
             >
               {link.label}
             </a>
           ))}
           <a
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-600 transition-colors hover:text-black motion-reduce:transition-none"
-            href="https://github.com/shreyam1008/ProtoPeek"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm text-neutral-300 transition-colors hover:bg-white/10 hover:text-white"
+            href={repositoryUrl}
             target="_blank"
             rel="noreferrer"
           >
             GitHub
             <SquareArrowOutUpRight className="size-3.5" aria-hidden="true" />
           </a>
+          <a
+            className="ml-2 inline-flex min-h-9 items-center rounded-lg bg-white px-3.5 text-sm font-semibold text-ink transition-colors hover:bg-neutral-200"
+            href="#install"
+          >
+            Download
+          </a>
         </div>
 
         <button
           ref={mobileToggleRef}
           type="button"
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-black/15 bg-white text-black transition-colors hover:bg-neutral-100 motion-reduce:transition-none md:hidden"
+          data-site-control
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-white/20 text-white transition-colors hover:bg-white/10 md:hidden"
           aria-label={`${mobileOpen ? 'Close' : 'Open'} site navigation`}
           aria-controls="mobile-site-navigation"
           aria-expanded={mobileOpen}
@@ -220,14 +275,14 @@ function Nav() {
 
       <div
         id="mobile-site-navigation"
-        className="absolute inset-x-0 top-full border-b border-black/10 bg-white px-5 py-3 shadow-xl md:hidden"
+        className="absolute inset-x-0 top-full border-b border-white/10 bg-ink px-5 py-3 shadow-xl md:hidden"
         hidden={!mobileOpen}
       >
         <div className="mx-auto grid max-w-7xl gap-1">
-          {siteNavigation.map((link) => (
+          {[...siteNavigation, { href: '#install', label: 'Download' }].map((link) => (
             <a
               key={link.href}
-              className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
+              className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-neutral-200 hover:bg-white/10"
               href={link.href}
               onClick={closeMobileNavigation}
             >
@@ -235,8 +290,8 @@ function Nav() {
             </a>
           ))}
           <a
-            className="flex min-h-11 items-center justify-between rounded-lg px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
-            href="https://github.com/shreyam1008/ProtoPeek"
+            className="flex min-h-11 items-center justify-between rounded-lg px-3 text-sm font-medium text-neutral-200 hover:bg-white/10"
+            href={repositoryUrl}
             target="_blank"
             rel="noreferrer"
             onClick={closeMobileNavigation}
@@ -254,82 +309,167 @@ function Hero() {
   return (
     <section
       id="top"
-      className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,0.9fr)_minmax(30rem,1.1fr)] lg:items-center lg:px-12 lg:py-28"
+      className="site-dark relative isolate overflow-hidden bg-ink text-white"
       aria-labelledby="hero-title"
     >
-      <div>
-        <h1
-          id="hero-title"
-          className="max-w-3xl text-5xl font-semibold leading-[0.96] tracking-[-0.06em] text-balance sm:text-6xl lg:text-7xl"
-        >
-          Find, reach, and inspect services locally.
-        </h1>
-        <p className="mt-7 max-w-xl text-lg leading-relaxed text-neutral-600 sm:text-xl">
-          Inspect HTTP, gRPC, WebSocket, SSE and Cap’n Proto. Find ports, trace a network path, or
-          manage a download. A local Go app does the work; your browser provides the interface.
-        </p>
-        <div className="mt-9 flex flex-wrap gap-3">
-          <a
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0b5cff] px-5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none"
-            href="#install"
+      <div className="site-glow pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
+      <div className="site-grid pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
+
+      <div className="site-container grid gap-x-8 gap-y-7 pb-10 pt-7 sm:pb-12 sm:pt-12 hero:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-x-12 lg:pb-16 lg:pt-16">
+        <div className="hero:self-end">
+          <p className="site-eyebrow flex items-center gap-2 text-wire-soft">
+            <span className="size-1.5 rounded-full bg-signal" aria-hidden="true" />
+            Local service workbench
+          </p>
+          <h1
+            id="hero-title"
+            className="mt-4 text-[2.5rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-5xl lg:text-[3.5rem] xl:text-6xl"
           >
-            <Download className="size-4" aria-hidden="true" />
-            Install stable v0.7.0
-          </a>
-          <a
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-black/15 bg-white px-5 text-sm font-semibold text-black transition-colors hover:bg-neutral-100 motion-reduce:transition-none"
-            href="#find-tool"
-          >
-            Find a tool or guide
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </a>
-        </div>
-        <p className="mt-5 flex items-center gap-2 text-sm text-neutral-500">
-          <span className="size-1.5 rounded-full bg-[#f4a313]" aria-hidden="true" />
-          Local-first. No account.
-        </p>
-        <nav aria-label="Protocol guides" className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          {protocolGuides.map(([label, id]) => (
+            Find, reach, and inspect services <span className="text-wire-soft">locally.</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-300 sm:text-lg">
+            Inspect HTTP, gRPC, WebSocket, SSE and Cap’n Proto. Find ports, trace a network path, or
+            manage a download. A local Go app does the work; your browser provides the interface.
+          </p>
+          <div className="mt-7 flex max-w-md flex-wrap gap-3">
             <a
-              key={id}
-              href={publicPagePath(id)}
-              className="font-medium text-[#0b5cff] underline-offset-4 hover:underline"
+              className="inline-flex min-h-12 grow items-center justify-center gap-2 rounded-xl bg-wire px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0a4fe0]"
+              href="#install"
             >
-              {label}
+              <Download className="size-4" aria-hidden="true" />
+              Install stable v{stableVersion}
             </a>
-          ))}
-        </nav>
-        <details className="mt-5 text-sm text-neutral-600">
-          <summary className="w-fit cursor-pointer py-2 font-medium text-neutral-700">
-            Nightly builds and workspace guides
-          </summary>
-          <p className="mt-2">Nightly is a manually refreshed preview from the default branch.</p>
-          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 font-semibold text-[#0b5cff]">
-            <a href={publicPagePath('workspace-ui')}>Workspace guide</a>
-            <a href={publicPagePath('ai-agents')}>Connect an agent</a>
-            <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly">
-              Download Nightly
+            <a
+              className="inline-flex min-h-12 grow items-center justify-center gap-2 rounded-xl border border-white/25 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              href={publicPagePath('docs')}
+            >
+              Read the guides
+              <ArrowRight className="size-4" aria-hidden="true" />
             </a>
           </div>
-        </details>
+        </div>
+
+        <figure className="min-w-0 hero:col-start-2 hero:row-span-2 hero:row-start-1 hero:self-center">
+          <div className="overflow-hidden rounded-xl border border-white/15 bg-ink-raised shadow-2xl shadow-black/60">
+            <p
+              className="flex items-center justify-between gap-3 border-b border-white/10 px-3 py-2 font-mono text-[0.68rem] text-neutral-400"
+              aria-hidden="true"
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="size-1.5 shrink-0 rounded-full bg-ok" />
+                <span className="truncate">ProtoPeek · Home</span>
+              </span>
+              <span className="shrink-0">actual v0.7.0 capture</span>
+            </p>
+            <a
+              href={homeScreenshot.src}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Open full screenshot: ${homeScreenshot.label}`}
+              className="block"
+            >
+              <img
+                src={homeScreenshot.src}
+                alt={homeScreenshot.alt}
+                width={homeScreenshot.width}
+                height={homeScreenshot.height}
+                decoding="async"
+                fetchPriority="high"
+                className="block h-auto w-full"
+              />
+            </a>
+          </div>
+          <figcaption className="mt-3 text-xs leading-relaxed text-neutral-400">
+            v0.7.0 Windows package · captured 23 October 2026 before publication. Published package
+            bytes verified unchanged.
+          </figcaption>
+        </figure>
+
+        <div className="hero:col-start-1 hero:row-start-2 hero:self-start">
+          <p className="flex flex-wrap items-center gap-x-4 text-sm text-neutral-400">
+            <span>Local-first. No account.</span>
+            <a className="site-link" href="#find-tool" data-site-control>
+              Find a tool or guide
+            </a>
+          </p>
+          <nav aria-label="Protocol guides" className="mt-2 flex flex-wrap gap-2">
+            {protocolGuides.map(([label, id]) => (
+              <a
+                key={id}
+                href={publicPagePath(id)}
+                className="inline-flex min-h-10 items-center rounded-md border border-white/15 bg-white/5 px-3 font-mono text-xs text-neutral-200 transition-colors hover:border-wire-soft hover:text-white"
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+        </div>
       </div>
 
-      <figure className="min-w-0 overflow-hidden rounded-2xl border border-neutral-800 bg-[#0b1118] p-2 shadow-2xl shadow-blue-950/15 sm:p-3">
-        <img
-          src="/assets/protopeek-v0.7.0-home-20261023.png"
-          alt="ProtoPeek v0.7.0 Home with direct unsent HTTP or gRPC entry"
-          width="1366"
-          height="900"
-          decoding="async"
-          fetchPriority="high"
-          className="block w-full rounded-lg border border-white/10"
-        />
-        <figcaption className="px-2 pb-1 pt-3 text-xs text-neutral-400">
-          v0.7.0 Windows package · captured 23 October 2026 before publication. Published package
-          bytes verified unchanged.
-        </figcaption>
-      </figure>
+      <div className="flex items-center text-wire-soft" aria-hidden="true">
+        <span className="h-px w-[12%] bg-white/15" />
+        <svg
+          viewBox="0 0 56 24"
+          className="site-trace h-6 w-14 shrink-0"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M0 12h10l4-8 7 16 8-19 6 11h21"
+            pathLength="1"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span className="h-px flex-1 bg-white/15" />
+      </div>
+
+      <div className="site-container pb-10 pt-6">
+        <h2 className="site-eyebrow text-neutral-400">How it runs</h2>
+        <ol className="mt-4 grid gap-5 md:grid-cols-3 md:gap-8">
+          <LocalStep index="01" title="Install once">
+            One command or a release package. Stable is the default; Nightly is opt-in.
+          </LocalStep>
+          <LocalStep
+            index="02"
+            title={
+              <>
+                Run <code className="font-mono text-ok">pp</code>
+              </>
+            }
+          >
+            A local Go app starts on your machine and does the work.
+          </LocalStep>
+          <LocalStep index="03" title="Your browser is the interface">
+            The app serves the workbench to your browser. There is no hosted account to sign into.
+          </LocalStep>
+        </ol>
+      </div>
     </section>
+  );
+}
+
+function LocalStep({
+  index,
+  title,
+  children,
+}: {
+  index: string;
+  title: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <li className="flex gap-3">
+      <span className="pt-0.5 font-mono text-xs text-wire-soft" aria-hidden="true">
+        {index}
+      </span>
+      <span>
+        <strong className="block text-sm font-semibold text-white">{title}</strong>
+        <span className="mt-1 block text-sm leading-relaxed text-neutral-400">{children}</span>
+      </span>
+    </li>
   );
 }
 
@@ -373,22 +513,44 @@ function findGuides(terms: string[]) {
     .map(({ guide }) => guide);
 }
 
-function ProductQuestions() {
+function TaskQuestion({
+  item,
+  className = '',
+}: {
+  item: { question: string; answer: string; action: string; href: string };
+  className?: string;
+}) {
+  return (
+    <div className={`border-t border-black/10 pt-4 ${className}`}>
+      <h4 className="text-base font-semibold tracking-tight">{item.question}</h4>
+      <p className="mt-1 text-sm leading-relaxed text-neutral-600">{item.answer}</p>
+      <a className="site-link" href={item.href}>
+        {item.action}
+        <ChevronRight className="size-4" aria-hidden="true" />
+      </a>
+    </div>
+  );
+}
+
+function ProductTasks() {
   const [query, setQuery] = useState('');
   const terms = query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
   const matches = terms.length ? findGuides(terms) : [];
   return (
-    <section
-      id="product"
-      className="scroll-mt-20 border-t border-black/10"
-      aria-labelledby="product-title"
-    >
-      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-        <div className="max-w-3xl">
-          <h2 id="product-title" className="text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">
-            Start with a question.
-          </h2>
-          <label className="mt-5 grid max-w-lg gap-2 text-sm font-semibold" htmlFor="find-tool">
+    <section id="product" className="border-b border-black/10" aria-labelledby="product-title">
+      <div className="site-container py-14 sm:py-20">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)] lg:items-end">
+          <div>
+            <p className="site-eyebrow text-wire">Start from the work</p>
+            <h2 id="product-title" className="site-title mt-3">
+              Start with the job in front of you.
+            </h2>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg">
+              Each job has its own destination in the workbench sidebar. Pick one and follow the
+              question you need answered.
+            </p>
+          </div>
+          <label className="grid gap-2 text-sm font-semibold" htmlFor="find-tool" data-site-control>
             Find a tool or guide
             <input
               id="find-tool"
@@ -397,22 +559,22 @@ function ProductQuestions() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Try DNS, packet capture, or gRPC"
-              className="min-h-11 scroll-mt-20 rounded-lg border border-neutral-300 bg-white px-3 font-normal text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className="min-h-12 scroll-mt-12 rounded-xl border border-neutral-500 bg-white px-4 font-normal text-neutral-950 placeholder:text-neutral-500"
             />
           </label>
         </div>
         {terms.length ? (
-          <div className="mt-5">
+          <div className="mt-8">
             <p role="status" className="text-sm text-neutral-600">
               {matches.length
                 ? `${matches.length} matching guide${matches.length === 1 ? '' : 's'}`
                 : 'No matching guides. Try a protocol or tool name.'}
             </p>
-            <ul className="mt-3 divide-y divide-neutral-200">
+            <ul className="mt-3 divide-y divide-black/10 overflow-hidden rounded-2xl border border-black/10 bg-white empty:hidden">
               {matches.map((page) => (
                 <li key={page.path}>
-                  <a className="block rounded-lg px-2 py-3 hover:bg-neutral-50" href={page.path}>
-                    <strong className="text-base text-[#0b5cff]">{page.title}</strong>
+                  <a className="block px-5 py-4 hover:bg-paper" href={page.path}>
+                    <strong className="text-base text-wire">{page.title}</strong>
                     <span className="mt-1 block text-sm text-neutral-600">{page.description}</span>
                   </a>
                 </li>
@@ -420,33 +582,53 @@ function ProductQuestions() {
             </ul>
           </div>
         ) : (
-          <div className="mt-7 grid gap-x-10 md:grid-cols-2">
-            {productQuestions.map((item) => (
-              <article key={item.question} className="border-t border-black/15 py-5">
-                <h3 className="text-lg font-semibold tracking-tight">{item.question}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-neutral-600">{item.answer}</p>
-                <a
-                  className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[#0b5cff]"
-                  href={item.href}
-                >
-                  {item.action}
-                  <ChevronRight className="size-4" aria-hidden="true" />
-                </a>
+          <div className="mt-9 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {taskTracks.map((track, index) => (
+              <article
+                key={track.title}
+                className="grid content-start gap-4 rounded-2xl border border-black/10 bg-white p-6"
+              >
+                <p className="site-eyebrow flex justify-between gap-3 text-neutral-600">
+                  <span className="text-wire">{`0${index + 1}`}</span>
+                  <span>In the app · {track.destination}</span>
+                </p>
+                <div>
+                  <h3 className="text-2xl font-semibold tracking-[-0.03em]">{track.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-neutral-600">{track.summary}</p>
+                </div>
+                {track.questions.map((item) => (
+                  <TaskQuestion key={item.question} item={item} />
+                ))}
               </article>
             ))}
+            <article className="grid content-start gap-x-10 gap-y-4 rounded-2xl border border-black/10 bg-white p-6 lg:col-span-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+              <div className="grid content-start gap-4">
+                <p className="site-eyebrow flex justify-between gap-3 text-neutral-600">
+                  <span className="text-wire">04</span>
+                  <span>In the app · {optionalTools.destination}</span>
+                </p>
+                <h3 className="text-2xl font-semibold tracking-[-0.03em]">{optionalTools.title}</h3>
+              </div>
+              <TaskQuestion item={optionalTools} className="lg:border-t-0 lg:pt-0" />
+            </article>
           </div>
         )}
-        <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-black/10 bg-neutral-50 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="max-w-2xl text-sm leading-relaxed text-neutral-600 sm:text-base">
+        <div className="site-dark mt-5 flex flex-col gap-x-8 gap-y-2 rounded-2xl bg-ink px-6 py-5 text-white lg:flex-row lg:items-center lg:justify-between">
+          <p className="max-w-xl text-sm leading-relaxed text-neutral-300 sm:text-base">
             Follow one connected map through every feature, its evidence, and its limits.
           </p>
-          <a
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 font-semibold text-[#0b5cff]"
-            href={publicPagePath('docs')}
-          >
-            Explore all features
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </a>
+          <div className="flex flex-wrap gap-x-6">
+            <a className="site-link" href={publicPagePath('docs')}>
+              Explore all features
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </a>
+            <a className="site-link" href={publicPagePath('workspace-ui')}>
+              Workspace history
+            </a>
+            <a className="site-link" href={publicPagePath('ai-agents')}>
+              Connect an agent
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -457,15 +639,12 @@ function NetworkFamily() {
   return (
     <section
       id="network-tools"
-      className="border-t border-black/10"
+      className="border-b border-black/10 bg-white"
       aria-labelledby="network-tools-title"
     >
-      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-        <p className="text-sm font-semibold text-[#0b5cff]">Network family · v0.7.0</p>
-        <h2
-          id="network-tools-title"
-          className="mt-3 text-3xl font-semibold tracking-[-0.045em] sm:text-5xl"
-        >
+      <div className="site-container py-14 sm:py-20">
+        <p className="site-eyebrow text-wire">Network family · v0.7.0</p>
+        <h2 id="network-tools-title" className="site-title mt-3">
           From service checks to packet evidence.
         </h2>
         <p className="mt-4 max-w-3xl text-base leading-relaxed text-neutral-600 sm:text-lg">
@@ -473,43 +652,47 @@ function NetworkFamily() {
           files for recorded traffic. Expanded diagnostics, full-range batches and TCP payload
           evidence are included in v0.7.0; installed-tool and native acceptance remain separate.
         </p>
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
-          {networkJourneys.map((journey) => (
+        <div className="mt-10 border-t border-black/15">
+          {networkJourneys.map((journey, index) => (
             <article
               key={journey.title}
-              className="flex flex-col rounded-2xl border border-black/10 p-6"
+              className="grid gap-x-10 gap-y-3 border-b border-black/15 py-6 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_minmax(0,17rem)]"
             >
-              <h3 className="text-xl font-semibold tracking-[-0.025em]">{journey.title}</h3>
-              <p className="mt-3 text-base leading-relaxed text-neutral-600">{journey.detail}</p>
-              <p className="mt-3 text-sm leading-relaxed text-neutral-600">{journey.boundary}</p>
+              <div className="flex gap-4">
+                <span className="pt-1.5 font-mono text-xs text-wire" aria-hidden="true">
+                  {`0${index + 1}`}
+                </span>
+                <h3 className="text-xl font-semibold tracking-[-0.025em]">{journey.title}</h3>
+              </div>
+              <div>
+                <p className="text-base leading-relaxed text-neutral-700">{journey.detail}</p>
+                <p className="mt-3 border-l-2 border-signal pl-3 text-sm leading-relaxed text-neutral-600">
+                  <span className="site-eyebrow mr-2 text-neutral-700">Boundary</span>
+                  {journey.boundary}
+                </p>
+              </div>
               <a
-                className="mt-5 inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-[#0b5cff]"
+                className="site-link self-start md:col-start-2 lg:col-start-3 lg:justify-self-end"
                 href={journey.href}
               >
                 {journey.label}
-                <ArrowRight className="size-4" aria-hidden="true" />
+                <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
               </a>
             </article>
           ))}
         </div>
-        <nav
-          className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-[#0b5cff]"
-          aria-label="Related network workflows"
-        >
+        <nav className="mt-5 flex flex-wrap gap-x-6" aria-label="Related network workflows">
           <a
-            className="inline-flex min-h-11 items-center"
+            className="site-link"
             href={`${publicPagePath('network-workbench')}#start-with-nearby-devices`}
           >
             Nearby devices and evidence maps
           </a>
-          <a
-            className="inline-flex min-h-11 items-center"
-            href={`${publicPagePath('network-workbench')}#network-path`}
-          >
+          <a className="site-link" href={`${publicPagePath('network-workbench')}#network-path`}>
             Routes and measured hops
           </a>
           <a
-            className="inline-flex min-h-11 items-center"
+            className="site-link"
             href={`${publicPagePath('network-workbench')}#installed-nmap-in-current-source`}
           >
             Optional Nmap service detection
@@ -524,17 +707,17 @@ function Evidence() {
   return (
     <section
       id="screenshots"
-      className="scroll-mt-20 bg-[#0b1118] text-white"
+      className="site-dark bg-ink text-white"
       aria-labelledby="evidence-title"
     >
-      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(24rem,0.8fr)] lg:items-end">
-          <h2
-            id="evidence-title"
-            className="max-w-3xl text-4xl font-semibold leading-none tracking-[-0.05em] sm:text-6xl"
-          >
-            One workbench. Real evidence.
-          </h2>
+      <div className="site-container py-14 sm:py-20">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-end">
+          <div>
+            <p className="site-eyebrow text-wire-soft">Screenshot record</p>
+            <h2 id="evidence-title" className="site-title mt-3">
+              One workbench. Real evidence.
+            </h2>
+          </div>
           <p className="max-w-xl text-base leading-relaxed text-neutral-400 lg:justify-self-end">
             Requests, routes, listeners, certificates, downloads, and timing stay together. These
             actual v0.7.0 package captures were taken before publication; the public bytes were
@@ -542,7 +725,7 @@ function Evidence() {
           </p>
         </div>
 
-        <div className="mt-12 grid items-start gap-8 lg:grid-cols-2">
+        <div className="mt-10 grid items-start gap-8 lg:grid-cols-2">
           {verifiedScreenshots.map((screenshot) => (
             <figure key={screenshot.src} className="min-w-0">
               <a
@@ -550,7 +733,7 @@ function Evidence() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`Open full screenshot: ${screenshot.label}`}
-                className="block overflow-hidden rounded-xl border border-white/15 bg-black shadow-2xl shadow-black/30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400"
+                className="block overflow-hidden rounded-xl border border-white/15 bg-ink-raised"
               >
                 <img
                   src={screenshot.src}
@@ -559,10 +742,10 @@ function Evidence() {
                   height={screenshot.height}
                   loading="lazy"
                   decoding="async"
-                  className="mx-auto block h-auto max-h-[38rem] w-auto max-w-full"
+                  className="block h-auto w-full"
                 />
               </a>
-              <figcaption className="mt-3 font-mono text-[0.65rem] uppercase tracking-[0.12em] text-neutral-400">
+              <figcaption className="site-eyebrow mt-3 text-neutral-400">
                 {screenshot.label}
               </figcaption>
             </figure>
@@ -577,6 +760,7 @@ function Install() {
   const [activeId, setActiveId] = useState<InstallOption['id']>('unix');
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'manual'>('idle');
   const manuallySelected = useRef(false);
+  const copyRequest = useRef(0);
   const commandRef = useRef<HTMLInputElement | null>(null);
   const activeOption = installOptions.find((option) => option.id === activeId) ?? installOptions[0];
 
@@ -587,6 +771,7 @@ function Install() {
 
   function selectOption(option: InstallOption) {
     manuallySelected.current = true;
+    copyRequest.current++;
     setActiveId(option.id);
     setCopyState('idle');
   }
@@ -598,6 +783,7 @@ function Install() {
   }
 
   async function copyCommand() {
+    const request = ++copyRequest.current;
     setCopyState('idle');
     const clipboard = navigator.clipboard;
     if (!clipboard || typeof clipboard.writeText !== 'function') {
@@ -607,179 +793,178 @@ function Install() {
 
     try {
       await clipboard.writeText(activeOption.command);
-      setCopyState('copied');
+      if (copyRequest.current === request) setCopyState('copied');
     } catch {
-      selectForManualCopy();
+      if (copyRequest.current === request) selectForManualCopy();
     }
   }
 
   return (
-    <section
-      id="install"
-      className="scroll-mt-20 border-b border-black/10"
-      aria-labelledby="install-title"
-    >
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,0.75fr)_minmax(30rem,1.25fr)] lg:items-center lg:gap-20 lg:px-12">
+    <section id="install" className="border-b border-black/10" aria-labelledby="install-title">
+      <div className="site-container grid gap-10 py-14 sm:py-20 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-16">
         <div>
-          <h2
-            id="install-title"
-            className="text-4xl font-semibold leading-none tracking-[-0.05em] sm:text-6xl"
-          >
+          <p className="site-eyebrow text-wire">Stable v{stableVersion}</p>
+          <h2 id="install-title" className="site-title mt-3">
             Ready when you are.
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-neutral-600">
-            Install once, then run <code className="font-mono text-base text-neutral-900">pp</code>{' '}
+            Install once, then run <code className="font-mono text-base text-neutral-950">pp</code>{' '}
             to open the local workbench in your browser.
           </p>
-          <a
-            className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#0b5cff]"
-            href={publicPagePath('install')}
-          >
-            Other install options
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </a>
-          <a
-            className="mt-3 flex min-h-11 items-center gap-2 text-sm font-semibold text-[#0b5cff]"
-            href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.7.0"
-          >
-            Download a release archive
-            <Download className="size-4" aria-hidden="true" />
-          </a>
-        </div>
-
-        <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-[#0b1118] text-white shadow-2xl shadow-blue-950/10">
-          <fieldset className="flex gap-1 overflow-x-auto border-b border-white/10 px-4 pt-4 sm:px-6">
-            <legend className="sr-only">Operating system</legend>
-            {installOptions.map((option) => {
-              const selected = option.id === activeOption.id;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  aria-pressed={selected}
-                  className={`min-h-11 shrink-0 border-b-2 px-3 text-sm font-semibold transition-colors motion-reduce:transition-none ${
-                    selected
-                      ? 'border-[#7da7ff] text-white'
-                      : 'border-transparent text-neutral-400 hover:text-neutral-200'
-                  }`}
-                  onClick={() => selectOption(option)}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </fieldset>
-
-          <div id="install-command-panel" className="p-4 sm:p-6">
-            <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-white/10 bg-black/30 p-3 sm:flex-row sm:items-center">
-              <input
-                ref={commandRef}
-                type="text"
-                readOnly
-                value={activeOption.command}
-                aria-label={`${activeOption.label} install command`}
-                className="min-w-0 flex-1 bg-transparent font-mono text-xs leading-relaxed text-[#87e3ae] outline-none selection:bg-emerald-400/30 sm:text-sm"
-              />
-              <button
-                type="button"
-                className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-white/15 px-3 text-xs font-semibold text-neutral-300 transition-colors hover:bg-white/10 hover:text-white motion-reduce:transition-none"
-                onClick={() => void copyCommand()}
-                aria-label={
-                  copyState === 'copied'
-                    ? `${activeOption.label} command copied`
-                    : `Copy ${activeOption.label} command`
-                }
-              >
-                {copyState === 'copied' ? (
-                  <>
-                    <Check className="size-4" aria-hidden="true" /> Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="size-4" aria-hidden="true" /> Copy command
-                  </>
-                )}
-              </button>
-            </div>
-            <p className="mt-4 text-xs leading-relaxed text-neutral-400">
-              <span role="status">
-                {copyState === 'manual' ? (
-                  'Clipboard unavailable. The command is selected; press Ctrl/Cmd+C to copy it.'
-                ) : copyState === 'copied' ? (
-                  <span className="sr-only">Command copied.</span>
-                ) : null}
-              </span>
-              {copyState === 'manual'
-                ? null
-                : activeId === 'windows'
-                  ? 'Installs stable ProtoPeek v0.7.0. Windows x64 includes aria2 and a Start-menu shortcut.'
-                  : 'Downloads the stable GitHub release. Uses your installed aria2 for downloads.'}
-            </p>
-            <noscript>
-              <p className="mt-4 break-all text-xs leading-relaxed text-neutral-300">
-                Windows PowerShell:{' '}
-                <code>{installOptions.find((option) => option.id === 'windows')?.command}</code>
-              </p>
-            </noscript>
+          <div className="mt-5 grid justify-items-start">
+            <a className="site-link" href={publicPagePath('install')}>
+              Other install options
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </a>
+            <a className="site-link" href={stableReleaseUrl}>
+              Download a release archive
+              <Download className="size-4" aria-hidden="true" />
+            </a>
           </div>
         </div>
+
+        <div className="min-w-0">
+          <div className="site-dark overflow-hidden rounded-2xl border border-neutral-800 bg-ink text-white shadow-xl shadow-black/10">
+            <fieldset
+              className="flex gap-1 overflow-x-auto border-b border-white/10 px-4 pt-3 sm:px-6"
+              data-site-control
+            >
+              <legend className="sr-only">Operating system</legend>
+              {installOptions.map((option) => {
+                const selected = option.id === activeOption.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={selected}
+                    className={`min-h-11 shrink-0 border-b-2 px-3 text-sm font-semibold transition-colors ${
+                      selected
+                        ? 'border-wire-soft text-white'
+                        : 'border-transparent text-neutral-400 hover:text-neutral-200'
+                    }`}
+                    onClick={() => selectOption(option)}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </fieldset>
+
+            <div id="install-command-panel" className="p-4 sm:p-6">
+              <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-white/10 bg-black/30 p-3 sm:flex-row sm:items-center">
+                <input
+                  ref={commandRef}
+                  type="text"
+                  readOnly
+                  value={activeOption.command}
+                  aria-label={`${activeOption.label} install command`}
+                  className="min-h-10 min-w-0 flex-1 rounded-md bg-transparent px-1 font-mono text-xs leading-relaxed text-ok selection:bg-emerald-400/30 sm:text-sm"
+                />
+                <button
+                  type="button"
+                  data-site-control
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-white/20 px-3 text-xs font-semibold text-neutral-200 transition-colors hover:bg-white/10 hover:text-white"
+                  onClick={() => void copyCommand()}
+                  aria-label={
+                    copyState === 'copied'
+                      ? `${activeOption.label} command copied`
+                      : `Copy ${activeOption.label} command`
+                  }
+                >
+                  {copyState === 'copied' ? (
+                    <>
+                      <Check className="size-4" aria-hidden="true" /> Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="size-4" aria-hidden="true" /> Copy command
+                    </>
+                  )}
+                </button>
+              </div>
+              <p className="mt-4 text-xs leading-relaxed text-neutral-400">
+                <span role="status">
+                  {copyState === 'manual' ? (
+                    'Clipboard unavailable. The command is selected; press Ctrl/Cmd+C to copy it.'
+                  ) : copyState === 'copied' ? (
+                    <span className="sr-only">Command copied.</span>
+                  ) : null}
+                </span>
+                {copyState === 'manual'
+                  ? null
+                  : activeId === 'windows'
+                    ? `Installs stable ProtoPeek v${stableVersion}. Windows x64 includes aria2 and a Start-menu shortcut.`
+                    : 'Downloads the stable GitHub release. Uses your installed aria2 for downloads.'}
+              </p>
+              <noscript>
+                <p className="mt-4 break-all text-xs leading-relaxed text-neutral-300">
+                  Windows PowerShell:{' '}
+                  <code>{installOptions.find((option) => option.id === 'windows')?.command}</code>
+                </p>
+              </noscript>
+            </div>
+          </div>
+
+          <details className="mt-5 border-t border-black/15 pt-2">
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
+              APT, Snap, Flatpak and other downloads
+            </summary>
+            <p className="mt-2 text-neutral-600">
+              The GitHub installer above is the default. Signed APT, Homebrew and Scoop are also
+              available. A checksummed Snap candidate is attached to v0.7.0. Snap Store publication
+              requires maintainer credentials, desktop acceptance and classic review. No Snap Store
+              or Flatpak publication is claimed.
+            </p>
+            <p className="mt-3 text-neutral-600">
+              Use the official{' '}
+              <a
+                className="text-wire underline"
+                href="https://apps.microsoft.com/detail/9MXQ75XW900Q"
+              >
+                Microsoft Store listing
+              </a>{' '}
+              to install or update ProtoPeek.
+            </p>
+            <div className="mt-2 grid justify-items-start">
+              <a className="site-link" href={`${repositoryUrl}/blob/master/guides/apt.md`}>
+                Set up APT, then sudo apt install protopeek
+              </a>
+              <a className="site-link" href={`${repositoryUrl}/releases/latest`}>
+                Browse release packages
+              </a>
+            </div>
+          </details>
+          <details className="mt-2 border-y border-black/15 py-2">
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
+              Nightly builds
+            </summary>
+            <p className="mt-2 text-neutral-600">
+              Nightly is a manually refreshed preview from the default branch.
+            </p>
+            <a className="site-link" href={`${repositoryUrl}/releases/tag/v0.0.0-nightly`}>
+              Download Nightly
+            </a>
+          </details>
+        </div>
       </div>
-      <details className="mx-auto max-w-7xl px-5 pb-12 sm:px-8 lg:px-12">
-        <summary className="cursor-pointer font-semibold">
-          APT, Snap, Flatpak and other downloads
-        </summary>
-        <p className="mt-4 text-neutral-600">
-          The GitHub installer above is the default. Signed APT, Homebrew and Scoop are also
-          available. A checksummed Snap candidate is attached to v0.7.0. Snap Store publication
-          requires maintainer credentials, desktop acceptance and classic review. No Snap Store or
-          Flatpak publication is claimed.
-        </p>
-        <p className="mt-3 text-neutral-600">
-          Use the official{' '}
-          <a
-            className="text-[#0b5cff] underline"
-            href="https://apps.microsoft.com/detail/9MXQ75XW900Q"
-          >
-            Microsoft Store listing
-          </a>{' '}
-          to install or update ProtoPeek.
-        </p>
-        <a
-          className="mt-3 block text-[#0b5cff] underline"
-          href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/apt.md"
-        >
-          Set up APT, then sudo apt install protopeek
-        </a>
-        <a
-          className="mt-3 inline-block text-[#0b5cff] underline"
-          href="https://github.com/shreyam1008/ProtoPeek/releases/latest"
-        >
-          Browse release packages
-        </a>
-      </details>
     </section>
   );
 }
 
 function Privacy() {
   return (
-    <section id="privacy" aria-labelledby="privacy-title">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(26rem,0.8fr)] lg:items-center lg:gap-20 lg:px-12">
+    <section id="privacy" className="bg-white" aria-labelledby="privacy-title">
+      <div className="site-container grid gap-10 py-14 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-center lg:gap-16">
         <div>
-          <h2
-            id="privacy-title"
-            className="max-w-3xl text-4xl font-semibold leading-none tracking-[-0.05em] sm:text-6xl"
-          >
+          <p className="site-eyebrow text-wire">Privacy boundaries</p>
+          <h2 id="privacy-title" className="site-title mt-3">
             Your machine stays yours.
           </h2>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-neutral-600">
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-neutral-600">
             ProtoPeek opens locally. External checks run only when you ask. The interface is served
             by the app on your machine; there is no hosted account to sign into.
           </p>
-          <a
-            className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#0b5cff]"
-            href="https://shreyam1008.com.np/log/local-web-surfaces/"
-          >
+          <a className="site-link mt-3" href="https://shreyam1008.com.np/log/local-web-surfaces/">
             Why a Browser User Interface?
             <ArrowRight className="size-4" aria-hidden="true" />
           </a>
@@ -792,7 +977,7 @@ function Privacy() {
                 key={boundary}
                 className="flex items-center gap-3 border-b border-black/15 py-5 text-base font-medium"
               >
-                <span className="flex size-6 items-center justify-center rounded-full bg-[#0b5cff]/10 text-[#0b5cff]">
+                <span className="flex size-6 items-center justify-center rounded-full bg-wire/10 text-wire">
                   <Check className="size-3.5" aria-hidden="true" />
                 </span>
                 {boundary}
@@ -807,45 +992,42 @@ function Privacy() {
 
 function Footer() {
   return (
-    <footer className="border-t border-black/10 bg-white">
-      <p className="mx-auto max-w-7xl px-5 pt-6 text-sm sm:px-8 lg:px-12">
-        <a className="underline" href="https://shreyam1008.com.np/projects/#distribution-protopeek">
-          Install channels and publication status
-        </a>
-      </p>
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-8 text-sm text-neutral-500 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-12">
-        <p>
-          ProtoPeek · Built by{' '}
-          <a
-            className="text-neutral-800 hover:underline"
-            href="https://shreyam1008.com.np/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Shreyam Adhikari
-          </a>
+    <footer className="site-dark bg-ink text-neutral-400">
+      <div className="site-container flex flex-col gap-x-8 gap-y-4 py-8 text-sm lg:flex-row lg:items-center lg:justify-between">
+        <p className="flex items-center gap-3">
+          <ProtoPeekMark />
+          <span>
+            ProtoPeek · Built by{' '}
+            <a
+              className="text-white underline-offset-4 hover:underline"
+              href="https://shreyam1008.com.np/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Shreyam Adhikari
+            </a>
+          </span>
         </p>
-        <div className="flex flex-wrap gap-x-5 gap-y-3">
-          <a className="hover:text-black" href={publicPagePath('docs')}>
+        <div className="flex flex-wrap gap-x-6">
+          <a className="site-link" href={publicPagePath('docs')}>
             Guides
           </a>
-          <a className="hover:text-black" href="#install">
+          <a className="site-link" href="/markdown/docs.md">
+            Markdown guides
+          </a>
+          <a className="site-link" href="#install">
             Download
           </a>
-          <a
-            className="hover:text-black"
-            href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.7.0"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a className="site-link" href={stableReleaseUrl} target="_blank" rel="noreferrer">
             Release notes
           </a>
           <a
-            className="inline-flex items-center gap-1 hover:text-black"
-            href="https://github.com/shreyam1008/ProtoPeek"
-            target="_blank"
-            rel="noreferrer"
+            className="site-link"
+            href="https://shreyam1008.com.np/projects/#distribution-protopeek"
           >
+            Install channels and publication status
+          </a>
+          <a className="site-link" href={repositoryUrl} target="_blank" rel="noreferrer">
             GitHub <SquareArrowOutUpRight className="size-3" aria-hidden="true" />
           </a>
         </div>
@@ -856,7 +1038,7 @@ function Footer() {
 
 function ProtoPeekMark() {
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#0b5cff] text-white">
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-wire text-white">
       <svg viewBox="0 0 32 32" className="size-5" aria-hidden="true">
         <path
           d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"

@@ -6,6 +6,7 @@ import { resolveDocumentLink } from './site-doc-links.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 const docsRoot = path.join(repoRoot, 'docs');
+const markdownDirectory = path.join(docsRoot, 'markdown');
 const publicRoot = path.join(repoRoot, 'web', 'site', 'public');
 const { screenshots } = JSON.parse(await fs.readFile(path.join(repoRoot, 'guides/screenshots.json'), 'utf8'));
 const siteBase = '';
@@ -21,6 +22,7 @@ const downloaderPage = requirePage('downloader');
 validateRegistry();
 
 async function main() {
+  await fs.mkdir(markdownDirectory, { recursive: true });
   await Promise.all([
     ...publishedPages.map((page) => writeMarkdownPage(page)),
     writeDocsHubPage(),
@@ -54,6 +56,12 @@ function validateRegistry() {
     }
     if (page.generator === 'markdown' && !page.sourcePath) {
       throw new Error(`Markdown page ${page.id} is missing sourcePath.`);
+    }
+    if (
+      ['markdown', 'hub'].includes(page.generator) &&
+      (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(page.slug) || page.path !== `/${page.slug}/`)
+    ) {
+      throw new Error(`Expected a canonical guide slug for Markdown negotiation: ${page.path}`);
     }
     if (
       page.keywords !== undefined &&
@@ -177,6 +185,9 @@ Extensions contains 20 optional entries: six Native workbenches, seven Command g
 Native macOS socket/process ownership and foreground publishing remain unavailable. Integrated sign-in/elevation and provider administration remain user-owned. Local AI setup and activity: ${siteRoot}/ai-agents/.
 
 ## Public features and guides
+
+[Browse all guides in Markdown](${siteRoot}/markdown/docs.md), or send \`Accept: text/markdown\`
+to a guide’s canonical URL to read its Markdown version.
 
 ${pages}
 
@@ -488,6 +499,45 @@ async function writeMarkdownPage(page) {
       keywords: page.keywords,
     })
   );
+  await writeMarkdownAlternate(page, guideMarkdown(source, page));
+}
+
+function guideMarkdown(source, page) {
+  let fenced = false;
+  return source
+    .replace(/\r\n/g, '\n')
+    .replace(/^# [^\n]+\n+/, '')
+    .split('\n')
+    .map((line) => {
+      if (line.trimStart().startsWith('```')) {
+        fenced = !fenced;
+        return line;
+      }
+      if (fenced) return line;
+      return line.replace(/`[^`]*`|\]\(([^()\s]+)\)/g, (match, href) => {
+        if (!href || href.startsWith('#') || /^[a-z][a-z\d+.-]*:/i.test(href)) return match;
+        const destination = href.startsWith('../web/site/public/assets/')
+          ? `/assets/${path.basename(href)}`
+          : resolveDocumentLink(href, page.sourcePath, publishedPages, repoRootURL);
+        return `](${new URL(destination, `${siteRoot}${page.path}`).href})`;
+      });
+    })
+    .join('\n');
+}
+
+function writeMarkdownAlternate(page, body) {
+  const canonical = `${siteRoot}${page.path}`;
+  const sections = [
+    `# ${page.title}`,
+    `> ${page.description}`,
+    `[Read the HTML guide](${canonical})`,
+    page.status ? `**${page.status.label}.** ${page.status.detail}` : '',
+    body.trim(),
+  ];
+  return fs.writeFile(
+    path.join(markdownDirectory, `${page.slug}.md`),
+    `${sections.filter(Boolean).join('\n\n')}\n`
+  );
 }
 
 async function writeDocsHubPage() {
@@ -546,6 +596,22 @@ async function writeDocsHubPage() {
       lastModified: docsPage.lastModified,
     })
   );
+  const markdown = registry.groups
+    .map((group) => {
+      const links = hubPages
+        .filter((page) => page.group === group.id)
+        .map((page) => {
+          const canonical = `${siteRoot}${page.path}`;
+          const alternate =
+            page.generator === 'markdown' ? ` · [Markdown](${siteRoot}/markdown/${page.slug}.md)` : '';
+          const status = page.status ? ` (${page.status.label})` : '';
+          return `- [${page.title}](${canonical})${alternate}${status} — ${page.description}`;
+        });
+      return links.length ? `## ${group.title}\n\n${group.description}\n\n${links.join('\n')}` : '';
+    })
+    .filter(Boolean)
+    .join('\n\n');
+  await writeMarkdownAlternate(docsPage, markdown);
 }
 
 function renderMarkdownPage(markdown, page) {
@@ -795,6 +861,7 @@ function renderPageTemplate({
   keywords = [],
 }) {
   const canonicalURL = `${siteRoot}${canonicalPath}`;
+  const markdownURL = `${siteRoot}/markdown/${requirePage(pageId).slug}.md`;
   const breadcrumbItems = [
     { name: 'Home', item: `${siteRoot}/` },
     { name: 'Guides', item: `${siteRoot}/docs/` },
@@ -850,6 +917,7 @@ function renderPageTemplate({
     <meta name="theme-color" content="#0b5cff" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="canonical" href="${canonicalURL}" />
+    <link rel="alternate" type="text/markdown" href="${markdownURL}" title="Markdown guide" />
     <link rel="icon" type="image/svg+xml" href="${siteBase}/favicon.svg" />
     <link rel="manifest" href="${siteBase}/site.webmanifest" />
     <link rel="stylesheet" href="${siteBase}/docs.css" />
@@ -924,6 +992,7 @@ function renderPageTemplate({
                 <div class="pp-doc-side-label">Source</div>
                 <div class="pp-doc-source-path">${escapeHtml(sourcePath)}</div>
                 <a href="${sourceURL}" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="${markdownURL}">Read Markdown</a>
               </section>
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
