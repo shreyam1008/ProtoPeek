@@ -1,16 +1,15 @@
 Package: protopeek
-Version: 0.7.0
+Version: 0.8.0
 Architecture: amd64
 Maintainer: Shreyam Adhikari <shreyam1008@gmail.com>
-Installed-Size: 85502
-Filename: pool/main/d/protopeek/protopeek_0.7.0_amd64.deb
-Size: 29151476
-MD5sum: 2fdb74490bc7c4249789d272cbd4ff47
-SHA1: a94cbe9500a9e9f8551e0ffc589901c0ecb0d4b9
-SHA256: 0af35f555c66b0d28f140ca1ba40f70c93cc0ccb0426ac21b8f9e330d96b9bc6
+Installed-Size: 85807
+Filename: pool/main/d/protopeek/protopeek_0.8.0_amd64.deb
+Size: 29058320
+MD5sum: 5aebc87497e0584d4442e6328c4c690a
+SHA1: cf68c0152ff9c1a36e9c710730ec3a5a53d4ebba
+SHA256: d0ee7a736e6539349dcdbcda4cf470e233e2a7625b2c0060c9f357fd595df829
 Section: net
 Priority: optional
 Homepage: https://protopeek.shreyam1008.com.np/
 Description: Local-first service inspection workbench with terminal and browser interfaces.
-Architecture-Variant: amd64v1
 
