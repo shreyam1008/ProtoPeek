@@ -96,11 +96,15 @@ jobs:
           sudo install -m 644 /tmp/protopeek-key.asc /usr/share/keyrings/protopeek.asc
           echo "deb [signed-by=/usr/share/keyrings/protopeek.asc] $base stable main" | sudo tee /etc/apt/sources.list.d/protopeek.list
           # Different CDN edges can become ready at different times.
+          updated=false
           for attempt in $(seq 1 18); do
-            if sudo apt-get -o APT::Update::Error-Mode=any update; then break; fi
-            sleep 10
+            if sudo apt-get -o APT::Update::Error-Mode=any update; then
+              updated=true
+              break
+            fi
+            if [[ "$attempt" != 18 ]]; then sleep 10; fi
           done
-          sudo apt-get -o APT::Update::Error-Mode=any update
+          test "$updated" = true
           sudo apt-get install -y "protopeek=${TAG#v}"
           protopeek --version
           pp --version

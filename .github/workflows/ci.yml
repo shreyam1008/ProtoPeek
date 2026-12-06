@@ -16,67 +16,66 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  ubuntu:
-    # The native screen-reader acceptance checks Orca 46 dispatch on this image.
+  web:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: ${{ !cancelled() }}
         with:
-          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Install web dependencies
+        id: web_deps
+        run: bun install --frozen-lockfile
+
+      - name: Build site and embedded app
+        id: assets
+        run: bun run build
+
+      - name: Verify generated assets and prerender
+        if: ${{ !cancelled() && steps.assets.outcome == 'success' }}
+        shell: bash
+        run: |
+          test -z "$(git status --porcelain -- docs internal/resources/app/dist)"
+          bun run check:site
+
+      - name: Frontend quality gate
+        if: ${{ !cancelled() && steps.assets.outcome == 'success' }}
+        run: bun run test
+
+      - name: Test Windows manifest and aria2 source packaging boundaries
+        if: ${{ !cancelled() && steps.web_deps.outcome == 'success' }}
+        run: bun test scripts/prepare-winget.test.ts scripts/package-aria2-sources.test.ts
+
+  ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
           persist-credentials: false
 
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        if: ${{ !cancelled() }}
         with:
           go-version-file: go.mod
+
+      - name: Go test
+        if: ${{ !cancelled() }}
+        run: go test ./...
 
       - name: Check reachable Go vulnerabilities
         if: ${{ !cancelled() }}
         env:
           GOFLAGS: -mod=readonly
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
-
-      - name: Build and probe non-root scratch image
-        if: ${{ !cancelled() }}
-        run: make docker-smoke
-
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        if: ${{ !cancelled() }}
-        with:
-          bun-version-file: package.json
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: ${{ !cancelled() }}
-        with:
-          node-version-file: .node-version
-
-      - name: Install web dependencies
-        if: ${{ !cancelled() }}
-        run: bun install --frozen-lockfile
-
-      - name: Frontend quality gate
-        if: ${{ !cancelled() }}
-        run: bun run test
-
-      - name: Verify Windows manifest preparation boundaries
-        if: ${{ !cancelled() }}
-        run: bun test scripts/prepare-winget.test.ts
-
-      - name: Build site and embedded app
-        if: ${{ !cancelled() }}
-        run: bun run build
-
-      - name: Verify generated assets and prerender
-        shell: bash
-        run: |
-          test -z "$(git status --porcelain -- docs internal/resources/app/dist)"
-          bun run check:site
-
-      - name: Go test
-        if: ${{ !cancelled() }}
-        run: go test ./...
 
       - name: Native Linux publishing evidence
         if: ${{ !cancelled() }}
@@ -129,22 +128,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: bash scripts/test-install-pipeline.sh
 
-      - name: Install locked browser test dependency
-        if: ${{ !cancelled() }}
-        run: npm ci --prefix scripts/browser-acceptance --ignore-scripts --no-audit --no-fund
-
-      - name: Install Chromium and Linux dependencies
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/protopeek-playwright
-        run: node scripts/browser-acceptance/node_modules/playwright/cli.js install --with-deps chromium
-
-      - name: Run native launcher browser acceptance
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/protopeek-playwright
-        run: node scripts/browser-acceptance/acceptance.mjs
-
       - name: Test release verification trust and isolation boundaries
         if: ${{ !cancelled() }}
         run: python3 scripts/verify-published-release.test.py
@@ -158,6 +141,8 @@ jobs:
         run: bash scripts/test-snap-version.sh
 
       - name: Install GoReleaser
+        id: goreleaser
+        if: ${{ !cancelled() }}
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
@@ -165,17 +150,85 @@ jobs:
           install-only: true
 
       - name: Check stable and preview GoReleaser configurations
+        if: ${{ !cancelled() && steps.goreleaser.outcome == 'success' }}
         run: |
           goreleaser check --config .goreleaser.yml
           goreleaser check --config .goreleaser.edge.yml
 
-      - name: Test aria2 source companion packaging
-        if: ${{ !cancelled() }}
-        run: bun test scripts/package-aria2-sources.test.ts
+  browser:
+    # Orca 46 dispatch is tied to this Ubuntu image.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Install locked browser test dependency
+        run: npm ci --prefix scripts/browser-acceptance --ignore-scripts --no-audit --no-fund
+
+      - name: Install Chromium and Linux dependencies
+        run: node scripts/browser-acceptance/node_modules/playwright/cli.js install --with-deps chromium
+
+      - name: Build the launcher for both browser checks
+        id: launcher
+        run: go build -mod=readonly -tags protopeek_lite -o "$RUNNER_TEMP/protopeek-browser" ./cmd/pp
+
+      - name: Run native launcher browser acceptance
+        env:
+          PROTOPEEK_BROWSER_BINARY: ${{ runner.temp }}/protopeek-browser
+        run: node scripts/browser-acceptance/acceptance.mjs
+
+      - name: "Orca - Install isolated test tools"
+        id: orca_tools
+        if: ${{ !cancelled() && steps.launcher.outcome == 'success' }}
+        run: |
+          # Playwright's Linux dependency installer already refreshed the APT indexes.
+          sudo apt-get install -y --no-install-recommends orca speech-dispatcher speech-dispatcher-espeak-ng at-spi2-core dbus-x11 xvfb xauth openbox pulseaudio gsettings-desktop-schemas
+          dpkg-query -W orca speech-dispatcher at-spi2-core
+
+      - name: "Orca - Verify Orca dispatch attempts during keyboard navigation"
+        if: ${{ !cancelled() && steps.orca_tools.outcome == 'success' }}
+        env:
+          PROTOPEEK_ORCA_BINARY: ${{ runner.temp }}/protopeek-browser
+          PROTOPEEK_ORCA_LOG: ${{ runner.temp }}/orca-debug.log
+          PROTOPEEK_ORCA_REPORT: ${{ runner.temp }}/orca-acceptance.txt
+          NO_AT_BRIDGE: '0'
+          GTK_A11Y: 'always'
+          LANG: C.UTF-8
+        run: timeout 180s dbus-run-session -- xvfb-run -a -s '-screen 0 1280x720x24' bash scripts/browser-acceptance/orca-session.sh
+
+      - name: "Orca - Preserve bounded diagnostic report"
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: orca-acceptance-diagnostics
+          path: ${{ runner.temp }}/orca-acceptance.txt
+          if-no-files-found: warn
+          retention-days: 7
+
+  native-scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      agents: ${{ steps.native_scope.outputs.agents }}
+      containers: ${{ steps.native_scope.outputs.containers }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
 
       - name: Select optional native acceptance suites
         id: native_scope
-        if: ${{ !cancelled() }}
         shell: bash
         run: |
           python3 - <<'PY'
@@ -241,6 +294,18 @@ jobs:
                   print(f'{suite}={str(enabled).lower()}', file=stream)
           print('Native acceptance selection:', selected)
           PY
+
+  linux-network:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+
       - name: "Packets and Nmap - Install native packet and scan tools"
         if: ${{ !cancelled() }}
         run: |
@@ -277,6 +342,14 @@ jobs:
       - name: "Isolated peers - Exercise discovery and approved transfer between isolated peers"
         if: ${{ !cancelled() }}
         run: sudo --preserve-env=RUNNER_TEMP python3 scripts/native-network-namespaces.py "$RUNNER_TEMP/protopeek-netns-pp"
+
+      - name: Build the portable native network test binary once
+        if: ${{ !cancelled() }}
+        env:
+          GOFLAGS: -mod=readonly
+          CGO_ENABLED: '0'
+        run: go test -c -o "$RUNNER_TEMP/protopeek-private-network-tests" ./standalone
+
       - name: "Tailscale and Headscale - Stage the pinned official Linux client and daemon"
         if: ${{ !cancelled() }}
         shell: bash
@@ -294,7 +367,7 @@ jobs:
           echo "720cbbccbfc03d8b55df72afc19e5a72e31b0f65934700aa6fa38074d4ad7bf7  $RUNNER_TEMP/tailscale.tgz" | sha256sum --check --strict
           tar -xzf "$RUNNER_TEMP/tailscale.tgz" --strip-components=1 -C "$stage/bin" \
             "tailscale_${VERSION}_amd64/tailscale" "tailscale_${VERSION}_amd64/tailscaled"
-          go test -c -o "$stage/bin/acceptance" ./standalone
+          install -m 755 "$RUNNER_TEMP/protopeek-private-network-tests" "$stage/bin/acceptance"
           printf 'FROM scratch\nCOPY bin/ /bin/\n' | docker build --network=none -t protopeek-private-network -f - "$stage"
       - name: "Tailscale and Headscale - Inspect the private daemon through ProtoPeek with all external networking disabled"
         if: ${{ !cancelled() }}
@@ -344,7 +417,7 @@ jobs:
             "https://github.com/netbirdio/netbird/releases/download/v${VERSION}/netbird_${VERSION}_linux_amd64.tar.gz" -o "$RUNNER_TEMP/netbird.tgz"
           echo "b569f65de303d21317bc716f3116002e2cf175ae22a9f6d2bed91200a2f5000b  $RUNNER_TEMP/netbird.tgz" | sha256sum --check --strict
           tar -xzf "$RUNNER_TEMP/netbird.tgz" -C "$stage/bin" netbird
-          go test -c -o "$stage/bin/acceptance" ./standalone
+          install -m 755 "$RUNNER_TEMP/protopeek-private-network-tests" "$stage/bin/acceptance"
           printf 'FROM scratch\nCOPY bin/ /bin/\n' | docker build --network=none -t protopeek-isolated-netbird -f - "$stage"
       - name: "NetBird - Inspect the genuine signed-out daemon without network access"
         if: ${{ !cancelled() }}
@@ -359,41 +432,28 @@ jobs:
             protopeek-isolated-netbird /bin/acceptance -test.v -test.timeout=75s -test.run='^TestIsolatedNetBirdLifecycle$' \
             | tee "$RUNNER_TEMP/isolated-netbird.log"
           grep -Eq '^--- PASS: TestIsolatedNetBirdLifecycle' "$RUNNER_TEMP/isolated-netbird.log"
-      - name: "Orca - Install isolated test tools"
-        if: ${{ !cancelled() }}
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends orca speech-dispatcher speech-dispatcher-espeak-ng at-spi2-core dbus-x11 xvfb xauth openbox pulseaudio gsettings-desktop-schemas
-          dpkg-query -W orca speech-dispatcher at-spi2-core
-      - name: "Orca - Build native launcher with committed embedded assets"
-        if: ${{ !cancelled() }}
-        run: go build -mod=readonly -tags protopeek_lite -o "$RUNNER_TEMP/protopeek-orca" ./cmd/pp
-      - name: "Orca - Verify Orca dispatch attempts during keyboard navigation"
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/protopeek-playwright
-          PROTOPEEK_ORCA_BINARY: ${{ runner.temp }}/protopeek-orca
-          PROTOPEEK_ORCA_LOG: ${{ runner.temp }}/orca-debug.log
-          PROTOPEEK_ORCA_REPORT: ${{ runner.temp }}/orca-acceptance.txt
-          NO_AT_BRIDGE: '0'
-          GTK_A11Y: 'always'
-          LANG: C.UTF-8
-        run: timeout 180s dbus-run-session -- xvfb-run -a -s '-screen 0 1280x720x24' bash scripts/browser-acceptance/orca-session.sh
-      - name: "Orca - Preserve bounded diagnostic report"
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+
+  linux-agents:
+    needs: native-scope
+    if: needs.native-scope.outputs.agents != 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          name: orca-acceptance-diagnostics
-          path: ${{ runner.temp }}/orca-acceptance.txt
-          if-no-files-found: warn
-          retention-days: 7
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
       - name: "Agent clients - Build the actual native launcher"
-        if: ${{ !cancelled() && steps.native_scope.outputs.agents != 'false' }}
         run: |
           go build -mod=readonly -tags protopeek_lite -o "$RUNNER_TEMP/pp-agent-clients" ./cmd/pp
           sha256sum "$RUNNER_TEMP/pp-agent-clients"
       - name: "Agent clients - Download and verify pinned official client releases"
-        if: ${{ !cancelled() && steps.native_scope.outputs.agents != 'false' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -421,13 +481,30 @@ jobs:
           test -f "$assets/gemini/gemini.js"
           chmod u+x "$assets/opencode/opencode" "$assets/claude/claude"
       - name: "Agent clients - Verify local client connections without external network"
-        if: ${{ !cancelled() && steps.native_scope.outputs.agents != 'false' }}
         run: |
           sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- python3 "$2" "$3" "$4" "$5" "$6" "$7"' _ \
             "$(id -un)" "$GITHUB_WORKSPACE/scripts/native-agent-clients.py" "$GITHUB_WORKSPACE" \
             "$RUNNER_TEMP/pp-agent-clients" "$RUNNER_TEMP/agent-client-assets" "$(command -v node)" "$RUNNER_TEMP"
+
+  containers:
+    needs: native-scope
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and probe non-root scratch image
+        run: make docker-smoke
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        if: ${{ !cancelled() && needs.native-scope.outputs.containers != 'false' }}
+        with:
+          go-version-file: go.mod
+
       - name: "Containers and Kubernetes - Install native CLI dependencies"
-        if: ${{ !cancelled() && steps.native_scope.outputs.containers != 'false' }}
+        if: ${{ !cancelled() && needs.native-scope.outputs.containers != 'false' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -447,20 +524,20 @@ jobs:
           chmod 0755 "$RUNNER_TEMP/protopeek-cluster-bin/kind" "$RUNNER_TEMP/protopeek-cluster-bin/kubectl"
           echo "$RUNNER_TEMP/protopeek-cluster-bin" >> "$GITHUB_PATH"
       - name: "Containers and Kubernetes - Build the native launcher"
-        if: ${{ !cancelled() && steps.native_scope.outputs.containers != 'false' }}
+        if: ${{ !cancelled() && needs.native-scope.outputs.containers != 'false' }}
         env:
           CGO_ENABLED: '0'
         run: go build -mod=readonly -tags protopeek_lite -o "$RUNNER_TEMP/protopeek-container-pp" ./cmd/pp
       - name: "Containers and Kubernetes - Verify fixture ownership and cleanup guards"
-        if: ${{ !cancelled() && steps.native_scope.outputs.containers != 'false' }}
+        if: ${{ !cancelled() && needs.native-scope.outputs.containers != 'false' }}
         env:
           PYTHONDONTWRITEBYTECODE: '1'
         run: python3 -m unittest discover -s scripts -p 'test_container_acceptance.py'
       - name: "Containers and Kubernetes - Inspect real Docker and Podman loopback mappings"
-        if: ${{ !cancelled() && steps.native_scope.outputs.containers != 'false' }}
+        if: ${{ !cancelled() && needs.native-scope.outputs.containers != 'false' }}
         run: python3 scripts/native-container-acceptance.py "$RUNNER_TEMP/protopeek-container-pp" --sudo-podman
       - name: "Containers and Kubernetes - Inspect a genuine kubectl service port-forward"
-        if: ${{ !cancelled() && steps.native_scope.outputs.containers != 'false' }}
+        if: ${{ !cancelled() && needs.native-scope.outputs.containers != 'false' }}
         run: python3 scripts/native-kind-acceptance.py "$RUNNER_TEMP/protopeek-container-pp"
 
   macos:
@@ -470,7 +547,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: ${{ !cancelled() }}
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -531,12 +607,11 @@ jobs:
 
   windows:
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: ${{ !cancelled() }}
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -566,48 +641,6 @@ jobs:
         env:
           PROTOPEEK_CLOUDFLARED_INTEGRATION: '1'
         run: go test -count=1 -v ./internal/managedtools -run '^TestNativeCloudflaredLifecycle$'
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: ${{ !cancelled() }}
-        with:
-          node-version-file: .node-version
-
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        if: ${{ !cancelled() }}
-        with:
-          bun-version-file: package.json
-
-      - name: Build site and embedded app on Windows
-        if: ${{ !cancelled() }}
-        run: |
-          bun install --frozen-lockfile
-          bun run build
-
-      - name: Install locked browser test dependency
-        if: ${{ !cancelled() }}
-        run: npm ci --prefix scripts/browser-acceptance --ignore-scripts --no-audit --no-fund
-
-      - name: Install Chromium on Windows
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/protopeek-playwright
-        run: node scripts/browser-acceptance/node_modules/playwright/cli.js install chromium
-
-      - name: Run native launcher browser acceptance
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/protopeek-playwright
-        run: node scripts/browser-acceptance/acceptance.mjs
-
-      - name: Verify cross-platform generated assets
-        shell: pwsh
-        run: |
-          $generatedChanges = git status --porcelain -- docs internal/resources/app/dist
-          if ($generatedChanges) {
-            $generatedChanges | Write-Error
-            throw 'Windows generated assets differ from the committed build.'
-          }
-          bun run check:site
 
       - name: Exercise verified installer and failure paths
         if: ${{ !cancelled() }}
@@ -723,3 +756,46 @@ jobs:
           } catch {
             if ($_.Exception.Message -eq 'Archive without checksums unexpectedly installed.') { throw }
           }
+
+  windows-browser:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - name: Build site and embedded app on Windows
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Verify cross-platform generated assets
+        shell: pwsh
+        run: |
+          $generatedChanges = git status --porcelain -- docs internal/resources/app/dist
+          if ($generatedChanges) {
+            $generatedChanges | Write-Error
+            throw 'Windows generated assets differ from the committed build.'
+          }
+          bun run check:site
+
+      - name: Install locked browser test dependency
+        run: npm ci --prefix scripts/browser-acceptance --ignore-scripts --no-audit --no-fund
+
+      - name: Install Chromium on Windows
+        run: node scripts/browser-acceptance/node_modules/playwright/cli.js install chromium
+
+      - name: Run native launcher browser acceptance
+        run: node scripts/browser-acceptance/acceptance.mjs

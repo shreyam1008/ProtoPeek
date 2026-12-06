@@ -1,0 +1,132 @@
+name: Build and publish rolling preview
+
+on:
+  workflow_call:
+    inputs:
+      channel:
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  attestations: write
+  contents: write
+  id-token: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Verify the preview source already passed CI
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -euo pipefail
+          case "$GITHUB_REF" in
+            refs/heads/main|refs/heads/master) ;;
+            *) echo 'Choose main or master for a rolling preview.' >&2; exit 1 ;;
+          esac
+          case "$CHANNEL" in
+            nightly|edge) ;;
+            *) echo 'Expected Nightly or Edge.' >&2; exit 1 ;;
+          esac
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          bash scripts/require-green-ci.sh "$GITHUB_REF_NAME" "$GITHUB_SHA"
+          printf 'TAG=v0.0.0-%s\n' "$CHANNEL" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          syft-version: v1.57.2
+
+      - name: Prepare bundled aria2 source companion
+        run: |
+          bun scripts/package-aria2-sources.ts .local/aria2-sources
+          tar -czf .local/aria2-1.37.0-companion-sources.tar.gz -C .local aria2-sources
+
+      - name: Install GoReleaser
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          install-only: true
+
+      - name: Build the versioned preview once without publishing
+        run: |
+          set -euo pipefail
+          git tag -f "$TAG" "$GITHUB_SHA"
+          GORELEASER_CURRENT_TAG="$TAG" goreleaser release --skip=publish --clean --config .goreleaser.edge.yml
+          jq -e --arg version "${TAG#v}" --arg sha "$GITHUB_SHA" \
+            '.version == $version and .commit == $sha' dist/metadata.json
+          go run ./scripts/releasecheck dist
+          bash scripts/stage-release-extras.sh
+          test "$(wc -l < dist/checksums.txt)" -eq 20
+          (cd dist && sha256sum --strict --check checksums.txt)
+
+      - name: Attest the verified preview files
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: ./dist/checksums.txt
+
+      - name: Publish the verified bytes to the rolling channel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -euo pipefail
+          branch_head="$(git ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)"
+          if [[ "$branch_head" != "$GITHUB_SHA" ]]; then
+            echo 'The source branch advanced during packaging; run the preview again.' >&2
+            exit 1
+          fi
+          files=(dist/checksums.txt)
+          while read -r digest asset; do
+            asset=${asset#\*}
+            [[ "$digest" =~ ^[0-9a-f]{64}$ && "$asset" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]+$ ]]
+            test -f "dist/$asset"
+            files+=("dist/$asset")
+          done < dist/checksums.txt
+
+          # The old prerelease stays available until the new payload is verified.
+          ref="refs/tags/$TAG"
+          previous="$(git ls-remote --refs origin "$ref" | cut -f1)"
+          state="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq \
+            '.[] | select(.tag_name == env.TAG) | if .prerelease then "preview" else "stable" end')"
+          if [[ -n "$state" ]]; then
+            test "$state" = preview
+            gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes
+          fi
+          git push origin "$ref:$ref" --force-with-lease="$ref:$previous"
+
+          title="${CHANNEL^}"
+          cat > .local/preview-notes.md <<NOTES
+          Manually refreshed $title preview from main/master. The stable release and package-manager versions are independent.
+
+          Install with \`PROTOPEEK_CHANNEL=$CHANNEL\` using the verified installer. Check for updates with \`pp update\` or Settings → Updates. Use \`pp update --channel stable\` to return to stable; releases before v0.7.0 need an installer run first.
+
+          Retain the source and checksums below with any reported issue.
+
+          Source: [\`$GITHUB_SHA\`](https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)
+          NOTES
+          gh release create "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --prerelease --latest=false --title "$title" --notes-file .local/preview-notes.md
+
+      - name: Verify uploaded checksums and official asset digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/verify-rolling-assets.sh "$TAG"
+
+      - name: Install the public preview in an isolated Linux home
+        run: bash scripts/verify-rolling-linux-install.sh "$TAG"
