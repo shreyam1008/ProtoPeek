@@ -1,5 +1,4 @@
 import { Gauge, Play, Square, Upload } from 'lucide-react';
-
 import {
   createThisPCBenchmarkConfig,
   type ThisPCBenchmarkProfileID,
@@ -7,6 +6,7 @@ import {
   thisPCBenchmarkPayloadBytes,
   thisPCBenchmarkProfiles,
 } from '@/console/this-pc-benchmark';
+import { dependencies } from '../../../../../package.json';
 
 import { ConsentPrompt } from './ConsentPrompt';
 import { formatMilliseconds, formatPayloadBytes, formatRate } from './device-format';
@@ -270,7 +270,7 @@ export function QualityPlanPanel({
         <dl>
           <div>
             <dt>Engine</dt>
-            <dd>@cloudflare/speedtest 1.12.1</dd>
+            <dd>@cloudflare/speedtest {dependencies['@cloudflare/speedtest']}</dd>
           </div>
           <div>
             <dt>Start</dt>

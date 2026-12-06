@@ -30,14 +30,15 @@ describe('public site', () => {
   it('keeps the mobile navigation small and keyboard dismissible', () => {
     render(<App />);
 
-    const toggle = screen.getByRole('button', { name: 'Open site navigation' });
+    const toggle = screen.getByLabelText('Site menu');
+    const disclosure = toggle.closest('details');
     const mobileNavigation = document.getElementById('mobile-site-navigation');
     expect(mobileNavigation).not.toBeNull();
     if (!mobileNavigation) throw new Error('Mobile navigation did not render.');
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(mobileNavigation).toHaveAttribute('hidden');
+    expect(disclosure).not.toHaveAttribute('open');
 
     fireEvent.click(toggle);
+    expect(disclosure).toHaveAttribute('open');
     expect(within(mobileNavigation).getByRole('link', { name: 'Guides' })).toHaveAttribute(
       'href',
       '/docs/'
@@ -45,8 +46,8 @@ describe('public site', () => {
     expect(within(mobileNavigation).getByRole('link', { name: 'GitHub' })).toBeVisible();
 
     fireEvent.keyDown(screen.getByRole('navigation', { name: 'Primary' }), { key: 'Escape' });
-    expect(screen.getByRole('button', { name: 'Open site navigation' })).toHaveFocus();
-    expect(mobileNavigation).toHaveAttribute('hidden');
+    expect(toggle).toHaveFocus();
+    expect(disclosure).not.toHaveAttribute('open');
   });
 
   it('leads with a plain promise, a Stable install and a guide path', () => {

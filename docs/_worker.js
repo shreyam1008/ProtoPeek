@@ -1,6 +1,7 @@
 const SITE_ORIGIN = 'https://protopeek.shreyam1008.com.np';
 const PAGE_PATH = /^\/(?:([a-z0-9]+(?:-[a-z0-9]+)*)\/)?(?:index\.html)?$/;
 const MARKDOWN_PATH = /^\/markdown\/([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/;
+const QUALITY_VALUE = /^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/;
 const APT_PACKAGE =
   /^\/apt\/pool\/main\/d\/protopeek\/protopeek_((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))_(amd64|arm64|i386)\.deb$/;
 
@@ -9,8 +10,8 @@ function prefersMarkdown(accept) {
   for (const range of accept?.split(',') ?? []) {
     const type = range.split(';', 1)[0].trim().toLowerCase();
     const q = /;\s*q\s*=\s*([^;]*)/i.exec(range)?.[1].trim();
-    const weight =
-      q === undefined ? 1 : /^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/.test(q) ? Number(q) : 0;
+    if (q !== undefined && !QUALITY_VALUE.test(q)) continue;
+    const weight = q === undefined ? 1 : Number(q);
     weights.set(type, Math.max(weights.get(type) ?? 0, weight));
   }
 
@@ -70,6 +71,7 @@ export default {
           alternatePath,
         });
       }
+      await response.body?.cancel();
     }
 
     const response = await env.ASSETS.fetch(request);

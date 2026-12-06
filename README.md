@@ -713,11 +713,12 @@ Questions and workflow feedback belong in [GitHub Discussions](https://github.co
 ## Development
 
 
-Requires [Bun](https://bun.sh/) ≥ 1.3.10 and [Go](https://go.dev/).
+Use [Bun](https://bun.sh/) as pinned in `package.json`, [Go](https://go.dev/) as pinned in
+`go.mod`, and Node.js as pinned in `.node-version` for the browser tests.
 
 ```sh
 bun install --frozen-lockfile     # install frontend deps
-bun run test                      # tsgo typecheck + Biome lint + Vitest
+bun run test                      # TypeScript, Biome, Vitest and Pages asset checks
 bun run build                     # build console/site and enforce bundle budgets
 go test ./...                     # Go test suite
 make install                      # install protopeek and pp locally

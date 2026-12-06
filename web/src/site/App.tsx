@@ -200,11 +200,10 @@ export function App() {
 }
 
 function Nav() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
+  const mobileMenu = useRef<HTMLDetailsElement | null>(null);
 
   function closeMobileNavigation() {
-    setMobileOpen(false);
+    if (mobileMenu.current) mobileMenu.current.open = false;
   }
 
   return (
@@ -212,10 +211,10 @@ function Nav() {
       className="site-dark sticky top-0 z-50 border-b border-white/10 bg-ink text-white"
       aria-label="Primary"
       onKeyDown={(event) => {
-        if (event.key !== 'Escape' || !mobileOpen) return;
+        if (event.key !== 'Escape' || !mobileMenu.current?.open) return;
         event.preventDefault();
         closeMobileNavigation();
-        mobileToggleRef.current?.focus();
+        mobileMenu.current.querySelector('summary')?.focus();
       }}
     >
       <div className="site-container flex min-h-14 items-center justify-between gap-4">
@@ -255,51 +254,42 @@ function Nav() {
           </a>
         </div>
 
-        <button
-          ref={mobileToggleRef}
-          type="button"
-          data-site-control
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-white/20 text-white transition-colors hover:bg-white/10 md:hidden"
-          aria-label={`${mobileOpen ? 'Close' : 'Open'} site navigation`}
-          aria-controls="mobile-site-navigation"
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen((open) => !open)}
-        >
-          {mobileOpen ? (
-            <X className="size-5" aria-hidden="true" />
-          ) : (
-            <Menu className="size-5" aria-hidden="true" />
-          )}
-        </button>
-      </div>
-
-      <div
-        id="mobile-site-navigation"
-        className="absolute inset-x-0 top-full border-b border-white/10 bg-ink px-5 py-3 shadow-xl md:hidden"
-        hidden={!mobileOpen}
-      >
-        <div className="mx-auto grid max-w-7xl gap-1">
-          {[...siteNavigation, { href: '#install', label: 'Download' }].map((link) => (
-            <a
-              key={link.href}
-              className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-neutral-200 hover:bg-white/10"
-              href={link.href}
-              onClick={closeMobileNavigation}
-            >
-              {link.label}
-            </a>
-          ))}
-          <a
-            className="flex min-h-11 items-center justify-between rounded-lg px-3 text-sm font-medium text-neutral-200 hover:bg-white/10"
-            href={repositoryUrl}
-            target="_blank"
-            rel="noreferrer"
-            onClick={closeMobileNavigation}
+        <details ref={mobileMenu} className="group md:hidden">
+          <summary
+            className="flex size-11 cursor-pointer list-none items-center justify-center rounded-lg border border-white/20 text-white hover:bg-white/10 [&::-webkit-details-marker]:hidden"
+            aria-label="Site menu"
           >
-            GitHub
-            <SquareArrowOutUpRight className="size-4" aria-hidden="true" />
-          </a>
-        </div>
+            <Menu className="size-5 group-open:hidden" aria-hidden="true" />
+            <X className="hidden size-5 group-open:block" aria-hidden="true" />
+          </summary>
+          <div
+            id="mobile-site-navigation"
+            className="absolute inset-x-0 top-full border-b border-white/10 bg-ink px-5 py-3 shadow-xl"
+          >
+            <div className="mx-auto grid max-w-7xl gap-1">
+              {[...siteNavigation, { href: '#install', label: 'Download' }].map((link) => (
+                <a
+                  key={link.href}
+                  className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-neutral-200 hover:bg-white/10"
+                  href={link.href}
+                  onClick={closeMobileNavigation}
+                >
+                  {link.label}
+                </a>
+              ))}
+              <a
+                className="flex min-h-11 items-center justify-between rounded-lg px-3 text-sm font-medium text-neutral-200 hover:bg-white/10"
+                href={repositoryUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={closeMobileNavigation}
+              >
+                GitHub
+                <SquareArrowOutUpRight className="size-4" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </details>
       </div>
     </nav>
   );

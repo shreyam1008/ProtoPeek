@@ -110,6 +110,7 @@ test('honors explicit Markdown opt-in and media range quality', async () => {
     ['text/html, text/markdown;q=0.9', false],
     ['text/*, text/markdown;q=0.9', false],
     ['text/markdown;q=invalid', false],
+    ['text/html;q=invalid, */*, text/markdown;q=0.5', false],
     ['text/markdown, */*;q=0.1', true],
     ['text/html;q=0, text/*, TEXT/MARKDOWN;q=0.2', true],
   ] as const) {
@@ -126,11 +127,11 @@ test('honors explicit Markdown opt-in and media range quality', async () => {
 });
 
 test('falls back to HTML if the Markdown asset is missing', async () => {
-  const fetch = mock(
-    async (request: Request) =>
-      new Response(request.url.endsWith('/llms.txt') ? 'missing' : 'HTML', {
-        status: request.url.endsWith('/llms.txt') ? 404 : 200,
-      })
+  const cancel = mock(() => {});
+  const fetch = mock(async (request: Request) =>
+    request.url.endsWith('/llms.txt')
+      ? new Response(new ReadableStream({ cancel }), { status: 404 })
+      : new Response('HTML')
   );
   const response = await worker.fetch(
     new Request('https://protopeek.shreyam1008.com.np/', { headers: { Accept: 'text/markdown' } }),
@@ -138,6 +139,7 @@ test('falls back to HTML if the Markdown asset is missing', async () => {
   );
   expect(await response.text()).toBe('HTML');
   expect(response.headers.get('Vary')).toBe('Accept');
+  expect(cancel).toHaveBeenCalledTimes(1);
 });
 
 test('preserves a negotiated 304 and identifies the direct Markdown alternate', async () => {

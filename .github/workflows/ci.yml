@@ -17,7 +17,8 @@ concurrency:
 
 jobs:
   ubuntu:
-    runs-on: ubuntu-latest
+    # The native screen-reader acceptance checks Orca 46 dispatch on this image.
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -47,6 +48,7 @@ jobs:
           bun-version-file: package.json
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: ${{ !cancelled() }}
         with:
           node-version-file: .node-version
 
@@ -128,6 +130,7 @@ jobs:
         run: bash scripts/test-install-pipeline.sh
 
       - name: Install locked browser test dependency
+        if: ${{ !cancelled() }}
         run: npm ci --prefix scripts/browser-acceptance --ignore-scripts --no-audit --no-fund
 
       - name: Install Chromium and Linux dependencies
