@@ -143,6 +143,51 @@
       "sha256": "3f4c9a3fc794fb1febd8e6c8292e1305da9027cf6c8c46c9b2ceef0037b07b8f",
       "artifactSha256": "e83f33d262b49c9bb85383034b533b12abedfeebe74879b8576c7d4832eb0f57",
       "workflow": "Chromium opened the lightweight Windows build in a fresh profile and selected Managed. The screenshot shows all six companion names, their setup links and supported hosts."
+    },
+    {
+      "file": "../web/site/public/assets/protopeek-v0.8.0-http-20261212.webp",
+      "alt": "ProtoPeek v0.8.0 HTTP workbench showing a 200 response from a local example service",
+      "platform": "desktop-linux",
+      "capturedVersion": "v0.8.0 Linux amd64 public release",
+      "releaseStatus": "published-v0.8.0",
+      "captureStage": "post-publication",
+      "capturedAt": "2026-12-12",
+      "width": 1440,
+      "height": 900,
+      "sourceCommit": "471e5bb5a2f84ef28769c9bd68f341f8e295c4be",
+      "artifactSha256": "8713d67c7ae8bf24f3ce1e4b6b6ea2e1d577f0763c384f070ed6b001d355ca11",
+      "sha256": "bbbb1a24b6e8a335a22b72b86e2a5bd601ba5c2f008f79cad4af353263610366",
+      "workflow": "Chromium 159 opened Home in a fresh profile and prepared a local HTTP draft. Send made one real GET to a loopback fixture returning example JSON. Status and timing are the observed result. Encoded as lossless WebP; decoded pixels verified against the capture."
+    },
+    {
+      "file": "../web/site/public/assets/protopeek-v0.8.0-home-20261212.webp",
+      "alt": "ProtoPeek v0.8.0 Home with unsent HTTP and gRPC drafts and quick starts",
+      "platform": "desktop-linux",
+      "capturedVersion": "v0.8.0 Linux amd64 public release",
+      "releaseStatus": "published-v0.8.0",
+      "captureStage": "post-publication",
+      "capturedAt": "2026-12-12",
+      "width": 1440,
+      "height": 900,
+      "sourceCommit": "471e5bb5a2f84ef28769c9bd68f341f8e295c4be",
+      "artifactSha256": "8713d67c7ae8bf24f3ce1e4b6b6ea2e1d577f0763c384f070ed6b001d355ca11",
+      "sha256": "165a1dce1f6e9ad6149a6e07f2280a0515c250189d5dfd897f3bcdb329c427f7",
+      "workflow": "Chromium 159 opened Home with isolated browser and host storage, before any discovery. Lossless WebP pixels verified against the capture."
+    },
+    {
+      "file": "../web/site/public/assets/protopeek-v0.8.0-extensions-20261212.webp",
+      "alt": "ProtoPeek v0.8.0 Extensions showing Tailscale, NetBird, Cloudflare Tunnel and aria2 among 37 entries",
+      "platform": "desktop-linux",
+      "capturedVersion": "v0.8.0 Linux amd64 public release",
+      "releaseStatus": "published-v0.8.0",
+      "captureStage": "post-publication",
+      "capturedAt": "2026-12-12",
+      "width": 1440,
+      "height": 900,
+      "sourceCommit": "471e5bb5a2f84ef28769c9bd68f341f8e295c4be",
+      "artifactSha256": "8713d67c7ae8bf24f3ce1e4b6b6ea2e1d577f0763c384f070ed6b001d355ca11",
+      "sha256": "fa30efe998f28a3959ee937496e4da6ae22c4df3878fe729cf4361f83010cfbd",
+      "workflow": "Chromium 159 opened the Extensions library without requesting installation or host checks. Lossless WebP pixels verified against the capture."
     }
   ]
 }

@@ -325,7 +325,19 @@ async function operations(page, base, port) {
     .locator('[aria-label="HTTP response evidence"]')
     .getByText('protopeek-loopback-fixture')
     .waitFor({ state: 'visible', timeout: 15000 });
-  console.log('PASS owned HTTP request');
+  await press(page, page.getByRole('button', { name: 'Session activity' }));
+  const drawer = page.getByRole('dialog', { name: 'Session activity' });
+  await drawer.getByText(/HTTP 200/).first().waitFor();
+  check(!(await drawer.innerText()).includes('/echo'), 'activity exposed an HTTP path');
+  const clear = drawer.getByRole('button', { name: 'Clear all session activity' });
+  check(await clear.evaluate((button) => button.scrollWidth <= button.clientWidth &&
+    button.scrollHeight <= button.clientHeight + 1), 'activity control text is clipped');
+  await press(page, drawer.locator('summary'));
+  await press(page, drawer.getByRole('button', { name: `http://127.0.0.1:${port}/ · HTTP request` }));
+  await drawer.waitFor({ state: 'hidden' });
+  await page.waitForFunction((url) => document.querySelector('[aria-label="Request URL"]')?.value === url,
+    `http://127.0.0.1:${port}/`);
+  console.log('PASS owned HTTP request, private activity and unsent endpoint recovery');
   await readyPage(page, base, '/network/ports');
   await page.getByLabel('Host or IP').fill('127.0.0.1');
   await page.getByLabel('Ports', { exact: true }).fill(String(port));

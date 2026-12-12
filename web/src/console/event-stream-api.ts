@@ -1,3 +1,5 @@
+import type { ReceiptOutcome } from './app/operation-receipts';
+
 export type EventProtocol = 'websocket' | 'sse';
 export type EventStreamRequest = {
   protocol: EventProtocol;
@@ -18,6 +20,85 @@ export type StreamEvent = {
   status?: number;
   subprotocol?: string;
 };
+
+export function prepareStreamRequest(
+  protocol: EventProtocol,
+  url: string,
+  duration: string,
+  headers: string,
+  subprotocols: string
+): EventStreamRequest {
+  const schemes = protocol === 'websocket' ? ['ws:', 'wss:'] : ['http:', 'https:'];
+  const error = `Use ${schemes.join(' or ')} without embedded credentials or a fragment.`;
+  let target: URL;
+  try {
+    target = new URL(url.trim());
+  } catch {
+    throw new Error(error);
+  }
+  if (
+    !/^[a-z]+:\/\//i.test(url.trim()) ||
+    !schemes.includes(target.protocol) ||
+    target.username ||
+    target.password ||
+    target.hash
+  )
+    throw new Error(error);
+  if (target.href.length > 8192) throw new Error('The encoded URL exceeds 8 KiB.');
+  const seconds = Number(duration);
+  if (!Number.isFinite(seconds) || seconds < 0.1 || seconds > 120)
+    throw new Error('Session duration must be 0.1–120 seconds.');
+  const protocols =
+    protocol === 'websocket'
+      ? subprotocols
+          .split(',')
+          .map((value) => value.trim())
+          .filter(Boolean)
+      : [];
+  if (protocols.length > 8 || protocols.some((name) => name.length > 128 || !token.test(name)))
+    throw new Error(
+      'Use up to 8 comma-separated WebSocket subprotocols of at most 128 characters each.'
+    );
+  return {
+    protocol,
+    url: target.href,
+    headers: parseStreamHeaders(headers),
+    subprotocols: protocols,
+    timeoutMs: Math.round(seconds * 1000),
+  };
+}
+
+// The SSE relay reports limits/read errors in its closed record; WebSocket uses
+// a separate limit record and close codes. Never treat bare EOF as a clean close.
+export function streamEndOutcome(
+  protocol: EventProtocol,
+  event: StreamEvent,
+  received: number
+): ReceiptOutcome {
+  if (
+    event.kind === 'limit' ||
+    event.detail === 'Session duration reached' ||
+    (protocol === 'sse' && event.detail?.startsWith('stopped '))
+  )
+    return 'partial';
+  if (event.detail === 'Request cancelled') return 'cancelled';
+  if (
+    protocol === 'sse'
+      ? event.detail === 'Server ended the event stream'
+      : event.status === 1000 || event.status === 1001
+  )
+    return 'success';
+  return received ? 'partial' : 'failed';
+}
+
+export function messageBytes(data: string, encoding: 'text' | 'base64') {
+  if (encoding === 'text') return new TextEncoder().encode(data).length;
+  // Match the relay's padded standard base64, including CR/LF line breaks.
+  const compact = data.replace(/[\r\n]/g, '');
+  if (compact.length % 4 || !/^[A-Za-z0-9+/]*={0,2}$/.test(compact))
+    throw new Error('Use standard base64 with padding for a binary message.');
+  return atob(compact).length;
+}
 
 async function post(path: string, value: unknown, signal: AbortSignal) {
   const response = await fetch(new URL(path, window.location.href), {
@@ -123,13 +204,19 @@ export async function sendStreamMessage(
   await post('api/events/send', { sessionId, data, encoding }, signal);
 }
 
+const token = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
 export function parseStreamHeaders(text: string) {
-  return text
-    .split(/\r?\n/)
-    .filter((line) => line.trim())
-    .map((line) => {
-      const separator = line.indexOf(':');
-      if (separator <= 0) throw new Error('Enter each header as Name: value on its own line.');
-      return { name: line.slice(0, separator).trim(), value: line.slice(separator + 1).trim() };
-    });
+  const lines = text.split(/\r?\n/).filter((line) => line.trim());
+  if (lines.length > 32) throw new Error('Use up to 32 headers.');
+  return lines.map((line, index) => {
+    const separator = line.indexOf(':');
+    if (separator <= 0) throw new Error('Enter each header as Name: value on its own line.');
+    const name = line.slice(0, separator).trim();
+    const value = line.slice(separator + 1).trim();
+    if (!token.test(name) || name.length > 256 || new TextEncoder().encode(value).length > 8192)
+      throw new Error(
+        `Header ${index + 1} needs a valid name (up to 256 characters) and a value up to 8 KiB.`
+      );
+    return { name, value };
+  });
 }

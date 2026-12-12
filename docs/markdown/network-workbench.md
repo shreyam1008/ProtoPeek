@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/network-workbench/)
 
-**Stable · v0.8.0.** Read packet evidence, compare snapshots and review Nmap-to-map conversion. Live capture requires installed tools and host permissions.
+**Stable + current source.** Stable v0.8.0 includes routes, paths, packet files and snapshots. The shortcuts between route, path and connection drafts are in current source for v0.9.
 
 The v0.7.0 workbench connects service requests, connection checks, port observations and
 recorded traffic without treating them as the same evidence. These capabilities ship in v0.7.0;
@@ -16,6 +16,9 @@ older binaries can have earlier limits. Check the running build and the boundari
 | --- | --- | --- |
 | What does the service return? | [HTTP](https://protopeek.shreyam1008.com.np/http-workbench/), [gRPC](https://protopeek.shreyam1008.com.np/grpc-workbench/), [WebSocket/SSE](https://protopeek.shreyam1008.com.np/event-streams/) or [Cap’n Proto](https://protopeek.shreyam1008.com.np/capnp-workbench/) | Built-in protocol clients; an explicit Send or Connect starts work |
 | Which connection stage failed? | [Network diagnostics](https://protopeek.shreyam1008.com.np/network-diagnostics/) | 13 bounded modes, including DNS, TLS, TCP/UDP, proxies and offline subnet planning |
+| Which interface and gateway would this host use? | **Next hop** | Kernel selection per destination address; a hostname may require DNS |
+| Which hops replied? | [Network path](#network-path) | Native capability and a user-started, bounded trace to one pinned IP |
+| Is my local service listening? | [This Device](https://protopeek.shreyam1008.com.np/this-pc/#local-listeners-and-current-connections) | One local socket snapshot where supported |
 | Which TCP ports answer? | [Port scanner](#current-source-host-port-scanner) | Built-in TCP checks on one host; full-range selections use bounded batches |
 | What is in a saved capture? | [Packets](#current-source-packet-inspection) | Core PCAP/PCAPNG/.cap reader; no Wireshark install or contact with captured endpoints |
 | What traffic can this host see now? | [Capture this host](#explicit-capture-through-installed-dumpcap) | Optional installed dumpcap, capture support and OS permissions; no decryption |
@@ -201,6 +204,34 @@ does not send a path probe. Review the visible plan and choose **Trace path** to
 Open **Nearby devices** to see an automatically selected local network and cached addresses.
 Switch available networks by name. To gather fresh service evidence, review the selected scope
 and choose **Scan network**; advanced settings expose the profile and optional custom CIDR.
+
+## Follow one destination in current source
+
+Start with [Diagnostics](https://protopeek.shreyam1008.com.np/network-diagnostics/) for a service you own. Use the same workflow for
+an internal host or a public endpoint. For a local listener, start with **This Device → Listeners →
+Open draft → Route**. All three network views describe the host running ProtoPeek, which may be
+inside a container or using a VPN.
+
+1. **Prepare next hop** opens `#/network/route` with the destination focused. **Look up route**
+   asks the kernel for its choice. Review the selected count and each address separately: an
+   unsupported family or a failed lookup can sit beside a usable route. Local delivery, an on-link
+   route and an unreported gateway are distinct. An empty response is not a successful lookup.
+2. **Prepare path** opens `#/network/path` for the chosen destination, not its gateway. You can
+   also switch between these drafts before running either operation. Opening Network path checks
+   local capabilities only. For a literal IP, choose **Auto** or the matching address family.
+   Review the plan and choose **Trace path** to send probes.
+3. Read the pinned IP, family, method and stop reason. No samples means there are no measured hops
+   to draw. Timeouts mean probes had no matching reply; a timed unreachable response is still an
+   unreachable response. Neither a route nor a completed trace verifies the service.
+4. From a trace, **Prepare next hop** uses its pinned IP. **Prepare connection check** opens the
+   Diagnostics URL draft for the original host or HTTP(S) authority, without a resource path or
+   query. A hostname can resolve differently on a later run. Review the service port; the path
+   probe port is never used as the service port.
+
+Path and next-hop handoffs from these views are one-use, in-memory drafts. Forwarding an unedited
+draft preserves its source and timestamp. If the broker rejects evidence older than five minutes,
+refresh the observation. Cancelling releases the controls immediately; late results cannot replace
+a new draft or retry.
 
 ## Read the evidence in order
 
@@ -578,3 +609,9 @@ available after cancellation; other tools report the evidence they actually rece
 Device benchmark and public-identity plan reviews retain their start buttons but
 no longer require an extra acknowledgement checkbox. Feature switches such as upload
 sampling, access grants, and consequential install/rollback confirmations remain distinct.
+
+## Task guides
+
+- [Next hop vs network path](https://protopeek.shreyam1008.com.np/route-evidence/) — Stable · v0.8.0
+- [Read a PCAP or PCAPNG file](https://protopeek.shreyam1008.com.np/pcap-reader/) — Stable · v0.8.0
+- [Compare network snapshots](https://protopeek.shreyam1008.com.np/network-snapshots/) — Stable · v0.8.0

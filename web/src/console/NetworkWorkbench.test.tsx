@@ -10,6 +10,7 @@ import {
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearPendingHandoff, peekPendingHandoff, storePendingHandoff } from './app/handoff-store';
+import { clearOperationReceipts, readOperationReceipts } from './app/operation-receipts';
 import { NetworkWorkbench } from './NetworkWorkbench';
 import { type NetworkWorkspaceV1, serializeNetworkWorkspace } from './network-model';
 import {
@@ -18,6 +19,7 @@ import {
   type NetworkStorePersistence,
   type NetworkStorePersistenceConnection,
 } from './network-store';
+import { createProtoPeekRouter } from './router';
 import { ToolNavigation } from './shell/ToolNavigation';
 
 const observedAt = '2026-08-20T12:00:00.000Z';
@@ -402,9 +404,99 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   clearPendingHandoff();
+  clearOperationReceipts();
   window.sessionStorage.clear();
   // biome-ignore lint/suspicious/noDocumentCookie: jsdom does not implement the Cookie Store API
   document.cookie = '_protopeek_csrf_token=; Max-Age=0; path=/';
+});
+
+it('carries a service between real Network routes without starting destination work on handoff', async () => {
+  const calls: string[] = [];
+  const now = new Date().toISOString();
+  const ip = '2001:db8::80';
+  const routes = [
+    { ...trace.route, destination: '192.0.2.1', local: true, nextHop: '' },
+    {
+      ...trace.route,
+      destination: ip,
+      family: 'ipv6',
+      status: 'error',
+      error: 'No selected route',
+    },
+  ];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const path = new URL(String(input)).pathname;
+      calls.push(path);
+      if (path === '/api/path/capabilities') return Response.json(capabilities);
+      if (path === '/api/route/lookup') {
+        return Response.json({
+          perspective: 'protopeek-process',
+          observedAt: now,
+          results: routes,
+        });
+      }
+      if (path === '/api/path/trace') {
+        return Response.json({
+          ...trace,
+          observedAt: now,
+          status: 'partial',
+          reached: false,
+          termination: 'deadline',
+          resolution: {
+            ...trace.resolution,
+            input: ip,
+            pinnedAddress: ip,
+            pinnedFamily: 'ipv6',
+            network: 'ipv6',
+            answers: [{ address: ip, family: 'ipv6' }],
+          },
+          parameters: { ...trace.parameters, family: 'ipv6' },
+          route: routes[1],
+          hops: [],
+        });
+      }
+      throw new Error(`Unexpected request: ${path}`);
+    })
+  );
+  const router = createProtoPeekRouter(
+    createMemoryHistory({ initialEntries: ['/network/diagnostics'] })
+  );
+  render(<RouterProvider router={router} />);
+  fireEvent.change(await screen.findByLabelText('Target'), {
+    target: { value: 'https://service.example.test:8443/private?token=secret' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Prepare path' }));
+  await screen.findByText('Built in · no elevation');
+  expect(screen.getByLabelText('Hostname or IP')).toHaveValue('service.example.test');
+  expect(screen.getByLabelText('Hostname or IP')).toHaveFocus();
+  expect(router.state.location.search).toEqual({});
+  expect(peekPendingHandoff('path-target-draft')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Prepare next hop' }));
+  await screen.findByLabelText('Route destination');
+  expect(await screen.findByText(/Draft from network diagnostics\. Manual draft/)).toBeVisible();
+  expect(screen.getByLabelText('Route destination')).toHaveValue('service.example.test');
+  expect(calls).toEqual(['/api/path/capabilities']);
+  expect(readOperationReceipts()).toEqual([]);
+  fireEvent.click(screen.getByRole('button', { name: 'Look up route' }));
+  expect(await screen.findByRole('region', { name: /Routes selected: 1 of 2/ })).toHaveFocus();
+  expect(screen.getByText('Local')).toBeVisible();
+  expect(screen.getByText('No selected route')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: `Prepare path for ${ip}` }));
+  await screen.findByText('Built in · no elevation');
+  expect(screen.getByLabelText('Hostname or IP')).toHaveValue(ip);
+  expect(screen.getByText(/Draft from network route\. Observed evidence/)).toBeVisible();
+  expect(calls).toEqual(['/api/path/capabilities', '/api/route/lookup', '/api/path/capabilities']);
+  fireEvent.click(screen.getByRole('button', { name: 'Trace path' }));
+  fireEvent.click(await screen.findByRole('button', { name: `Prepare next hop for ${ip}` }));
+  expect(await screen.findByText(/Draft from network path\. Observed evidence/)).toBeVisible();
+  expect(screen.getByLabelText('Route destination')).toHaveValue(ip);
+  expect(calls.slice(3)).toEqual(['/api/path/trace']);
+  expect(readOperationReceipts()).toMatchObject([
+    { operation: 'path', outcome: 'partial', count: 0 },
+    { operation: 'route', outcome: 'partial', count: 2 },
+  ]);
 });
 
 describe('NetworkWorkbench persistence protections', () => {

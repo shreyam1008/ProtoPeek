@@ -69,12 +69,12 @@ func registerPublishSessionHandlers(mux *http.ServeMux, service PublishSessionSe
 	}
 }
 
-var errPublishUnavailable = errors.New("Publishing sessions are disabled for this host. Use the local ProtoPeek launcher.")
+var errPublishUnavailable = errors.New("publishing sessions disabled")
 
 func writePublishSessionError(w http.ResponseWriter, err error, status int) {
 	message := "Publishing operation could not complete; check this session before retrying."
 	if errors.Is(err, errPublishUnavailable) {
-		message = errPublishUnavailable.Error()
+		message = "Publishing sessions are disabled for this host. Use the local ProtoPeek launcher."
 	} else if safe, ok := publishsession.PublicErrorMessage(err); ok && len(safe) <= 512 && !strings.ContainsAny(safe, "\r\n\t") {
 		message = safe
 	} else if errors.Is(err, context.Canceled) {

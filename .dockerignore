@@ -12,8 +12,11 @@
 !*.go
 !cmd/**
 !internal/**
+internal/resources/app/dist/
+internal/resources/app/.packed/
 !standalone/**
 !scripts/generate-community-catalog.mjs
+!scripts/pack-console.mjs
 !web/console/**
 !web/src/console/**
 !web/src/design/**

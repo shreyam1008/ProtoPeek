@@ -1,5 +1,6 @@
 import type { HTTPRequestInput, MetadataEntry } from '@/shared/types';
 import { prepareURLForReplay } from '@/shared/utils';
+import { indentProtocolJSON } from './protocol-json';
 
 export const httpRequestDraftLimits = {
   bodyBytes: 1024 * 1024,
@@ -19,6 +20,21 @@ export type HTTPRequestDraft = {
   followRedirects: boolean;
 };
 
+export type HTTPDraftIssue = {
+  ok: false;
+  error: string;
+  field:
+    | 'url'
+    | 'method'
+    | 'timeout'
+    | 'header-name'
+    | 'header-value'
+    | 'body'
+    | 'auth'
+    | 'environment';
+  headerIndex?: number;
+};
+
 export type PreparedHTTPRequestDraft =
   | {
       ok: true;
@@ -26,7 +42,7 @@ export type PreparedHTTPRequestDraft =
       bodyActive: boolean;
       redactedQueryCount: number;
     }
-  | { ok: false; error: string };
+  | HTTPDraftIssue;
 
 const utf8Encoder = new TextEncoder();
 const httpToken = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
@@ -89,7 +105,10 @@ export function formatJSONDraft(
 ): { ok: true; text: string } | { ok: false; error: string } {
   if (!value.trim()) return { ok: false, error: 'Empty JSON · will send verbatim' };
   try {
-    return { ok: true, text: JSON.stringify(JSON.parse(value) as unknown, null, 2) };
+    const text = indentProtocolJSON(value, httpRequestDraftLimits.bodyBytes);
+    if (text === null || utf8Encoder.encode(text).length > httpRequestDraftLimits.bodyBytes)
+      return { ok: false, error: 'Formatted JSON would exceed 1 MiB' };
+    return { ok: true, text };
   } catch {
     return { ok: false, error: 'Invalid JSON · will send verbatim' };
   }
@@ -106,35 +125,41 @@ function hasInvalidHeaderValue(value: string) {
 export function prepareHTTPRequestDraft(draft: HTTPRequestDraft): PreparedHTTPRequestDraft {
   const method = draft.method.trim().toUpperCase();
   if (!httpToken.test(method)) {
-    return { ok: false, error: 'Choose a valid HTTP method before sending or copying.' };
+    return {
+      ok: false,
+      field: 'method',
+      error: 'Choose a valid HTTP method before sending or copying.',
+    };
   }
   if (
     !Number.isSafeInteger(draft.timeoutMs) ||
     draft.timeoutMs < httpRequestDraftLimits.minTimeoutMs ||
     draft.timeoutMs > httpRequestDraftLimits.maxTimeoutMs
   ) {
-    return { ok: false, error: 'Set the timeout between 0.1 and 120 seconds.' };
+    return { ok: false, field: 'timeout', error: 'Set the timeout between 0.1 and 120 seconds.' };
   }
   if (draft.headers.length > httpRequestDraftLimits.headers) {
     return {
       ok: false,
+      field: 'header-name',
       error: `HTTP requests support at most ${httpRequestDraftLimits.headers} headers.`,
     };
   }
 
   const normalizedURL = normalizeHTTPDraftURL(draft.url);
-  if (!normalizedURL.ok) return normalizedURL;
+  if (!normalizedURL.ok) return { ...normalizedURL, field: 'url' };
   const parsedURL = new URL(normalizedURL.url);
   if (parsedURL.username || parsedURL.password) {
     return {
       ok: false,
+      field: 'url',
       error: 'Credentials are not allowed in URLs; use the Auth or Headers tab.',
     };
   }
   const preparedURL = prepareURLForReplay(parsedURL.toString());
 
   const headers: MetadataEntry[] = [];
-  for (const header of draft.headers) {
+  for (const [headerIndex, header] of draft.headers.entries()) {
     const name = header.name.trim();
     if (name === '') continue;
     if (
@@ -143,31 +168,37 @@ export function prepareHTTPRequestDraft(draft: HTTPRequestDraft): PreparedHTTPRe
     ) {
       return {
         ok: false,
+        field: 'header-name',
+        headerIndex,
         error: `Invalid HTTP header name; names must be HTTP tokens no larger than ${httpRequestDraftLimits.headerNameBytes} bytes.`,
       };
     }
     if (hasInvalidHeaderValue(header.value)) {
       return {
         ok: false,
+        field: 'header-value',
+        headerIndex,
         error: `Invalid HTTP header ${JSON.stringify(name)}; values cannot contain control characters.`,
       };
     }
     if (utf8Encoder.encode(header.value).length > httpRequestDraftLimits.headerValueBytes) {
       return {
         ok: false,
+        field: 'header-value',
+        headerIndex,
         error: `HTTP header value exceeds the ${httpRequestDraftLimits.headerValueBytes / 1024} KiB limit.`,
       };
     }
     const value = name.toLowerCase() === 'host' ? header.value.trim() : header.value;
     if (name.toLowerCase() === 'host' && !validHost.test(value)) {
-      return { ok: false, error: 'Invalid HTTP Host header.' };
+      return { ok: false, field: 'header-value', headerIndex, error: 'Invalid HTTP Host header.' };
     }
     headers.push({ name, value });
   }
 
   const body = draft.body ?? '';
   if (utf8Encoder.encode(body).length > httpRequestDraftLimits.bodyBytes) {
-    return { ok: false, error: 'HTTP request body exceeds 1 MiB.' };
+    return { ok: false, field: 'body', error: 'HTTP request body exceeds 1 MiB.' };
   }
 
   return {

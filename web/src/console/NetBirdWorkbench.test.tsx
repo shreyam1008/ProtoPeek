@@ -1,10 +1,17 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import {
+  clearPendingHandoff,
+  consumePendingHandoff,
+  storePendingHandoff,
+} from './app/handoff-store';
 import { NetBirdWorkbench } from './NetBirdWorkbench';
 import type { NetBirdSnapshot } from './netbird-api';
 
 const openScan = vi.fn();
-vi.mock('./ProtocolShellContext', () => ({ useProtocolShell: () => ({ openScan }) }));
+vi.mock('./ProtocolShellContext', () => ({
+  useProtocolShell: () => ({ openScan, openHandoff: storePendingHandoff }),
+}));
 const snapshot: NetBirdSnapshot = {
   available: true,
   path: '/fixture/netbird',
@@ -46,6 +53,7 @@ const snapshot: NetBirdSnapshot = {
 afterEach(() => {
   vi.unstubAllGlobals();
   openScan.mockClear();
+  clearPendingHandoff();
 });
 
 it('stays quiet and preserves separate native evidence with only an unsent peer handoff', async () => {
@@ -62,6 +70,143 @@ it('stays quiet and preserves separate native evidence with only an unsent peer 
   expect(screen.getByText(/private.test/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Inspect peer service' }));
   expect(openScan).toHaveBeenCalledWith({ initialTarget: '100.64.0.2:80' });
+  expect(fetch).toHaveBeenCalledOnce();
+});
+
+it('keeps NetBird counts and native state distinct from missing details or a relay assignment', async () => {
+  const peer = {
+    ...snapshot.peers[0],
+    id: 'vpn-2',
+    name: 'other.example.test',
+    state: 'Suspended',
+    connectionType: '',
+    relay: 'rels://assigned.example.test',
+    networks: ['10.0.0.0/24'],
+    latencyMs: null,
+    ips: ['100.64.0.8'],
+  };
+  const fetch = vi.fn(async () =>
+    Response.json({ ...snapshot, peerTotal: 9, peers: [...snapshot.peers, peer] })
+  );
+  vi.stubGlobal('fetch', fetch);
+  render(<NetBirdWorkbench />);
+  fireEvent.click(screen.getByRole('button', { name: 'Inspect NetBird' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Suspended 1' }));
+  fireEvent.change(screen.getByLabelText('Find NetBird peers'), {
+    target: { value: '10.0.0.0 SRFLX' },
+  });
+  expect(screen.getByText('1 of 2 shown · 9 reported')).toBeVisible();
+  const selected = screen.getByLabelText('Selected NetBird peer');
+  expect(selected).toHaveTextContent('Suspended · Not reported');
+  expect(selected).toHaveTextContent('rels://assigned.example.test');
+  expect(selected).not.toHaveTextContent('ms · native client observation');
+  expect(screen.queryByRole('button', { name: 'Check peer connection' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Inspect peer service' }));
+  expect(openScan).toHaveBeenCalledExactlyOnceWith({ initialTarget: '100.64.0.8:80' });
+  expect(fetch).toHaveBeenCalledOnce();
+});
+
+it('limits the actionable selection to the visible page and clears obsolete peer details', async () => {
+  const peers = Array.from({ length: 51 }, (_, index) => ({
+    ...snapshot.peers[0],
+    id: String(index),
+    name: `peer-${index}`,
+    ips: [`100.64.0.${index + 2}`],
+  }));
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ ...snapshot, peers, peerTotal: peers.length }))
+    .mockResolvedValueOnce(Response.json({ ...snapshot, peers: [] }));
+  vi.stubGlobal('fetch', fetch);
+  render(<NetBirdWorkbench />);
+  fireEvent.click(screen.getByRole('button', { name: 'Inspect NetBird' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Next peers' }));
+  expect(screen.getByLabelText('Selected NetBird peer')).toHaveTextContent('peer-50');
+  fireEvent.click(screen.getByRole('button', { name: 'Inspect peer service' }));
+  expect(openScan).toHaveBeenCalledExactlyOnceWith({ initialTarget: '100.64.0.52:80' });
+  fireEvent.change(screen.getByLabelText('Find NetBird peers'), { target: { value: 'peer-23' } });
+  expect(screen.getByLabelText('Selected NetBird peer')).toHaveTextContent('peer-23');
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh NetBird' }));
+  expect(await screen.findByText('No peer details reported.')).toBeVisible();
+  expect(screen.queryByLabelText('Selected NetBird peer')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Path draft' })).toBeNull();
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('never forwards NetBird identity, ICE or relay details into a memory-only gRPC draft', async () => {
+  const observedAt = new Date(Date.now() - 5000).toISOString();
+  const fetch = vi.fn(async () => Response.json({ ...snapshot, observedAt }));
+  vi.stubGlobal('fetch', fetch);
+  render(<NetBirdWorkbench />);
+  fireEvent.click(screen.getByRole('button', { name: 'Inspect NetBird' }));
+  fireEvent.change(await screen.findByLabelText('NetBird peer service port'), {
+    target: { value: '65535' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'gRPC draft' }));
+  const pending = consumePendingHandoff('grpc-target-draft');
+  expect(pending?.storage).toBe('memory');
+  expect(pending?.provenance).toEqual({
+    source: 'netbird-status',
+    path: '/extensions/netbird',
+    quality: 'manual',
+    observedAt,
+  });
+  expect(pending?.draft.target).toEqual({
+    kind: 'grpc-target',
+    address: '100.64.0.2:65535',
+    plaintext: true,
+  });
+  expect(consumePendingHandoff('grpc-target-draft')).toBeNull();
+  expect(openScan).not.toHaveBeenCalled();
+  expect(fetch).toHaveBeenCalledOnce();
+});
+
+it('requires a literal assigned IP even if NetBird reports usable-looking ICE endpoints', async () => {
+  const invalid = [
+    'peer.test',
+    'user:secret@100.64.0.2',
+    '010.0.0.1',
+    '300.12.34.56',
+    '127.0.0.1',
+    '0.0.0.0',
+    '224.0.0.2',
+    '192.0.2.1:8443',
+    '100.64.0.2/24',
+    '100.64.0.2?token=private',
+    'fe80::2%en0',
+    'fe80::2',
+    'ff02::1',
+    '::',
+    '::1',
+    '::ffff:7f00:1',
+    '[fd01::1]:443',
+    'fd01::1]@example.test',
+    'fd01::1::2',
+  ];
+  const fetch = vi.fn(async () =>
+    Response.json({ ...snapshot, peers: [{ ...snapshot.peers[0], ips: invalid }] })
+  );
+  vi.stubGlobal('fetch', fetch);
+  render(<NetBirdWorkbench />);
+  fireEvent.click(screen.getByRole('button', { name: 'Inspect NetBird' }));
+  expect(await screen.findByText(/No usable peer IP reported/)).toBeVisible();
+  expect(screen.getByText(/198\.51\.100\.1:456/)).toBeVisible();
+  expect(screen.queryByRole('button', { name: /draft|Copy IP|Inspect peer service/ })).toBeNull();
+  expect(document.body.textContent).not.toContain('token=private');
+  expect(fetch).toHaveBeenCalledOnce();
+});
+
+it('keeps the original time on expired evidence and asks for a new inspection', async () => {
+  const fetch = vi.fn(async () =>
+    Response.json({ ...snapshot, observedAt: new Date(Date.now() - 360000).toISOString() })
+  );
+  vi.stubGlobal('fetch', fetch);
+  render(<NetBirdWorkbench />);
+  fireEvent.click(screen.getByRole('button', { name: 'Inspect NetBird' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'HTTP draft' }));
+  expect(screen.getByRole('alert')).toHaveTextContent(/stale.*inspect again/i);
+  expect(consumePendingHandoff('http-url-draft')).toBeNull();
+  expect(openScan).not.toHaveBeenCalled();
   expect(fetch).toHaveBeenCalledOnce();
 });
 

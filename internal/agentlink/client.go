@@ -79,12 +79,15 @@ func LoadConnection() (Connection, error) {
 	}
 	var c Connection
 	if err := json.Unmarshal(data, &c); err != nil {
-		return c, errors.New("invalid agent connection file")
+		return Connection{}, errors.New("invalid agent connection file; pair again in Settings > AI agents")
 	}
-	if len(c.Token) != 64 {
-		return c, errors.New("invalid agent token; pair again in the UI")
+	if len(c.Token) != 64 || !isHex(c.Token) {
+		return Connection{}, errors.New("invalid agent token; pair again in Settings > AI agents")
 	}
-	return c, ValidateURL(c.URL)
+	if err := ValidateURL(c.URL); err != nil {
+		return Connection{}, err
+	}
+	return c, nil
 }
 
 func ValidateURL(raw string) error {
@@ -120,7 +123,8 @@ func (c *Client) Call(ctx context.Context, call Call) (Result, error) {
 	if len(call.Arguments) == 0 {
 		call.Arguments = json.RawMessage(`{}`)
 	}
-	if _, err := Lookup(call.Name, call.Arguments); err != nil {
+	tool, err := Lookup(call.Name, call.Arguments)
+	if err != nil {
 		return Result{}, err
 	}
 	data, err := json.Marshal(call)
@@ -135,7 +139,10 @@ func (c *Client) Call(ctx context.Context, call Call) (Result, error) {
 	req.Header.Set("Authorization", "Bearer "+c.Connection.Token)
 	response, err := c.HTTP.Do(req)
 	if err != nil {
-		return Result{}, fmt.Errorf("cannot reach paired workbench: %w", err)
+		if ctx.Err() != nil {
+			return Result{}, ctx.Err()
+		}
+		return Result{}, errors.New("cannot reach paired workbench; check the running profile, pair again in Settings > AI agents and reload your MCP client")
 	}
 	defer response.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(response.Body, MaxOutput+8193))
@@ -146,6 +153,9 @@ func (c *Client) Call(ctx context.Context, call Call) (Result, error) {
 		return Result{}, errors.New("agent result exceeded its limit")
 	}
 	if response.StatusCode != http.StatusOK {
+		if tool.IsTransfer() {
+			return Result{}, fmt.Errorf("workbench (%d): %s", response.StatusCode, tool.transferError(response.StatusCode))
+		}
 		if len(body) > 1024 {
 			body = body[:1024]
 		}
@@ -153,7 +163,10 @@ func (c *Client) Call(ctx context.Context, call Call) (Result, error) {
 	}
 	var result Result
 	if err := json.Unmarshal(body, &result); err != nil {
-		return result, errors.New("workbench returned an invalid agent response")
+		return Result{}, errors.New("workbench returned an invalid agent response")
+	}
+	if tool.IsTransfer() {
+		result = tool.TransferResult(call.Arguments, result)
 	}
 	return result, nil
 }

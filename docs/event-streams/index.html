@@ -33,7 +33,7 @@
     <meta name="twitter:description" content="Connect to WebSocket or SSE services locally, inspect bounded message timelines, send text or binary WebSocket data, and stop each session explicitly." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"WebSocket and SSE workbench","description":"Connect to WebSocket or SSE services locally, inspect bounded message timelines, send text or binary WebSocket data, and stop each session explicitly.","url":"https://protopeek.shreyam1008.com.np/event-streams/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/event-streams/","dateModified":"2026-10-23","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/event-streams.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"WebSocket and SSE workbench","item":"https://protopeek.shreyam1008.com.np/event-streams/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"WebSocket and SSE workbench","description":"Connect to WebSocket or SSE services locally, inspect bounded message timelines, send text or binary WebSocket data, and stop each session explicitly.","url":"https://protopeek.shreyam1008.com.np/event-streams/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/event-streams/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/event-streams.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"WebSocket and SSE workbench","item":"https://protopeek.shreyam1008.com.np/event-streams/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -59,9 +59,7 @@
         <main id="main-content">
 
     <nav class="pp-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
-      <a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">WebSocket and SSE workbench</span>
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">WebSocket and SSE workbench</span>
     </nav>
 
           <section class="pp-doc-hero" aria-labelledby="page-title">
@@ -70,13 +68,13 @@
               <h1 id="page-title">WebSocket and SSE workbench</h1>
               <p>What is this live service sending?</p>
 
-    <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.8.0
+    <span class="pp-page-status is-mixed is-full">
+      <i aria-hidden="true"></i>Stable + current source
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
-                <li>WebSocket text and binary</li><li>SSE names and event IDs</li><li>Finite sessions and explicit sends</li>
-              </ul>
+                    <li>WebSocket text and binary</li><li>SSE names and event IDs</li><li>Finite sessions and explicit sends</li>
+                  </ul>
             </div>
 
     <figure class="pp-doc-visual pp-visual-http">
@@ -114,8 +112,12 @@
           </div>
           </section>
 
+          <nav class="pp-task-guides" aria-label="Task guides">
+    <h2>Task guides</h2>
+    <ul><li><a href="/websocket-vs-sse/">WebSocket vs SSE</a></li></ul>
+  </nav>
 
-    <section class="pp-feature-flow" aria-label="Three-step feature path">
+    <section class="pp-feature-flow" aria-label="Workflow steps">
 
             <article>
               <span>01 · Connect</span>
@@ -149,6 +151,9 @@
 <p>Choose a timeline row to read its details. WebSocket records received text or base64 binary messages and the negotiated subprotocol. After connecting, choose text or base64 encoding, prepare a message, and select <strong>Send message</strong> when you intend to deliver it. A send can change service state; connection success alone does not prove the application accepted a message.</p>
 <p>SSE is receive-only. Its timeline keeps multiline data, event names and event IDs together. ProtoPeek does not reconnect automatically. If the service supports resumption, add an explicit <code>Last-Event-ID</code> request header before a new connection.</p>
 <p>Timeline offsets are browser observation times since Connect, not server emission times or one-way latency. A disconnected or capped stream is not a complete history of the service.</p>
+<h3 id="inspect-and-reuse-events-current-source">Inspect and reuse events · current source</h3>
+<ul><li><strong>Ctrl+Enter</strong> (<strong>Cmd+Enter</strong> on macOS) in the connection form opens a session. In the WebSocket message box the same shortcut sends one message on the open connection.</li><li><strong>Filter events</strong> searches retained data, direction labels (<code>sent</code> or <code>message</code>), event names, IDs and subprotocols. Press <strong>Down</strong> to reach the rows, then <strong>Up</strong>, <strong>Down</strong>, <strong>Home</strong> or <strong>End</strong> to inspect them. The selected detail stays readable when filtered out or when its row rolls off the timeline. <strong>Escape</strong> clears a focused filter or closes detail.</li><li><strong>Copy data</strong> copies the message as displayed, including base64 for binary messages. <strong>Copy event ID</strong> helps prepare an SSE resume header. Neither action reconnects.</li><li><strong>Load into message</strong> puts a sent or received WebSocket payload and its encoding into the composer. <strong>Restore message</strong> recovers the previous draft. Review before sending.</li></ul>
+<p>Activity records one outcome and duration per connection. Its count is received messages, including ones no longer shown. Sends, filtering and <strong>Clear events</strong> do not change that count. A duration or receive limit is partial; disconnecting or leaving is cancellation. The entry excludes the endpoint, headers, event IDs and data.</p>
 <h2 id="stop-and-keep-the-limits-visible">Stop and keep the limits visible</h2>
 <p>Choose <strong>Disconnect</strong> to stop waiting and close the upstream connection. Leaving Event streams also cancels it. Previously delivered WebSocket messages may already have taken effect.</p>
 <ul><li>Duration: 0.1–120 seconds, with a 60-second default.</li><li>Each session stops at 500 received messages or 2 MiB, with a 64 KiB per-message limit.</li><li>A WebSocket session allows at most 200 sends.</li><li>The interface retains the latest 200 timeline rows; two stream sessions may run per server.</li><li>Headers and payloads stay in memory and are not an automatic saved collection.</li></ul>
@@ -159,12 +164,12 @@
             </article>
 
             <aside class="pp-doc-aside">
-              <section class="pp-doc-side-card">
-                <div class="pp-doc-side-label">On this page</div>
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
                 <div class="pp-doc-toc">
-                  <a class="level-2" href="#connect-to-one-endpoint">Connect to one endpoint</a><a class="level-2" href="#read-and-send-messages">Read and send messages</a><a class="level-2" href="#stop-and-keep-the-limits-visible">Stop and keep the limits visible</a><a class="level-2" href="#related-workflows">Related workflows</a>
+                  <a class="level-2" href="#connect-to-one-endpoint">Connect to one endpoint</a><a class="level-2" href="#read-and-send-messages">Read and send messages</a><a class="level-3" href="#inspect-and-reuse-events-current-source">Inspect and reuse events · current source</a><a class="level-2" href="#stop-and-keep-the-limits-visible">Stop and keep the limits visible</a><a class="level-2" href="#related-workflows">Related workflows</a>
                 </div>
-              </section>
+              </nav>
 
               <section class="pp-doc-side-card">
                 <div class="pp-doc-side-label">Source</div>
@@ -174,9 +179,9 @@
               </section>
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
-                <div class="pp-doc-side-label">Product boundary</div>
-                <p>WebSocket and SSE sessions start only with Connect and stop on Disconnect, navigation or their limits.</p>
-              </section>
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Stable v0.8.0 supports finite WebSocket and SSE sessions. Filtering events and loading a WebSocket payload into the composer use current source for v0.9.</p>
+                  </section>
             </aside>
           </div>
 

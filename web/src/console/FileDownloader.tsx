@@ -2,10 +2,7 @@ import { Link } from '@tanstack/react-router';
 import {
   AlertTriangle,
   ArrowDownToLine,
-  Check,
-  CirclePause,
   Copy,
-  FileSearch,
   LoaderCircle,
   Pause,
   Play,
@@ -21,14 +18,16 @@ import { PageHeader } from '@/console/shell/PageHeader';
 import { usePagination } from '@/shared/use-pagination';
 
 import { StatusFact } from './evidence/StatusFact';
-import { ProtocolInfo } from './ProtocolInfo';
+import { formatBytes, PickForTransfer } from './FilesToSend';
 import {
   addTransferBatch,
   fetchTransferSnapshot,
   forgetPreservedPartial,
   mutateTransferJob,
   mutateTransferQueue,
+  saveTransferHostConfig,
   startTransferEngine,
+  stopTransferEngine,
   type TransferBatchFailureCode,
   type TransferBatchResult,
   type TransferJob,
@@ -40,12 +39,12 @@ import {
 import './downloader.css';
 import { recordOperationReceipt } from './app/operation-receipts';
 import { DirectoryPicker } from './DirectoryPicker';
-import { safeSourceLabel } from './download-source';
+import { safeDownloadMessage, safeSourceLabel, validFileSource } from './download-source';
 import { useTransferProgress } from './use-transfer-progress';
 
-type QueueFilter = 'all' | 'active' | 'completed' | 'failed';
-
-const activeStatuses = new Set<TransferJobStatus>(['queued', 'downloading', 'paused']);
+const filters = ['All', 'Active', 'Paused', 'Completed', 'Failed'] as const;
+type QueueFilter = (typeof filters)[number];
+type JobAction = Parameters<typeof mutateTransferJob>[0];
 const maxBatchJobs = 32;
 
 type HeaderDraft = TransferRequestHeader & { id: number };
@@ -62,10 +61,13 @@ export function FileDownloader() {
   const [jobUserAgent, setJobUserAgent] = useState('');
   const [headers, setHeaders] = useState<HeaderDraft[]>([]);
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [filter, setFilter] = useState<QueueFilter>('all');
+  const [filter, setFilter] = useState<QueueFilter>('All');
+  const [revealID, setRevealID] = useState('');
+  const workspace = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  const [readError, setReadError] = useState('');
   const [warning, setWarning] = useState('');
   const [queuedNotice, setQueuedNotice] = useState('');
   const [preservedCopyStatus, setPreservedCopyStatus] = useState('');
@@ -80,14 +82,16 @@ export function FileDownloader() {
       const next = await fetchTransferSnapshot(signal);
       if (!mountedRef.current || signal?.aborted || revision !== snapshotRevision.current) return;
       setSnapshot(next);
-      setError('');
+      setReadError('');
       setSelectedID((current) => {
         if (current && next.jobs.some((job) => job.id === current)) return current;
         return next.jobs[0]?.id ?? '';
       });
     } catch (cause) {
       if (!mountedRef.current || signal?.aborted || revision !== snapshotRevision.current) return;
-      setError(cause instanceof Error ? cause.message : 'Downloader state could not be loaded.');
+      setReadError(
+        cause instanceof Error ? cause.message : 'Downloader state could not be loaded.'
+      );
     } finally {
       if (mountedRef.current && !signal?.aborted) setLoading(false);
     }
@@ -95,6 +99,7 @@ export function FileDownloader() {
 
   useEffect(() => {
     mountedRef.current = true;
+    setLoading(true);
     const controller = new AbortController();
     void refresh(controller.signal);
     return () => {
@@ -103,41 +108,57 @@ export function FileDownloader() {
     };
   }, [refresh]);
 
-  const hasMovingJobs = Boolean(
-    snapshot?.health.ready &&
-      snapshot.jobs.some(
+  const health = snapshot?.health;
+  const locked = Boolean(
+    busy ||
+      readError ||
+      loading ||
+      !health ||
+      ['starting', 'stopping', 'unavailable'].includes(health.status)
+  );
+  const native = health?.engine === 'native';
+  const queues = useMemo(() => {
+    const All = snapshot?.jobs ?? [];
+    return {
+      All,
+      Active: All.filter(
         (job) =>
           job.status === 'downloading' ||
           job.status === 'queued' ||
           job.verificationStatus === 'verifying'
-      )
+      ),
+      Paused: All.filter((job) => job.status === 'paused'),
+      Completed: All.filter((job) => job.status === 'completed'),
+      Failed: All.filter((job) => job.status === 'failed'),
+    };
+  }, [snapshot?.jobs]);
+  useTransferProgress(
+    liveProgress && !!health?.ready && queues.Active.length > 0 && !locked,
+    refresh
   );
-  useTransferProgress(liveProgress && hasMovingJobs && !busy && !error, refresh);
 
   useEffect(() => {
     if (advancedOpen) void import('./downloader-advanced.css');
   }, [advancedOpen]);
 
-  const selected = snapshot?.jobs.find((job) => job.id === selectedID) ?? null;
-  const filteredJobs = useMemo(() => {
-    const jobs = snapshot?.jobs ?? [];
-    if (filter === 'active') return jobs.filter((job) => activeStatuses.has(job.status));
-    if (filter === 'completed') return jobs.filter((job) => job.status === 'completed');
-    if (filter === 'failed') return jobs.filter((job) => job.status === 'failed');
-    return jobs;
-  }, [filter, snapshot?.jobs]);
-
-  const queueTable = usePagination(filteredJobs, { resetOnChange: false });
-
-  const counts = useMemo(() => {
-    const jobs = snapshot?.jobs ?? [];
-    return {
-      all: jobs.length,
-      active: jobs.filter((job) => activeStatuses.has(job.status)).length,
-      completed: jobs.filter((job) => job.status === 'completed').length,
-      failed: jobs.filter((job) => job.status === 'failed').length,
-    };
-  }, [snapshot?.jobs]);
+  const filteredJobs = queues[filter];
+  const pageSize = 50;
+  const queueTable = usePagination(filteredJobs, { pageSize, resetOnChange: false });
+  const selected =
+    queueTable.pageItems.find((job) => job.id === selectedID) ?? queueTable.pageItems[0];
+  useEffect(() => {
+    if (!revealID) return;
+    const index = filteredJobs.findIndex((job) => job.id === revealID);
+    if (index >= 0) {
+      queueTable.setPageIndex(Math.floor(index / pageSize));
+      setSelectedID(revealID);
+      if (!warning && !error)
+        requestAnimationFrame(() =>
+          workspace.current?.querySelector('[aria-current]')?.scrollIntoView?.({ block: 'nearest' })
+        );
+    }
+    setRevealID('');
+  }, [revealID, filteredJobs, queueTable, warning, error]);
 
   const batchSources = useMemo(() => parseBatchSources(source), [source]);
   const batchCount = batchSources.length;
@@ -160,9 +181,15 @@ export function FileDownloader() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (batchCount === 0 || busy) return;
-    if (batchCount > maxBatchJobs) {
-      setError(`Queue at most ${maxBatchJobs} independent URLs in one batch.`);
+    if (batchCount === 0 || batchCount > maxBatchJobs || locked) return;
+    if (batchCount === 1 && !validFileSource(batchSources[0])) {
+      setError('Enter an HTTP(S) URL without a username or password.');
+      return;
+    }
+    if (batchCount === 1 && sha256 && !/^[\da-f]{64}$/i.test(sha256)) {
+      setError(
+        'Expected SHA-256 must be 64 hexadecimal characters. Check Advanced per-job options.'
+      );
       return;
     }
     if (headers.some((header) => !header.name.trim() || !header.value.trim())) {
@@ -203,7 +230,10 @@ export function FileDownloader() {
       }
       await refresh();
       const firstQueued = result.results.find((item) => item.queued)?.id;
-      if (firstQueued) setSelectedID(firstQueued);
+      if (firstQueued) {
+        setFilter('All');
+        setRevealID(firstQueued);
+      }
       const summary = batchResultMessage(result);
       if (result.queuedCount === 0) {
         setError(summary);
@@ -228,116 +258,141 @@ export function FileDownloader() {
     }
   }
 
-  async function runJobAction(
-    action: 'pause' | 'resume' | 'retry' | 'cancel' | 'forget',
-    id: string
+  async function run(
+    action: string,
+    change: () => Promise<{ id?: string; persistenceWarning?: string }> | Promise<void>
   ) {
-    if (busy) return;
-    setBusy(`${action}:${id}`);
+    if (locked) return;
+    setBusy(action);
     setError('');
     setWarning('');
+    setQueuedNotice('');
     try {
-      const result = await mutateTransferJob(action, id);
+      const result = await change();
       await refresh();
-      if (result?.id) setSelectedID(result.id);
+      if (result?.id) {
+        setFilter('All');
+        setRevealID(result.id);
+      }
       setWarning(result?.persistenceWarning ?? '');
     } catch (cause) {
       // Queue mutations can succeed before an engine/session persistence error
       // is reported. Refresh before surfacing the error so the visible state
       // never tells the user the old queue state is authoritative.
       await refresh();
-      setError(cause instanceof Error ? cause.message : `The transfer could not ${action}.`);
+      setError(cause instanceof Error ? cause.message : 'Could not update the downloader.');
     } finally {
       setBusy('');
     }
   }
 
-  async function restoreQueue() {
-    if (busy) return;
-    setBusy('restore');
-    setError('');
-    try {
-      await startTransferEngine();
-      await refresh();
-    } catch (cause) {
-      await refresh();
-      setError(cause instanceof Error ? cause.message : 'The saved queue could not be restored.');
-    } finally {
-      setBusy('');
-    }
+  function runJobAction(action: JobAction, id: string) {
+    void run(`${action}:${id}`, () => mutateTransferJob(action, id));
   }
 
-  async function forgetPreservedRecord(path: string) {
-    if (busy) return;
-    setBusy('forget-preserved');
-    setError('');
-    try {
-      await forgetPreservedPartial(path);
-      await refresh();
-      setForgetPreservedPath('');
-      setWarning('Record forgotten. The file remains on disk.');
-    } catch (cause) {
-      await refresh();
-      setError(cause instanceof Error ? cause.message : 'The record could not be forgotten.');
-    } finally {
-      setBusy('');
-    }
-  }
-
-  async function runQueueAction(action: 'pause-all' | 'resume-all') {
-    if (busy) return;
-    setBusy(action);
-    setError('');
-    setWarning('');
-    try {
-      const result = await mutateTransferQueue(action);
-      await refresh();
-      setWarning(result.persistenceWarning);
-    } catch (cause) {
-      await refresh();
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : action === 'pause-all'
-            ? 'The queue could not be paused.'
-            : 'The queue could not be resumed.'
-      );
-    } finally {
-      setBusy('');
-    }
-  }
-
+  const config = snapshot?.config;
+  const aria2Path = config?.aria2Path.trim();
   return (
     <div className="pp-downloader">
       <PageHeader className="pp-downloader-heading">
         <div>
           <h1>Downloader</h1>
+          {snapshot && health?.status !== 'unavailable' && !readError && (
+            <p>
+              {native
+                ? 'Built-in engine · one connection per transfer'
+                : health?.engine === 'aria2'
+                  ? `aria2 ${health.engineVersion}${config?.maxConnectionsPerHost ? ` · up to ${config.maxConnectionsPerHost} connections per host` : ''}`
+                  : health?.ready
+                    ? 'Engine not reported'
+                    : aria2Path
+                      ? `aria2 configured · ${aria2Path}`
+                      : 'Automatic · New queues use aria2 when available, otherwise built-in HTTP(S).'}
+            </p>
+          )}
         </div>
-        <ProtocolInfo protocol="download" />
-        <EngineState snapshot={snapshot} loading={loading} onRefresh={() => void refresh()} />
+        <div className="pp-engine-state">
+          <span role="status" className={health?.ready && !readError ? 'is-ready' : ''}>
+            <i className="pp-engine-dot" aria-hidden="true" />
+            {readError
+              ? 'Status unavailable'
+              : transferHealthLabel(loading ? 'loading' : (health?.status ?? 'unavailable'))}
+          </span>
+          <button
+            type="button"
+            disabled={!!busy}
+            onClick={() => void refresh()}
+            aria-label="Refresh Downloader state"
+          >
+            <RefreshCw aria-hidden="true" />
+          </button>
+        </div>
       </PageHeader>
 
       <div className="pp-download-observation">
-        {snapshot && !snapshot.health.ready && (
-          <button type="button" disabled={Boolean(busy)} onClick={() => void restoreQueue()}>
-            {busy === 'restore' ? 'Restoring…' : 'Restore saved queue'}
+        {snapshot && (
+          <button
+            type="button"
+            disabled={locked}
+            onClick={() =>
+              health?.ready
+                ? void run('stop', stopTransferEngine)
+                : void run('restore', startTransferEngine)
+            }
+          >
+            {busy === 'restore'
+              ? 'Restoring…'
+              : busy === 'stop'
+                ? 'Stopping…'
+                : health?.ready
+                  ? 'Save queue and stop'
+                  : 'Restore saved queue'}
           </button>
         )}
-        <label>
-          <input
-            type="checkbox"
-            checked={liveProgress}
-            onChange={(event) => setLiveProgress(event.target.checked)}
-          />
-          Live progress
-        </label>
-        <small>
-          {liveProgress && hasMovingJobs
-            ? 'Updates while this page is visible.'
-            : 'Refresh to read the latest queue.'}{' '}
-          Downloads continue when you close this page. Keep ProtoPeek running.
-        </small>
+        <Link to="/extensions" search={{ extension: 'aria2' }} target="_blank" rel="noopener">
+          Set up aria2 ↗
+        </Link>
+        <Link to="/settings" search={{ section: 'downloads' }}>
+          Download settings
+        </Link>
+        {snapshot && (
+          <details className="pp-engine-options">
+            <summary>Choose engine</summary>
+            <p>
+              Automatic keeps saved queues with their engine. Finish or remove unfinished built-in
+              jobs before switching to aria2.
+            </p>
+            {health?.ready ? (
+              <p>Save the queue and stop before changing engines. {health.binaryPath}</p>
+            ) : (
+              <EngineChoice
+                key={snapshot.configRevision}
+                path={aria2Path ?? ''}
+                disabled={locked || !snapshot.configRevision || health?.status === 'locked'}
+                save={(aria2Path) =>
+                  void run('config', async () => {
+                    const saved = await saveTransferHostConfig(snapshot.configRevision, {
+                      aria2Path,
+                    });
+                    setQueuedNotice(
+                      'Engine preference saved. Start a download or restore the queue to apply it.'
+                    );
+                    return { persistenceWarning: saved.warning };
+                  })
+                }
+              />
+            )}
+          </details>
+        )}
       </div>
+      {health &&
+        !readError &&
+        health.message !== 'Downloader is ready.' &&
+        health.status !== 'stopped' && (
+          <p className="pp-downloader-warning" role="status">
+            {safeDownloadMessage(health.message)}
+          </p>
+        )}
 
       {snapshot?.preservedPartials.length ? (
         <details className="pp-panel pp-preserved-partials">
@@ -371,8 +426,14 @@ export function FileDownloader() {
                     <p>The file stays on disk and may still occupy storage.</p>
                     <button
                       type="button"
-                      disabled={Boolean(busy)}
-                      onClick={() => void forgetPreservedRecord(partial.path)}
+                      disabled={locked}
+                      onClick={() =>
+                        void run('forget-preserved', async () => {
+                          await forgetPreservedPartial(partial.path);
+                          setForgetPreservedPath('');
+                          setQueuedNotice('Record forgotten. The file remains on disk.');
+                        })
+                      }
                     >
                       Forget record only
                     </button>
@@ -402,7 +463,7 @@ export function FileDownloader() {
       ) : null}
 
       <form className="pp-download-composer" onSubmit={submit}>
-        <label htmlFor="download-source">URLs · one independent job per line</label>
+        <label htmlFor="download-source">HTTP(S) URLs · one download per line</label>
         <textarea
           id="download-source"
           inputMode="url"
@@ -411,40 +472,53 @@ export function FileDownloader() {
           maxLength={maxBatchJobs * (8 * 1024 + 1)}
           rows={2}
           aria-describedby="download-batch-hint"
-          placeholder={'https://example.com/artifact.tar.gz\nhttps://example.com/checksums.txt'}
+          placeholder="https://example.com/file.zip"
+          readOnly={busy === 'add'}
           value={source}
           onChange={(event) => {
             setSource(event.target.value);
             setQueuedNotice('');
           }}
         />
-        <button
-          type="submit"
-          disabled={batchCount === 0 || batchCount > maxBatchJobs || Boolean(busy)}
-        >
+        <button type="submit" disabled={batchCount === 0 || batchCount > maxBatchJobs || locked}>
           {busy === 'add' ? (
             <LoaderCircle className="is-spinning" aria-hidden="true" />
           ) : (
             <ArrowDownToLine aria-hidden="true" />
           )}
-          {snapshot?.health.ready
-            ? batchCount > 1
-              ? `Queue ${batchCount} downloads`
-              : 'Start download'
+          {busy === 'add'
+            ? 'Queueing…'
             : batchCount > 1
-              ? `Start Downloader + ${batchCount} jobs`
-              : 'Start Downloader'}
+              ? `Queue ${batchCount} downloads`
+              : 'Start download'}
         </button>
-        {queuedNotice ? <span role="status">{queuedNotice}</span> : null}
         <span id="download-batch-hint" className="pp-batch-hint">
-          <strong>{batchCount}</strong>/{maxBatchJobs} jobs · each line is queued separately, never
-          treated as a mirror.
+          <strong>{batchCount}</strong>/{maxBatchJobs} jobs ·{' '}
+          {batchCount > maxBatchJobs
+            ? 'Split this batch to continue.'
+            : 'Downloads continue while ProtoPeek runs.'}
         </span>
+        <label htmlFor="download-destination">Destination folder</label>
+        <input
+          id="download-destination"
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={4 * 1024}
+          placeholder={config?.downloadDirectory || 'Absolute folder path'}
+          value={destinationDirectory}
+          onChange={(event) => setDestinationDirectory(event.target.value)}
+        />
+        <DirectoryPicker
+          initialPath={destinationDirectory || config?.downloadDirectory || ''}
+          onChoose={setDestinationDirectory}
+        />
         <details
           className="pp-download-options"
           onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
         >
-          <summary>Advanced per-job options</summary>
+          <summary>
+            Advanced per-job options <span>· Name, SHA-256 &amp; headers</span>
+          </summary>
           {advancedOpen ? (
             <div className="pp-download-advanced-grid">
               <section>
@@ -495,21 +569,6 @@ export function FileDownloader() {
                     <small>Applied independently to every line in this batch.</small>
                   </div>
                 </div>
-                <label htmlFor="download-destination">Absolute destination directory</label>
-                <input
-                  id="download-destination"
-                  type="text"
-                  autoComplete="off"
-                  spellCheck={false}
-                  maxLength={4 * 1024}
-                  placeholder={snapshot?.config.downloadDirectory || '/absolute/path/to/downloads'}
-                  value={destinationDirectory}
-                  onChange={(event) => setDestinationDirectory(event.target.value)}
-                />
-                <DirectoryPicker
-                  initialPath={destinationDirectory || snapshot?.config.downloadDirectory || ''}
-                  onChoose={setDestinationDirectory}
-                />
                 <label htmlFor="download-user-agent">User-Agent override</label>
                 <input
                   id="download-user-agent"
@@ -592,12 +651,23 @@ export function FileDownloader() {
             </div>
           ) : null}
         </details>
+        {queuedNotice ? <span role="status">{queuedNotice}</span> : null}
       </form>
 
+      {readError && (
+        <div className="pp-downloader-error" role="alert">
+          <span>
+            {safeDownloadMessage(readError)} {snapshot && 'Showing the last known queue.'}
+          </span>
+          <button type="button" onClick={() => void refresh()}>
+            Retry connection
+          </button>
+        </div>
+      )}
       {error ? (
         <div className="pp-downloader-error" role="alert">
           <AlertTriangle aria-hidden="true" />
-          <span>{error}</span>
+          <span>{safeDownloadMessage(error)}</span>
           <button type="button" onClick={() => setError('')} aria-label="Dismiss error">
             <X aria-hidden="true" />
           </button>
@@ -607,62 +677,60 @@ export function FileDownloader() {
       {snapshot?.persistenceWarning ? (
         <div className="pp-downloader-warning" role="status">
           <AlertTriangle aria-hidden="true" />
-          <span>{snapshot.persistenceWarning}</span>
+          <span>{safeDownloadMessage(snapshot.persistenceWarning)}</span>
         </div>
       ) : null}
 
       {warning ? (
         <div className="pp-downloader-warning" role="status">
           <AlertTriangle aria-hidden="true" />
-          <span>{warning}</span>
+          <span>{safeDownloadMessage(warning)}</span>
           <button type="button" onClick={() => setWarning('')} aria-label="Dismiss warning">
             <X aria-hidden="true" />
           </button>
         </div>
       ) : null}
 
-      <div className="pp-downloader-workspace">
+      <div className="pp-downloader-workspace" ref={workspace}>
         <section className="pp-transfer-queue" aria-labelledby="transfer-queue-title">
           <header>
             <div>
               <h2 id="transfer-queue-title">Transfers</h2>
             </div>
             <div className="pp-transfer-queue-tools">
-              <button
-                type="button"
-                disabled={
-                  !snapshot?.health.ready ||
-                  Boolean(busy) ||
-                  (snapshot.metrics.activeCount === 0 && snapshot.metrics.queuedCount === 0)
-                }
-                onClick={() => void runQueueAction('pause-all')}
-              >
-                {busy === 'pause-all' ? (
-                  <LoaderCircle className="is-spinning" aria-hidden="true" />
-                ) : (
-                  <Pause aria-hidden="true" />
-                )}
-                Pause all
-              </button>
-              <button
-                type="button"
-                disabled={
-                  !snapshot?.health.ready || Boolean(busy) || snapshot.metrics.pausedCount === 0
-                }
-                onClick={() => void runQueueAction('resume-all')}
-              >
-                {busy === 'resume-all' ? (
-                  <LoaderCircle className="is-spinning" aria-hidden="true" />
-                ) : (
-                  <Play aria-hidden="true" />
-                )}
-                Resume all
-              </button>
-              <span>{counts.all} live + saved</span>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={liveProgress}
+                  onChange={(event) => setLiveProgress(event.target.checked)}
+                />{' '}
+                Live progress
+              </label>
+              {(['pause-all', 'resume-all'] as const).map((action) => {
+                const pause = action === 'pause-all';
+                const Icon = busy === action ? LoaderCircle : pause ? Pause : Play;
+                return (
+                  <button
+                    key={action}
+                    type="button"
+                    disabled={
+                      locked ||
+                      !health?.ready ||
+                      !(pause
+                        ? queues.Active.some((job) => job.status !== 'completed')
+                        : queues.Paused.length)
+                    }
+                    onClick={() => void run(action, () => mutateTransferQueue(action))}
+                  >
+                    <Icon aria-hidden="true" />
+                    {pause ? 'Pause all' : 'Resume all'}
+                  </button>
+                );
+              })}
             </div>
           </header>
           <nav className="pp-transfer-filters" aria-label="Filter transfers">
-            {(['all', 'active', 'completed', 'failed'] as const).map((value) => (
+            {filters.map((value) => (
               <button
                 key={value}
                 type="button"
@@ -673,7 +741,7 @@ export function FileDownloader() {
                   queueTable.setPageIndex(0);
                 }}
               >
-                {filterLabel(value)} <span>{counts[value]}</span>
+                {value} <span>{queues[value].length}</span>
               </button>
             ))}
           </nav>
@@ -683,7 +751,6 @@ export function FileDownloader() {
             <span>Progress</span>
             <span>Size</span>
             <span>ETA</span>
-            <span />
           </div>
           <section
             className="pp-transfer-list"
@@ -691,26 +758,45 @@ export function FileDownloader() {
             // biome-ignore lint/a11y/noNoninteractiveTabindex: This bounded result region needs keyboard scrolling even when empty (WCAG 2.1.1).
             tabIndex={0}
           >
-            {loading && !snapshot ? <QueueNotice kind="loading" /> : null}
-            {!loading && !snapshot ? <QueueNotice kind="stopped" /> : null}
-            {!loading && snapshot && filteredJobs.length === 0 ? (
-              <QueueNotice kind={snapshot.health.ready ? 'empty' : 'stopped'} />
-            ) : null}
+            {!filteredJobs.length && (
+              <div className="pp-transfer-notice" role="status">
+                <strong>
+                  {loading
+                    ? 'Reading the local queue…'
+                    : readError || health?.status === 'unavailable'
+                      ? 'Queue unavailable'
+                      : filter !== 'All'
+                        ? `No ${filter.toLowerCase()} downloads`
+                        : health?.status === 'stopped'
+                          ? 'Downloader starts only when requested'
+                          : 'No transfers to show'}
+                </strong>
+                {filter === 'All' && !locked && (
+                  <p>Paste a file URL above{!health?.ready && ' or restore saved work'}.</p>
+                )}
+              </div>
+            )}
             {queueTable.pageItems.map((job) => (
               <TransferRow
                 key={job.id}
                 job={job}
-                selected={job.id === selectedID}
-                busy={busy.endsWith(`:${job.id}`)}
-                native={snapshot?.health.engine === 'native'}
-                onSelect={() => setSelectedID(job.id)}
-                onAction={(action) => void runJobAction(action, job.id)}
+                selected={job.id === selected?.id}
+                busy={locked}
+                native={native}
+                onSelect={() => {
+                  setSelectedID(job.id);
+                  if (window.matchMedia?.('(max-width: 970px)').matches)
+                    requestAnimationFrame(() =>
+                      workspace.current?.querySelector('aside')?.scrollIntoView?.()
+                    );
+                }}
+                onAction={runJobAction}
               />
             ))}
           </section>
           <footer>
             <span>{filteredJobs.length} results</span>
-            {filteredJobs.length > 50 && (
+            {queueTable.pageCount > 1 && (
               <nav aria-label="Transfer pages">
                 <button
                   type="button"
@@ -731,92 +817,131 @@ export function FileDownloader() {
                 </button>
               </nav>
             )}
-            <span>↓ {formatRate(snapshot?.metrics.bytesPerSecond ?? 0)}</span>
+            {health?.ready && snapshot && (
+              <span>
+                Active {snapshot.metrics.activeCount}/{snapshot.config.maxActiveJobs} · ↓{' '}
+                {formatRate(snapshot.metrics.bytesPerSecond)}
+              </span>
+            )}
           </footer>
         </section>
 
-        <TransferInspector
-          key={selected?.id ?? 'no-selection'}
-          job={selected}
-          busy={busy}
-          native={snapshot?.health.engine === 'native'}
-          onAction={runJobAction}
-        />
+        {selected && (
+          <TransferInspector
+            key={selected.id}
+            job={selected}
+            busy={locked}
+            native={native}
+            onAction={runJobAction}
+          />
+        )}
       </div>
-
-      <footer className="pp-downloader-status">
-        <span className={snapshot?.health.ready ? 'is-ready' : ''}>
-          <i className="pp-engine-dot" aria-hidden="true" />{' '}
-          {snapshot?.health.ready ? 'Engine ready' : 'Engine stopped'}
-        </span>
-        <span>
-          {snapshot?.health.engine === 'native'
-            ? 'Built-in engine · one connection per transfer'
-            : snapshot?.health.engine === 'aria2'
-              ? `aria2${snapshot.health.engineVersion ? ` ${snapshot.health.engineVersion}` : ''}`
-              : 'Engine not reported'}
-        </span>
-        <span>Storage {snapshot?.config.downloadDirectory || 'not loaded'}</span>
-        <span>
-          Active {snapshot?.metrics.activeCount ?? 0}/{snapshot?.config.maxActiveJobs || '—'}
-        </span>
-        <span>Local state · no cloud sync</span>
-      </footer>
     </div>
   );
 }
 
-function EngineState({
-  snapshot,
-  loading,
-  onRefresh,
+function EngineChoice({
+  path,
+  disabled,
+  save,
 }: {
-  snapshot: TransferSnapshot | null;
-  loading: boolean;
-  onRefresh: () => void;
+  path: string;
+  disabled: boolean;
+  save: (path: string) => void;
 }) {
+  const [draft, setDraft] = useState(path || 'aria2c');
   return (
-    <div className="pp-engine-state" role="status">
-      <span className={snapshot?.health.ready ? 'is-ready' : ''}>
-        <i className="pp-engine-dot" aria-hidden="true" />{' '}
-        {transferHealthLabel(snapshot?.health.status || (loading ? 'loading' : 'unavailable'))}
-      </span>
-      <small>{snapshot?.health.message || 'Reading the local transfer service.'}</small>
-      {snapshot?.health.status === 'binary_missing' && (
-        <Link to="/extensions" search={{ extension: 'aria2' }} target="_blank" rel="noopener">
-          Set up aria2 in a new tab
-        </Link>
-      )}
-      <button type="button" onClick={onRefresh} aria-label="Refresh Downloader state">
-        <RefreshCw aria-hidden="true" />
+    <div>
+      <label htmlFor="aria2-executable">aria2c on PATH or full executable path</label>
+      <input
+        id="aria2-executable"
+        disabled={disabled}
+        value={draft}
+        maxLength={4096}
+        spellCheck={false}
+        autoComplete="off"
+        onChange={(event) => setDraft(event.target.value)}
+      />
+      <button
+        type="button"
+        disabled={disabled || !draft.trim() || draft.trim() === path}
+        onClick={() => save(draft.trim())}
+      >
+        Require aria2
+      </button>
+      <button type="button" disabled={disabled || !path} onClick={() => save('')}>
+        Use automatic
       </button>
     </div>
   );
 }
 
-function TransferRow({
-  job,
-  selected,
-  busy,
-  native,
-  onSelect,
-  onAction,
-}: {
+type JobProps = {
   job: TransferJob;
-  selected: boolean;
   busy: boolean;
   native: boolean;
-  onSelect: () => void;
-  onAction: (action: 'pause' | 'resume' | 'retry' | 'cancel' | 'forget') => void;
-}) {
+  onAction: (action: JobAction, id: string) => void;
+};
+
+function JobActions({ job, busy, native, onAction, compact }: JobProps & { compact?: boolean }) {
+  function action(id: JobAction, label: string, Icon: typeof Pause, title?: string) {
+    return (
+      <button
+        type="button"
+        className={id === 'cancel' ? 'is-danger' : undefined}
+        disabled={busy || (id === 'retry' && !job.retryAvailable)}
+        title={title ?? label}
+        aria-label={compact ? `${label} ${job.name}` : undefined}
+        onClick={() => onAction(id, job.id)}
+      >
+        <Icon aria-hidden="true" />
+        {!compact && label}
+      </button>
+    );
+  }
+  if (job.status === 'completed') return compact ? null : action('forget', 'Remove history', X);
+  if (job.status === 'unknown') return null;
+  const failed = job.status === 'failed' || job.status === 'cancelled';
+  return (
+    <>
+      {failed
+        ? action(
+            'retry',
+            'Retry',
+            RotateCcw,
+            !job.retryAvailable
+              ? safeDownloadMessage(job.retryUnavailableReason)
+              : native
+                ? 'Resumes when safe; otherwise preserves the partial and starts over.'
+                : undefined
+          )
+        : job.status === 'paused'
+          ? action('resume', 'Resume', Play)
+          : action('pause', 'Pause', Pause)}
+      {failed ? !compact && action('cancel', 'Remove job', X) : action('cancel', 'Cancel', X)}
+    </>
+  );
+}
+
+function TransferRow({
+  selected,
+  onSelect,
+  ...props
+}: JobProps & { selected: boolean; onSelect: () => void }) {
+  const { job } = props;
   return (
     <article className={selected ? 'is-selected' : ''} aria-current={selected || undefined}>
-      <button type="button" className="pp-transfer-select" onClick={onSelect}>
+      <button
+        type="button"
+        className="pp-transfer-select"
+        aria-pressed={selected}
+        onClick={onSelect}
+      >
         <span className="pp-transfer-name">
           <strong>{job.name}</strong>
           <small>{safeSourceLabel(job.source)}</small>
         </span>
-        <JobState status={job.status} />
+        <JobState job={job} />
         <span className="pp-transfer-progress">
           <i
             className="pp-progress-track"
@@ -828,79 +953,37 @@ function TransferRow({
         <span>{formatETA(job.etaSeconds, job.status)}</span>
       </button>
       <div className="pp-transfer-row-actions">
-        {busy ? <LoaderCircle className="is-spinning" aria-hidden="true" /> : null}
-        {!busy && job.status === 'downloading' ? (
-          <button type="button" onClick={() => onAction('pause')} aria-label={`Pause ${job.name}`}>
-            <Pause aria-hidden="true" />
-          </button>
-        ) : null}
-        {!busy && job.status === 'paused' ? (
-          <button
-            type="button"
-            onClick={() => onAction('resume')}
-            aria-label={`Resume ${job.name}`}
-          >
-            <Play aria-hidden="true" />
-          </button>
-        ) : null}
-        {!busy && job.status === 'failed' ? (
-          <button
-            type="button"
-            disabled={!job.retryAvailable}
-            title={
-              job.retryAvailable
-                ? native
-                  ? 'Resumes when safe; otherwise preserves the partial and starts over.'
-                  : undefined
-                : job.retryUnavailableReason
-            }
-            onClick={() => onAction('retry')}
-            aria-label={`Retry ${job.name}`}
-          >
-            <RotateCcw aria-hidden="true" />
-          </button>
-        ) : null}
-        {!busy && activeStatuses.has(job.status) ? (
-          <button
-            type="button"
-            onClick={() => onAction('cancel')}
-            aria-label={`Cancel ${job.name}`}
-          >
-            <X aria-hidden="true" />
-          </button>
-        ) : null}
+        <JobActions {...props} compact />
       </div>
     </article>
   );
 }
 
-function TransferInspector({
-  job,
-  busy,
-  native,
-  onAction,
-}: {
-  job: TransferJob | null;
-  busy: string;
-  native: boolean;
-  onAction: (
-    action: 'pause' | 'resume' | 'retry' | 'cancel' | 'forget',
-    id: string
-  ) => Promise<void>;
-}) {
+function TransferInspector(props: JobProps) {
+  const { job, native } = props;
   const [copyStatus, setCopyStatus] = useState('');
-
-  if (!job) {
-    return (
-      <aside className="pp-transfer-inspector is-empty" aria-label="Transfer details">
-        <FileSearch aria-hidden="true" />
-        <h2>No transfer selected</h2>
-        <p>Add a URL or choose a queue item to inspect its local evidence.</p>
-      </aside>
-    );
-  }
-
-  const jobBusy = busy.endsWith(`:${job.id}`);
+  const failed = job.status === 'failed' || job.status === 'cancelled';
+  const completed = job.status === 'completed';
+  const actions = (
+    <section className="pp-inspector-actions">
+      <div className="pp-inspector-action-row">
+        <JobActions {...props} />
+      </div>
+      {completed && <small>Removes this record. Your downloaded file stays on disk.</small>}
+      {failed && !job.retryAvailable && (
+        <small role="status">
+          {safeDownloadMessage(job.retryUnavailableReason) ||
+            'Queue a new job and re-enter any required headers.'}
+        </small>
+      )}
+      {failed && job.retryAvailable && native && (
+        <small>
+          Retry resumes when safe; otherwise it preserves the partial in the download folder and
+          starts over.
+        </small>
+      )}
+    </section>
+  );
   return (
     <aside className="pp-transfer-inspector" aria-labelledby="transfer-detail-title">
       <header>
@@ -909,8 +992,25 @@ function TransferInspector({
           <h2 id="transfer-detail-title">{job.name}</h2>
           <small>{safeSourceLabel(job.source)}</small>
         </div>
-        <JobState status={job.status} />
+        <JobState job={job} />
       </header>
+
+      {(job.errorMessage ||
+        job.verificationStatus === 'mismatch' ||
+        job.verificationStatus === 'failed') && (
+        <section className="pp-inspector-failure" role="status">
+          <AlertTriangle aria-hidden="true" />
+          <div>
+            <strong>
+              {safeDownloadMessage(job.errorCode) ||
+                (job.errorMessage ? 'Transfer failed' : 'Check integrity')}
+            </strong>
+            <p>{safeDownloadMessage(job.errorMessage || integrityLabel(job))}</p>
+          </div>
+        </section>
+      )}
+      {!completed && job.status !== 'unknown' && actions}
+      {!completed && <JobProgress job={job} />}
 
       {job.historical ? (
         <section className="pp-inspector-section">
@@ -925,26 +1025,6 @@ function TransferInspector({
         </section>
       ) : null}
 
-      <section className="pp-inspector-progress">
-        <div>
-          <span className="pp-kicker">Progress</span>
-          <strong>{transferProgressLabel(job)}</strong>
-        </div>
-        <i
-          className="pp-progress-track"
-          style={{ '--pp-progress': `${job.progressPercent}%` } as React.CSSProperties}
-        />
-        <dl>
-          <StatusFact
-            label="Downloaded"
-            value={formatProgress(job.completedBytes, job.totalBytes)}
-          />
-          <StatusFact label="Speed" value={formatRate(job.bytesPerSecond)} />
-          <StatusFact label="ETA" value={formatETA(job.etaSeconds, job.status)} />
-          <StatusFact label="Connections" value={job.connections} />
-        </dl>
-      </section>
-
       <section className="pp-inspector-section">
         <span className="pp-kicker">Destination</span>
         <dl>
@@ -958,19 +1038,26 @@ function TransferInspector({
           />
         </dl>
         {job.outputPath ? (
-          <button
-            type="button"
-            className="pp-inspector-copy"
-            onClick={() => {
-              void copyText(job.outputPath).then((copied) =>
-                setCopyStatus(
-                  copied ? 'Path copied.' : 'Clipboard unavailable; select the path above.'
-                )
-              );
-            }}
-          >
-            <Copy aria-hidden="true" /> Copy path
-          </button>
+          <div className="pp-inspector-action-row">
+            <button
+              type="button"
+              className="pp-inspector-copy"
+              onClick={() => {
+                void copyText(job.outputPath).then((copied) =>
+                  setCopyStatus(
+                    copied ? 'Path copied.' : 'Clipboard unavailable; select the path above.'
+                  )
+                );
+              }}
+            >
+              <Copy aria-hidden="true" /> Copy path
+            </button>
+            {completed &&
+              (job.verificationStatus === 'verified' ||
+                (!job.expectedSha256 && job.verificationStatus === 'not_requested')) && (
+                <PickForTransfer />
+              )}
+          </div>
         ) : null}
         {copyStatus ? (
           <small className="pp-copy-status" role="status">
@@ -982,124 +1069,45 @@ function TransferInspector({
       <section className="pp-inspector-section">
         <span className="pp-kicker">Integrity</span>
         <dl>
-          <StatusFact label="SHA-256" value={integrityLabel(job)} />
+          <StatusFact label="SHA-256" value={safeDownloadMessage(integrityLabel(job))} />
+          {job.expectedSha256 && <StatusFact label="Expected" value={job.expectedSha256} />}
+          {job.actualSha256 && <StatusFact label="Computed" value={job.actualSha256} />}
         </dl>
       </section>
-
-      {job.errorMessage ? (
-        <section className="pp-inspector-failure" role="status">
-          <AlertTriangle aria-hidden="true" />
-          <div>
-            <strong>{job.errorCode || 'Transfer failed'}</strong>
-            <p>{job.errorMessage}</p>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="pp-inspector-actions">
-        <span className="pp-kicker">Actions</span>
-        <div className="pp-inspector-action-row">
-          {job.status === 'completed' ? (
-            <button
-              type="button"
-              disabled={jobBusy}
-              onClick={() => void onAction('forget', job.id)}
-            >
-              <X aria-hidden="true" /> Remove history
-            </button>
-          ) : null}
-          {job.status === 'downloading' ? (
-            <button type="button" disabled={jobBusy} onClick={() => void onAction('pause', job.id)}>
-              <CirclePause aria-hidden="true" /> Pause
-            </button>
-          ) : null}
-          {job.status === 'paused' ? (
-            <button
-              type="button"
-              disabled={jobBusy}
-              onClick={() => void onAction('resume', job.id)}
-            >
-              <Play aria-hidden="true" /> Resume
-            </button>
-          ) : null}
-          {job.status === 'failed' ? (
-            <button
-              type="button"
-              disabled={jobBusy || !job.retryAvailable}
-              title={job.retryAvailable ? undefined : job.retryUnavailableReason}
-              onClick={() => void onAction('retry', job.id)}
-            >
-              <RotateCcw aria-hidden="true" /> Retry
-            </button>
-          ) : null}
-          {activeStatuses.has(job.status) ? (
-            <button
-              type="button"
-              className="is-danger"
-              disabled={jobBusy}
-              onClick={() => void onAction('cancel', job.id)}
-            >
-              <X aria-hidden="true" /> Cancel
-            </button>
-          ) : null}
-        </div>
-        {job.status === 'completed' ? (
-          <small>Removes this record. Your downloaded file stays on disk.</small>
-        ) : null}
-        {job.status === 'failed' && !job.retryAvailable ? (
-          <small className="pp-copy-status" role="status">
-            {job.retryUnavailableReason ||
-              'Exact retry options are unavailable. Queue a new job and re-enter any required headers.'}
-          </small>
-        ) : null}
-        {job.status === 'failed' && job.retryAvailable && native ? (
-          <small>
-            Retry resumes when safe; otherwise it preserves the partial in the download folder and
-            starts over.
-          </small>
-        ) : null}
-      </section>
+      {completed && <JobProgress job={job} />}
+      {completed && actions}
     </aside>
   );
 }
 
-function QueueNotice({ kind }: { kind: 'loading' | 'empty' | 'stopped' }) {
+function JobProgress({ job }: { job: TransferJob }) {
   return (
-    <div className="pp-transfer-notice" role="status">
-      {kind === 'loading' ? <LoaderCircle className="is-spinning" aria-hidden="true" /> : null}
-      {kind === 'empty' ? <Check aria-hidden="true" /> : null}
-      {kind === 'stopped' ? <CirclePause aria-hidden="true" /> : null}
-      <strong>
-        {kind === 'loading'
-          ? 'Reading the local queue…'
-          : kind === 'empty'
-            ? 'No transfers yet'
-            : 'Downloader starts only when requested'}
-      </strong>
-      <p>
-        {kind === 'empty'
-          ? 'Paste one or more HTTP(S) URLs above; every line becomes its own queue item.'
-          : kind === 'stopped'
-            ? 'Queue URLs to start the local downloader.'
-            : 'Nothing is contacted while this state is loading.'}
-      </p>
-    </div>
+    <section className="pp-inspector-progress">
+      <div>
+        <span className="pp-kicker">Progress</span>
+        <strong>{transferProgressLabel(job)}</strong>
+      </div>
+      <i
+        className="pp-progress-track"
+        style={{ '--pp-progress': `${job.progressPercent}%` } as React.CSSProperties}
+      />
+      <dl>
+        <StatusFact label="Downloaded" value={formatProgress(job.completedBytes, job.totalBytes)} />
+        <StatusFact label="Speed" value={formatRate(job.bytesPerSecond)} />
+        <StatusFact label="ETA" value={formatETA(job.etaSeconds, job.status)} />
+        <StatusFact label="Connections" value={job.connections} />
+      </dl>
+    </section>
   );
 }
 
-function JobState({ status }: { status: TransferJobStatus }) {
+function JobState({ job }: { job: TransferJob }) {
+  const status = job.verificationStatus === 'verifying' ? 'verifying' : job.status;
   return (
     <span className={`pp-job-state is-${status}`}>
       <i className="pp-state-dot" aria-hidden="true" /> {status}
     </span>
   );
-}
-
-function filterLabel(value: QueueFilter) {
-  if (value === 'all') return 'All';
-  if (value === 'active') return 'Active';
-  if (value === 'completed') return 'Completed';
-  return 'Failed';
 }
 
 export function parseBatchSources(value: string) {
@@ -1143,14 +1151,6 @@ function batchFailureLabel(code: TransferBatchFailureCode | '') {
 }
 
 export { safeSourceLabel };
-
-function formatBytes(value: number) {
-  if (!value) return '0 B';
-  const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
-  const index = Math.min(Math.floor(Math.log(value) / Math.log(1024)), units.length - 1);
-  const amount = value / 1024 ** index;
-  return `${amount >= 100 || index === 0 ? amount.toFixed(0) : amount.toFixed(1)} ${units[index]}`;
-}
 
 function formatProgress(completed: number, total: number) {
   if (!total) return `${formatBytes(completed)} / unknown`;

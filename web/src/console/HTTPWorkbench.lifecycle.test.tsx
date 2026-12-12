@@ -3,6 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { HTTPResponse } from '@/shared/types';
 import { appStorageKeys } from '@/shared/utils';
 import { storePendingHandoff } from './app/handoff-store';
+import {
+  clearOperationReceipts,
+  readOperationReceipts,
+  readRunningRequests,
+} from './app/operation-receipts';
 import { HTTPWorkbench } from './HTTPWorkbench';
 import { emptyHTTPDraft } from './http-draft-store';
 import { readHTTPLibrary, saveHTTPRecipe } from './http-library';
@@ -89,6 +94,7 @@ function loadHistoryFixture() {
 
 afterEach(() => {
   cleanup();
+  clearOperationReceipts();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   localStorage.clear();
@@ -96,6 +102,127 @@ afterEach(() => {
 });
 
 describe('HTTP request lifecycle', () => {
+  it('keeps entered header rows keyboard accessible and returns from local validation to the bad field', async () => {
+    vi.stubGlobal('fetch', vi.fn());
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    render(<HTTPWorkbench />);
+    const settings = within(screen.getByRole('tablist', { name: 'HTTP request settings' }));
+    fireEvent.click(settings.getByRole('tab', { name: 'Headers' }));
+    const headers = within(document.getElementById('http-request-panel-headers') as HTMLElement);
+    fireEvent.click(headers.getByRole('button', { name: 'Add' }));
+    const name = headers.getByLabelText('Request headers name 1');
+    await waitFor(() => expect(name).toHaveFocus());
+    fireEvent.change(name, { target: { value: 'Authorization' } });
+    fireEvent.keyDown(name, { key: 'Enter' });
+    const empty = headers.getByLabelText('Request headers value 1');
+    await waitFor(() => expect(empty).toHaveFocus());
+    fireEvent.keyDown(empty, { key: 'Enter', isComposing: true });
+    expect(headers.queryByLabelText('Request headers name 2')).toBeNull();
+    fireEvent.keyDown(empty, { key: 'Enter' });
+    const second = headers.getByLabelText('Request headers name 2');
+    await waitFor(() => expect(second).toHaveFocus());
+    fireEvent.change(second, { target: { value: 'bad name' } });
+    fireEvent.click(settings.getByRole('tab', { name: 'Body' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Send/ }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Request not sent');
+    fireEvent.click(screen.getByRole('button', { name: 'Edit request' }));
+    await waitFor(() => expect(second).toHaveFocus());
+    expect(settings.getByRole('tab', { name: 'Headers' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.change(second, { target: { value: 'Accept' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(readOperationReceipts()).toHaveLength(0);
+    expect(readRunningRequests().http).toBe(0);
+  });
+
+  it('measures each dispatch once, keeps the sent origin and distinguishes an HTTP status from a failed transport', async () => {
+    const first = deferred<Response>();
+    const request = vi
+      .fn()
+      .mockReturnValueOnce(first.promise)
+      .mockRejectedValueOnce(new Error('Connection refused'));
+    vi.stubGlobal('fetch', request);
+    render(<HTTPWorkbench />);
+    const address = screen.getByLabelText('Request URL');
+    fireEvent.change(address, { target: { value: 'https://sent.test/private?token=hidden' } });
+    fireEvent.keyDown(address, { key: 'Enter', ctrlKey: true });
+    expect(readRunningRequests().http).toBe(1);
+    expect(readOperationReceipts()).toHaveLength(0);
+    fireEvent.change(address, { target: { value: 'https://next.test/private?token=secret' } });
+    await act(async () =>
+      first.resolve(relayResult({ ...response, status: '404 Not Found', statusCode: 404 }))
+    );
+    expect(readRunningRequests().http).toBe(0);
+    expect(readOperationReceipts()).toMatchObject([
+      {
+        operation: 'http',
+        outcome: 'success',
+        httpStatus: 404,
+        durationMs: expect.any(Number),
+        target: { kind: 'http-url', url: 'https://sent.test/' },
+      },
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: /^Send/ }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Connection refused');
+    expect(within(alert).getByRole('link', { name: 'Diagnose this connection' })).toHaveAttribute(
+      'href',
+      '#/network/diagnostics?mode=diagnose&target=https%3A%2F%2Fnext.test'
+    );
+    expect(readOperationReceipts()).toHaveLength(2);
+    expect(readOperationReceipts()[0]).toMatchObject({
+      operation: 'http',
+      outcome: 'failed',
+      target: { url: 'https://next.test/' },
+    });
+    expect(JSON.stringify(readOperationReceipts())).not.toMatch(
+      /private|secret|hidden|refused|fixture/
+    );
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    'cancel',
+    'unmount',
+  ])('records cancellation after %s even if fetch resolves late', async (action) => {
+    const result = deferred<Response>();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => result.promise)
+    );
+    const view = render(<HTTPWorkbench />);
+    fireEvent.click(screen.getByRole('button', { name: /^Send/ }));
+    if (action === 'cancel') fireEvent.click(screen.getByRole('button', { name: /^Cancel/ }));
+    else view.unmount();
+    await act(async () => result.resolve(relayResult()));
+    expect(readRunningRequests().http).toBe(0);
+    expect(readOperationReceipts()).toMatchObject([{ operation: 'http', outcome: 'cancelled' }]);
+    expect(readOperationReceipts()[0]).not.toHaveProperty('httpStatus');
+    expect(screen.queryByText(response.body)).toBeNull();
+  });
+
+  it('offers one in-memory restore after replacing unsent work from saved requests and history', async () => {
+    vi.stubGlobal('fetch', vi.fn());
+    saveHTTPRecipe('Replacement', emptyHTTPDraft());
+    loadHistoryFixture();
+    render(<HTTPWorkbench />);
+    const url = screen.getByLabelText('Request URL');
+    fireEvent.change(url, { target: { value: 'https://original.test/' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Saved requests' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Load Replacement' }));
+    expect(url).toHaveValue('http://localhost:8080/');
+    fireEvent.click(screen.getByRole('button', { name: 'Restore previous draft' }));
+    expect(url).toHaveValue('https://original.test/');
+    fireEvent.click(
+      screen.getByText('http://localhost:8080/history').closest('button') as HTMLButtonElement
+    );
+    expect(url).toHaveValue('http://localhost:8080/history');
+    fireEvent.click(screen.getByRole('button', { name: 'Restore previous draft' }));
+    expect(url).toHaveValue('https://original.test/');
+    expect(screen.queryByRole('button', { name: 'Restore previous draft' })).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('does not reparse or remeasure a large JSON body for unrelated UI changes', async () => {
     vi.stubGlobal(
       'fetch',
@@ -257,6 +384,8 @@ describe('HTTP request lifecycle', () => {
   });
 
   it('loads imported operations without overwriting edits and discards a response after choosing an operation', async () => {
+    // This journey keeps the desktop operations rail open across Send.
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
     const importResult = deferred<OpenAPICollection>();
     const oldResponse = deferred<Response>();
     const importer = vi
@@ -287,6 +416,10 @@ describe('HTTP request lifecycle', () => {
       'aria-pressed',
       'true'
     );
+    expect(readOperationReceipts()).toMatchObject([{ operation: 'http', outcome: 'cancelled' }]);
+    fireEvent.click(screen.getByRole('button', { name: 'Restore previous draft' }));
+    expect(screen.getByLabelText('Request URL')).toHaveValue('https://fixture.test/edited');
+    expect(fetchMock).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole('button', { name: 'New request' }));
     expect(screen.getByRole('button', { name: 'GET Get health /health' })).toHaveAttribute(
       'aria-pressed',

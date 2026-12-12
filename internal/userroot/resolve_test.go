@@ -8,12 +8,12 @@ import (
 
 func TestResolveTrustedRootAliasWithoutCreatingDescendants(t *testing.T) {
 	root := t.TempDir()
-	real := filepath.Join(root, "real")
-	if err := os.Mkdir(real, 0700); err != nil {
+	actual := filepath.Join(root, "real")
+	if err := os.Mkdir(actual, 0700); err != nil {
 		t.Fatal(err)
 	}
 	alias := filepath.Join(root, "alias")
-	if err := os.Symlink(real, alias); err != nil {
+	if err := os.Symlink(actual, alias); err != nil {
 		t.Skipf("host cannot create symlinks: %v", err)
 	}
 	resolved, err := Resolve(filepath.Join(alias, "missing"))
@@ -21,7 +21,7 @@ func TestResolveTrustedRootAliasWithoutCreatingDescendants(t *testing.T) {
 		t.Fatal(err)
 	}
 	// OS temporary roots can contain aliases such as /var or Windows 8.3 names.
-	canonical, err := resolveExisting(real)
+	canonical, err := resolveExisting(actual)
 	if err != nil {
 		t.Fatal(err)
 	}

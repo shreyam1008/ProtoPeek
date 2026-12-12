@@ -1,0 +1,1 @@
+function e(e,t){JSON.parse(e);let n=``,r=0,i=``;for(let[a]of e.matchAll(/"(?:[^"\\]|\\.)*"|[{}[\],:]|[^\s"{}[\],:]+/g)){let e=a===`}`||a===`]`,o=i===`{`||i===`[`;if(e&&r--,i===`:`?n+=` `:(i===`,`||e!==o)&&(n+=`\n${`  `.repeat(r)}`),n+=a,n.length>t)return null;(a===`{`||a===`[`)&&r++,i=a}return n}export{e as t};

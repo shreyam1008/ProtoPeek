@@ -21,6 +21,9 @@ import (
 	"github.com/golang/protobuf/protoc-gen-go/descriptor"
 	"github.com/jhump/protoreflect/desc"
 	"github.com/jhump/protoreflect/desc/protoprint"
+	// Services need not import the standard google.rpc status details in their
+	// schemas. Register them for grpcurl's descriptor-first Any fallback.
+	_ "google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
@@ -119,10 +122,7 @@ func rpcInvokeHandlerWithLimits(ch grpc.ClientConnInterface, descs []*desc.Metho
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, maxInvokeRequestBodyBytes)
 
-		method := r.URL.Path
-		if strings.HasPrefix(method, "/") {
-			method = method[1:]
-		}
+		method := strings.TrimPrefix(r.URL.Path, "/")
 
 		for _, md := range descs {
 			if md.GetFullyQualifiedName() == method {
@@ -479,12 +479,10 @@ func (s *schema) visitEnum(ed *desc.EnumDescriptor) {
 	s.EnumTypes[ed.GetFullyQualifiedName()] = enumVals
 }
 
-type errBadInput struct {
-	err error
-}
+type errBadInput string
 
 func (e errBadInput) Error() string {
-	return e.err.Error()
+	return string(e)
 }
 
 type errReadFail struct {
@@ -511,7 +509,7 @@ func invokeRPCWithLimits(ctx context.Context, methodName string, ch grpc.ClientC
 
 	var input rpcInput
 	if err := json.Unmarshal(js, &input); err != nil {
-		return nil, errBadInput{err: err}
+		return nil, errBadInput(err.Error())
 	}
 
 	reqStats := rpcRequestStats{
@@ -536,7 +534,7 @@ func invokeRPCWithLimits(ctx context.Context, methodName string, ch grpc.ClientC
 				}
 				detail += fmt.Sprintf("; %d earlier %s may already have been processed", reqStats.Sent, noun)
 			}
-			requestError = errBadInput{err: fmt.Errorf("Request message %d could not be converted to protobuf: %s", reqStats.Sent+1, strings.ToValidUTF8(detail, "?"))}
+			requestError = errBadInput(fmt.Sprintf("Request message %d could not be converted to protobuf: %s", reqStats.Sent+1, strings.ToValidUTF8(detail, "?")))
 			return status.Error(codes.InvalidArgument, requestError.Error())
 		}
 		reqStats.Sent++

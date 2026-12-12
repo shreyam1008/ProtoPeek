@@ -8,9 +8,10 @@ import {
   SquareArrowOutUpRight,
   X,
 } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 
 import product from '../../../product.json';
+import { enhanceSite } from './enhance-site';
 import publicPagesRegistry from './public-pages.json';
 
 function publicPagePath(id: string): string {
@@ -24,6 +25,7 @@ const repositoryUrl = product.repository;
 
 const siteNavigation = [
   { href: '#product', label: 'Product' },
+  { href: '#screenshots', label: 'Screenshots' },
   { href: publicPagePath('docs'), label: 'Guides' },
 ] as const;
 
@@ -78,7 +80,7 @@ const taskTracks = [
   {
     title: 'Move files',
     destination: 'Files',
-    summary: 'Keep downloads in a local queue and send files straight to another device.',
+    summary: 'Queue downloads with built-in HTTP(S) or aria2. Send files directly over LAN or VPN.',
     questions: [
       {
         question: 'Can I manage this download locally?',
@@ -101,7 +103,8 @@ const optionalTools = {
   title: 'Add optional tools',
   destination: 'Extensions',
   question: 'Which optional tool does this task need?',
-  answer: 'Native workbenches and guided setup, with checks only when you ask.',
+  answer:
+    'Native workbenches for Tailscale, NetBird and Cloudflare Tunnel. Check local setup on demand.',
   action: 'Explore Extensions',
   href: publicPagePath('extensions'),
 } as const;
@@ -129,7 +132,7 @@ const networkJourneys = [
       'Open PCAP, PCAPNG or .cap captures from tools such as Wireshark; filter packets and inspect conversations.',
     boundary: 'Core reader: no Wireshark install, endpoint contact or decryption.',
     label: 'Inspect capture-file support',
-    href: `${publicPagePath('network-workbench')}#current-source-packet-inspection`,
+    href: publicPagePath('pcap-reader'),
   },
   {
     title: 'Capture this host',
@@ -141,23 +144,29 @@ const networkJourneys = [
   },
 ] as const;
 
-const homeScreenshot = {
-  src: '/assets/protopeek-v0.7.0-home-20261023.png',
-  alt: 'ProtoPeek v0.7.0 Home with direct unsent HTTP or gRPC entry',
-  width: 1366,
+const requestScreenshot = {
+  src: '/assets/protopeek-v0.8.0-http-20261212.webp',
+  alt: 'ProtoPeek v0.8.0 HTTP workbench showing a 200 response from a local example service',
+  width: 1440,
   height: 900,
-  label: 'v0.7.0 Windows package · Home',
+  label: 'v0.8.0 Linux · HTTP request and response',
 } as const;
 
 const verifiedScreenshots = [
   {
-    src: '/assets/protopeek-v0.7.0-extensions-20261023.png',
-    alt: 'ProtoPeek v0.7.0 Extensions library with 20 optional entries and explicit integration levels',
-    width: 1366,
+    src: '/assets/protopeek-v0.8.0-home-20261212.webp',
+    alt: 'ProtoPeek v0.8.0 Home with unsent HTTP and gRPC drafts and quick starts',
+    width: 1440,
     height: 900,
-    label: 'v0.7.0 Windows package · Extensions',
+    label: 'Home · Start with an address or choose a tool',
   },
-  homeScreenshot,
+  {
+    src: '/assets/protopeek-v0.8.0-extensions-20261212.webp',
+    alt: 'ProtoPeek v0.8.0 Extensions showing Tailscale, NetBird, Cloudflare Tunnel and aria2 among 37 entries',
+    width: 1440,
+    height: 900,
+    label: 'Extensions · Check what each tool needs',
+  },
 ] as const;
 
 const installOptions = [
@@ -174,11 +183,9 @@ const installOptions = [
   },
 ] as const;
 
-type InstallOption = (typeof installOptions)[number];
-
 export function App() {
   return (
-    <div className="min-h-screen bg-paper text-neutral-950">
+    <div ref={enhanceSite} className="min-h-screen bg-paper text-neutral-950">
       <a
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-60 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3"
         href="#main-content"
@@ -200,22 +207,10 @@ export function App() {
 }
 
 function Nav() {
-  const mobileMenu = useRef<HTMLDetailsElement | null>(null);
-
-  function closeMobileNavigation() {
-    if (mobileMenu.current) mobileMenu.current.open = false;
-  }
-
   return (
     <nav
       className="site-dark sticky top-0 z-50 border-b border-white/10 bg-ink text-white"
       aria-label="Primary"
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape' || !mobileMenu.current?.open) return;
-        event.preventDefault();
-        closeMobileNavigation();
-        mobileMenu.current.querySelector('summary')?.focus();
-      }}
     >
       <div className="site-container flex min-h-14 items-center justify-between gap-4">
         <a
@@ -254,7 +249,7 @@ function Nav() {
           </a>
         </div>
 
-        <details ref={mobileMenu} className="group md:hidden">
+        <details className="group md:hidden">
           <summary
             className="flex size-11 cursor-pointer list-none items-center justify-center rounded-lg border border-white/20 text-white hover:bg-white/10 [&::-webkit-details-marker]:hidden"
             aria-label="Site menu"
@@ -272,7 +267,6 @@ function Nav() {
                   key={link.href}
                   className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-neutral-200 hover:bg-white/10"
                   href={link.href}
-                  onClick={closeMobileNavigation}
                 >
                   {link.label}
                 </a>
@@ -282,7 +276,6 @@ function Nav() {
                 href={repositoryUrl}
                 target="_blank"
                 rel="noreferrer"
-                onClick={closeMobileNavigation}
               >
                 GitHub
                 <SquareArrowOutUpRight className="size-4" aria-hidden="true" />
@@ -318,8 +311,8 @@ function Hero() {
             Find, reach, and inspect services <span className="text-wire-soft">locally.</span>
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-300 sm:text-lg">
-            Inspect HTTP, gRPC, WebSocket, SSE and Cap’n Proto. Find ports, trace a network path, or
-            manage a download. A local Go app does the work; your browser provides the interface.
+            Send an HTTP request, call gRPC or watch a live stream. Trace a slow connection from DNS
+            to the response. A local Go app does the work; your browser provides the interface.
           </p>
           <div className="mt-7 flex max-w-md flex-wrap gap-3">
             <a
@@ -347,22 +340,22 @@ function Hero() {
             >
               <span className="flex min-w-0 items-center gap-2">
                 <span className="size-1.5 shrink-0 rounded-full bg-ok" />
-                <span className="truncate">ProtoPeek · Home</span>
+                <span className="truncate">Inspect · HTTP</span>
               </span>
-              <span className="shrink-0">actual v0.7.0 capture</span>
+              <span className="shrink-0">v0.8.0 · Linux</span>
             </p>
             <a
-              href={homeScreenshot.src}
+              href={requestScreenshot.src}
               target="_blank"
               rel="noreferrer"
-              aria-label={`Open full screenshot: ${homeScreenshot.label}`}
+              aria-label={`Open full screenshot: ${requestScreenshot.label}`}
               className="block"
             >
               <img
-                src={homeScreenshot.src}
-                alt={homeScreenshot.alt}
-                width={homeScreenshot.width}
-                height={homeScreenshot.height}
+                src={requestScreenshot.src}
+                alt={requestScreenshot.alt}
+                width={requestScreenshot.width}
+                height={requestScreenshot.height}
                 decoding="async"
                 fetchPriority="high"
                 className="block h-auto w-full"
@@ -370,8 +363,8 @@ function Hero() {
             </a>
           </div>
           <figcaption className="mt-3 text-xs leading-relaxed text-neutral-400">
-            v0.7.0 Windows package · captured 23 October 2026 before publication. Published package
-            bytes verified unchanged.
+            A real GET to a local example service. Open the screenshot to read the JSON response,
+            status and timing.
           </figcaption>
         </figure>
 
@@ -477,31 +470,10 @@ const searchableGuides = [
       path: page.path,
       title: page.title,
       description: page.description,
-      keywords: [...(page.highlights ?? []), ...(page.keywords ?? [])].join(' '),
+      keywords: (page.highlights ?? []).join(' '),
       aliases: page.keywords ?? [],
     })),
 ];
-
-function findGuides(terms: string[]) {
-  const words = (text: string): string[] => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-  return searchableGuides
-    .map((guide) => {
-      const title = words(guide.title);
-      const keywords = words(guide.keywords);
-      const details = words(guide.description);
-      const scores = terms.map<number>((term) => {
-        if (title.includes(term)) return 8;
-        if (guide.aliases.some((phrase) => phrase.toLowerCase() === term)) return 6;
-        if (title.some((word) => word.startsWith(term))) return 5;
-        if (keywords.some((word) => word.startsWith(term))) return 3;
-        return details.some((word) => word.startsWith(term)) ? 1 : 0;
-      });
-      return { guide, rank: scores.includes(0) ? 0 : scores.reduce((a, b) => a + b, 0) };
-    })
-    .filter(({ rank }) => rank > 0)
-    .sort((a, b) => b.rank - a.rank)
-    .map(({ guide }) => guide);
-}
 
 function TaskQuestion({
   item,
@@ -523,9 +495,6 @@ function TaskQuestion({
 }
 
 function ProductTasks() {
-  const [query, setQuery] = useState('');
-  const terms = query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-  const matches = terms.length ? findGuides(terms) : [];
   return (
     <section id="product" className="border-b border-black/10" aria-labelledby="product-title">
       <div className="site-container py-14 sm:py-20">
@@ -546,33 +515,47 @@ function ProductTasks() {
               id="find-tool"
               type="search"
               maxLength={160}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Try DNS, packet capture, or gRPC"
+              autoComplete="off"
+              aria-controls="guide-results"
+              placeholder="Try DNS, aria2, Tailscale or gRPC"
               className="min-h-12 scroll-mt-12 rounded-xl border border-neutral-500 bg-white px-4 font-normal text-neutral-950 placeholder:text-neutral-500"
             />
           </label>
         </div>
-        {terms.length ? (
-          <div className="mt-8">
-            <p role="status" className="text-sm text-neutral-600">
-              {matches.length
-                ? `${matches.length} matching guide${matches.length === 1 ? '' : 's'}`
-                : 'No matching guides. Try a protocol or tool name.'}
-            </p>
-            <ul className="mt-3 divide-y divide-black/10 overflow-hidden rounded-2xl border border-black/10 bg-white empty:hidden">
-              {matches.map((page) => (
-                <li key={page.path}>
-                  <a className="block px-5 py-4 hover:bg-paper" href={page.path}>
-                    <strong className="text-base text-wire">{page.title}</strong>
-                    <span className="mt-1 block text-sm text-neutral-600">{page.description}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <div className="mt-9 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div id="guide-results" className="mt-8" hidden>
+          <p role="status" className="text-sm text-neutral-600" />
+          <ul className="mt-3 divide-y divide-black/10 overflow-hidden rounded-2xl border border-black/10 bg-white empty:hidden">
+            {searchableGuides.map((page) => (
+              <li key={page.path} data-aliases={page.aliases.join('|')} data-terms={page.keywords}>
+                <a className="block px-5 py-4 hover:bg-paper" href={page.path}>
+                  <strong className="text-base text-wire">{page.title}</strong>
+                  <span className="mt-1 block text-sm text-neutral-600">{page.description}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div id="guide-starts">
+          <nav aria-label="Popular workflows" className="mt-5 flex flex-wrap gap-2">
+            {[
+              ['Import cURL', 'curl-import'],
+              ['Use OpenAPI', 'openapi-import'],
+              ['gRPC without reflection', 'grpc-reflection'],
+              ['Compare DNS', 'dns-lookup'],
+              ['Check TLS', 'tls-certificate-check'],
+              ['Choose aria2', 'aria2-downloads'],
+              ['Verify a file', 'file-checksums'],
+            ].map(([label, id]) => (
+              <a
+                className="site-link rounded-lg border border-black/10 bg-white px-3"
+                key={id}
+                href={publicPagePath(id)}
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+          <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {taskTracks.map((track, index) => (
               <article
                 key={track.title}
@@ -602,7 +585,7 @@ function ProductTasks() {
               <TaskQuestion item={optionalTools} className="lg:border-t-0 lg:pt-0" />
             </article>
           </div>
-        )}
+        </div>
         <div className="site-dark mt-5 flex flex-col gap-x-8 gap-y-2 rounded-2xl bg-ink px-6 py-5 text-white lg:flex-row lg:items-center lg:justify-between">
           <p className="max-w-xl text-sm leading-relaxed text-neutral-300 sm:text-base">
             Follow one connected map through every feature, its evidence, and its limits.
@@ -709,9 +692,8 @@ function Evidence() {
             </h2>
           </div>
           <p className="max-w-xl text-base leading-relaxed text-neutral-400 lg:justify-self-end">
-            Requests, routes, listeners, certificates, downloads, and timing stay together. These
-            actual v0.7.0 package captures were taken before publication; the public bytes were
-            later verified unchanged. Historical captures remain in the screenshot record.
+            Start with a service address. When a task needs a companion, see what’s built in and
+            what to install. Captured from the published v0.8.0 Linux package on 12 December 2026.
           </p>
         </div>
 
@@ -747,47 +729,7 @@ function Evidence() {
 }
 
 function Install() {
-  const [activeId, setActiveId] = useState<InstallOption['id']>('unix');
-  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'manual'>('idle');
-  const manuallySelected = useRef(false);
-  const copyRequest = useRef(0);
-  const commandRef = useRef<HTMLInputElement | null>(null);
-  const activeOption = installOptions.find((option) => option.id === activeId) ?? installOptions[0];
-
-  useEffect(() => {
-    // Keep server-rendered HTML independent of the browser; this is only a suggestion.
-    if (!manuallySelected.current && /^win/i.test(navigator.platform)) setActiveId('windows');
-  }, []);
-
-  function selectOption(option: InstallOption) {
-    manuallySelected.current = true;
-    copyRequest.current++;
-    setActiveId(option.id);
-    setCopyState('idle');
-  }
-
-  function selectForManualCopy() {
-    commandRef.current?.focus();
-    commandRef.current?.select();
-    setCopyState('manual');
-  }
-
-  async function copyCommand() {
-    const request = ++copyRequest.current;
-    setCopyState('idle');
-    const clipboard = navigator.clipboard;
-    if (!clipboard || typeof clipboard.writeText !== 'function') {
-      selectForManualCopy();
-      return;
-    }
-
-    try {
-      await clipboard.writeText(activeOption.command);
-      if (copyRequest.current === request) setCopyState('copied');
-    } catch {
-      if (copyRequest.current === request) selectForManualCopy();
-    }
-  }
+  const activeOption = installOptions[0];
 
   return (
     <section id="install" className="border-b border-black/10" aria-labelledby="install-title">
@@ -827,12 +769,9 @@ function Install() {
                     key={option.id}
                     type="button"
                     aria-pressed={selected}
-                    className={`min-h-11 shrink-0 border-b-2 px-3 text-sm font-semibold transition-colors ${
-                      selected
-                        ? 'border-wire-soft text-white'
-                        : 'border-transparent text-neutral-400 hover:text-neutral-200'
-                    }`}
-                    onClick={() => selectOption(option)}
+                    data-command={option.command}
+                    data-platform={option.id}
+                    className="min-h-11 shrink-0 border-b-2 border-transparent px-3 text-sm font-semibold text-neutral-400 transition-colors hover:text-neutral-200 aria-pressed:border-wire-soft aria-pressed:text-white"
                   >
                     {option.label}
                   </button>
@@ -843,10 +782,9 @@ function Install() {
             <div id="install-command-panel" className="p-4 sm:p-6">
               <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-white/10 bg-black/30 p-3 sm:flex-row sm:items-center">
                 <input
-                  ref={commandRef}
                   type="text"
                   readOnly
-                  value={activeOption.command}
+                  defaultValue={activeOption.command}
                   aria-label={`${activeOption.label} install command`}
                   className="min-h-10 min-w-0 flex-1 rounded-md bg-transparent px-1 font-mono text-xs leading-relaxed text-ok selection:bg-emerald-400/30 sm:text-sm"
                 />
@@ -854,37 +792,21 @@ function Install() {
                   type="button"
                   data-site-control
                   className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-white/20 px-3 text-xs font-semibold text-neutral-200 transition-colors hover:bg-white/10 hover:text-white"
-                  onClick={() => void copyCommand()}
-                  aria-label={
-                    copyState === 'copied'
-                      ? `${activeOption.label} command copied`
-                      : `Copy ${activeOption.label} command`
-                  }
+                  aria-label={`Copy ${activeOption.label} command`}
                 >
-                  {copyState === 'copied' ? (
-                    <>
-                      <Check className="size-4" aria-hidden="true" /> Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="size-4" aria-hidden="true" /> Copy command
-                    </>
-                  )}
+                  <Copy className="size-4" aria-hidden="true" /> <span>Copy command</span>
                 </button>
               </div>
               <p className="mt-4 text-xs leading-relaxed text-neutral-400">
-                <span role="status">
-                  {copyState === 'manual' ? (
-                    'Clipboard unavailable. The command is selected; press Ctrl/Cmd+C to copy it.'
-                  ) : copyState === 'copied' ? (
-                    <span className="sr-only">Command copied.</span>
-                  ) : null}
+                <span role="status" />
+                <span data-note="windows" hidden>
+                  Installs the stable GitHub release and adds a Start-menu shortcut. Windows x64 can
+                  add aria2 on demand.
                 </span>
-                {copyState === 'manual'
-                  ? null
-                  : activeId === 'windows'
-                    ? 'Installs the stable GitHub release and adds a Start-menu shortcut. Windows x64 can add aria2 on demand.'
-                    : 'Downloads the stable GitHub release. Built-in HTTP(S) downloads work without aria2.'}
+                <span data-note="unix">
+                  Downloads the stable GitHub release. Built-in HTTP(S) downloads work without
+                  aria2.
+                </span>
               </p>
               <noscript>
                 <p className="mt-4 break-all text-xs leading-relaxed text-neutral-300">

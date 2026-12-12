@@ -3,6 +3,7 @@ const pathSeparatorPattern = /\\/g;
 // Feature-only icons are deliberately absent so their route chunks remain self-contained and lazy.
 const sharedLucideIcons = new Set([
   'activity',
+  'arrow-right',
   'braces',
   'check',
   'circle-check',
@@ -21,6 +22,9 @@ const sharedLucideIcons = new Set([
   'refresh-cw',
   'route',
   'save',
+  'send',
+  'server',
+  'shield-check',
   'square',
   'trash-2',
   'triangle-alert',

@@ -4,6 +4,7 @@ import { LocalTransfer } from './LocalTransfer';
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
+  useLocation: () => undefined,
 }));
 const stopped = {
   running: false,
@@ -45,7 +46,10 @@ it('stays off until a receive folder is chosen and sharing is enabled', async ()
   expect(fetch.mock.calls.some(([url]) => url.endsWith('/start'))).toBe(true);
 });
 
-it('shows an incoming offer and sends the explicit acceptance', async () => {
+it.each([
+  true,
+  false,
+])('decides an incoming offer only on explicit approval or decline (accept=%s)', async (accept) => {
   const offer = {
     id: 'offer1',
     name: 'trace.pcap',
@@ -62,17 +66,115 @@ it('shows an incoming offer and sends the explicit acceptance', async () => {
   }));
   vi.stubGlobal('fetch', fetch);
   render(<LocalTransfer />);
-  fireEvent.click(await screen.findByRole('button', { name: 'Accept file' }));
+  const offerCard = await screen.findByRole('region', { name: 'Incoming file' });
+  expect(offerCard).toHaveTextContent('Laptop (192.168.1.2) wants to send trace.pcap');
+  expect(offerCard).toHaveTextContent('100 B · Save into /downloads');
+  expect(screen.queryByRole('heading', { name: /Transfers/ })).not.toBeInTheDocument();
+  expect(fetch).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole('button', { name: accept ? 'Accept file' : 'Decline' }));
   await waitFor(() =>
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining('/decide'),
-      expect.objectContaining({ body: JSON.stringify({ id: 'offer1', accept: true }) })
+      expect.objectContaining({ body: JSON.stringify({ id: 'offer1', accept }) })
     )
   );
 });
 
+it('offers manual connection when discovery is unavailable and selects the verified peer without sending', async () => {
+  const address = '[fd00::12]:53318';
+  const fingerprint = 'b'.repeat(64);
+  const manual = {
+    ...running,
+    warning: 'Multicast discovery unavailable.',
+    addresses: ['[fd00::11]:53318'],
+  };
+  const fetcher = vi.fn(async (url: string, _init: RequestInit) =>
+    Response.json({
+      ...manual,
+      peers: url.endsWith('/connect') ? [{ ...running.peers[0], address }] : [],
+    })
+  );
+  vi.stubGlobal('fetch', fetcher);
+  render(<LocalTransfer />);
+  expect(await screen.findByText('Sharing on')).toBeVisible();
+  expect(screen.queryByText('Discoverable')).not.toBeInTheDocument();
+  expect(screen.getByText(`[fd00::11]:53318#${running.fingerprint}`)).toBeVisible();
+  fireEvent.change(screen.getByLabelText(/Select files to send/), {
+    target: { files: [new File(['a'], 'example.zip')] },
+  });
+  fireEvent.change(screen.getByLabelText('Receiver connection'), {
+    target: { value: `${address}#${fingerprint}` },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Connect device' }));
+  expect(await screen.findByText(`To Laptop · ${address}`)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Send 1 file' })).toBeEnabled();
+  expect(screen.getByLabelText('Receiver connection')).toHaveValue('');
+  expect(fetcher).toHaveBeenCalledWith(
+    expect.stringMatching(/\/connect$/),
+    expect.objectContaining({ body: JSON.stringify({ address, fingerprint }) })
+  );
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  fireEvent.change(screen.getByLabelText('Receiver connection'), { target: { value: 'new' } });
+  expect(screen.getByRole('button', { name: 'Send 1 file' })).toBeDisabled();
+});
+
+it('requires re-selection after a discovered recipient disappears, even when it comes back', async () => {
+  vi.useFakeTimers();
+  let peers = running.peers;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => Response.json({ ...running, peers }))
+  );
+  render(<LocalTransfer />);
+  await act(async () => {});
+  fireEvent.click(screen.getByRole('button', { name: /Laptop 192/ }));
+  fireEvent.change(screen.getByLabelText(/Select files to send/), {
+    target: { files: [new File(['data'], 'report.txt')] },
+  });
+  peers = [];
+  await act(async () => vi.advanceTimersByTimeAsync(4000));
+  expect(screen.getByRole('alert')).toHaveTextContent('Recipient no longer listed');
+  expect(screen.getByRole('button', { name: 'Send 1 file' })).toBeDisabled();
+  peers = running.peers;
+  await act(async () => vi.advanceTimersByTimeAsync(4000));
+  expect(screen.getByRole('button', { name: /Laptop 192/, pressed: false })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Send 1 file' })).toBeDisabled();
+});
+
+it('reviews dropped and selected files, then retries only those without a delivery receipt', async () => {
+  const sends: BodyInit[] = [];
+  const first = new File(['1'], 'ready.zip');
+  const second = new File(['2'], 'next.zip');
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init: RequestInit) => {
+      if (!url.includes('/send?')) return Response.json(running);
+      if (init.body) sends.push(init.body);
+      return Response.json({ sent: sends.length !== 2 });
+    })
+  );
+  render(<LocalTransfer />);
+  fireEvent.click(await screen.findByRole('button', { name: /Laptop 192/ }));
+  fireEvent.drop(screen.getByLabelText(/Select files to send/), {
+    dataTransfer: { files: [first, new File(['x'], 'private.zip')] },
+  });
+  fireEvent.change(screen.getByLabelText(/Add more files/), { target: { files: [second] } });
+  fireEvent.click(screen.getByRole('button', { name: 'Remove private.zip' }));
+  expect(sends).toHaveLength(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Send 2 files' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Delivery unconfirmed');
+  expect(sends).toEqual([first, second]);
+  expect(screen.queryByText('ready.zip')).not.toBeInTheDocument();
+  expect(screen.getByText('next.zip')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Send 1 file' }));
+  expect(await screen.findByText('Files received and checksums matched.')).toBeVisible();
+  expect(sends).toEqual([first, second, second]);
+});
+
 it('streams selected File bytes only after a receiver is chosen', async () => {
-  const fetch = vi.fn(async () => ({ ok: true, json: async () => running }));
+  const fetch = vi.fn(async (url: string) =>
+    Response.json(url.includes('/send?') ? { sent: true } : running)
+  );
   vi.stubGlobal('fetch', fetch);
   render(<LocalTransfer />);
   await screen.findByText('Discoverable');
@@ -232,7 +334,7 @@ it('ignores a delayed send-cleanup snapshot that arrives after Stop sharing', as
   let snapshots = 0;
   const fetch = vi.fn(async (url: string, init: RequestInit) => {
     if (url.endsWith('/stop')) return { ok: true, json: async () => stopped };
-    if (url.includes('/send?')) return { ok: true, json: async () => ({}) };
+    if (url.includes('/send?')) return Response.json({ sent: true });
     if (++snapshots === 1) return { ok: true, json: async () => running };
     cleanupSignal = init.signal;
     return new Promise((resolve) => {
@@ -285,5 +387,5 @@ it('keeps sub-kilobyte transfer speeds readable without long fractional bytes', 
   vi.stubGlobal('fetch', fetch);
   render(<LocalTransfer />);
   await act(async () => {});
-  expect(screen.getByText('512 B / 2.0 KB · 171 B/s average')).toBeVisible();
+  expect(screen.getByText('512 B / 2.0 KiB · 171 B/s average')).toBeVisible();
 });

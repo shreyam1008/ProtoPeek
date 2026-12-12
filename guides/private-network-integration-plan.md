@@ -1,6 +1,10 @@
 # Private networking inside ProtoPeek
 
-> **Owner decision — 8 September 2026:** TailScout remains an active standalone native app.
+> **12 December 2026:** Stable v0.8.0 includes installed Tailscale, the separate Headscale
+> login-server flow and NetBird. [Private peer workflows](private-networks.md) describe the
+> v0.9.0 work on peer filters and one-time drafts. The September plan below is historical.
+
+> **Owner decision â€” 8 September 2026:** TailScout remains an active standalone native app.
 > Tailscale workflows are also available in the full ProtoPeek package. Earlier TailScout
 > retirement, redirect and consolidation gates below are superseded; they do not authorize
 > deprecating TailScout or removing its independent site, releases or roadmap.

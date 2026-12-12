@@ -1,5 +1,6 @@
 {
   "name": "protopeek",
+  "type": "module",
   "private": true,
   "packageManager": "bun@1.4.5",
   "engines": {
@@ -25,7 +26,7 @@
     "@cloudflare/speedtest": "1.17.0",
     "@tanstack/match-sorter-utils": "^9.2.6",
     "@tanstack/react-router": "^1.171.0",
-    "lucide-react": "^1.88.0",
+    "lucide-react": "^1.91.0",
     "react": "~19.2.9",
     "react-dom": "~19.2.9"
   },
@@ -34,15 +35,15 @@
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.7",
-    "@vitejs/plugin-react-swc": "^4.3.3",
+    "@vitejs/plugin-react": "^6.3.1",
     "husky": "^9.1.7",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.2.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "8.1.7",
+    "vite": "8.4.2",
     "vitest": "^5.1.2"
   }
 }

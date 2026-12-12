@@ -334,3 +334,7 @@ search strategy are in the
 - [Official cloudflared releases](https://github.com/cloudflare/cloudflared/releases/latest)
 - [Wrangler tunnel commands](https://developers.cloudflare.com/workers/wrangler/commands/tunnel/)
 - [Cloudflare trademark guidelines](https://www.cloudflare.com/trademark/)
+
+## Task guides
+
+- [Share a local service temporarily](https://protopeek.shreyam1008.com.np/share-local-service/) — Stable · v0.8.0

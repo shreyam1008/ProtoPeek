@@ -1,12 +1,8 @@
 import { Copy, Download } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
-
+import { SecurityEvidenceChecks } from './SecurityEvidenceChecks';
 import type { WebsiteObservationResult } from './security-api';
-import {
-  analyzeWebsiteObservation,
-  type WebsiteEvidenceStatus,
-  websiteEvidenceLimitation,
-} from './website-evidence';
+import { analyzeWebsiteObservation, websiteEvidenceLimitation } from './website-evidence';
 
 type EvidenceCopyState = 'idle' | 'copied' | 'unavailable' | 'failed';
 
@@ -15,12 +11,6 @@ const evidenceCopyMessages: Record<EvidenceCopyState, string> = {
   copied: 'JSON evidence report copied.',
   unavailable: 'Clipboard access is unavailable in this browser.',
   failed: 'Report could not be copied. Allow clipboard access and retry.',
-};
-
-const evidenceStatusLabels: Record<WebsiteEvidenceStatus, string> = {
-  observed: 'Observed',
-  'not observed': 'Not observed',
-  attention: 'Attention',
 };
 
 export default function WebsiteEvidenceReport({ result }: { result: WebsiteObservationResult }) {
@@ -77,9 +67,14 @@ export default function WebsiteEvidenceReport({ result }: { result: WebsiteObser
         {websiteEvidenceLimitation}
       </p>
 
+      <SecurityEvidenceChecks checks={report.checks} />
+
       <section className="pp-website-technologies" aria-label="Advertised technology">
         <h4>Advertised technology</h4>
-        <p>Headers advertise a framework, runtime, or edge server; they may describe a proxy.</p>
+        <p>
+          Headers may describe a proxy rather than your application. To understand your own project,
+          choose Offline review → package.json.
+        </p>
         {report.technologyHints.length ? (
           <dl>
             {report.technologyHints.map((hint) => (
@@ -98,23 +93,6 @@ export default function WebsiteEvidenceReport({ result }: { result: WebsiteObser
           <p>No technology was advertised. The application stack is unknown.</p>
         )}
       </section>
-
-      <details className="pp-website-header-checks">
-        <summary>
-          Response policies · {report.checks.filter((check) => check.status === 'observed').length}{' '}
-          observed, {report.checks.filter((check) => check.status === 'attention').length} need
-          review
-        </summary>
-        <ul className="pp-security-check-list" aria-label="HEAD response evidence checks">
-          {report.checks.map((check) => (
-            <li key={check.id} className={`is-${check.status.replace(' ', '-')}`}>
-              <span>{evidenceStatusLabels[check.status]}</span>
-              <strong>{check.label}</strong>
-              <p>{check.summary}</p>
-            </li>
-          ))}
-        </ul>
-      </details>
 
       <p
         className={`pp-security-copy-state${

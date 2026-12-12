@@ -1,13 +1,21 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import {
+  clearPendingHandoff,
+  consumePendingHandoff,
+  storePendingHandoff,
+} from './app/handoff-store';
 import { TailnetWorkbench } from './TailnetWorkbench';
 import type { TailSnapshot } from './tailnet-api';
 
 const openScan = vi.fn();
-vi.mock('./ProtocolShellContext', () => ({ useProtocolShell: () => ({ openScan }) }));
+vi.mock('./ProtocolShellContext', () => ({
+  useProtocolShell: () => ({ openScan, openHandoff: storePendingHandoff }),
+}));
 afterEach(() => {
   vi.unstubAllGlobals();
   openScan.mockClear();
+  clearPendingHandoff();
   localStorage.clear();
 });
 const snapshot: TailSnapshot = {
@@ -68,6 +76,144 @@ it('stays quiet until inspection and prepares a service handoff without probing 
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
+it('keeps presence, reported connection and roles independent, with no hidden peer target', async () => {
+  const fetch = vi.fn(async () =>
+    Response.json({
+      ...snapshot,
+      peers: [
+        ...snapshot.peers,
+        {
+          ...snapshot.peers[0],
+          id: 'edge',
+          name: 'Edge device',
+          dnsName: 'store.example.test',
+          ips: ['fd7a:115c:a1e0::17'],
+          online: null,
+          exitNodeOption: false,
+          routes: ['10.42.0.0/24'],
+          lastSeen: '2026-10-20T11:00:00Z',
+        },
+        {
+          ...snapshot.peers[0],
+          id: 'via-derp',
+          name: 'Relay device',
+          active: true,
+          connection: 'DERP relay',
+        },
+      ],
+    })
+  );
+  vi.stubGlobal('fetch', fetch);
+  render(<TailnetWorkbench />);
+  fireEvent.click(screen.getByRole('button', { name: 'Inspect Tailscale' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Unknown 1' }));
+  const details = screen.getByRole('complementary', { name: 'Device Edge device' });
+  expect(details).toHaveTextContent('Unknown · idle');
+  expect(details).toHaveTextContent('nyc · assignment alone does not prove relay use');
+  expect(details).toHaveTextContent('2026-10-20T11:00:00Z');
+  expect(within(details).queryByRole('button', { name: 'Review exit node' })).toBeNull();
+  fireEvent.change(screen.getByLabelText('Find a Tailscale device'), {
+    target: { value: '  STORE 10.42 ' },
+  });
+  fireEvent.change(screen.getByLabelText('Filter by peer feature'), {
+    target: { value: 'Routes' },
+  });
+  expect(screen.getByText('1 of 3 shown')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Inspect peer service' }));
+  expect(openScan).toHaveBeenCalledExactlyOnceWith({ initialTarget: '[fd7a:115c:a1e0::17]:80' });
+  fireEvent.change(screen.getByLabelText('Filter by connection'), {
+    target: { value: 'DERP relay' },
+  });
+  expect(screen.getByText('No matching peers in this snapshot.')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Inspect peer service' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Check peer connection' })).toBeNull();
+  expect(localStorage.getItem('protopeek.tailnet.view.v1')).not.toContain('STORE');
+  fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+  expect(screen.getByText('3 of 3 shown')).toBeVisible();
+  expect(fetch).toHaveBeenCalledOnce();
+});
+
+it('uses only the selected IP for one-use network drafts, even when the service port is invalid', async () => {
+  const time = new Date(Date.now() - 1000).toISOString();
+  const ip = 'fd7a:115c:a1e0::9';
+  const fetch = vi.fn(async () =>
+    Response.json({
+      ...snapshot,
+      observedAt: time.replace('Z', '123456Z'),
+      peers: [{ ...snapshot.peers[0], ips: ['100.64.0.2', ip] }],
+    })
+  );
+  vi.stubGlobal('fetch', fetch);
+  render(<TailnetWorkbench />);
+  fireEvent.click(screen.getByRole('button', { name: 'Inspect Tailscale' }));
+  fireEvent.change(await screen.findByLabelText('Peer address'), { target: { value: ip } });
+  for (const value of ['0', '-1', '2e3', '65536', '22:80']) {
+    fireEvent.change(screen.getByLabelText('Peer service port'), { target: { value } });
+    expect(screen.getByRole('button', { name: 'HTTP draft' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'gRPC draft' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Inspect peer service' })).toBeDisabled();
+  }
+  for (const [name, kind] of [
+    ['Next-hop draft', 'next-hop-target-draft'],
+    ['Path draft', 'path-target-draft'],
+  ] as const) {
+    fireEvent.click(screen.getByRole('button', { name }));
+    const pending = consumePendingHandoff(kind);
+    expect(pending?.storage).toBe('memory');
+    expect(pending?.provenance).toEqual({
+      source: 'tailscale-status',
+      path: '/network/tailnet',
+      quality: 'observed',
+      observedAt: time,
+    });
+    expect(pending?.draft.target).toEqual({ kind: 'next-hop-target', target: ip });
+    expect(consumePendingHandoff(kind)).toBeNull();
+  }
+  expect(openScan).not.toHaveBeenCalled();
+  expect(fetch).toHaveBeenCalledOnce();
+});
+
+it('takes a selected recipient or exit node to review and invalidates an edited transfer', async () => {
+  const fetch = vi.fn(async () =>
+    Response.json({
+      ...snapshot,
+      peers: [
+        ...snapshot.peers,
+        {
+          ...snapshot.peers[0],
+          id: 'files',
+          name: 'File server',
+          ips: ['100.64.0.11'],
+          taildropAvailable: true,
+        },
+      ],
+    })
+  );
+  vi.stubGlobal('fetch', fetch);
+  render(<TailnetWorkbench />);
+  fireEvent.click(screen.getByRole('button', { name: 'Inspect Tailscale' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'File server' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Review exit node' }));
+  const review = await screen.findByRole('region', { name: 'Review Tailscale operation' });
+  expect(review).toHaveTextContent('Use exit node');
+  expect(review).toHaveTextContent('File server · 100.64.0.11');
+  fireEvent.click(screen.getByRole('button', { name: 'Dismiss operation' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Devices' }));
+  fireEvent.click(screen.getByRole('button', { name: 'File server' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Choose file for Taildrop' }));
+  expect(screen.getByLabelText('Taildrop recipient')).toHaveValue('files');
+  fireEvent.change(screen.getByLabelText('Taildrop local path'), {
+    target: { value: '/file.txt' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Send file to File server' }));
+  expect(
+    await screen.findByRole('region', { name: 'Review Tailscale operation' })
+  ).toHaveTextContent('File server · 100.64.0.11');
+  fireEvent.change(screen.getByLabelText('Taildrop local path'), { target: { value: '/other' } });
+  expect(screen.queryByRole('button', { name: 'Send with Taildrop' })).toBeNull();
+  expect(fetch).toHaveBeenCalledOnce();
+});
+
 it('requires an explicit reviewed action and sends the observed revision', async () => {
   const fetch = vi.fn(async (url: string, _init?: RequestInit) =>
     Response.json(url.endsWith('/action') ? { output: 'done', arguments: ['down'] } : snapshot)
@@ -123,6 +269,25 @@ it('explains a missing client without showing available network controls', async
   fireEvent.click(screen.getByRole('button', { name: 'Inspect Tailscale' }));
   expect(await screen.findByRole('link', { name: 'Install Tailscale' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Accounts' })).not.toBeInTheDocument();
+});
+
+it('retires the old peer and pending review if a refresh loses permission', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json(snapshot))
+    .mockResolvedValueOnce(
+      new Response('Check the installed client permissions.', { status: 403 })
+    );
+  vi.stubGlobal('fetch', fetch);
+  render(<TailnetWorkbench />);
+  fireEvent.click(screen.getByRole('button', { name: 'Inspect Tailscale' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Review exit node' }));
+  await screen.findByRole('button', { name: 'Use exit node' });
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh Tailscale' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('permissions');
+  expect(screen.queryByRole('button', { name: 'Use exit node' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Devices' })).toBeNull();
+  expect(fetch).toHaveBeenCalledTimes(2);
 });
 
 it('previews a separate HTTPS Headscale login and offers a reviewed switch back', async () => {
@@ -210,6 +375,43 @@ it('normalizes Unicode control-server URL quotes before showing shell-safe nativ
   expect(fetch).toHaveBeenCalledOnce();
 });
 
+it('refuses Headscale review with an unknown account, credentials, or an edited target', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(
+      Response.json({
+        ...snapshot,
+        accountsObserved: true,
+        profiles: [{ ...snapshot.profiles[0], selected: false }],
+      })
+    )
+    .mockResolvedValueOnce(Response.json({ ...snapshot, accountsObserved: true }));
+  vi.stubGlobal('fetch', fetch);
+  render(<TailnetWorkbench />);
+  fireEvent.click(screen.getByRole('button', { name: 'Inspect Tailscale' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Accounts' }));
+  const server = await screen.findByLabelText('Control-server URL');
+  fireEvent.change(server, { target: { value: 'https://headscale.example.test' } });
+  const review = screen.getByRole('button', { name: 'Review custom login' });
+  expect(review).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh Tailscale' }));
+  await screen.findByText('Local client snapshot refreshed.');
+  fireEvent.click(review);
+  await screen.findByRole('button', { name: 'Add custom control-server account' });
+  for (const value of [
+    'https://user:secret@headscale.example.test',
+    'http://headscale.example.test',
+    'https://headscale.example.test?key=secret',
+    'https://headscale.example.test#secret',
+  ]) {
+    fireEvent.change(server, { target: { value } });
+    fireEvent.click(review);
+    expect(screen.queryByRole('button', { name: 'Add custom control-server account' })).toBeNull();
+    expect(screen.getByRole('alert')).toHaveTextContent('without credentials');
+  }
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(JSON.stringify(localStorage)).not.toContain('secret');
+});
 it('retains the failed409 outcome and newly observed daemon state without reporting success', async () => {
   const fetch = vi.fn(async (url: URL | string) =>
     String(url).endsWith('/action')

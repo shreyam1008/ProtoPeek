@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import product from '../../../product.json';
 import { App } from './App';
+import { registerWebMCP } from './webmcp';
 
 const publishedVersion = product.latestRelease.version;
 
@@ -216,7 +217,7 @@ describe('public site', () => {
     }
     const images = Array.from(page.querySelectorAll('img'), (image) => image.getAttribute('src'));
     expect(images).toHaveLength(3);
-    for (const src of images) expect(src).toMatch(/^\/assets\/protopeek-v0\.7\.0-/);
+    for (const src of images) expect(src).toMatch(/^\/assets\/protopeek-v0\.8\.0-.*\.webp$/);
     expect(page.querySelectorAll('script, iframe, video, audio, object, embed')).toHaveLength(0);
     expect(
       page.querySelectorAll('link:not([rel="preload"][as="image"][href^="/assets/"])')
@@ -225,16 +226,21 @@ describe('public site', () => {
   });
 
   it.each([
-    ['Tailscale', '/extensions/'],
-    ['NetBird', '/extensions/'],
+    ['Tailscale', '/tailscale-headscale/'],
+    ['NetBird', '/netbird-connection/'],
+    ['request monitoring', '/session-activity/'],
     ['gallery-dl', '/media-downloads/'],
     ['FFmpeg', '/media-downloads/'],
     ['cloudflared', '/cloudflare-tunnels/'],
     ['Codex', '/ai-agents/'],
+    ['aria2', '/aria2-downloads/'],
+    ['cURL import', '/curl-import/'],
+    ['pcapng', '/pcap-reader/'],
+    ['compare network snapshots', '/network-snapshots/'],
   ])('finds %s by tool name', (term, destination) => {
     render(<App />);
     const product = screen.getByRole('region', { name: 'Start with the job in front of you.' });
-    fireEvent.change(within(product).getByRole('searchbox'), { target: { value: term } });
+    fireEvent.input(within(product).getByRole('searchbox'), { target: { value: term } });
     expect(within(product).getAllByRole('link')[0]).toHaveAttribute('href', destination);
   });
 
@@ -242,19 +248,47 @@ describe('public site', () => {
     render(<App />);
     const product = screen.getByRole('region', { name: 'Start with the job in front of you.' });
     const field = within(product).getByRole('searchbox');
-    fireEvent.change(field, { target: { value: 'port scan' } });
+    fireEvent.input(field, { target: { value: 'port scan' } });
     expect(within(product).getAllByRole('listitem')[0]).toHaveTextContent('See port scanning');
-    fireEvent.change(field, { target: { value: 'WebSocket' } });
+    fireEvent.input(field, { target: { value: 'WebSocket' } });
     expect(
       within(product).getByRole('link', { name: /WebSocket and SSE workbench/i })
     ).toHaveAttribute('href', '/event-streams/');
-    fireEvent.change(field, { target: { value: 'nonexistent-protocol-xyz' } });
+    fireEvent.input(field, { target: { value: 'nonexistent-protocol-xyz' } });
     expect(within(product).getByRole('status')).toHaveTextContent('No matching guides');
-    fireEvent.change(field, { target: { value: '' } });
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect(field).toHaveValue('');
     expect(within(product).getByRole('link', { name: /explore extensions/i })).toBeVisible();
   });
 
-  it('shows actual v0.7.0 package captures with honest stage and intrinsic dimensions', () => {
+  it('returns public guide links to an agent without changing the visible search', async () => {
+    render(<App />);
+    const field = screen.getByRole('searchbox');
+    fireEvent.input(field, { target: { value: 'aria2' } });
+    const registerTool =
+      vi.fn<NonNullable<NonNullable<Document['modelContext']>['registerTool']>>();
+    Object.defineProperty(document, 'modelContext', {
+      value: { registerTool },
+      configurable: true,
+    });
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    try {
+      await registerWebMCP();
+      const tool = registerTool.mock.calls.find(
+        ([candidate]) => candidate.name === 'search_protopeek_guides'
+      )?.[0];
+      const result = tool?.execute({ query: 'TLS certificate' }) as { guides: { url: string }[] };
+      expect(result.guides[0].url).toBe(
+        new URL('/tls-certificate-check/', window.location.origin).href
+      );
+      expect(field).toHaveValue('aria2');
+      expect(open).not.toHaveBeenCalled();
+    } finally {
+      Reflect.deleteProperty(document, 'modelContext');
+    }
+  });
+
+  it('shows actual v0.8.0 package captures with honest stage and intrinsic dimensions', () => {
     render(<App />);
 
     const evidence = screen.getByRole('region', { name: 'One workbench. Real evidence.' });
@@ -263,29 +297,24 @@ describe('public site', () => {
         .getAllByRole('img')
         .map((image) => image.getAttribute('src'))
     ).toEqual([
-      '/assets/protopeek-v0.7.0-extensions-20261023.png',
-      '/assets/protopeek-v0.7.0-home-20261023.png',
+      '/assets/protopeek-v0.8.0-home-20261212.webp',
+      '/assets/protopeek-v0.8.0-extensions-20261212.webp',
     ]);
-    expect(within(evidence).getByText('v0.7.0 Windows package · Extensions')).toBeVisible();
-    expect(within(evidence).getByText('v0.7.0 Windows package · Home')).toBeVisible();
-    expect(evidence).toHaveTextContent('taken before publication');
-    expect(evidence).toHaveTextContent('public bytes were later verified unchanged');
+    expect(evidence).toHaveTextContent('published v0.8.0 Linux package on 12 December 2026');
     for (const image of within(evidence).getAllByRole('img')) {
-      expect(image).toHaveAttribute('width', '1366');
+      expect(image).toHaveAttribute('width', '1440');
       expect(image).toHaveAttribute('height', '900');
       expect(image.closest('a')).toHaveAttribute('href', image.getAttribute('src'));
     }
-    const homeImages = screen.getAllByRole('img', {
-      name: 'ProtoPeek v0.7.0 Home with direct unsent HTTP or gRPC entry',
+    const hero = screen.getByRole('img', {
+      name: /HTTP workbench showing a 200 response from a local example service/,
     });
-    expect(homeImages).toHaveLength(2);
-    expect(homeImages[0]).toHaveAttribute('fetchpriority', 'high');
-    expect(homeImages[0]).not.toHaveAttribute('loading');
-    expect(homeImages[0]).toHaveAttribute('width', '1366');
-    expect(homeImages[0]).toHaveAttribute('height', '900');
-    expect(homeImages[0].closest('a')).toHaveAttribute('href', homeImages[0].getAttribute('src'));
-    expect(homeImages[0].closest('section')).toHaveAttribute('id', 'top');
-    expect(screen.getByText(/captured 23 October 2026 before publication/)).toBeVisible();
+    expect(hero).toHaveAttribute('fetchpriority', 'high');
+    expect(hero).not.toHaveAttribute('loading');
+    expect(hero).toHaveAttribute('width', '1440');
+    expect(hero).toHaveAttribute('height', '900');
+    expect(hero.closest('a')).toHaveAttribute('href', hero.getAttribute('src'));
+    expect(hero.closest('section')).toHaveAttribute('id', 'top');
   });
 
   it('connects the network family with direct guides and explicit optional capture boundaries', () => {
@@ -306,7 +335,7 @@ describe('public site', () => {
     const destinations = {
       'Explore network diagnostics': '/network-diagnostics/',
       'See port scanning': '/network-workbench/#current-source-host-port-scanner',
-      'Inspect capture-file support': '/network-workbench/#current-source-packet-inspection',
+      'Inspect capture-file support': '/pcap-reader/',
       'Review live capture requirements':
         '/network-workbench/#explicit-capture-through-installed-dumpcap',
       'Optional Nmap service detection': '/network-workbench/#installed-nmap-in-current-source',

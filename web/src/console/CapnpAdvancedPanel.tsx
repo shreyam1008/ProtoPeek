@@ -85,7 +85,7 @@ function TypeBindings({
   );
 }
 
-type Row = {
+export type CapnpPlanRow = {
   id: number;
   method: string;
   params: string;
@@ -104,6 +104,8 @@ export function CapnpAdvancedPanel({
   busy,
   executionIdentity,
   targetLabel,
+  rows: draftRows,
+  onRowsChange,
 }: {
   schema: CapnpSchema;
   method: CapnpMethod;
@@ -114,25 +116,33 @@ export function CapnpAdvancedPanel({
   busy: boolean;
   executionIdentity: string;
   targetLabel: string;
+  rows?: CapnpPlanRow[];
+  onRowsChange?: (rows: CapnpPlanRow[]) => void;
 }) {
-  const [rows, setRows] = useState<Row[]>([]);
-  const planRows: Row[] = [
+  const [localRows, setLocalRows] = useState<CapnpPlanRow[]>([]);
+  const rows = draftRows ?? localRows;
+  const planRows: CapnpPlanRow[] = [
     { id: 1, method: keyFor(method), params, target: -1, path: '', bindings },
     ...rows,
   ];
+  // Edits invalidate review even if the user later returns to identical text.
   const reviewIdentity = useMemo(
-    () => JSON.stringify([executionIdentity, keyFor(method), params, bindings]),
-    [executionIdentity, method, params, bindings]
+    () => ({ schema, executionIdentity, method, params, bindings, rows }),
+    [schema, executionIdentity, method, params, bindings, rows]
   );
-  const [reviewed, setReviewed] = useState<{ steps: CapnpPlanStep[]; identity: string } | null>(
-    null
-  );
+  const [reviewed, setReviewed] = useState<{
+    steps: CapnpPlanStep[];
+    identity: typeof reviewIdentity;
+  } | null>(null);
   const [error, setError] = useState('');
 
-  function update(index: number, value: Partial<Row>) {
-    setRows((current) => current.map((row, n) => (n + 1 === index ? { ...row, ...value } : row)));
+  function setRows(next: CapnpPlanRow[]) {
+    (onRowsChange ?? setLocalRows)(next);
     setReviewed(null);
     setError('');
+  }
+  function update(index: number, value: Partial<CapnpPlanRow>) {
+    setRows(rows.map((row, n) => (n + 1 === index ? { ...row, ...value } : row)));
   }
   function review() {
     try {
@@ -282,10 +292,10 @@ export function CapnpAdvancedPanel({
             type="button"
             disabled={busy || planRows.length >= 8}
             onClick={() => {
-              setRows((current) => [
-                ...current,
+              setRows([
+                ...rows,
                 {
-                  id: (current.at(-1)?.id ?? 1) + 1,
+                  id: (rows.at(-1)?.id ?? 1) + 1,
                   method: keyFor(method),
                   params: '{}',
                   target: -1,
@@ -293,7 +303,6 @@ export function CapnpAdvancedPanel({
                   bindings: {},
                 },
               ]);
-              setReviewed(null);
             }}
           >
             Add step
@@ -301,10 +310,7 @@ export function CapnpAdvancedPanel({
           <button
             type="button"
             disabled={busy || planRows.length <= 1}
-            onClick={() => {
-              setRows((current) => current.slice(0, -1));
-              setReviewed(null);
-            }}
+            onClick={() => setRows(rows.slice(0, -1))}
           >
             Remove last step
           </button>

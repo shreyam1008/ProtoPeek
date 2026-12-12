@@ -1,3 +1,4 @@
+import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearOperationReceipts, readOperationReceipts } from './app/operation-receipts';
@@ -32,6 +33,7 @@ import {
   storePendingHandoff,
 } from './app/handoff-store';
 import { ProtocolShellContext, type ProtocolShellValue } from './ProtocolShellContext';
+import { createProtoPeekRouter } from './router';
 import { ThisPC } from './ThisPC';
 
 const capabilities = {
@@ -224,6 +226,36 @@ afterEach(() => {
 });
 
 describe('This PC workspace', () => {
+  it('passes an IPv6 wildcard listener through Next hop as an inferred loopback draft with no lookup', async () => {
+    const fetchMock = installFetch({
+      activity: {
+        ...activity,
+        observedAt: new Date().toISOString(),
+        listeners: [
+          {
+            ...socket,
+            protocol: 'tcp6',
+            local: { address: '::', port: 8443, wildcard: true },
+          },
+        ],
+      },
+    });
+    const router = createProtoPeekRouter(createMemoryHistory({ initialEntries: ['/this-pc'] }));
+    render(<RouterProvider router={router} />);
+    await waitForSnapshot();
+    await inspectListeners();
+    fireEvent.click(await screen.findByText('Open draft'));
+    fireEvent.click(screen.getByRole('button', { name: 'Route' }));
+    const target = await screen.findByLabelText('Route destination');
+    await waitFor(() => expect(target).toHaveValue('::1'));
+    expect(target).toHaveFocus();
+    expect(screen.getByText(/Draft from this device\. Inferred draft/)).toBeVisible();
+    expect(router.state.location.pathname).toBe('/network/route');
+    expect(consumePendingHandoff('next-hop-target-draft')).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(readOperationReceipts()).toMatchObject([{ operation: 'socket-inspection' }]);
+  });
+
   it('hands a TCP listener to the shell as a draft without starting destination I/O', async () => {
     const fetchMock = installFetch({
       activity: { ...activity, observedAt: new Date().toISOString() },

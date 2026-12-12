@@ -59,9 +59,7 @@
         <main id="main-content">
 
     <nav class="pp-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
-      <a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Learn gRPC</span>
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Learn gRPC</span>
     </nav>
 
           <section class="pp-doc-hero" aria-labelledby="page-title">
@@ -75,8 +73,8 @@
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
-                <li>Proto contract</li><li>Four RPC shapes</li><li>HTTP/2 and trailers</li>
-              </ul>
+                    <li>Proto contract</li><li>Four RPC shapes</li><li>HTTP/2 and trailers</li>
+                  </ul>
             </div>
 
     <figure class="pp-doc-visual pp-visual-learn-grpc">
@@ -113,6 +111,7 @@
 
           </div>
           </section>
+
 
 
 
@@ -327,12 +326,12 @@ grpcurl -plaintext localhost:50051 describe bookstore.v1.BookService
             </article>
 
             <aside class="pp-doc-aside">
-              <section class="pp-doc-side-card">
-                <div class="pp-doc-side-label">On this page</div>
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
                 <div class="pp-doc-toc">
                   <a class="level-2" href="#1-the-contract-comes-first">1. The contract comes first</a><a class="level-2" href="#2-why-protocol-buffers-change-the-ergonomics">2. Why Protocol Buffers change the ergonomics</a><a class="level-2" href="#3-http-2-is-not-a-side-detail">3. HTTP/2 is not a side detail</a><a class="level-2" href="#4-the-four-rpc-shapes">4. The four RPC shapes</a><a class="level-3" href="#unary-1-request-1-response">Unary (1 request → 1 response)</a><a class="level-3" href="#server-streaming-1-request-n-responses">Server streaming (1 request → N responses)</a><a class="level-3" href="#client-streaming-n-requests-1-response">Client streaming (N requests → 1 response)</a><a class="level-3" href="#bidirectional-streaming-n-requests-n-responses">Bidirectional streaming (N requests ↔ N responses)</a><a class="level-2" href="#5-metadata-and-trailers-are-first-class">5. Metadata and trailers are first-class</a><a class="level-3" href="#request-metadata-headers">Request metadata (headers)</a><a class="level-3" href="#response-headers">Response headers</a><a class="level-3" href="#response-trailers">Response trailers</a><a class="level-2" href="#6-reflection-is-what-makes-a-console-feel-intelligent">6. Reflection is what makes a console feel intelligent</a><a class="level-2" href="#7-grpc-status-codes">7. gRPC status codes</a><a class="level-2" href="#8-why-grpc-web-exists">8. Why gRPC-Web exists</a><a class="level-2" href="#9-benchmarking-responsibly">9. Benchmarking responsibly</a><a class="level-2" href="#10-health-check-and-watch-are-protocol-calls-not-magic">10. Health Check and Watch are protocol calls, not magic</a><a class="level-2" href="#11-why-debugging-gets-hard-fast">11. Why debugging gets hard fast</a><a class="level-3" href="#debugging-checklist">Debugging checklist</a><a class="level-2" href="#12-further-reading">12. Further reading</a>
                 </div>
-              </section>
+              </nav>
 
               <section class="pp-doc-side-card">
                 <div class="pp-doc-side-label">Source</div>
@@ -342,9 +341,9 @@ grpcurl -plaintext localhost:50051 describe bookstore.v1.BookService
               </section>
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
-                <div class="pp-doc-side-label">Product boundary</div>
-                <p>Read the guide for platform capabilities and local-tool requirements.</p>
-              </section>
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Read the guide for platform capabilities and local-tool requirements.</p>
+                  </section>
             </aside>
           </div>
 

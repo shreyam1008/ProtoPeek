@@ -6,6 +6,10 @@ const consoleCSS = readFileSync(
   path.resolve(process.cwd(), 'web/src/shared/protopeek.css'),
   'utf8'
 ).replaceAll('\r\n', '\n');
+const httpCSS = readFileSync(
+  path.resolve(process.cwd(), 'web/src/console/http-surface.css'),
+  'utf8'
+).replaceAll('\r\n', '\n');
 const tokenCSS = readFileSync(
   path.resolve(process.cwd(), 'web/src/design/tokens.css'),
   'utf8'
@@ -85,15 +89,15 @@ function paletteColors(palette: string, mode: 'light' | 'dark') {
 }
 
 function selectorBlockAfter(startMarker: string, selector: string) {
-  const start = consoleCSS.indexOf(startMarker);
+  const start = httpCSS.indexOf(startMarker);
   if (start < 0) throw new Error(`Missing ${startMarker}.`);
-  const selectorStart = consoleCSS.indexOf(selector, start);
-  const declarationStart = consoleCSS.indexOf('{', selectorStart);
-  const end = consoleCSS.indexOf('\n  }', declarationStart);
+  const selectorStart = httpCSS.indexOf(selector, start);
+  const declarationStart = httpCSS.indexOf('{', selectorStart);
+  const end = httpCSS.indexOf('\n  }', declarationStart);
   if (selectorStart < 0 || declarationStart < 0 || end < 0) {
     throw new Error(`Missing ${selector} block after ${startMarker}.`);
   }
-  return consoleCSS.slice(declarationStart + 1, end);
+  return httpCSS.slice(declarationStart + 1, end);
 }
 
 const palettes = ['protopeek', 'graphite', 'nord', 'solarized', 'high-contrast'] as const;

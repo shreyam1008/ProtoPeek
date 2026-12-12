@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Start an HTTP or gRPC Draft from Home | ProtoPeek</title>
+    <meta name="description" content="Open ProtoPeek locally, choose the right service address for HTTP or gRPC, and check the transport, port and path before sending a request." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/open-a-service/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/open-a-service.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="Start an HTTP or gRPC Draft from Home | ProtoPeek" />
+    <meta property="og:description" content="Open ProtoPeek locally, choose the right service address for HTTP or gRPC, and check the transport, port and path before sending a request." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/open-a-service/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Start an HTTP or gRPC Draft from Home | ProtoPeek" />
+    <meta name="twitter:description" content="Open ProtoPeek locally, choose the right service address for HTTP or gRPC, and check the transport, port and path before sending a request." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Open a service from Home","description":"Open ProtoPeek locally, choose the right service address for HTTP or gRPC, and check the transport, port and path before sending a request.","url":"https://protopeek.shreyam1008.com.np/open-a-service/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/open-a-service/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/open-a-service.md","keywords":["Home","service address","localhost","8844","first request","plaintext"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Workspace navigation and design","item":"https://protopeek.shreyam1008.com.np/workspace-ui/"},{"@type":"ListItem","position":4,"name":"Open a service from Home","item":"https://protopeek.shreyam1008.com.np/open-a-service/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/workspace-ui/">Workspace navigation and design</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Open a service from Home</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Open a service from Home</h1>
+              <p>Which address goes in the browser, and which one goes in the workbench?</p>
+
+    <span class="pp-page-status is-mixed is-full">
+      <i aria-hidden="true"></i>Stable + current source
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>Start with the address your application actually uses. If you already know the protocol, <strong>Home → Open a service</strong> can fill the HTTP or gRPC editor without contacting that address. This is useful when you want to check a path, port or transport before the first request.</p>
+<h2 id="tell-the-two-addresses-apart">Tell the two addresses apart</h2>
+<p>After <a href="/install/">installing ProtoPeek</a>, run <code>protopeek</code> or <code>pp</code>. A plain launch in v0.8.0 prefers <code>http://127.0.0.1:8844/</code>. Use the address printed by the launcher to open the <strong>workbench</strong> in your browser. Leave the process running.</p>
+<p>The <strong>Service address</strong> on Home is different. For example, if your local app serves jobs on port <code>8080</code>, enter its URL there. <code>localhost</code> refers to the machine or container running ProtoPeek, which also makes the outgoing connection. Entering the workbench&#39;s own address would point the request back at ProtoPeek.</p>
+<h2 id="prepare-an-http-or-grpc-draft">Prepare an HTTP or gRPC draft</h2>
+<p>Use these as examples for your own development services. The editors can open even when the example server is stopped.</p>
+<table tabindex="0" aria-labelledby="prepare-an-http-or-grpc-draft"><thead><tr><th>Workbench</th><th>Service address</th><th>What to check in the editor</th></tr></thead><tbody><tr><td>HTTP request</td><td><code>http://localhost:8080/jobs/42?detail=true</code></td><td>The path and query are part of the request URL. Check the method before choosing Send.</td></tr><tr><td>gRPC · TLS</td><td><code>jobs.lab.test:8443</code></td><td>The target keeps the port and uses verified TLS. Check the name on the certificate.</td></tr><tr><td>gRPC · plaintext</td><td><code>localhost:50051</code></td><td>Use only for an endpoint configured for plaintext. The target form should show that transport before Connect.</td></tr></tbody></table>
+<p>Choose <strong>Open HTTP</strong> or <strong>Open gRPC</strong>. If there is already a draft in the destination, review which one to keep. <strong>Send</strong> runs the <a href="/http-workbench/">HTTP request</a>. <strong>Connect</strong> starts the <a href="/grpc-workbench/">gRPC connection</a>; invoking a method is a separate step. If you have a command rather than an address, use <a href="/curl-import/">Import cURL</a>.</p>
+<p>For remote HTTP services include <code>http://</code> or <code>https://</code>. For gRPC, supply a host and port without an HTTP path, query or fragment. Enclose IPv6 addresses in brackets, as in <code>[::1]:50051</code>. Remove credentials from URLs and use the appropriate workbench&#39;s auth fields.</p>
+<p><strong>Find a service instead</strong> is different: with a target entered it can start active discovery. It is unnecessary for a known endpoint. <strong>Recent services</strong> lists previous discovery results; an empty list does not indicate that your service is down.</p>
+<h2 id="find-your-workspace-again">Find your workspace again</h2>
+<p>Use <strong>Search tools</strong> to go straight to another workbench. Choose <strong>Guide</strong> there for a walkthrough of its controls. If saved data seems to disappear after restarting, compare the browser profile and exact workbench address, including its port. If port <code>8844</code> was busy, a temporary address has its own browser storage. See <a href="/settings/#know-where-each-value-lives">where settings live</a>.</p>
+<h2 id="current-source-only-open-a-route-draft">Current source only: open a route draft</h2>
+<p>The unreleased v0.9 target also offers <strong>Next hop</strong> and <strong>Network path</strong> on Home. For <code>https://jobs.lab.test:8443/jobs/42</code>, both prepare only <code>jobs.lab.test</code>. The port, path and query do not describe a route. Review the destination before choosing <a href="/route-evidence/">Look up route or Trace path</a>. In v0.8.0, open those tools from <strong>Network</strong>.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#tell-the-two-addresses-apart">Tell the two addresses apart</a><a class="level-2" href="#prepare-an-http-or-grpc-draft">Prepare an HTTP or gRPC draft</a><a class="level-2" href="#find-your-workspace-again">Find your workspace again</a><a class="level-2" href="#current-source-only-open-a-route-draft">Current source only: open a route draft</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/open-a-service.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/open-a-service.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/open-a-service.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Stable v0.8.0 opens unsent HTTP and gRPC drafts. Next hop and Network path drafts from Home are in current source for the v0.9 target.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/workspace-ui/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Workspace navigation and design</strong>
+      </a>
+      <a href="/docs/#getting-started">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Get started</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

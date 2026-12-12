@@ -4,14 +4,15 @@ import { useEffect } from 'react';
 // pauses or stops the host engine; browser lifetime does not own a download.
 export function useTransferProgress(
   enabled: boolean,
-  refresh: (signal?: AbortSignal) => Promise<void>
+  refresh: (signal?: AbortSignal) => Promise<void>,
+  interval = 1500
 ) {
   useEffect(() => {
     if (!enabled) return;
     let disposed = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let pending: AbortController | undefined;
-    function schedule(delay = 1500) {
+    function schedule(delay = interval) {
       if (disposed || document.visibilityState === 'hidden') return;
       timer = setTimeout(async () => {
         const controller = new AbortController();
@@ -35,5 +36,5 @@ export function useTransferProgress(
       pending?.abort();
       document.removeEventListener('visibilitychange', visibilityChanged);
     };
-  }, [enabled, refresh]);
+  }, [enabled, refresh, interval]);
 }

@@ -4,6 +4,24 @@ Open **Files → Downloader → Media, galleries & webpages**. Ordinary file dow
 file queue. With v0.8.0, that queue works with the built-in HTTP(S) engine when aria2 is unavailable.
 Direct exchange between ProtoPeek devices has its own [Local transfer](local-transfer.md) workspace.
 
+## Queue, retry and send in the current source workbench
+
+1. Choose the media type and check **Engine setup**. **Direct & page media**
+   uses the built-in media engine. Installing aria2 for **File downloads** does
+   not install a site extractor. Switching between the two Downloader views
+   retains drafts for this visit.
+2. Enter **Link to save**, choose the format and item range where supported,
+   and review **Destination folder**. For a page, **Find media on this page**
+   previews direct links. **Queue download** starts a separate job.
+3. If the queue cannot be read, choose **Refresh**. If a failed job needs a
+   missing tool, choose **Review … setup**. Install or repair it if offered,
+   or follow its platform instructions. Check availability, then choose **Retry**
+   on the original job. Reviewing setup does not retry the download.
+4. For a completed job with saved files, use **Choose files for local transfer…**
+   and select files from its output folder in the browser. Review them in
+   **Local transfer**, check the receiver's fingerprint and choose **Send**.
+   The receiver approves each file separately.
+
 ## What each option saves
 
 | Option | Implementation | Capability |

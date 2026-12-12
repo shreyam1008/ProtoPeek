@@ -46,6 +46,34 @@ afterEach(() => {
 });
 
 describe('handoff envelope', () => {
+  it('keeps connection checks in memory and accepts only a host and valid port', () => {
+    const connection = (address: string) =>
+      input({
+        kind: 'diagnostic-target-draft',
+        target: { kind: 'connection-target', address, tls: false },
+      });
+    for (const bad of [
+      'tcp://localhost:80',
+      'dns:///host:80',
+      '[fe80::1%eth0]:80',
+      'host:0',
+      'user@host:80',
+      'host:80/path',
+    ]) {
+      expect(storePendingHandoff(connection(bad), { now }).ok).toBe(false);
+    }
+    expect(storePendingHandoff(connection('[::1]:8080'), { now })).toMatchObject({
+      storage: 'memory',
+    });
+    expect(sessionStorage.getItem(appStorageKeys.pendingHandoff)).toBeNull();
+    expect(consumePendingHandoff('diagnostic-target-draft', { now })?.draft.target).toEqual({
+      kind: 'connection-target',
+      address: '[::1]:8080',
+      tls: false,
+    });
+    expect(consumePendingHandoff('diagnostic-target-draft', { now })).toBeNull();
+  });
+
   it.each([
     {
       name: 'HTTP URL',

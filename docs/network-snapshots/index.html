@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Compare Network Maps and Saved Snapshots | ProtoPeek</title>
+    <meta name="description" content="Compare two saved network observations, read added, missing or ambiguous records, and restore the editable map while preserving snapshot history." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/network-snapshots/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/network-snapshots.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="Compare Network Maps and Saved Snapshots | ProtoPeek" />
+    <meta property="og:description" content="Compare two saved network observations, read added, missing or ambiguous records, and restore the editable map while preserving snapshot history." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/network-snapshots/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Compare Network Maps and Saved Snapshots | ProtoPeek" />
+    <meta name="twitter:description" content="Compare two saved network observations, read added, missing or ambiguous records, and restore the editable map while preserving snapshot history." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Compare network snapshots","description":"Compare two saved network observations, read added, missing or ambiguous records, and restore the editable map while preserving snapshot history.","url":"https://protopeek.shreyam1008.com.np/network-snapshots/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/network-snapshots/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/network-snapshots.md","keywords":["network evidence map","network history","topology","GraphML","CSV"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Network workbench","item":"https://protopeek.shreyam1008.com.np/network-workbench/"},{"@type":"ListItem","position":4,"name":"Compare network snapshots","item":"https://protopeek.shreyam1008.com.np/network-snapshots/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/network-workbench/">Network workbench</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Compare network snapshots</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Compare network snapshots</h1>
+              <p>What changed in the map between two observations?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>To investigate a change, keep the <strong>editable map</strong> separate from the <strong>saved observations</strong>. Moving a node or correcting a device label on today&#39;s map does not rewrite the snapshot you saved yesterday.</p>
+<h2 id="save-two-comparable-observations">Save two comparable observations</h2>
+<p>For example, suppose a lab service moved to a different network interface. In <strong>Network → Network path</strong>, use <strong>Save trace</strong> for the <a href="/route-evidence/">original path</a>. After the change, save another observation of the same destination from the same machine. Check that both observations appear under the same workspace in <strong>Network history</strong>.</p>
+<p>You can also compare saved <a href="/network-workbench/#start-with-nearby-devices">Nearby devices</a> observations. Record the scope, source interface and observation conditions; different inputs can explain differences in the result. Snapshots from separate workspaces do not form an A/B pair.</p>
+<h2 id="annotate-the-evidence-map">Annotate the evidence map</h2>
+<p>Open <strong>Network evidence map</strong>. Add a meaningful label or note to the relevant node and choose <strong>Save edits</strong>. A manual group called <code>Lab</code> records your context, not observed VLAN membership. A trace line records an inferred sequence, not a cable. A silent hop can appear as a placeholder without identifying a router.</p>
+<p>Saving edits updates the current map. To compare two moments, you still need two saved observations. If the interactive canvas is unavailable on a large workspace, use the paged inventory to inspect nodes and relationships.</p>
+<h2 id="interpret-the-comparison">Interpret the comparison</h2>
+<p>Open <strong>Network history → Compare observations</strong>. Choose the earlier snapshot as <strong>Observation A</strong> and the later one as <strong>Observation B</strong>. Expand a change to read its details and sources.</p>
+<table tabindex="0" aria-labelledby="interpret-the-comparison"><thead><tr><th>Result</th><th>Example interpretation</th></tr></thead><tbody><tr><td>Added</td><td>A new responder appears in B. It may have existed earlier without answering.</td></tr><tr><td>Not observed</td><td>A responder in A did not appear in B. A timeout or shorter observation could explain it.</td></tr><tr><td>Changed</td><td>Check whether the difference is service evidence, an annotation or a provider label. Layout and time alone are excluded.</td></tr><tr><td>Ambiguous</td><td>Shared identities prevent a unique match. Do not merge the records on the strength of a label.</td></tr></tbody></table>
+<h2 id="restore-or-export-without-losing-context">Restore or export without losing context</h2>
+<p>For a backup choose <strong>JSON</strong>. The <code>protopeek-network</code> document retains history and sources. GraphML drops snapshots and service details. CSV is a flat export for a spreadsheet. Review internal addresses and notes before sharing any format.</p>
+<p>To make an older snapshot editable, save or discard pending map edits, then choose <strong>Use as current map → Confirm restore current map</strong>. This replaces the current view while keeping the timeline. It makes no change to the network. If storage is session-only, export before leaving. See <a href="/network-workbench/#local-storage-and-exchange-formats">browser storage limits</a>.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#save-two-comparable-observations">Save two comparable observations</a><a class="level-2" href="#annotate-the-evidence-map">Annotate the evidence map</a><a class="level-2" href="#interpret-the-comparison">Interpret the comparison</a><a class="level-2" href="#restore-or-export-without-losing-context">Restore or export without losing context</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/network-snapshots.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/network-snapshots.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/network-snapshots.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Snapshots are browser-local. A missing observation does not prove an outage, and map lines do not establish physical links.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/network-workbench/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Network workbench</strong>
+      </a>
+      <a href="/docs/#network">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Inspect devices and traffic</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

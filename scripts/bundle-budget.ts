@@ -135,11 +135,26 @@ export const consoleBundleBudgets: BundleBudget[] = [
     maxGzipBytes: 4 * kibibyte,
   },
   {
+    label: 'Shared private peer picker JavaScript',
+    pattern: /^PrivatePeerExplorer-.+\.js$/,
+    maxRawBytes: 9.5 * kibibyte,
+    maxGzipBytes: 3.6 * kibibyte,
+  },
+  {
+    label: 'Offline website review JavaScript',
+    pattern: /^SecurityOfflineReview-.+\.js$/,
+    maxRawBytes: 6.25 * kibibyte,
+    maxGzipBytes: 2.8 * kibibyte,
+  },
+  {
     label: 'Session activity JavaScript',
-    pattern: /^(?:OperationHistory|OperationHistoryControl|operation-receipts)-.+\.js$/,
+    pattern:
+      /^(?:ActivityDrawer|OperationHistory|OperationHistoryControl|operation-receipts)-.+\.js$/,
     mode: 'aggregate',
-    maxRawBytes: 7 * kibibyte,
-    maxGzipBytes: 3.5 * kibibyte,
+    // Includes the global drawer, live counts and filtering as well as the inline view.
+    requiredMembers: [/^ActivityDrawer-.+\.js$/, /^operation-receipts-.+\.js$/],
+    maxRawBytes: 9 * kibibyte,
+    maxGzipBytes: 4.25 * kibibyte,
   },
   {
     label: 'Networking family additions CSS',
@@ -157,8 +172,9 @@ export const consoleBundleBudgets: BundleBudget[] = [
       /^CapnpAdvancedPanel-.+\.css$/,
       /^OperationHistory-.+\.css$/,
     ],
-    maxRawBytes: 14 * kibibyte,
-    maxGzipBytes: 5 * kibibyte,
+    // Includes the responsive activity filters (14,611 / 5,258 for the family).
+    maxRawBytes: 14.5 * kibibyte,
+    maxGzipBytes: 5.25 * kibibyte,
   },
   {
     label: 'Extensions workspace JavaScript',
@@ -234,8 +250,18 @@ export const consoleBundleBudgets: BundleBudget[] = [
   {
     label: 'Home workspace JavaScript',
     pattern: /^Dashboard-.+\.js$/,
-    maxRawBytes: 6 * kibibyte,
+    // More shortcuts, two network draft types and the compact launch-target client.
+    maxRawBytes: 7 * kibibyte,
     maxGzipBytes: 3 * kibibyte,
+  },
+  {
+    label: 'Home first view',
+    // Expanded to include all transitive static JS imports in runBundleBudgetCheck.
+    pattern: /^(?:Dashboard|index)-.+\.(?:css|js)$/,
+    mode: 'aggregate',
+    requiredMembers: [/^Dashboard-.+\.js$/, /^Dashboard-.+\.css$/, /^index-.+\.css$/],
+    maxRawBytes: 460 * kibibyte,
+    maxGzipBytes: 134 * kibibyte,
   },
   {
     label: 'Tailscale workspace JavaScript',
@@ -575,8 +601,11 @@ export const consoleBundleBudgets: BundleBudget[] = [
     // 495,127 gzip bytes across the suite. Startup caps stay fixed.
     // December dependency refresh: 1,449,742 raw bytes. The new benchmark
     // engine adds 8,800 bytes and still loads only when a run is started.
-    maxRawBytes: 1419 * kibibyte,
-    maxGzipBytes: 484 * kibibyte,
+    // v0.9: drafts and response search, peer explorer, integrity handoff, offline
+    // review and the roadmap bring all routes to ~1,499,000 raw / 511,000 gzip.
+    // Home including CSS is now independently capped below the v0.8 first view.
+    maxRawBytes: 1470 * kibibyte,
+    maxGzipBytes: 500 * kibibyte,
   },
   {
     label: 'all console CSS',
@@ -595,8 +624,10 @@ export const consoleBundleBudgets: BundleBudget[] = [
     // Local transfer adds at most 5/2 KiB CSS independently capped above.
     // Media and its mode switch add at most 5/2 KiB, independently capped.
     // Responsive extension filters and download recovery bring the suite to 400,238 raw bytes.
-    maxRawBytes: 392 * kibibyte,
-    maxGzipBytes: 84 * kibibyte,
+    // Splitting protocol styles reduces Home CSS by 39 KB. All lazy workspaces,
+    // including peer and file review, now measure 404,985 raw / 86,068 gzip.
+    maxRawBytes: 397 * kibibyte,
+    maxGzipBytes: 85 * kibibyte,
   },
 ];
 
@@ -677,15 +708,23 @@ export async function runBundleBudgetCheck(
 
   // Follow HTML modulepreloads and emitted static ESM imports. Lazy imports are
   // excluded; a new eager helper cannot evade startup accounting by its name.
-  const startup = budgets.some((budget) => budget.label === 'initial console JavaScript')
-    ? await startupAssetNames(directory)
-    : new Set<string>();
-  const startupPattern = new RegExp(
-    `^(?:${[...startup].map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$`
-  );
-  const effectiveBudgets = budgets.map((budget) =>
-    budget.label === 'initial console JavaScript' ? { ...budget, pattern: startupPattern } : budget
-  );
+  const effectiveBudgets: BundleBudget[] = [];
+  for (const budget of budgets) {
+    const home = budget.label === 'Home first view';
+    if (!home && budget.label !== 'initial console JavaScript') {
+      effectiveBudgets.push(budget);
+      continue;
+    }
+    const extra = home ? assets.filter(({ name }) => budget.pattern.test(name)) : [];
+    const names = await startupAssetNames(
+      directory,
+      extra.map(({ name }) => name)
+    );
+    const pattern = new RegExp(
+      `^(?:${[...names].map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$`
+    );
+    effectiveBudgets.push({ ...budget, pattern });
+  }
   const violations = evaluateBundleBudgets(assets, effectiveBudgets);
   if (violations.length > 0) {
     output(`Bundle budget FAILED: ${violations.join('; ')}`);
@@ -704,13 +743,17 @@ export function staticJavaScriptImports(source: string): string[] {
   ].map((match) => match[1]);
 }
 
-export async function startupAssetNames(directory: string): Promise<Set<string>> {
+export async function startupAssetNames(
+  directory: string,
+  extra: string[] = []
+): Promise<Set<string>> {
   const html = await readFile(join(directory, '..', 'index.html'), 'utf8');
   const pending = [...html.matchAll(/(?:src|href)=["']\.?\/assets\/([^"']+\.js)["']/g)].map(
     (match) => match[1]
   );
   if (!pending.some((name) => /^index-.+\.js$/.test(name)))
     throw new Error('Missing console startup index JavaScript in emitted HTML');
+  pending.push(...extra);
   const result = new Set<string>();
   while (pending.length > 0) {
     const name = pending.pop();
@@ -719,6 +762,7 @@ export async function startupAssetNames(directory: string): Promise<Set<string>>
     if (name.includes('/') || name.includes('\\'))
       throw new Error('Unexpected nested startup asset');
     result.add(name);
+    if (name.endsWith('.css')) continue;
     pending.push(...staticJavaScriptImports(await readFile(join(directory, name), 'utf8')));
   }
   return result;

@@ -28,7 +28,18 @@ func dispatchAgentCommand(args []string) int {
   protopeek agent guide         Print agent instructions
   protopeek agent call NAME     Read one JSON arguments object from stdin
 
-First run ProtoPeek, then Settings > AI agents > Enable agent connection.
+Before pairing, discover file tools with the pp alias:
+  pp agent search download
+  pp agent search peer transfer
+  pp agent schema download_queue
+
+In the running workbench, go to Settings > AI agents > Enable agent connection.
+Read-only checks (POSIX shell or PowerShell):
+  echo '{}' | pp agent call workbench_info
+  echo '{}' | pp agent call download_queue
+  echo '{}' | pp agent call local_transfer_status
+Use a returned job id for one download. Review peer offers in Files > Local transfer.
+
 Pairing is saved in the user config directory; no token belongs in command arguments.
 PROTOPEEK_AGENT_CONNECTION can select an absolute pairing-file path.
 Keep the workbench running. Re-pair after a restart; disable access from the UI.
@@ -38,15 +49,16 @@ Calls and their results appear in AI agents. Ctrl+C cancels the current command.
 	if args[0] == "agent" && len(args) == 2 && args[1] == "tools" {
 		return agentPrint(os.Stdout, agentlink.Tools())
 	}
-	if args[0] == "agent" && len(args) >= 3 && args[1] == "search" {
+	if args[0] == "agent" && len(args) >= 2 && args[1] == "search" {
 		type match struct {
-			Name   string `json:"name"`
-			Route  string `json:"route"`
-			Writes bool   `json:"writes"`
+			Name        string `json:"name"`
+			Route       string `json:"route"`
+			Writes      bool   `json:"writes"`
+			Description string `json:"description"`
 		}
 		words := strings.Fields(strings.ToLower(strings.Join(args[2:], " ")))
 		if len(words) == 0 {
-			fmt.Fprintln(os.Stderr, "provide a search term")
+			fmt.Fprintln(os.Stderr, "provide a search term, e.g. pp agent search download or pp agent search peer transfer")
 			return 2
 		}
 		matches := []match{}
@@ -60,7 +72,7 @@ Calls and their results appear in AI agents. Ctrl+C cancels the current command.
 				}
 			}
 			if matched {
-				matches = append(matches, match{tool.Name, tool.Route, tool.Writes})
+				matches = append(matches, match{tool.Name, tool.Route, tool.Writes, tool.Description})
 			}
 		}
 		return agentPrint(os.Stdout, matches)
@@ -71,7 +83,7 @@ Calls and their results appear in AI agents. Ctrl+C cancels the current command.
 				return agentPrint(os.Stdout, tool)
 			}
 		}
-		fmt.Fprintln(os.Stderr, "unknown tool; use protopeek agent search")
+		fmt.Fprintln(os.Stderr, "unknown tool in this binary; use pp agent search WORDS or pp agent tools to find the exact name")
 		return 2
 	}
 	if args[0] == "agent" && len(args) == 2 && args[1] == "guide" {

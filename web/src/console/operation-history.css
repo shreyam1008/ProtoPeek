@@ -3,6 +3,43 @@
   gap: 0.6rem;
   padding-top: 0.6rem;
   min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.pp-activity-drawer.pp-help-drawer {
+  width: min(32rem, 100%);
+  gap: 10px;
+  padding: 16px;
+  overscroll-behavior: contain;
+}
+.pp-activity-drawer > .pp-operation-history-view {
+  border: none;
+  padding: 0;
+  background: transparent;
+  flex: none;
+}
+.pp-operation-history-view li:is([data-result="Failed"], [data-result="Error response"]) strong {
+  color: var(--pp-danger);
+}
+.pp-operation-filter {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pp-operation-filter input {
+  flex: 1 0 11rem;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--pp-stroke-strong);
+  border-radius: 6px;
+  background: var(--pp-panel);
+  padding-inline: 10px;
+}
+.pp-operation-resume summary {
+  padding-block: 10px;
+  color: var(--pp-color-accent-strong);
+  font-weight: 600;
+  cursor: pointer;
 }
 .pp-operation-history-view :is(h2, h3, p) {
   margin: 0;
@@ -46,4 +83,28 @@
   cursor: pointer;
   overflow-wrap: anywhere;
   max-width: 100%;
+}
+.pp-activity-drawer .pp-operation-history-view ol {
+  max-height: none;
+  overflow: visible;
+}
+.pp-activity-drawer > header button,
+.pp-operation-history-view :is(button, input, summary) {
+  min-height: 40px;
+}
+.pp-activity-drawer > header button {
+  width: 40px;
+}
+.pp-operation-history-view :is(header, .pp-operation-filter) button {
+  margin: 0;
+}
+.pp-operation-live,
+.pp-operation-filter button[aria-pressed="true"] {
+  border-radius: 6px;
+  padding: 8px;
+  color: var(--pp-color-accent-strong);
+  background: var(--pp-accent-soft);
+}
+.pp-operation-filter button[aria-pressed="true"] {
+  border-color: currentColor;
 }

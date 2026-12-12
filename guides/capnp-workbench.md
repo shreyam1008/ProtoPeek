@@ -30,6 +30,25 @@ TLS verifies both the certificate chain and server identity. Advanced controls a
 name override and additional CA certificates. Verification cannot be disabled. Each call opens
 one connection and has a configurable 0.1–30 second deadline; calls are never automatically retried.
 
+### Iterate on a schema · current source
+
+Filter **Find a method** to one match and press **Enter** to edit its request. Switching
+methods keeps up to eight other edited drafts in memory for this schema, including bindings
+and plan rows. Closing the advanced panel keeps the rows; reopen it and review the plan again
+before running. Changing the target or inputs also requires a new review, even if you change
+them back. Selecting new schema files, reloading the schema or leaving clears the drafts.
+
+**Format JSON** changes only whitespace. The editor shows UTF-8 bytes against the 64 KiB
+limit. **Ctrl+Enter** (**Cmd+Enter** on macOS) in Request JSON or the endpoint form calls
+the selected method only. A capability plan requires **Run reviewed plan**.
+
+The response shows the requested and connected addresses. An editor-changed notice
+identifies earlier evidence after edits. For a stopped plan, inspect the failed step
+alongside any earlier results. Activity counts successful results, not sent steps: one
+for a successful single call, or the completed steps before a plan stops. A failed first
+step counts zero. Schema loading and review do not create Activity entries. The call entry
+excludes the target, schema, parameters and response content.
+
 ## JSON representation
 
 | Schema value | Request and response representation |

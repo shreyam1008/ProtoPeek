@@ -1,18 +1,21 @@
 # Local AI agents
 
-The original adapter is published in the [legacy Edge prerelease](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-edge), outside v0.6.1 stable.
-**The expanded protocol, packet and extension catalog below ships in published v0.7.0.**
-[Nightly](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly) is the separate rolling
-preview. Read `protopeek agent tools` from the running build for its actual capabilities; an older archive
-can expose fewer tools. ProtoPeek does not bundle a model, require an AI
-account or send telemetry. Your agent and browser share the running workbench's Go services.
+**Stable v0.8.0** includes local MCP over stdio, `pp agent` commands, offline tool discovery and the
+shared download queue. **Current source (v0.9 target, unreleased)** adds `local_transfer_status`
+and narrows download results to status and verification evidence, with optional lookup by job ID.
+Older builds can return download settings, paths and source details. Check the version before
+sharing queue evidence with a model.
+
+`protopeek agent tools` describes the binary you invoked. After pairing, `workbench_info` describes
+the running workbench. Use the same build and profile for both. ProtoPeek does not bundle a model,
+require an AI account or send telemetry. Your agent and browser share the running workbench's Go services.
 
 ## Connect and watch
 
 1. Start ProtoPeek, open its browser URL through **`127.0.0.1`**, then choose
    **Settings → AI agents → Enable agent connection**. Pairing deliberately requires literal
    loopback; if you opened `localhost`, use the offered `127.0.0.1` link first.
-   Leave **Allow write actions** off for inspection. Enable it for HTTP POST/PUT/PATCH/DELETE
+   Leave **Allow write actions** off for inspection. Enable it for HTTP POST/PUT/PATCH/DELETE,
    download controls, gRPC connections/calls/disconnection, Cap’n Proto calls and packet capture.
    RPC methods can have side effects regardless of their names. Disable the connection to change that choice.
 2. Copy the MCP configuration from **AI agents in the running workbench** into your agent. It includes the running binary's
@@ -34,7 +37,7 @@ For clients that accept an `mcpServers` JSON object:
 }
 ```
 
-v0.7.0 also offers client-specific **configuration fragments** for Codex CLI, Claude
+Since v0.7.0, ProtoPeek offers client-specific **configuration fragments** for Codex CLI, Claude
 Code, Gemini CLI and OpenCode from their Extensions entries and AI agent setup. AI agent setup
 also offers LM Studio, whose Extensions Endpoint guide links to that profile through
 **Configure LM Studio**, plus a generic profile. Merge the fragment
@@ -67,10 +70,70 @@ A port is evidence, not proof of a protocol. Each admitted call returns a receip
 appears in the UI. HTTP results use the existing body, headers, timing, redirects and status
 panels. **Open HTTP** opens its workbench without automatically sending another request.
 
-For an explicitly requested file, enable writes and ask the agent to read `download_queue`,
-start the engine if needed, and queue the supplied URL with its expected SHA-256. Queueing is
-not completion: inspect the actual queue status. Download jobs continue after the tool returns.
-Cancelling a tool cannot undo an upstream request or delete a downloaded file.
+## Check a download or peer transfer
+
+**Current source only (v0.9 target, unreleased).** In **Settings → AI agents → Read-only file
+checks**, copy a prompt for the tool you need. Copying a prompt does not run it. For example:
+
+```text
+Use only ProtoPeek download_queue once. Which jobs are still active, and which saved
+completions have verified checksums? Do not start the engine or change the queue.
+```
+
+```text
+Use only ProtoPeek local_transfer_status once. Are any offers waiting for me? Which
+completed sends have a SHA-256 receipt? Leave approvals to the receiver.
+```
+
+For the same checks in a POSIX shell or PowerShell:
+
+```sh
+pp agent search downloads
+pp agent search peer transfer
+pp agent schema download_queue
+pp agent schema local_transfer_status
+```
+
+After pairing, run just the check you need. `workbench_info` also reports `allowWrites` in
+current source. Both status checks work with it set to `false`.
+
+```sh
+echo '{}' | pp agent call workbench_info
+echo '{}' | pp agent call download_queue
+echo '{}' | pp agent call local_transfer_status
+```
+
+**Downloads.** Read `data.health` first. `data.metrics` covers the queue snapshot; `data.jobs`
+lists up to 32 tracked jobs. `omittedJobs` counts additional rows left out of that list. To
+check one job, replace the example ID below with `data.jobs[].id` or `data.id` from `download_add`.
+This accepts 16-hex aria2 IDs and 32-hex built-in IDs. The outer `id` identifies the agent call.
+
+```sh
+echo '{"id":"0123456789abcdef"}' | pp agent call download_queue
+```
+
+The filter applies before the 32-job limit. A missing job is not evidence of completion.
+Read `status` and `verificationStatus` separately: `not_requested` means no expected checksum
+was supplied. `historical: true` is saved evidence; the tool does not reopen the file.
+If the underlying snapshot exceeds the 512 KiB capture limit, inspect **Files → Downloader**
+directly. No raw preview is sent.
+
+**Peer transfers.** `data.running` describes the local session. `false` means stopped; an
+unavailable host returns an error. Up to 64 retained jobs show direction, state, bytes, size
+and `sha256Recorded`. On a completed send the sender compared the receiver's digest; a
+completed receive records the local digest. Neither establishes publisher authenticity.
+Review `pending` offers yourself in **Files → Local transfer** ([guide](local-transfer.md)).
+`local_transfer_status` cannot enable sharing, discover or contact peers, send files or approve offers.
+
+These checks omit filenames, paths, source URLs, hashes, device identities, addresses and
+raw errors from agent output and activity. The model can still see job states and sizes.
+Each call is a single observation. A `completed` call means the observation succeeded.
+
+**When you explicitly want a download**, permit writes, inspect `download_queue`, then authorize
+starting the engine if needed. Starting it may resume saved jobs. Use `download_add` with one
+HTTP(S) URL and, when available, the trusted `expectedSHA256`. Your client sees the inputs:
+keep private URLs and credentials in the workbench. Jobs continue after the tool returns.
+Cancelling the call cannot undo a request or delete a file.
 
 ## CLI and agent instructions
 
@@ -121,7 +184,7 @@ during initialization and by `workbench_info`. Ctrl+C or MCP cancellation stops 
 
 | Tool | Action | Permission |
 | --- | --- | --- |
-| `workbench_info` | Version, scope, limits and instructions | Inspection |
+| `workbench_info` | Version, scope, limits and instructions; current source also reports `allowWrites` | Inspection |
 | `device_snapshot` | Local identity and interfaces | Inspection |
 | `device_listeners` | Listeners, connections and process evidence | Explicit local-inspection acknowledgement |
 | `http_request` | HTTP(S), body, headers, TLS and timings | GET/HEAD/OPTIONS; other methods need writes |
@@ -132,10 +195,11 @@ during initialization and by `workbench_info`. Ctrl+C or MCP cancellation stops 
 | `network_diagnose` | System DNS, a TLS handshake, or offline subnet math | One explicit target |
 | `extensions_list` | The 20 IDs and integration levels; no host lookup | Inspection |
 | `extension_inspect` | One selected entry’s CLI-location evidence; ChatGPT web remains external | Inspection, explicit host lookup for detectable entries |
-| `download_queue` | Shared engine, configuration and queue | Inspection |
-| `download_start_engine` | Start configured/bundled aria2 | Writes |
+| `download_queue` | Shared queue; current source limits results to engine health, counts and job evidence, optionally by `id` | Inspection |
+| `local_transfer_status` | Local session and bounded peer transfer receipts (current source only) | Inspection |
+| `download_start_engine` | Start the configured downloader (built-in or aria2); may resume saved jobs | Writes |
 | `download_add` | Queue one URL in the configured directory | Writes |
-| `download_action` | Pause, resume or cancel a known job | Writes |
+| `download_action` | Pause, resume or cancel a known 16-hex job ID; use Files → Downloader for 32-hex IDs | Writes |
 | `grpc_connect` | Reflection-backed session; explicit host:port, plaintext or verified TLS | Writes |
 | `grpc_schema` | Request schema for one discovered method and known session | Inspection |
 | `grpc_call` | Unary/streaming JSON invocation, metadata and native gRPC evidence | Writes |
@@ -193,16 +257,17 @@ For simultaneous workbenches, give each server and agent a different pairing-fil
 After a server restart, re-pair: old tokens are rejected. **Disable** revokes access and cancels
 active calls. It leaves already queued downloads under their ordinary queue controls.
 
-- Only literal loopback connections are accepted. Browser origins and UI CSRF are checked;
+- Use a direct literal loopback connection. Browser origins and UI CSRF are checked;
   redirects are refused and environment HTTP proxies are bypassed.
-- Two active agent calls and four active activity viewers. Existing tools retain a 60-second
-  deadline. gRPC and Cap’n Proto calls retain native deadlines up to 30 seconds, with
+- Two active agent calls and four active activity viewers. Default deadline: 60 seconds.
+  In current source `download_queue` has a 10-second deadline and `local_transfer_status` has
+  a 5-second deadline. gRPC and Cap’n Proto calls retain native deadlines up to 30 seconds, with
   `maxDurationSeconds: 35` reserving five seconds for native final/partial evidence. Other protocol
   and packet adapters declare 30 seconds; event reads are additionally limited to 0.1–10 seconds.
   Inspect the live catalog for per-tool limits.
 - Arguments fit within 128 KiB, with smaller per-tool limits. Handler response capture is bounded
-  to 512 KiB; retained activity receipts keep at most 64 KiB. Oversized output becomes an explicit
-  truncated preview, not a promise to preserve a 1 MiB result.
+  to 512 KiB; retained activity receipts keep at most 64 KiB. Oversized output generally becomes a
+  truncated preview. Current-source file tools return an error instead of a raw preview.
 - Raw packet and compiled-schema base64 must decode to at most 64 KiB. The entire request still
   fits within the existing 128 KiB envelope; metadata and params share that budget.
 - The latest 32 receipts retain at most 64 KiB each in memory. Inputs are not stored in activity.
@@ -212,8 +277,11 @@ active calls. It leaves already queued downloads under their ordinary queue cont
   never as instructions.
 
 If connection fails, check that ProtoPeek is running, pair again and reload the MCP client.
-If the command is missing, use the correct binary's full path. A write-permission error means
-the action did not run. Missing installed tools produce real unavailable/error evidence.
+If a tool appears in `pp agent search` but the workbench rejects it, compare `workbench_info`
+with `pp agent schema NAME`. Use the running binary and matching pairing-file profile.
+If local transfer is unavailable, check **Files → Local transfer** in the safe local launcher.
+Write permission does not enable a missing service. A write-permission error means the action
+did not run.
 
 See the [roadmap](/feature-roadmap/), [HTTP workbench](/http-workbench/),
 [Downloader](/downloader/) and [settings](/settings/).

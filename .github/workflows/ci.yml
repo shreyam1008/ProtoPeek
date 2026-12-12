@@ -130,7 +130,9 @@ jobs:
 
       - name: Test release verification trust and isolation boundaries
         if: ${{ !cancelled() }}
-        run: python3 scripts/verify-published-release.test.py
+        run: |
+          python3 scripts/verify-published-release.test.py
+          python3 -B scripts/verify-apt.test.py
 
       - name: Test release draft guard
         if: ${{ !cancelled() }}
@@ -180,7 +182,10 @@ jobs:
 
       - name: Build the launcher for both browser checks
         id: launcher
-        run: go build -mod=readonly -tags protopeek_lite -o "$RUNNER_TEMP/protopeek-browser" ./cmd/pp
+        run: |
+          node scripts/pack-console.mjs
+          go test -mod=readonly -tags protopeek_lite,protopeek_packed ./standalone -run '^TestEmbeddedConsole'
+          go build -mod=readonly -tags protopeek_lite,protopeek_packed -o "$RUNNER_TEMP/protopeek-browser" ./cmd/pp
 
       - name: Run native launcher browser acceptance
         env:

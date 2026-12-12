@@ -747,15 +747,18 @@
   .pp-settings-navigation {
     min-width: 0;
     flex-direction: row;
+    flex-wrap: wrap;
     align-self: auto;
-    overflow-x: auto;
-    overflow-y: hidden;
+    gap: 2px;
+    overflow: visible;
     border-right: 0;
     border-bottom: 1px solid var(--pp-stroke);
-    padding: 0 0 4px;
+    padding: 3px;
   }
   .pp-settings-navigation .pp-pane-tab {
-    min-height: 40px;
+    flex: 1 0 auto;
+    justify-content: center;
+    padding: 8px 4px;
     white-space: nowrap;
   }
   .pp-settings-navigation .pp-pane-tab-active {

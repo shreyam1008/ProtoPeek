@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TLS Certificate Check: Trust, SNI &amp; Expiry | ProtoPeek</title>
+    <meta name="description" content="Check certificate names, issuer, expiry and SHA-256 fingerprint. Compare received and verified chains, test SNI by IP and use a private CA for one run." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/tls-certificate-check/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/tls-certificate-check.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="TLS Certificate Check: Trust, SNI &amp; Expiry | ProtoPeek" />
+    <meta property="og:description" content="Check certificate names, issuer, expiry and SHA-256 fingerprint. Compare received and verified chains, test SNI by IP and use a private CA for one run." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/tls-certificate-check/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="TLS Certificate Check: Trust, SNI &amp; Expiry | ProtoPeek" />
+    <meta name="twitter:description" content="Check certificate names, issuer, expiry and SHA-256 fingerprint. Compare received and verified chains, test SNI by IP and use a private CA for one run." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Check a TLS certificate chain","description":"Check certificate names, issuer, expiry and SHA-256 fingerprint. Compare received and verified chains, test SNI by IP and use a private CA for one run.","url":"https://protopeek.shreyam1008.com.np/tls-certificate-check/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/tls-certificate-check/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/tls-certificate-check.md","keywords":["SSL certificate","SNI","ALPN","PEM","private CA","X.509"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Network diagnostics","item":"https://protopeek.shreyam1008.com.np/network-diagnostics/"},{"@type":"ListItem","position":4,"name":"Check a TLS certificate chain","item":"https://protopeek.shreyam1008.com.np/tls-certificate-check/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/network-diagnostics/">Network diagnostics</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Check a TLS certificate chain</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Check a TLS certificate chain</h1>
+              <p>Why did TLS verification fail after the TCP connection succeeded?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>Use <strong>Network → Diagnostics → TLS certificates</strong> to check a service&#39;s identity and trust before sending an HTTP request or RPC. The important distinction is between <strong>what the server sent</strong> and <strong>what the client could verify</strong>.</p>
+<h2 id="check-a-development-certificate-by-name">Check a development certificate by name</h2>
+<p>Suppose your HTTPS service is configured for <code>jobs.lab.test</code> on port <code>8443</code>. Enter <code>jobs.lab.test:8443</code>, then choose <strong>Run diagnostic</strong>. Check the remote address and the reported identity. Leave <strong>Server name</strong> blank to use the target host.</p>
+<p>To check a particular instance listening locally, enter <code>127.0.0.1:8443</code> and set <strong>TLS identity and trust → Server name</strong> to <code>jobs.lab.test</code>. This connects to the selected IP while supplying the DNS name for TLS server name indication (SNI) and certificate verification. Without the override, the certificate would need an IP address entry matching <code>127.0.0.1</code>.</p>
+<h2 id="compare-the-two-chains">Compare the two chains</h2>
+<p>Open <strong>Received certificates</strong> and <strong>Verified chain</strong>. Compare the leaf certificate&#39;s names, issuer, validity dates, serial and SHA-256 fingerprint with your deployment record.</p>
+<table tabindex="0" aria-labelledby="compare-the-two-chains"><thead><tr><th>What you see</th><th>What it can mean</th></tr></thead><tbody><tr><td>Received leaf and intermediate; verified chain also includes a root</td><td>The verifier found a trust anchor locally. The server normally need not send the root.</td></tr><tr><td>A leaf is visible but the verified chain is empty</td><td>Read the verification error. A missing intermediate, untrusted issuer, wrong name or expired certificate can all prevent a verified chain.</td></tr><tr><td>No received certificate</td><td>Check the TCP result and TLS handshake error first. The exchange may have ended before a certificate was available.</td></tr></tbody></table>
+<p>A display-limit warning means the rendered certificate details are incomplete. It does not mean verification used a shortened chain.</p>
+<h2 id="test-a-private-ca-without-installing-it">Test a private CA without installing it</h2>
+<p>For a service issued by your organization&#39;s CA, first record the system-trust result. Add its trusted <strong>CA certificate</strong> in PEM format under <strong>TLS identity and trust</strong>, keep the target and name fixed, and run again. Use the certificate, never a private key. This augments trust for the check without installing the CA. Clear the input before a system-only comparison. An exported result omits the CA input but can still disclose internal names.</p>
+<h2 id="interpret-the-negotiated-protocol">Interpret the negotiated protocol</h2>
+<p><code>h2</code> in ALPN means the peers agreed on HTTP/2 over TLS. It does not show that a gRPC method exists. No negotiated ALPN alone is not a certificate error. Check <a href="/grpc-reflection/">gRPC schema access</a> or the <a href="/http-workbench/">actual HTTP response</a>. For QUIC, use the separate <a href="/http3-check/">HTTP/3 check</a>.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#check-a-development-certificate-by-name">Check a development certificate by name</a><a class="level-2" href="#compare-the-two-chains">Compare the two chains</a><a class="level-2" href="#test-a-private-ca-without-installing-it">Test a private CA without installing it</a><a class="level-2" href="#interpret-the-negotiated-protocol">Interpret the negotiated protocol</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/tls-certificate-check.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/tls-certificate-check.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/tls-certificate-check.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Verification stays enabled. The private CA input is held in memory and never installed or exported.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/network-diagnostics/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Network diagnostics</strong>
+      </a>
+      <a href="/docs/#diagnostics">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Diagnose a connection</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

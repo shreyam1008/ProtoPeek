@@ -10,6 +10,22 @@ afterEach(clearPendingHandoff);
 
 describe('manual service entry', () => {
   it.each([
+    ['https://example.com:8443/health?access_token=secret', 'path', 'example.com'],
+    ['[::1]:8181', 'route', '::1'],
+    ['2001:db8::1', 'path', '2001:db8::1'],
+    ['localhost', 'route', 'localhost'],
+  ] as const)('opens just the host from %s with no stored path or parameters', (input, mode, host) => {
+    const prepared = prepareServiceEntry(input, mode);
+    expect(prepared.ok).toBe(true);
+    if (!prepared.ok) return;
+    expect(storePendingHandoff(prepared.handoff, { memoryOnly: true }).ok).toBe(true);
+    const draft = consumePendingHandoff(
+      mode === 'path' ? 'path-target-draft' : 'next-hop-target-draft'
+    );
+    expect(draft?.draft.target.target).toBe(host);
+    expect(JSON.stringify(draft)).not.toContain('secret');
+  });
+  it.each([
     ['https://api.example.com/a?q=one%20two', 'https://api.example.com/a?q=one%20two'],
     ['localhost:8080/health?ready=1', 'http://localhost:8080/health?ready=1'],
     ['[::1]:8080/health', 'http://[::1]:8080/health'],
@@ -43,6 +59,8 @@ describe('manual service entry', () => {
   });
   it.each([
     ['https://user:secret@example.com/', 'http'],
+    ['https://user:secret@example.com/', 'route'],
+    ['example.com/token?secret', 'path'],
     ['javascript://example.com', 'http'],
     ['api.example.com:8080', 'http'],
     ['//localhost:8080', 'http'],

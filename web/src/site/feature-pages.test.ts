@@ -1,6 +1,10 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import product from '../../../product.json';
+import { featureRegistry } from '../console/app/feature-registry';
+import { parseCurlCommand } from '../console/http-curl-import';
+import { parseOpenAPIText } from '../console/openapi';
 
 function readRepositoryFile(path: string) {
   return readFileSync(`${process.cwd()}/${path}`, 'utf8');
@@ -17,19 +21,24 @@ type PublicPage = {
   kind: string;
   generator: string;
   group?: string;
+  taskFor?: string;
+  sourcePath?: string;
+  lastModified?: string;
   title: string;
   documentTitle: string;
   description: string;
-  status?: { label: string; detail: string };
+  status?: { label: string; detail: string; tone: string };
   sitemap?: { changefreq: string; priority: string };
 };
 
 const registry = JSON.parse(readRepositoryFile('web/src/site/public-pages.json')) as {
   lastModified: string;
   groups: Array<{ id: string; title: string }>;
+  toolGuides: Record<string, string>;
   pages: PublicPage[];
 };
 const generatedPages = registry.pages.filter((page) => page.kind !== 'root');
+const taskPages = generatedPages.filter((page) => page.taskFor);
 
 describe('connected public feature guides', () => {
   it('keeps public labels and punctuation free of encoding corruption', () => {
@@ -93,8 +102,144 @@ describe('connected public feature guides', () => {
       expect(hub.querySelector(`#${group.id}`)?.textContent).toContain(group.title);
     }
     for (const page of generatedPages.filter((candidate) => candidate.group)) {
-      expect(hub.querySelector(`a[href="${page.path}"]`)).not.toBeNull();
+      expect(hub.querySelector(`#${page.group} a[href="${page.path}"]`)).not.toBeNull();
     }
+    const collection = JSON.parse(
+      hub.querySelector('script[type="application/ld+json"]')?.textContent ?? '{}'
+    );
+    const rows = Array.from(hub.querySelectorAll('.pp-guide-row'));
+    expect(collection.mainEntity.itemListElement).toEqual(
+      rows.map((row, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: row.querySelector('strong')?.textContent,
+        url: new URL(row.getAttribute('href') ?? '', product.canonicalUrl).href,
+      }))
+    );
+  });
+
+  it('links every sidebar tool directly to a public guide or a live section', () => {
+    const hub = parseHtml('docs/docs/index.html');
+    const links = Array.from(hub.querySelectorAll('#tools a'));
+    expect(links).toHaveLength(featureRegistry.length);
+    expect(Object.keys(registry.toolGuides).sort()).toEqual(
+      featureRegistry.map(({ id }) => id).sort()
+    );
+    for (const { id, label } of featureRegistry) {
+      const href = registry.toolGuides[id];
+      expect(links.find((a) => a.textContent === label)?.getAttribute('href')).toBe(href);
+      const [path, fragment] = href.split('#');
+      const page = generatedPages.find((candidate) => candidate.path === path);
+      expect(page, label).toBeDefined();
+      if (fragment) {
+        const guide = parseHtml(`docs/${page?.slug}/index.html`);
+        expect(guide.getElementById(fragment)?.textContent?.trim(), href).toBeTruthy();
+      }
+    }
+  });
+
+  it('distinguishes installed-client guides from peer drafts and tab-local monitoring', () => {
+    const hub = parseHtml('docs/docs/index.html');
+    const tools = Array.from(hub.querySelectorAll('#tools a'));
+    for (const [label, slug] of [
+      ['Tailscale', 'tailscale-headscale'],
+      ['NetBird', 'netbird-connection'],
+    ]) {
+      expect(tools.find((link) => link.textContent === label)?.getAttribute('href')).toBe(
+        `/${slug}/`
+      );
+      const provider = parseHtml(`docs/${slug}/index.html`);
+      expect(provider.querySelector('.pp-page-status.is-stable')?.textContent).toContain(
+        product.latestRelease.version
+      );
+      expect(provider.querySelector('.pp-doc-prose a[href="/private-networks/"]')).not.toBeNull();
+    }
+    for (const [parent, slug] of [
+      ['extensions', 'private-networks'],
+      ['http-workbench', 'session-activity'],
+    ]) {
+      const overview = parseHtml(`docs/${parent}/index.html`);
+      const link = overview.querySelector(`.pp-task-guides a[href="/${slug}/"]`);
+      expect(link?.parentElement?.textContent).toContain('Current source');
+    }
+    const activity = parseHtml('docs/session-activity/index.html');
+    expect(activity.body.textContent).toMatch(/read-only monitoring.*this tab.*no passive capture/);
+  });
+
+  it.each(
+    taskPages
+  )('$path is a distinct task with a navigable parent and release scope', (page) => {
+    const guide = parseHtml(`docs/${page.slug}/index.html`);
+    const overview = generatedPages.find((candidate) => candidate.id === page.taskFor);
+    expect(overview?.group).toBe(page.group);
+    const parent = parseHtml(`docs/${overview?.slug}/index.html`);
+    const related = parent.querySelector(`nav[aria-label="Task guides"] a[href="${page.path}"]`);
+    expect(related?.textContent).toBe(page.title);
+    if (page.status?.tone === 'current') {
+      expect(related?.parentElement?.textContent).toContain(page.status.label);
+    }
+    const article = JSON.parse(
+      guide.querySelector('script[type="application/ld+json"]')?.textContent ?? '{}'
+    );
+    expect(article).toMatchObject({
+      '@type': 'TechArticle',
+      headline: page.title,
+      dateModified: page.lastModified,
+      isBasedOn: `${product.repository}/blob/master/${page.sourcePath}`,
+      mainEntityOfPage: new URL(page.path, product.canonicalUrl).href,
+    });
+    expect(guide.querySelector('.pp-breadcrumb a:last-of-type')?.getAttribute('href')).toBe(
+      overview?.path
+    );
+    const body = guide.querySelector('.pp-doc-prose');
+    expect(body?.querySelectorAll('h2').length).toBeGreaterThan(1);
+    expect(body?.querySelector('a[href^="/"]')).not.toBeNull();
+    expect(body?.textContent).not.toMatch(/__PP_TOKEN_|\*\*/);
+  });
+
+  it('keeps the published import examples usable in the HTTP editor', () => {
+    const curl = parseHtml('docs/curl-import/index.html');
+    const command = curl.querySelector('pre code[data-lang="sh"]')?.textContent ?? '';
+    const request = parseCurlCommand(command);
+    expect(request.draft).toMatchObject({
+      method: 'GET',
+      url: 'http://localhost:8080/jobs?state=ready&state=waiting',
+      timeoutSeconds: 5,
+      headers: [{ name: 'Accept', value: 'application/json' }],
+    });
+    expect(request.notices?.[0]).toMatch(/gzip/);
+    const openapi = parseHtml('docs/openapi-import/index.html');
+    const definition = openapi.querySelector('pre code[data-lang="json"]')?.textContent ?? '';
+    expect(parseOpenAPIText(definition).operations).toMatchObject([
+      {
+        method: 'GET',
+        url: 'http://localhost:8080/v1/jobs/42',
+        query: [{ name: 'detail', value: 'true' }],
+      },
+    ]);
+  });
+
+  it('distinguishes file integrity from publisher identity with a reproducible digest', () => {
+    const guide = parseHtml('docs/file-checksums/index.html');
+    expect(guide.querySelector('pre code')?.textContent?.trim()).toBe(
+      createHash('sha256').update('abc').digest('hex')
+    );
+    expect(guide.body.textContent).toContain('separately trusted digest');
+  });
+
+  it('keeps transport results separate from application and reachability claims', () => {
+    const prose = (slug: string) =>
+      parseHtml(`docs/${slug}/index.html`)
+        .querySelector('.pp-doc-prose')
+        ?.textContent?.replace(/\s+/g, ' ');
+    expect(prose('dns-lookup')).toMatch(/CNAME.*inconclusive/);
+    expect(prose('tls-certificate-check')).toMatch(/Received certificates.*Verified chain/);
+    expect(prose('http3-check')).toMatch(
+      /HEAD \/.*no 0-RTT request, automatic redirect or TCP fallback/
+    );
+    expect(prose('pcap-reader')).toContain('does not contact captured endpoints');
+    expect(prose('local-listeners')).toContain('does not prove Internet reachability');
+    expect(prose('aria2-downloads')).toMatch(/strong ETag.*same final URL.*valid range response/);
   });
 
   it('lets keyboard readers scroll named guide tables without changing their table semantics', () => {
@@ -148,25 +293,34 @@ describe('connected public feature guides', () => {
     );
   });
 
-  it('groups the protocol family and existing domains without inventing provider pages', () => {
+  it('groups tasks by what readers need to do, keeping optional tools under Extensions', () => {
     const groupByPage = Object.fromEntries(registry.pages.map((page) => [page.id, page.group]));
 
     expect(groupByPage).toMatchObject({
       'grpc-workbench': 'protocols',
       'http-workbench': 'protocols',
       'event-streams': 'protocols',
+      'websocket-vs-sse': 'protocols',
+      'curl-import': 'protocols',
+      'openapi-import': 'protocols',
       security: 'protocols',
+      'network-diagnostics': 'diagnostics',
+      'dns-lookup': 'diagnostics',
+      'http3-check': 'diagnostics',
       'network-workbench': 'network',
+      'route-evidence': 'network',
+      'pcap-reader': 'network',
+      'network-snapshots': 'network',
       'this-pc': 'network',
       extensions: 'publish',
       'cloudflare-tunnels': 'publish',
+      'share-local-service': 'publish',
       downloader: 'files',
+      'aria2-downloads': 'files',
+      'file-checksums': 'files',
       settings: 'preferences',
     });
     expect(registry.groups.map((group) => group.id)).not.toContain('system');
-    expect(registry.pages.map((page) => page.id)).not.toEqual(
-      expect.arrayContaining(['private-access', 'tailscale', 'headscale', 'netbird'])
-    );
   });
 
   it('documents the managed library and the original integration levels', () => {

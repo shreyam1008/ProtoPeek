@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, 'src'),
+      '@': path.resolve(import.meta.dirname, 'src'),
     },
   },
   test: {
@@ -12,6 +12,6 @@ export default defineConfig({
     maxWorkers: process.env.CI ? 4 : 2,
     globals: true,
     include: ['web/src/**/*.test.{ts,tsx}'],
-    setupFiles: [path.resolve(__dirname, 'src', 'test', 'setup.ts')],
+    setupFiles: [path.resolve(import.meta.dirname, 'src', 'test', 'setup.ts')],
   },
 });
