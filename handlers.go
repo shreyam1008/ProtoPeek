@@ -515,6 +515,7 @@ func invokeRPCWithLimits(ctx context.Context, methodName string, ch grpc.ClientC
 	reqStats := rpcRequestStats{
 		Total: len(input.Data),
 	}
+	decoder := jsonpb.Unmarshaler{AnyResolver: dynamicAnyResolver{grpcurl.AnyResolverFromDescriptorSource(descSource)}}
 	var requestError error
 	requestFunc := func(m proto.Message) error {
 		if len(input.Data) == 0 {
@@ -522,7 +523,7 @@ func invokeRPCWithLimits(ctx context.Context, methodName string, ch grpc.ClientC
 		}
 		req := input.Data[0]
 		input.Data = input.Data[1:]
-		if err := jsonpb.Unmarshal(bytes.NewReader(req), m); err != nil {
+		if err := decoder.Unmarshal(bytes.NewReader(req), m); err != nil {
 			detail := err.Error()
 			if len(detail) > 768 {
 				detail = detail[:768]
@@ -589,7 +590,7 @@ func invokeRPCWithLimits(ctx context.Context, methodName string, ch grpc.ClientC
 			return &result, result.streamErr
 		}
 	}
-	invokeErr := grpcurl.InvokeRPC(ctx, descSource, ch, methodName, invokeHdrs, &result, requestFunc)
+	invokeErr := grpcurl.InvokeRPC(ctx, descSource, dynamicChannel{ch}, methodName, invokeHdrs, &result, requestFunc)
 	if !result.finalStatusSeen && result.contextErr == nil {
 		result.contextErr = result.contextError()
 	}
@@ -937,7 +938,7 @@ func toRpcError(descSource grpcurl.DescriptorSource, stat *status.Status, emitDe
 }
 
 func responseToJSON(descSource grpcurl.DescriptorSource, msg proto.Message, emitDefaults bool) rpcResponseElement {
-	anyResolver := grpcurl.AnyResolverFromDescriptorSourceWithFallback(descSource)
+	anyResolver := dynamicAnyResolver{grpcurl.AnyResolverFromDescriptorSourceWithFallback(descSource)}
 	jsm := jsonpb.Marshaler{EmitDefaults: emitDefaults, OrigName: true, Indent: "  ", AnyResolver: anyResolver}
 	var b bytes.Buffer
 	if err := jsm.Marshal(&b, msg); err == nil {
