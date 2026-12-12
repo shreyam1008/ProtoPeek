@@ -1,19 +1,16 @@
 import type { WebsiteObservationResult } from './security-api';
+import {
+  type BrowserPolicyCheck,
+  policyHeaders,
+  reviewBrowserPolicies,
+  type WebsiteEvidenceStatus,
+} from './website-evidence-policies';
 import { type WebsiteTechnologyHint, websiteTechnologyHints } from './website-technologies';
 
-export type WebsiteEvidenceStatus = 'observed' | 'not observed' | 'attention';
+export type { WebsiteEvidenceStatus } from './website-evidence-policies';
 
 export type WebsiteEvidenceCheck = {
-  id:
-    | 'https-tls'
-    | 'hsts'
-    | 'csp'
-    | 'frame-embedding'
-    | 'nosniff'
-    | 'referrer-policy'
-    | 'permissions-policy'
-    | 'server-disclosure'
-    | 'redirect-https';
+  id: 'https-tls' | BrowserPolicyCheck['id'] | 'server-disclosure' | 'redirect-https';
   label: string;
   status: WebsiteEvidenceStatus;
   summary: string;
@@ -179,179 +176,6 @@ function httpsTLSCheck(observation: WebsiteObservationResult): WebsiteEvidenceCh
   };
 }
 
-function hstsCheck(observation: WebsiteObservationResult): WebsiteEvidenceCheck {
-  const values = nonEmptyValues(valuesFor(observation, 'strict-transport-security'));
-  const sourceFields = [`${headerFieldPrefix}strict-transport-security`, 'observation.url'];
-  if (!values.length) {
-    return {
-      id: 'hsts',
-      label: 'HSTS',
-      status: 'not observed',
-      summary: 'No Strict-Transport-Security header was observed.',
-      sourceFields,
-    };
-  }
-  if (new URL(observation.url).protocol !== 'https:') {
-    return {
-      id: 'hsts',
-      label: 'HSTS',
-      status: 'attention',
-      summary: 'Strict-Transport-Security was observed on HTTP, where browsers do not accept it.',
-      sourceFields,
-    };
-  }
-  if (uniqueSorted(values).length > 1) {
-    return {
-      id: 'hsts',
-      label: 'HSTS',
-      status: 'attention',
-      summary: 'Multiple distinct Strict-Transport-Security values were observed.',
-      sourceFields,
-    };
-  }
-  const maxAge = values[0]
-    ?.split(';')
-    .map((part) => part.trim())
-    .find((part) => /^max-age\s*=/i.test(part))
-    ?.split('=', 2)[1]
-    ?.trim();
-  if (!maxAge || !/^\d+$/.test(maxAge)) {
-    return {
-      id: 'hsts',
-      label: 'HSTS',
-      status: 'attention',
-      summary: 'Strict-Transport-Security has no valid max-age directive.',
-      sourceFields,
-    };
-  }
-  if (BigInt(maxAge) === 0n) {
-    return {
-      id: 'hsts',
-      label: 'HSTS',
-      status: 'attention',
-      summary: 'Strict-Transport-Security has max-age=0.',
-      sourceFields,
-    };
-  }
-  return {
-    id: 'hsts',
-    label: 'HSTS',
-    status: 'observed',
-    summary: `Strict-Transport-Security was retained with max-age=${maxAge}.`,
-    sourceFields,
-  };
-}
-
-function presenceCheck(
-  observation: WebsiteObservationResult,
-  id: 'csp' | 'referrer-policy' | 'permissions-policy',
-  label: string,
-  headerName: string
-): WebsiteEvidenceCheck {
-  const rawValues = valuesFor(observation, headerName);
-  const values = nonEmptyValues(rawValues);
-  const sourceFields = [`${headerFieldPrefix}${headerName}`];
-  if (!rawValues.length) {
-    return {
-      id,
-      label,
-      status: 'not observed',
-      summary: `No ${label} header was observed.`,
-      sourceFields,
-    };
-  }
-  if (!values.length) {
-    return {
-      id,
-      label,
-      status: 'attention',
-      summary: `${label} was retained without a non-empty value.`,
-      sourceFields,
-    };
-  }
-  return {
-    id,
-    label,
-    status: 'observed',
-    summary: `${label} was retained${values.length > 1 ? ` with ${values.length} values` : ''}: ${compactValue(values.join(' | '))}`,
-    sourceFields,
-  };
-}
-
-function frameEmbeddingCheck(observation: WebsiteObservationResult): WebsiteEvidenceCheck {
-  const cspValues = nonEmptyValues(valuesFor(observation, 'content-security-policy'));
-  const frameAncestorDirectives = cspValues.flatMap((policy) =>
-    policy
-      .split(';')
-      .map((directive) => directive.trim())
-      .filter((directive) => /^frame-ancestors(?:\s|$)/i.test(directive))
-  );
-  const xFrameValues = nonEmptyValues(valuesFor(observation, 'x-frame-options'));
-  const sourceFields = [
-    `${headerFieldPrefix}content-security-policy`,
-    `${headerFieldPrefix}x-frame-options`,
-  ];
-
-  if (frameAncestorDirectives.length) {
-    return {
-      id: 'frame-embedding',
-      label: 'Frame embedding',
-      status: 'observed',
-      summary: `CSP frame-ancestors was retained: ${compactValue(frameAncestorDirectives.join(' | '))}`,
-      sourceFields,
-    };
-  }
-  if (xFrameValues.length) {
-    return {
-      id: 'frame-embedding',
-      label: 'Frame embedding',
-      status: 'observed',
-      summary: `X-Frame-Options was retained: ${compactValue(xFrameValues.join(' | '))}`,
-      sourceFields,
-    };
-  }
-  return {
-    id: 'frame-embedding',
-    label: 'Frame embedding',
-    status: 'not observed',
-    summary: 'Neither CSP frame-ancestors nor X-Frame-Options was observed.',
-    sourceFields,
-  };
-}
-
-function nosniffCheck(observation: WebsiteObservationResult): WebsiteEvidenceCheck {
-  const rawValues = valuesFor(observation, 'x-content-type-options');
-  const values = uniqueSorted(nonEmptyValues(rawValues).map((value) => value.toLowerCase()));
-  const sourceFields = [`${headerFieldPrefix}x-content-type-options`];
-  if (!rawValues.length) {
-    return {
-      id: 'nosniff',
-      label: 'MIME sniffing',
-      status: 'not observed',
-      summary: 'No X-Content-Type-Options header was observed.',
-      sourceFields,
-    };
-  }
-  if (values.length === 1 && values[0] === 'nosniff') {
-    return {
-      id: 'nosniff',
-      label: 'MIME sniffing',
-      status: 'observed',
-      summary: 'X-Content-Type-Options: nosniff was retained.',
-      sourceFields,
-    };
-  }
-  return {
-    id: 'nosniff',
-    label: 'MIME sniffing',
-    status: 'attention',
-    summary: values.includes('nosniff')
-      ? 'Conflicting X-Content-Type-Options values were retained.'
-      : 'X-Content-Type-Options was retained without the nosniff value.',
-    sourceFields,
-  };
-}
-
 function serverDisclosureCheck(observation: WebsiteObservationResult): WebsiteEvidenceCheck {
   const values = nonEmptyValues(valuesFor(observation, 'server'));
   const sourceFields = [`${headerFieldPrefix}server`];
@@ -371,6 +195,32 @@ function serverDisclosureCheck(observation: WebsiteObservationResult): WebsiteEv
     summary: `Advertised Server header: ${compactValue(values.join(' | '))}.`,
     sourceFields,
   };
+}
+
+function browserChecks(observation: WebsiteObservationResult): WebsiteEvidenceCheck[] {
+  const policies = reviewBrowserPolicies(
+    observation.http.headers,
+    new URL(observation.url).protocol
+  );
+  return policies.map((check) => {
+    const fields = policyHeaders[check.id];
+    const sourceFields = fields.map((name) => `${headerFieldPrefix}${name}`);
+    if (check.id === 'hsts') sourceFields.push('observation.url');
+
+    // Keep bounded value previews in the HEAD report only, never in a paste review.
+    if (
+      check.status === 'observed' &&
+      (check.id === 'csp' || check.id === 'referrer-policy' || check.id === 'permissions-policy')
+    ) {
+      const values = nonEmptyValues(valuesFor(observation, fields[0]));
+      return {
+        ...check,
+        summary: `${check.label}: ${compactValue(values.join(' | '))}`,
+        sourceFields,
+      };
+    }
+    return { ...check, sourceFields };
+  });
 }
 
 function redirectHTTPSCheck(observation: WebsiteObservationResult): WebsiteEvidenceCheck {
@@ -488,12 +338,7 @@ export function analyzeWebsiteObservation(result: WebsiteObservationResult): Web
     technologyHints: websiteTechnologyHints(observation),
     checks: [
       httpsTLSCheck(observation),
-      hstsCheck(observation),
-      presenceCheck(observation, 'csp', 'Content-Security-Policy', 'content-security-policy'),
-      frameEmbeddingCheck(observation),
-      nosniffCheck(observation),
-      presenceCheck(observation, 'referrer-policy', 'Referrer-Policy', 'referrer-policy'),
-      presenceCheck(observation, 'permissions-policy', 'Permissions-Policy', 'permissions-policy'),
+      ...browserChecks(observation),
       serverDisclosureCheck(observation),
       redirectHTTPSCheck(observation),
     ],

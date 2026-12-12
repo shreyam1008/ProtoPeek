@@ -25,6 +25,51 @@ afterEach(() => {
 });
 
 describe('HTTPResponsePanel', () => {
+  it('searches literal text in either representation without changing JSON tokens or raw copy', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    const body = '{"a":9007199254740993,"a":"[X] [x]","b":1.40e-3}';
+    render(<HTTPResponsePanel response={{ ...response, body }} loading={false} error={null} />);
+    const search = screen.getByLabelText('Find in response body');
+    const content = screen.getByRole('region', { name: 'HTTP response content' });
+    expect(content).toHaveTextContent('"a": 9007199254740993, "a": "[X] [x]", "b": 1.40e-3');
+    fireEvent.change(search, { target: { value: '[x]' } });
+    expect(content.querySelector('mark')).toHaveTextContent('[X]');
+    fireEvent.keyDown(search, { key: 'Enter', shiftKey: true });
+    expect(content.querySelector('mark')).toHaveTextContent('[x]');
+    fireEvent.click(screen.getByRole('button', { name: 'Pretty JSON' }));
+    expect(content.querySelector('pre')?.textContent).toBe(body);
+    fireEvent.keyDown(search, { key: 'Escape' });
+    expect(content.querySelector('mark')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Copy response body' }));
+    await screen.findByText('Response body copied.');
+    expect(writeText).toHaveBeenCalledWith(body);
+  });
+
+  it('filters duplicate headers in order and keeps the evidence tab for a repeat request', () => {
+    const headers = [
+      ...response.headers,
+      { name: 'Link', value: 'first' },
+      { name: 'Link', value: 'second' },
+    ];
+    const { rerender } = render(
+      <HTTPResponsePanel response={{ ...response, headers }} loading={false} error={null} />
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Headers' }));
+    fireEvent.change(screen.getByLabelText('Filter response headers'), {
+      target: { value: 'link' },
+    });
+    expect(screen.queryByText('content-type')).toBeNull();
+    expect(screen.getAllByRole('definition').map((row) => row.textContent)).toEqual([
+      'first',
+      'second',
+    ]);
+    rerender(<HTTPResponsePanel response={null} loading error={null} />);
+    rerender(<HTTPResponsePanel response={response} loading={false} error={null} />);
+    expect(screen.getByRole('tab', { name: 'Headers' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('content-type')).toBeVisible();
+  });
+
   it('keeps response content named and keyboard focusable before and after evidence arrives', () => {
     const { rerender } = render(<HTTPResponsePanel response={null} loading={false} error={null} />);
     const content = screen.getByRole('region', { name: 'HTTP response content' });

@@ -1,0 +1,27 @@
+.pp-network-drafts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pp-network-drafts button {
+  font-size: 12px;
+  padding: 6px 10px;
+}
+.pp-network-drafts [role="alert"] {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--pp-danger-signal);
+}
+.pp-routes-workbench > :not(.pp-page-header) {
+  width: auto;
+}
+.pp-route-result > header,
+.pp-route-result > header > div {
+  flex-wrap: wrap;
+}
+.pp-route-results,
+.pp-kernel-path strong {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}

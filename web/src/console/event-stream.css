@@ -10,6 +10,7 @@
 .pp-events header,
 .pp-events-status {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -20,6 +21,7 @@
 }
 .pp-events label {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 5px;
   font-size: 12px;
@@ -28,6 +30,7 @@
 .pp-events select,
 .pp-events textarea,
 .pp-events button {
+  min-width: 0;
   border: 1px solid var(--pp-border);
   border-radius: 5px;
   padding: 8px;
@@ -37,6 +40,10 @@
 }
 .pp-events button {
   cursor: pointer;
+}
+.pp-events kbd {
+  margin-left: 4px;
+  font-size: 11px;
 }
 .pp-events button:disabled {
   opacity: 0.5;
@@ -77,6 +84,7 @@
 }
 .pp-events-status [role="status"] {
   color: var(--pp-text);
+  overflow-wrap: anywhere;
 }
 .pp-events-error {
   color: var(--pp-danger);
@@ -102,6 +110,24 @@
   font-size: 13px;
   color: var(--pp-muted);
 }
+.pp-events-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+}
+.pp-events-timeline > .pp-events-actions {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px;
+  background: var(--pp-color-surface);
+  border-bottom: 1px solid var(--pp-border);
+}
+.pp-events-actions input {
+  flex: 1 1 140px;
+}
 .pp-events table {
   width: 100%;
   border-collapse: collapse;
@@ -112,6 +138,9 @@
 .pp-events td {
   text-align: left;
   padding: 6px 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   border-bottom: 1px solid var(--pp-border);
 }
 .pp-events th:first-child {
@@ -121,6 +150,7 @@
   width: 130px;
 }
 .pp-events td button {
+  scroll-margin-top: 60px;
   display: block;
   width: 100%;
   text-align: left;
@@ -139,6 +169,7 @@
   min-width: 200px;
   overflow: auto;
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 .pp-events pre {
   white-space: pre-wrap;
@@ -146,11 +177,16 @@
 }
 .pp-events-send {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: end;
 }
-.pp-events-send > label:first-child {
-  flex: 1;
+.pp-events-send > label:first-of-type {
+  flex: 1 1 200px;
+}
+.pp-events-send .pp-events-error {
+  flex-basis: 100%;
+  font-size: 12px;
 }
 .pp-events textarea {
   resize: vertical;
@@ -161,8 +197,7 @@
   .pp-events {
     padding: 12px;
   }
-  .pp-events-connect,
-  .pp-events-send {
+  .pp-events-connect {
     flex-wrap: wrap;
   }
   .pp-events-url {
@@ -171,9 +206,19 @@
   .pp-events-results {
     flex-direction: column;
     overflow: visible;
+    flex: none;
   }
   .pp-events-timeline {
+    flex: none;
     max-height: 400px;
+  }
+  .pp-events th:nth-child(2) {
+    width: 32%;
+  }
+  .pp-events button,
+  .pp-events input,
+  .pp-events select {
+    min-height: 40px;
   }
   .pp-events aside {
     width: 100%;

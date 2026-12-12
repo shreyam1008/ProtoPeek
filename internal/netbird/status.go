@@ -199,7 +199,7 @@ func parseStatus(data []byte) (Snapshot, error) {
 		return result, errors.New("NetBird returned malformed status JSON")
 	}
 	if raw.CLIVersion == "" && raw.DaemonVersion == "" && raw.State == "" {
-		return result, errors.New("The installed NetBird status format is unsupported")
+		return result, errors.New("NetBird returned an unsupported status format")
 	}
 	result.CLIVersion, result.DaemonVersion = text(raw.CLIVersion, 128), text(raw.DaemonVersion, 128)
 	result.Profile, result.FQDN = text(raw.Profile, 128), text(raw.FQDN, 253)

@@ -29,6 +29,8 @@ DOWNLOAD = "https://github.com/shreyam1008/ProtoPeek/releases/download/"
 USER_AGENT = "ProtoPeek-APT-verifier"
 KEY = Path("/usr/share/keyrings/protopeek-release-verify.gpg")
 SOURCE = Path("/etc/apt/sources.list.d/protopeek-release-verify.list")
+BINDIR = Path("/usr/bin")
+COMMANDS = ("protopeek", "pp")
 
 
 def require(value, message):
@@ -77,6 +79,36 @@ def run(args, output, label, cwd=None):
     return (output / (label + ".log")).read_text(encoding="utf-8", errors="replace")
 
 
+def commands_absent():
+    # A dangling pp symlink is still an installed path.
+    return all(not os.path.lexists(BINDIR / command) for command in COMMANDS)
+
+
+def installed_commands(reference, output, label):
+    require(BINDIR.resolve(strict=True) == BINDIR, "Unexpected linked command directory")
+    alias = BINDIR / "pp"
+    # Path.readlink() normalizes spellings such as ./protopeek. Require the literal link.
+    target = os.readlink(alias) if alias.is_symlink() else None
+    require(target in (None, "protopeek"), "Unexpected installed pp symlink target")
+    verified = {}
+    for command in COMMANDS:
+        if command == "pp" and target:
+            verified[command] = verified[target]
+            continue
+        binary = BINDIR / command
+        require(not binary.is_symlink() and binary.is_file(), f"Expected regular installed {command} binary")
+        verified[command] = release.digest(binary.read_bytes())
+        require(verified[command] == reference["hashes"][command],
+                f"Installed {command} differs from exact tagged reference archive")
+
+    versions = {}
+    for command in COMMANDS:
+        text = run([str(BINDIR / command), "-version"], output, label + "-" + command)
+        require(re.search(r"(?<!\S)" + re.escape(reference["tag"]) + r"(?!\S)", text), "Installed alias version mismatch")
+        versions[command] = text.strip()
+    return {"CLI": versions, "ppSymlinkTarget": target, "verifiedInstalledHashes": verified}
+
+
 def remove_owned_file(filename, expected):
     if filename.exists() or filename.is_symlink():
         require(filename.is_file() and not filename.is_symlink()
@@ -106,8 +138,7 @@ def cleanup_owned(output, apt, owned_package, source_bytes, key_bytes, report):
     def package():
         if owned_package:
             run(apt + ["remove", "-y", "protopeek"], output, "failure-cleanup-package")
-            require(not Path("/usr/bin/protopeek").exists() and not Path("/usr/bin/pp").exists(),
-                    "Cleanup left installed commands")
+            require(commands_absent(), "Cleanup left installed commands")
 
     for name, action in (("package", package), ("source", lambda: remove_owned_file(SOURCE, source_bytes)),
                          ("key", lambda: remove_owned_file(KEY, key_bytes))):
@@ -138,7 +169,7 @@ def main():
             and output != Path(os.environ["RUNNER_TEMP"]).resolve(), "Output must be a new RUNNER_TEMP child")
     require(not KEY.exists() and not KEY.is_symlink() and not SOURCE.exists() and not SOURCE.is_symlink(),
             "An APT verification source/key already exists")
-    require(not shutil.which("protopeek") and not shutil.which("pp"), "A ProtoPeek command already exists")
+    require(commands_absent() and not any(shutil.which(name) for name in COMMANDS), "A ProtoPeek command already exists")
     prior = subprocess.run(["dpkg-query", "-W", "-f=${Status}", "protopeek"], capture_output=True)
     require(b"install ok installed" not in prior.stdout, "ProtoPeek is already installed")
     output.mkdir(parents=True, exist_ok=False)
@@ -149,21 +180,27 @@ def main():
     print(json.dumps({"state": "pass", "tag": args.tag, "sha": args.sha, "evidence": str(output)}))
 
 
-def verify(args, output, report):
-    actual_sha = subprocess.run(["git", "rev-parse", f"refs/tags/{args.tag}^{{commit}}"], cwd=ROOT,
+def reference_archive(tag, arch, output, expected_sha=None):
+    actual_sha = subprocess.run(["git", "rev-parse", f"refs/tags/{tag}^{{commit}}"], cwd=ROOT,
                                 capture_output=True, text=True, check=True).stdout.strip()
-    require(actual_sha == args.sha, "Release tag differs from explicit source SHA")
+    require(expected_sha is None or actual_sha == expected_sha, "Release tag differs from explicit source SHA")
+    archive_arch = {"amd64": "x86_64", "arm64": "arm64", "i386": "x86_32"}[arch]
+    reference = {"tag": tag, "sha": actual_sha}
+    hashes = release.checksums(release.get(DOWNLOAD + tag + "/checksums.txt", 1 << 20))
+    archive_name = f"protopeek_{tag[1:]}_linux_{archive_arch}.tar.gz"
+    archive = release.get(DOWNLOAD + tag + "/" + archive_name, release.MAX_ASSET)
+    require(release.digest(archive) == hashes.get(archive_name), "Reference archive hash mismatch")
+    release.inspect_archive(archive, archive_name, reference, output, "linux", "386" if arch == "i386" else arch,
+                            strict_clean=expected_sha is not None)
+    return reference, hashes
+
+
+def verify(args, output, report):
+    arch = subprocess.run(["dpkg", "--print-architecture"], capture_output=True, text=True, check=True).stdout.strip()
+    current, current_hashes = reference_archive(args.tag, arch, output, args.sha)
     manifest = json.loads(subprocess.run(["git", "show", args.sha + ":web/src/console/extension-manifest.json"],
                                         cwd=ROOT, capture_output=True, check=True).stdout)
     catalog = [{"id": item["id"], "capability": item["capability"]} for item in manifest]
-    arch = subprocess.run(["dpkg", "--print-architecture"], capture_output=True, text=True, check=True).stdout.strip()
-    archive_arch = {"amd64": "x86_64", "arm64": "arm64", "i386": "x86_32"}[arch]
-    current = {"tag": args.tag, "sha": args.sha}
-    current_hashes = release.checksums(release.get(DOWNLOAD + args.tag + "/checksums.txt", 1 << 20))
-    archive_name = f"protopeek_{args.tag[1:]}_linux_{archive_arch}.tar.gz"
-    archive = release.get(DOWNLOAD + args.tag + "/" + archive_name, release.MAX_ASSET)
-    require(release.digest(archive) == current_hashes.get(archive_name), "Reference archive hash mismatch")
-    release.inspect_archive(archive, archive_name, current, output, "linux", {"amd64": "amd64", "arm64": "arm64", "i386": "386"}[arch], True)
     filename = f"protopeek_{args.tag[1:]}_{arch}.deb"
     redirect = check_redirect(SITE + "/pool/main/d/protopeek/" + filename, DOWNLOAD + args.tag + "/" + filename)
     key_bytes = public_bytes(SITE + "/key.gpg", 1 << 20)
@@ -189,36 +226,28 @@ def verify(args, output, report):
         report["packageSHA256"] = release.digest(package_bytes)
 
         def installed(label):
-            versions = {}
-            for command in ("protopeek", "pp"):
-                binary = Path("/usr/bin") / command
-                require(release.digest(binary.read_bytes()) == current["hashes"][command], "Installed binary differs from exact tagged reference archive")
-                text = run([str(binary), "-version"], output, label + "-" + command)
-                require(re.search(r"(?<!\S)" + re.escape(args.tag) + r"(?!\S)", text), "Installed alias version mismatch")
-                versions[command] = text.strip()
-            return {"CLI": versions, "HTTP": release.smoke(Path("/usr/bin/protopeek"), current,
-                    output / (label + "-profile"), label, output, catalog)}
+            result = installed_commands(current, output, label)
+            result["HTTP"] = release.smoke(BINDIR / "protopeek", current, output / (label + "-profile"), label, output, catalog)
+            return result
 
         owned_package = True
         run(apt + ["install", "-y", "protopeek=" + args.tag[1:]], output, "fresh-install")
         report["fresh"] = installed("fresh")
         run(apt + ["remove", "-y", "protopeek"], output, "fresh-remove")
-        require(not Path("/usr/bin/protopeek").exists() and not Path("/usr/bin/pp").exists(), "Fresh removal left installed commands")
+        require(commands_absent(), "Fresh removal left installed commands")
         previous_name = f"protopeek_{args.previous_tag[1:]}_{arch}.deb"
-        baseline_hashes = release.checksums(release.get(DOWNLOAD + args.previous_tag + "/checksums.txt", 1 << 20))
+        prior, baseline_hashes = reference_archive(args.previous_tag, arch, output)
         baseline = release.get(DOWNLOAD + args.previous_tag + "/" + previous_name, release.MAX_ASSET)
         require(release.digest(baseline) == baseline_hashes.get(previous_name), "Baseline Debian checksum mismatch")
         previous = output / previous_name
         previous.write_bytes(baseline)
         run(apt + ["install", "-y", str(previous)], output, "baseline-install")
-        for command in ("protopeek", "pp"):
-            text = run(["/usr/bin/" + command, "-version"], output, "baseline-" + command)
-            require(re.search(r"(?<!\S)" + re.escape(args.previous_tag) + r"(?!\S)", text), "Real baseline CLI not installed")
+        report["baseline"] = installed_commands(prior, output, "baseline")
         report["baselineSHA256"] = release.digest(baseline)
         run(apt + ["install", "-y", "protopeek=" + args.tag[1:]], output, "real-upgrade")
         report["upgrade"] = installed("upgrade")
         run(apt + ["remove", "-y", "protopeek"], output, "final-remove")
-        require(not Path("/usr/bin/protopeek").exists() and not Path("/usr/bin/pp").exists(), "Removal left installed commands")
+        require(commands_absent(), "Removal left installed commands")
         owned_package = False
         report["removal"] = "Both aliases removed after fresh install and real package upgrade"
     except Exception as error:

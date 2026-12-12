@@ -49,37 +49,19 @@
 }
 .pp-home-content {
   display: grid;
-  gap: 24px;
+  gap: 20px;
   width: min(100%, 1160px);
   margin-inline: auto;
-  padding: 28px var(--pp-workspace-gutter, 24px) 24px;
+  padding: 22px var(--pp-workspace-gutter, 24px);
 }
 .pp-home-start {
-  padding: 22px 24px 18px;
+  padding: 18px 20px 12px;
 }
 .pp-home-start > div {
-  gap: 13px;
-  margin-bottom: 20px;
+  gap: 0 10px;
+  flex-wrap: wrap;
 }
-.pp-home-start > div h2 {
-  font-size: 18px;
-}
-.pp-home-start > :where(div) p {
-  margin-top: 4px;
-}
-.pp-home-symbol {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  flex: none;
-  border-radius: 10px;
-  background: var(--pp-accent-soft);
-  color: var(--accent);
-}
-.pp-home-symbol svg,
-.pp-home-quick-link > svg:first-child,
-.pp-home-empty > svg {
+.pp-home-quick-link > svg:first-child {
   width: 22px;
   height: 22px;
 }
@@ -118,9 +100,8 @@
   background: var(--pp-panel);
 }
 .pp-home .pp-home-discover {
-  margin-top: 12px;
-  min-height: 44px;
-  padding: 0 8px;
+  margin-left: auto;
+  min-height: 36px;
   color: var(--accent);
   font: inherit;
 }
@@ -170,11 +151,11 @@
 }
 .pp-home-quick-link {
   min-width: 0;
-  align-items: flex-start;
   flex-direction: row;
   gap: 12px;
   position: relative;
-  padding: 16px;
+  align-items: center;
+  padding: 14px;
   color: var(--pp-ink);
 }
 .pp-home-quick-link > svg:first-child {
@@ -239,17 +220,13 @@
   border-style: dashed;
   border-color: var(--pp-stroke-strong);
 }
-.pp-home-empty > svg {
-  margin-bottom: 16px;
-  color: var(--pp-text-faint);
-}
 .pp-home-empty p {
   margin-top: 7px;
   max-width: 34ch;
 }
-.pp-home-empty button {
+.pp-home-empty :is(button, a) {
   min-height: 32px;
-  margin-top: 14px;
+  margin-top: 8px;
   border: 0;
   padding: 0;
   color: var(--accent);
@@ -273,7 +250,8 @@
     gap: 22px;
   }
   .pp-home-empty {
-    min-height: 170px;
+    min-height: 110px;
+    padding: 14px;
   }
   .pp-home-more {
     --columns: 2;
@@ -281,22 +259,17 @@
 }
 @media (max-width: 600px) {
   .pp-home-content {
-    padding: 18px 14px;
-    gap: 22px;
+    padding: 14px;
+    gap: 16px;
   }
   .pp-home-start {
-    padding: 18px 16px;
+    padding: 12px;
   }
   .pp-home-start > div {
-    gap: 10px;
-    margin-bottom: 16px;
+    gap: 0 4px;
   }
-  .pp-home-start > div h2 {
-    font-size: 16px;
-  }
-  .pp-home-symbol {
-    width: 36px;
-    height: 36px;
+  .pp-home #home-scan-help {
+    font-size: 11px;
   }
   .pp-home form {
     align-items: stretch;
@@ -304,8 +277,14 @@
     gap: 12px;
   }
   .pp-home-quick-link {
-    padding: 14px;
-    gap: 10px;
+    padding: 12px;
+    gap: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .pp-home-quick-link small {
+    font-size: 11px;
+    line-height: 1.35;
   }
   .pp-home section > header {
     flex-wrap: wrap;

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HTTP/3 Test: Verify QUIC and Read HEAD Status | ProtoPeek</title>
+    <meta name="description" content="Test HTTP/3 without TCP fallback. Read the QUIC handshake, TLS version, h3 negotiation and HEAD status separately, including redirects and 405 responses." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/http3-check/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/http3-check.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="HTTP/3 Test: Verify QUIC and Read HEAD Status | ProtoPeek" />
+    <meta property="og:description" content="Test HTTP/3 without TCP fallback. Read the QUIC handshake, TLS version, h3 negotiation and HEAD status separately, including redirects and 405 responses." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/http3-check/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="HTTP/3 Test: Verify QUIC and Read HEAD Status | ProtoPeek" />
+    <meta name="twitter:description" content="Test HTTP/3 without TCP fallback. Read the QUIC handshake, TLS version, h3 negotiation and HEAD status separately, including redirects and 405 responses." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Check HTTP/3 over QUIC","description":"Test HTTP/3 without TCP fallback. Read the QUIC handshake, TLS version, h3 negotiation and HEAD status separately, including redirects and 405 responses.","url":"https://protopeek.shreyam1008.com.np/http3-check/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/http3-check/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/http3-check.md","keywords":["HTTP3","HTTP/3","QUIC handshake","h3","UDP","h2c"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Network diagnostics","item":"https://protopeek.shreyam1008.com.np/network-diagnostics/"},{"@type":"ListItem","position":4,"name":"Check HTTP/3 over QUIC","item":"https://protopeek.shreyam1008.com.np/http3-check/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/network-diagnostics/">Network diagnostics</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Check HTTP/3 over QUIC</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Check HTTP/3 over QUIC</h1>
+              <p>Did the server actually respond over HTTP/3?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>An ordinary HTTPS request can succeed over TCP while the same service fails over QUIC. Use <strong>Network → Diagnostics → HTTP/3 over QUIC</strong> when you need a result that cannot silently fall back to HTTP/2 or HTTP/1.1.</p>
+<h2 id="test-one-origin">Test one origin</h2>
+<ol><li><div class="pp-doc-list-title">Enter your own HTTP/3 origin, for example <code>https://jobs.lab.test:8443</code>.</div><p>Use the port where you configured QUIC. Reaching TCP port 8443 does not establish that UDP traffic reaches a QUIC listener on the same number.</p></li><li><div class="pp-doc-list-title">Review <strong>TLS identity and trust</strong>.</div><p>The target name is the default identity. If your lab uses a private CA, supply its PEM certificate for this check. HTTP/3 uses TLS 1.3 and offers <code>h3</code>.</p></li><li><div class="pp-doc-list-title">Choose <strong>Run diagnostic</strong>.</div><p>Inspect <strong>Remote / socket bind</strong>, the QUIC and TLS versions, ALPN, handshake time and HTTP status. The local bind may be unspecified. It is not the selected route&#39;s source IP.</p></li></ol>
+<p>ProtoPeek pins one resolved destination, opens one verified QUIC connection and sends <strong><code>HEAD /</code></strong> on it. Even if you enter <code>/v1/jobs/42</code>, only the root is checked. There is no 0-RTT request, automatic redirect or TCP fallback. Response headers and body are not retained.</p>
+<h2 id="read-a-405-as-two-results">Read a 405 as two results</h2>
+<p>Imagine the result shows <code>h3</code>, a completed handshake and HTTP <code>405</code>. Your service returned an HTTP/3 response. It did not allow <code>HEAD</code> at <code>/</code>. Those findings are compatible.</p>
+<table tabindex="0" aria-labelledby="read-a-405-as-two-results"><thead><tr><th>Result</th><th>Next step</th></tr></thead><tbody><tr><td>No negotiated version</td><td>Check the resolved address, the UDP listener on your server and the configured TLS identity. A timeout alone cannot identify the cause.</td></tr><tr><td>Verified handshake, no complete response</td><td>Compare the time with your server&#39;s request log and check how it handles <code>HEAD /</code>.</td></tr><tr><td><code>301</code> or <code>302</code></td><td>The origin responded. The redirect destination was not tested.</td></tr><tr><td><code>200</code> or <code>204</code></td><td>The root answered this method. A different path or authenticated operation remains untested.</td></tr></tbody></table>
+<h2 id="choose-a-useful-comparison">Choose a useful comparison</h2>
+<p>For the actual application path use <a href="/http-workbench/">Inspect → HTTP</a> and record the protocol it reports. That request is independent; it does not reuse this QUIC connection. For HTTPS over TCP, <a href="/tls-certificate-check/">TLS certificates</a> can show <code>h2</code> negotiation.</p>
+<h2 id="check-a-cleartext-http-2-endpoint">Check a cleartext HTTP/2 endpoint</h2>
+<p>If your development server deliberately uses HTTP/2 without TLS, choose <strong>Cleartext HTTP/2</strong> and enter its host and port, for example <code>localhost:8081</code>. This mode assumes h2c prior knowledge. It starts with the HTTP/2 preface instead of negotiating an HTTP/1.1 Upgrade.</p>
+<p>Look for the server&#39;s SETTINGS and a matching PING acknowledgement. A server configured only for HTTPS or Upgrade can reject this exchange even if it supports HTTP/2 in that configuration. No request stream is opened, so there is no HTTP status to compare with the HTTP/3 <code>HEAD /</code> result.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#test-one-origin">Test one origin</a><a class="level-2" href="#read-a-405-as-two-results">Read a 405 as two results</a><a class="level-2" href="#choose-a-useful-comparison">Choose a useful comparison</a><a class="level-2" href="#check-a-cleartext-http-2-endpoint">Check a cleartext HTTP/2 endpoint</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/http3-check.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/http3-check.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/http3-check.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>The diagnostic sends HEAD /, even for a URL with another path. It does not follow redirects or fall back to TCP.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/network-diagnostics/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Network diagnostics</strong>
+      </a>
+      <a href="/docs/#diagnostics">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Diagnose a connection</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

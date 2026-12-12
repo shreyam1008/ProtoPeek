@@ -201,3 +201,7 @@ target-observation request.
 Future features require their own tests for plan invalidation and for every additional request,
 redirect, body, port, credential, persistence, and export boundary before they can move out of the
 planned section.
+
+## Task guides
+
+- [Review your own website offline](https://protopeek.shreyam1008.com.np/offline-security-review/) — Current source · v0.9 target

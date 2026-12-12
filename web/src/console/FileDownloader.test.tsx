@@ -10,6 +10,11 @@ import {
 } from './FileDownloader';
 import type { TransferJob } from './transfer-api';
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
+  useNavigate: () => vi.fn(),
+}));
+
 const stoppedSnapshot = {
   observedAt: '2026-08-23T12:00:00Z',
   health: { ready: false, status: 'stopped', message: 'Downloader is stopped.' },
@@ -69,6 +74,134 @@ afterEach(() => {
 });
 
 describe('Downloader', () => {
+  it('saves only the engine preference, reports the actual runtime and switches back after stopping', async () => {
+    let running = false;
+    let aria2Path = '';
+    const revisions = ['a'.repeat(64), 'b'.repeat(64), 'c'.repeat(64)];
+    const patches: unknown[] = [];
+    const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/config')) {
+        const patch = JSON.parse(String(init?.body));
+        patches.push(patch);
+        aria2Path = patch.aria2Path;
+        return Response.json({ aria2Path });
+      }
+      if (url.endsWith('/start') || url.endsWith('/stop')) {
+        running = url.endsWith('/start');
+        return new Response(null, { status: 204 });
+      }
+      return Response.json({
+        ...stoppedSnapshot,
+        configRevision: revisions[patches.length],
+        config: { ...stoppedSnapshot.config, aria2Path },
+        health: running
+          ? { ...runningSnapshot.health, engine: 'aria2', binaryPath: aria2Path }
+          : stoppedSnapshot.health,
+      });
+    });
+    vi.stubGlobal('fetch', fetcher);
+    render(<Downloader />);
+    fireEvent.click(await screen.findByText('Choose engine'));
+    expect(screen.getByText(/Automatic · New queues/)).toBeVisible();
+    fireEvent.change(screen.getByLabelText(/aria2c on PATH/), {
+      target: { value: ' /opt/aria2c ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Require aria2' }));
+    expect(await screen.findByText('aria2 configured · /opt/aria2c')).toBeVisible();
+    expect(patches).toEqual([{ expectedRevision: revisions[0], aria2Path: '/opt/aria2c' }]);
+    expect(fetcher.mock.calls.some(([url]) => url.endsWith('/start'))).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Restore saved queue' }));
+    expect(await screen.findByText(/aria2 1.37.0 · up to 8 connections/)).toBeVisible();
+    expect(screen.queryByLabelText(/aria2c on PATH/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Save queue and stop' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Use automatic' }));
+    expect(await screen.findByText(/Automatic · New queues/)).toBeVisible();
+    expect(patches[1]).toEqual({ expectedRevision: revisions[1], aria2Path: '' });
+  });
+
+  it('keeps a malformed single source local and never starts the engine', async () => {
+    const fetcher = vi.fn(async () => Response.json(stoppedSnapshot));
+    vi.stubGlobal('fetch', fetcher);
+    render(<Downloader />);
+    await screen.findByText('Downloader starts only when requested');
+    fireEvent.change(screen.getByLabelText(/URLs/), {
+      target: { value: 'https://user:private@example.test/file?token=a' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Start download' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/without a username or password/);
+    expect(screen.getByRole('alert')).not.toHaveTextContent('private');
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it('inspects only visible jobs, redacts failure details, and removes a failed built-in job', async () => {
+    const base = runningSnapshot.jobs[0];
+    const jobs = [
+      { ...base, status: 'paused' },
+      {
+        ...base,
+        id: 'bb',
+        name: 'bad.zip',
+        status: 'failed',
+        errorMessage: `Get "${base.source}": refused`,
+        retryAvailable: false,
+      },
+    ];
+    const fetcher = vi.fn(async (url: string) => {
+      if (url.endsWith('/cancel')) {
+        jobs.pop();
+        return new Response(null, { status: 204 });
+      }
+      return Response.json({
+        ...runningSnapshot,
+        health: { ...runningSnapshot.health, engine: 'native' },
+        jobs,
+      });
+    });
+    vi.stubGlobal('fetch', fetcher);
+    render(<Downloader />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Active 0' }));
+    expect(screen.getByText('No active downloads')).toBeVisible();
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Failed 1' }));
+    const details = screen.getByRole('complementary', { name: 'bad.zip' });
+    expect(details).toHaveTextContent('Get "https://example.test/archive.tar.gz": refused');
+    expect(details).not.toHaveTextContent('token=secret');
+    fireEvent.click(within(details).getByRole('button', { name: 'Remove job' }));
+    expect(await screen.findByText('No failed downloads')).toBeVisible();
+    expect(fetcher).toHaveBeenCalledWith(
+      expect.stringMatching(/\/cancel$/),
+      expect.objectContaining({ method: 'POST', body: JSON.stringify({ id: 'bb' }) })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Paused 1' }));
+    expect(screen.getByRole('complementary', { name: base.name })).toBeVisible();
+  });
+
+  it('keeps checksum evidence visible and withholds the handoff on a mismatch', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({
+          ...runningSnapshot,
+          jobs: [
+            {
+              ...runningSnapshot.jobs[0],
+              status: 'completed',
+              verificationStatus: 'mismatch',
+              expectedSha256: 'a'.repeat(64),
+              actualSha256: 'b'.repeat(64),
+            },
+          ],
+        })
+      )
+    );
+    render(<Downloader />);
+    const details = await screen.findByRole('complementary');
+    expect(details).toHaveTextContent(/Mismatch/);
+    expect(details).toHaveTextContent('a'.repeat(64));
+    expect(details).toHaveTextContent('b'.repeat(64));
+    expect(screen.queryByLabelText(/Choose file for local transfer/)).not.toBeInTheDocument();
+  });
+
   it('identifies the built-in engine and does not claim aria2 is running', async () => {
     vi.stubGlobal(
       'fetch',
@@ -406,7 +539,7 @@ describe('Downloader', () => {
     fireEvent.change(screen.getByLabelText(/URLs/), {
       target: { value: 'https://example.test/archive.tar.gz?token=secret&part=1' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Start Downloader' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start download' }));
 
     expect(await screen.findAllByText('archive.tar.gz')).toHaveLength(2);
     expect(await screen.findByText('Queued 1 download.')).toBeVisible();
@@ -521,7 +654,7 @@ describe('Downloader', () => {
     fireEvent.change(screen.getByLabelText(/URLs/), {
       target: { value: 'https://example.test/archive.tar.gz' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Start Downloader' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start download' }));
 
     expect(
       await screen.findByText('Transfer queued, but resumable state was not saved.')
@@ -567,7 +700,12 @@ describe('Downloader', () => {
     await waitFor(() =>
       expect(screen.getByRole('alert')).toHaveTextContent('transfer service unavailable')
     );
-    expect(screen.getByText('Downloader starts only when requested')).toBeVisible();
+    expect(screen.getByText('Queue unavailable')).toBeVisible();
+    expect(screen.queryByText(/Stopped/)).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/URLs/), {
+      target: { value: 'https://example.test/a' },
+    });
+    expect(screen.getByRole('button', { name: 'Start download' })).toBeDisabled();
   });
 
   it('lazily reveals advanced batch options, masks headers, and reports partial success safely', async () => {
@@ -602,9 +740,10 @@ describe('Downloader', () => {
 
     render(<Downloader />);
     await screen.findByText('Downloader starts only when requested');
-    expect(screen.queryByLabelText('Absolute destination directory')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Destination folder')).toBeVisible();
+    expect(screen.queryByLabelText('Expected SHA-256')).not.toBeInTheDocument();
     fireEvent.click(screen.getByText('Advanced per-job options'));
-    expect(await screen.findByLabelText('Absolute destination directory')).toBeVisible();
+    expect(await screen.findByLabelText('Expected SHA-256')).toBeVisible();
     expect(
       screen.getByText(
         /Exact retry and resume state stays only in private local transfer storage and is never returned by queue or API results\./
@@ -613,7 +752,7 @@ describe('Downloader', () => {
     fireEvent.change(screen.getByLabelText(/URLs/), {
       target: { value: 'https://example.test/one\nhttps://example.test/two' },
     });
-    fireEvent.change(screen.getByLabelText('Absolute destination directory'), {
+    fireEvent.change(screen.getByLabelText('Destination folder'), {
       target: { value: '/tmp/downloads' },
     });
     fireEvent.change(screen.getByLabelText('User-Agent override'), {
@@ -626,7 +765,7 @@ describe('Downloader', () => {
     const valueInput = screen.getByLabelText('Header 1 value');
     expect(valueInput).toHaveAttribute('type', 'password');
     fireEvent.change(valueInput, { target: { value: secret } });
-    fireEvent.click(screen.getByRole('button', { name: 'Start Downloader + 2 jobs' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Queue 2 downloads' }));
 
     expect(
       await screen.findByText(

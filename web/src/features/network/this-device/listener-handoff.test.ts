@@ -26,13 +26,14 @@ function listener(overrides: Partial<ThisPCSocket> = {}): ThisPCSocket {
 }
 
 describe('listener handoffs', () => {
-  it('creates four bounded drafts without carrying process data', () => {
+  it('creates bounded drafts without carrying process data', () => {
     const socket = listener();
 
     const drafts = [
       createListenerHandoff(socket, observedAt, 'http-url-draft'),
       createListenerHandoff(socket, observedAt, 'grpc-target-draft'),
       createListenerHandoff(socket, observedAt, 'next-hop-target-draft'),
+      createListenerHandoff(socket, observedAt, 'diagnostic-target-draft'),
       createListenerHandoff(socket, observedAt, 'publish-origin-draft'),
     ];
 
@@ -49,6 +50,10 @@ describe('listener handoffs', () => {
       {
         kind: 'next-hop-target-draft',
         target: { kind: 'next-hop-target', target: '127.0.0.1' },
+      },
+      {
+        kind: 'diagnostic-target-draft',
+        target: { kind: 'connection-target', address: '127.0.0.1:8080', tls: false },
       },
       {
         kind: 'publish-origin-draft',
@@ -82,6 +87,13 @@ describe('listener handoffs', () => {
     const route = createListenerHandoff(socket, observedAt, 'next-hop-target-draft');
     const publish = createListenerHandoff(socket, observedAt, 'publish-origin-draft');
 
+    expect(createListenerHandoff(socket, observedAt, 'diagnostic-target-draft')).toMatchObject({
+      ok: true,
+      value: {
+        provenance: { quality: 'inferred', observedAt },
+        draft: { target: { address: '[::1]:8443', tls: true } },
+      },
+    });
     expect(http).toMatchObject({
       ok: true,
       value: {
@@ -111,7 +123,7 @@ describe('listener handoffs', () => {
     });
   });
 
-  it('preserves an unscoped interface bind across all four accepted drafts', () => {
+  it('preserves an unscoped interface bind across service, route and origin drafts', () => {
     const socket = listener({
       local: { address: '192.168.1.25', port: 50051, wildcard: false },
       exposure: 'interface-bound',

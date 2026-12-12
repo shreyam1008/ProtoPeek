@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IPv4 vs IPv6: Check TCP Connection Failures | ProtoPeek</title>
+    <meta name="description" content="Compare TCP reachability by address, reproduce a localhost IPv6 refusal, and interpret timeouts, median and p95 timings from a finite connection sample." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/connection-check/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/connection-check.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="IPv4 vs IPv6: Check TCP Connection Failures | ProtoPeek" />
+    <meta property="og:description" content="Compare TCP reachability by address, reproduce a localhost IPv6 refusal, and interpret timeouts, median and p95 timings from a finite connection sample." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/connection-check/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="IPv4 vs IPv6: Check TCP Connection Failures | ProtoPeek" />
+    <meta name="twitter:description" content="Compare TCP reachability by address, reproduce a localhost IPv6 refusal, and interpret timeouts, median and p95 timings from a finite connection sample." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Check IPv4 and IPv6 connectivity","description":"Compare TCP reachability by address, reproduce a localhost IPv6 refusal, and interpret timeouts, median and p95 timings from a finite connection sample.","url":"https://protopeek.shreyam1008.com.np/connection-check/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/connection-check/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/connection-check.md","keywords":["TCP connection refused","localhost","dual stack","timeout","p95"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Network diagnostics","item":"https://protopeek.shreyam1008.com.np/network-diagnostics/"},{"@type":"ListItem","position":4,"name":"Check IPv4 and IPv6 connectivity","item":"https://protopeek.shreyam1008.com.np/connection-check/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/network-diagnostics/">Network diagnostics</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Check IPv4 and IPv6 connectivity</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Check IPv4 and IPv6 connectivity</h1>
+              <p>Why does a service connect on one address but fail on another?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>An HTTPS request can succeed even when one of the service&#39;s addresses is unreachable. In <strong>Network → Diagnostics</strong>, start with <strong>Connection check</strong> for the first failing stage. Use <strong>IPv4 / IPv6 reachability</strong> when you need a separate TCP result for each address.</p>
+<h2 id="reproduce-a-localhost-mismatch">Reproduce a localhost mismatch</h2>
+<p>Suppose your development server listens on <code>127.0.0.1:8080</code>. Enter <code>http://localhost:8080</code> and choose <strong>Run diagnostic</strong>. The HTTP scheme tells the connection check to skip TLS. It does not send an HTTP request. With a bare host and port, choose whether to verify TLS after connecting.</p>
+<p>The connection check stops after the first successful TCP connection, even if subsequent TLS verification fails. Change to <strong>IPv4 / IPv6 reachability</strong>, enter <code>localhost:8080</code> and run again. If your system resolves both loopback addresses, you might see:</p>
+<table tabindex="0" aria-labelledby="reproduce-a-localhost-mismatch"><thead><tr><th>Address</th><th>TCP outcome</th><th>What to check</th></tr></thead><tbody><tr><td><code>127.0.0.1:8080</code></td><td>Connected</td><td>The IPv4 listener accepted a connection. Confirm the application with its own request.</td></tr><tr><td><code>[::1]:8080</code></td><td>Refused</td><td>Compare the IPv6 bind with your server configuration. This result is consistent with an IPv4-only listener.</td></tr></tbody></table>
+<p>If only IPv4 is listed, there is no IPv6 connection observation. Check the <a href="/dns-lookup/">DNS answers</a> before diagnosing a family failure. A timeout means the attempt did not complete by its deadline; an unreachable result reflects a network or host error reported by the OS.</p>
+<h2 id="measure-intermittent-connection-failures">Measure intermittent connection failures</h2>
+<p>Choose <strong>Connection samples</strong> for one known address and port. Set five samples and an interval of 250 ms. This example uses deliberately small numbers: three successful connections at 4, 7 and 12 ms, one refusal and one timeout give a median of <strong>7 ms</strong> and p95 of <strong>12 ms</strong>. The timing statistics exclude failures. Reporting just the median would hide two failed attempts.</p>
+<p>Sampling uses one pinned address, not a rotation through all answers. Up to 20 attempts are allowed, and the 15-second operation limit can end the run early. Check how many samples actually finished. This is a short connection test, not an uptime monitor.</p>
+<h2 id="follow-the-failing-stage">Follow the failing stage</h2>
+<ul><li><strong>No resolution:</strong> inspect the name on the ProtoPeek host. More than four addresses per family requires choosing an explicit address for a narrower test.</li><li><strong>TCP failure:</strong> compare <a href="/local-listeners/">local listeners</a> on the service host or the <a href="/route-evidence/">selected route</a> on the client.</li><li><strong>TCP succeeds:</strong> check <a href="/tls-certificate-check/">TLS identity</a> or issue the intended <a href="/http-workbench/">HTTP request</a>. A connected socket alone provides no response status.</li><li><strong>A local echo fixture accepts connections but stays silent:</strong> compare the delimiter and <a href="/tcp-udp-exchange/">reply bytes in TCP and UDP</a>.</li></ul>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#reproduce-a-localhost-mismatch">Reproduce a localhost mismatch</a><a class="level-2" href="#measure-intermittent-connection-failures">Measure intermittent connection failures</a><a class="level-2" href="#follow-the-failing-stage">Follow the failing stage</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/connection-check.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/connection-check.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/connection-check.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Connection samples time successful TCP setup on one address. Failure counts and application health are separate.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/network-diagnostics/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Network diagnostics</strong>
+      </a>
+      <a href="/docs/#diagnostics">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Diagnose a connection</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

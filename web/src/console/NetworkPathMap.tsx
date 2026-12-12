@@ -4,6 +4,7 @@ import './network-path-map.css';
 
 export default function NetworkPathMap({ trace }: { trace: PathTrace }) {
   const rows = buildHopRows(trace);
+  const route = trace.route.status === 'ok' ? trace.route : null;
   const greatestRTT = Math.max(
     1,
     ...rows.flatMap((row) => row.responderRTTs.map((value) => value.rtt.median))
@@ -13,21 +14,22 @@ export default function NetworkPathMap({ trace }: { trace: PathTrace }) {
       <header>
         <div>
           <h3>Route to {trace.resolution.input}</h3>
-          <p>Observed router replies in hop order · each time is a round trip from this machine</p>
+          <p>Replies in hop order · round trips from the ProtoPeek host</p>
         </div>
         <span>{trace.reached ? 'Destination reached' : 'Partial route'}</span>
       </header>
-      <ol>
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: The hop sequence scrolls horizontally. */}
+      <ol tabIndex={0} aria-label="Measured hop sequence">
         <li className="is-source">
           <Computer aria-hidden="true" />
           <strong>This machine</strong>
-          <code>{trace.route.sourceIp || 'Source address unavailable'}</code>
-          <small>{trace.route.interfaceName || 'Interface not reported'}</small>
+          <code>{route?.sourceIp || 'Source address unavailable'}</code>
+          <small>{route?.interfaceName || 'Interface not reported'}</small>
         </li>
         {rows.map((row) => (
           <li key={row.ttl} className={`is-${row.state}`}>
             <ArrowRight className="pp-map-connector" aria-hidden="true" />
-            {row.responders.includes(trace.resolution.pinnedAddress) ? (
+            {trace.reached && row.responders.includes(trace.resolution.pinnedAddress) ? (
               <Globe aria-hidden="true" />
             ) : (
               <Router aria-hidden="true" />
@@ -73,7 +75,7 @@ export default function NetworkPathMap({ trace }: { trace: PathTrace }) {
               })
             ) : (
               <>
-                <span>No reply</span>
+                <span>{row.samples.length ? 'No reply' : 'No samples'}</span>
                 <small>May still forward traffic</small>
               </>
             )}
@@ -90,9 +92,8 @@ export default function NetworkPathMap({ trace }: { trace: PathTrace }) {
         ) : null}
       </ol>
       <p className="pp-map-limitation">
-        This is a logical hop map. Probes cannot identify towers, physical cables, every router, or
-        the return route. Provider locations are approximate; the website’s request may take a
-        different path.
+        A logical path, not a physical map or a return route. Locations are approximate. Service
+        requests may take another path.
       </p>
     </section>
   );

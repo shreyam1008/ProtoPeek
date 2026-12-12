@@ -158,7 +158,7 @@ func TestNativeDownloadChecksumAndHeader(t *testing.T) {
 	digest := sha256.Sum256(body)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "Bearer secret" {
-			http.Error(w, "unauthorized", 401)
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
 		w.Header().Set("ETag", "\"version-1\"")

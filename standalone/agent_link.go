@@ -79,6 +79,9 @@ func registerAgentLink(mux *http.ServeMux, version, basePath string) *agentManag
 }
 
 func agentLocal(r *http.Request) bool {
+	if hasForwardingHeaders(r) {
+		return false
+	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil || !net.ParseIP(host).IsLoopback() {
 		return false
@@ -189,7 +192,7 @@ func (m *agentManager) controlHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		if err != nil {
 			m.mu.Unlock()
-			http.Error(w, "could not save local agent pairing: "+err.Error(), http.StatusInternalServerError)
+			http.Error(w, "could not save local agent pairing; check the profile's configuration directory permissions and use an absolute PROTOPEEK_AGENT_CONNECTION path", http.StatusInternalServerError)
 			return
 		}
 		for _, record := range m.records {
@@ -264,9 +267,9 @@ func (m *agentManager) callHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "agent API only accepts local loopback requests", http.StatusForbidden)
 		return
 	}
-	token := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	token, bearer := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 	m.mu.Lock()
-	authorized := m.token != "" && subtle.ConstantTimeCompare([]byte(token), []byte(m.token)) == 1
+	authorized := bearer && m.token != "" && subtle.ConstantTimeCompare([]byte(token), []byte(m.token)) == 1
 	m.mu.Unlock()
 	if !authorized {
 		http.Error(w, "agent connection disabled or expired; enable it in Settings > AI agents", http.StatusUnauthorized)
@@ -310,7 +313,7 @@ func (m *agentManager) callHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	if writes && !m.allowWrites {
 		m.mu.Unlock()
-		http.Error(w, "write actions are off; enable them in AI agents for HTTP mutations, RPC connections/calls, packet capture and download controls", http.StatusForbidden)
+		http.Error(w, "write actions are off; only the user can change write permission in Settings > AI agents for HTTP mutations, RPC connections/calls, packet capture and download controls", http.StatusForbidden)
 		return
 	}
 	if m.active >= 2 {
@@ -365,9 +368,13 @@ func (m *agentManager) callHandler(w http.ResponseWriter, r *http.Request) {
 
 func (m *agentManager) execute(ctx context.Context, tool agentlink.Tool, input json.RawMessage) agentlink.Result {
 	if tool.Name == "workbench_info" {
-		data, _ := json.Marshal(map[string]any{"version": m.version, "guide": agentlink.Guide, "tools": agentlink.Tools(), "activityRoute": "/agents"})
+		m.mu.Lock()
+		allowWrites := m.allowWrites
+		m.mu.Unlock()
+		data, _ := json.Marshal(map[string]any{"version": m.version, "allowWrites": allowWrites, "guide": agentlink.Guide, "tools": agentlink.Tools(), "activityRoute": "/agents"})
 		return agentlink.Result{Status: 200, Data: data}
 	}
+	arguments := input
 	endpoint := tool.Endpoint
 	if tool.Name == "scan_ports" {
 		var args portscan.Request
@@ -438,6 +445,10 @@ func (m *agentManager) execute(ctx context.Context, tool agentlink.Tool, input j
 		writer.status = 200
 	}
 	result := agentlink.Result{Status: writer.status, Truncated: writer.overflow}
+	if tool.IsTransfer() {
+		result.Data = writer.body.Bytes()
+		return tool.TransferResult(arguments, result)
+	}
 	if tool.Name == "events_read" && writer.status < 400 {
 		return agentEventResult(writer)
 	}

@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/network-diagnostics/)
 
-**Stable · v0.8.0.** Choose from 13 bounded diagnostic modes. Connection and protocol observations do not establish application health.
+**Stable + current source.** Stable v0.8.0 includes all 13 diagnostic modes. Preparing a next-hop or path draft from Diagnostics requires current source for v0.9.
 
 Published v0.7.0 includes **Network → Diagnostics** at `/network/diagnostics`. Choose a question,
 enter one target and run it explicitly. The page makes no network requests on opening or
@@ -37,6 +37,33 @@ The unsafe remote CLI mode does not enable them.
 
 Search commands with Ctrl/Cmd+K or link to a mode using, for example,
 `#/network/diagnostics?mode=dns-compare&target=example.com`. Opening a link only prepares a draft.
+
+## Follow one service · current source
+
+Enter an internal service such as `orders.internal:8443` or an external service URL you own.
+**Connection check** uses port 443 for a bare host. An explicit `http://` or `https://` sets
+the transport; for a bare authority, review **Verify TLS after connecting** before running.
+
+- In v0.9.0 development, **Open draft → Diagnostics** on a [local TCP listener](https://protopeek.shreyam1008.com.np/local-listeners/)
+  and **Diagnostics draft** on a [private peer](https://protopeek.shreyam1008.com.np/private-networks/) carry an address, port and
+  editable TLS choice. The handoff stays in memory and runs no check. A listener's TLS choice is
+  inferred from the port; a peer's comes from your transport selection.
+- **Prepare next hop** and **Prepare path** copy only the host or IP. You can do this before
+  running a diagnostic. A URL's path, query, fragment and port are left out. URLs with credentials
+  are rejected. Use brackets for IPv6 with a port, for example `[2001:db8::10]:8443`.
+- After **Run diagnostic**, choose the specific pinned address you want to follow. The pinned
+  set contains resolution candidates. Read the connection rows to see which ones were tried:
+  Connection check stops after the first successful TCP connection, while **IPv4 / IPv6
+  reachability** compares the admitted addresses within the time limit. Editing **Target** makes
+  the header actions available for the new draft. The address rows still refer to the previous run.
+- For a service request, **Prepare HTTP request** or **Prepare gRPC target** uses the submitted
+  service authority and transport intent, even if you have since edited the Target field. These
+  drafts do not copy trust inputs, proxy credentials or payloads. Review the protocol before sending.
+
+The [network views](https://protopeek.shreyam1008.com.np/network-workbench/#follow-one-destination-in-current-source) open for review.
+Cancel releases the form immediately. A late response cannot replace a retry or turn a cancelled
+run into a success. A partial result can still contain useful checks; missing DNS records or
+unfinished samples do not establish that the service is down.
 
 ## Bounds and interpretation
 
@@ -83,3 +110,13 @@ The package uses real loopback TCP, UDP, DNS, proxy, TLS, HTTP/2 and HTTP/3 fixt
 untrusted/private CA, refusal, cancellation and bounded input tests. Browser acceptance uses
 the native Windows server and local protocol peers. Native Linux/macOS and release packaging
 remain distinct CI gates; a successful web build alone is not native runtime evidence.
+
+## Task guides
+
+- [Check IPv4 and IPv6 connectivity](https://protopeek.shreyam1008.com.np/connection-check/) — Stable · v0.8.0
+- [Look up DNS records and compare resolvers](https://protopeek.shreyam1008.com.np/dns-lookup/) — Stable · v0.8.0
+- [Check a TLS certificate chain](https://protopeek.shreyam1008.com.np/tls-certificate-check/) — Stable · v0.8.0
+- [Check HTTP/3 over QUIC](https://protopeek.shreyam1008.com.np/http3-check/) — Stable · v0.8.0
+- [Compare TCP and UDP replies](https://protopeek.shreyam1008.com.np/tcp-udp-exchange/) — Stable · v0.8.0
+- [Test HTTP CONNECT and SOCKS5 proxies](https://protopeek.shreyam1008.com.np/proxy-check/) — Stable · v0.8.0
+- [Calculate an IPv4 or IPv6 subnet](https://protopeek.shreyam1008.com.np/subnet-calculator/) — Stable · v0.8.0

@@ -10,7 +10,10 @@ import {
 } from 'react';
 import { EmptyState } from '@/console/shell/EmptyState';
 import { PageHeader } from '@/console/shell/PageHeader';
+import { modifierKeyLabel } from '@/shared/runtime';
 import { AccessibleTabs } from './AccessibleTabs';
+import { beginProtocolRequest, type ReceiptOutcome } from './app/operation-receipts';
+import type { CapnpPlanRow } from './CapnpAdvancedPanel';
 import {
   type CapnpResult,
   type CapnpSchema,
@@ -22,17 +25,21 @@ import {
 } from './capnp-api';
 import type { CapnpBindings, CapnpPlanStep } from './capnp-plan-api';
 import { ProtocolInfo } from './ProtocolInfo';
+import { indentProtocolJSON } from './protocol-json';
 import { shouldHandleWorkbenchShortcut } from './workbench-shortcut';
 import './capnp.css';
 
 type SchemaInput = { schemaBase64?: string; files?: CapnpSource[]; root?: string };
 type WorkspacePane = { pane: 'request' | 'response'; focus?: boolean };
+type MethodDraft = { params: string; bindings: CapnpBindings; rows: CapnpPlanRow[] };
+type CallEvidence = MethodDraft & { result: CapnpResult; executionIdentity: string };
 const methodKey = (method: { interfaceId: string; ordinal: number }) =>
   `${method.interfaceId}/${method.ordinal}`;
 
 const AdvancedPanel = lazy(() =>
   import('./CapnpAdvancedPanel').then((module) => ({ default: module.CapnpAdvancedPanel }))
 );
+const ResponseEvidence = lazy(() => import('./CapnpResponseEvidence'));
 
 export function CapnpWorkbench() {
   const [schema, setSchema] = useState<CapnpSchema | null>(null);
@@ -49,10 +56,13 @@ export function CapnpWorkbench() {
   const [params, setParams] = useState('{}');
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [bindings, setBindings] = useState<CapnpBindings>({});
+  const [rows, setRows] = useState<CapnpPlanRow[]>([]);
+  const drafts = useRef(new Map<string, MethodDraft>());
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const [result, setResult] = useState<CapnpResult | null>(null);
+  const [evidence, setEvidence] = useState<CallEvidence | null>(null);
+  const result = evidence?.result;
   const [compiler, setCompiler] = useState<{ available: boolean; reason: string } | null>(null);
   const [sourceOpen, setSourceOpen] = useState(true);
   const [pastedSource, setPastedSource] = useState('');
@@ -100,20 +110,29 @@ export function CapnpWorkbench() {
       ) ?? [],
     [schema, filter]
   );
-  const response = result ? JSON.stringify(result.plan ?? result.result, null, 2) : '';
+  const bytes = useMemo(() => new TextEncoder().encode(params).length, [params]);
   const executionIdentity = useMemo(
     () => JSON.stringify([address, transport, timeout, serverName, rootCaPem]),
     [address, transport, timeout, serverName, rootCaPem]
   );
 
   function selectMethod(key: string) {
+    if (key === selection || busy) return;
+    const stored = drafts.current.get(key);
+    drafts.current.delete(key);
+    if (params !== '{}' || Object.keys(bindings).length || rows.length) {
+      drafts.current.set(selection, { params, bindings, rows });
+      const oldest = drafts.current.keys().next().value;
+      if (drafts.current.size > 8 && oldest) drafts.current.delete(oldest);
+    }
     setSelection(key);
-    setParams('{}');
-    setBindings({});
+    setParams(stored?.params ?? '{}');
+    setBindings(stored?.bindings ?? {});
+    setRows(stored?.rows ?? []);
     setAdvancedOpen(false);
-    setResult(null);
+    setEvidence(null);
     setError('');
-    setMessage('');
+    setMessage(stored ? 'Method draft restored from memory. Review before calling.' : '');
     setMobileView({ pane: 'request' });
   }
 
@@ -121,7 +140,11 @@ export function CapnpWorkbench() {
     active.current?.abort();
     active.current = null;
     setBusy('');
-    setMessage('Cancelled. A request already delivered to the peer may have taken effect.');
+    setMessage(
+      busy === 'Calling' || busy === 'Running plan'
+        ? 'Cancelled. A request already delivered to the peer may have taken effect.'
+        : 'Cancelled. No call was made.'
+    );
   }
   async function chooseFiles(files: File[]) {
     active.current?.abort();
@@ -135,7 +158,12 @@ export function CapnpWorkbench() {
       if (active.current !== controller) return;
       setInput(next);
       setSchema(null);
-      setResult(null);
+      setEvidence(null);
+      drafts.current.clear();
+      setRows([]);
+      setParams('{}');
+      setBindings({});
+      setAdvancedOpen(false);
       setSelection('');
       setMobileView({ pane: 'request' });
     } catch (cause) {
@@ -155,16 +183,18 @@ export function CapnpWorkbench() {
     setBusy('Loading schema');
     setError('');
     setMessage('');
-    setResult(null);
     try {
       const loaded = await loadCapnpSchema(next, controller.signal);
       if (active.current !== controller) return;
       setSchema(loaded);
+      drafts.current.clear();
+      setEvidence(null);
       setSelection(loaded.methods[0] ? methodKey(loaded.methods[0]) : '');
       setFilter('');
       setMobileView({ pane: 'request' });
       setParams('{}');
       setBindings({});
+      setRows([]);
       setAdvancedOpen(false);
       setSourceOpen(false);
       setMessage(
@@ -189,9 +219,12 @@ export function CapnpWorkbench() {
     setBusy(steps ? 'Running plan' : 'Calling');
     setError('');
     setMessage('');
-    let dispatched = false;
+    let finishRequest: ReturnType<typeof beginProtocolRequest> | undefined;
+    let outcome: ReceiptOutcome = 'failed';
+    let count = 0;
     try {
       const seconds = Number(timeout);
+      if (!address.trim()) throw new Error('Enter an endpoint as host:port.');
       if (!Number.isFinite(seconds) || seconds < 0.1 || seconds > 30)
         throw new Error('Timeout must be 0.1–30 seconds.');
       const target = {
@@ -218,9 +251,9 @@ export function CapnpWorkbench() {
       };
       if (steps) plan.encodeCapnpPlan({ ...target, steps });
       else plan.validateCapnpCall(call);
-      setResult(null);
+      setEvidence(null);
       setMobileView({ pane: 'response', focus: window.matchMedia?.('(max-width: 760px)').matches });
-      dispatched = true;
+      finishRequest = beginProtocolRequest('capnp');
       const value = steps
         ? await plan.callCapnpPlan({ ...target, steps }, controller.signal)
         : await callCapnp(
@@ -231,7 +264,9 @@ export function CapnpWorkbench() {
             controller.signal
           );
       if (active.current === controller) {
-        setResult(value);
+        count = value.plan ? value.plan.steps.filter((step) => !step.error).length : 1;
+        outcome = value.plan && !value.plan.completed ? (count ? 'partial' : 'failed') : 'success';
+        setEvidence({ result: value, executionIdentity, params, bindings, rows });
         setMessage(
           value.plan
             ? value.plan.completed
@@ -243,11 +278,14 @@ export function CapnpWorkbench() {
     } catch (cause) {
       if (active.current === controller) {
         setError(cause instanceof Error ? cause.message : 'Call failed.');
-        if (!dispatched && !steps) {
+        if (!finishRequest && !steps) {
           setMobileView({ pane: 'request', focus: true });
+          if (method.implicitParameters?.length || method.typeParameters?.length)
+            setAdvancedOpen(true);
         }
       }
     } finally {
+      finishRequest?.({ outcome: controller.signal.aborted ? 'cancelled' : outcome, count });
       if (active.current === controller) {
         active.current = null;
         setBusy('');
@@ -255,30 +293,33 @@ export function CapnpWorkbench() {
     }
   }
   function callShortcut(event: KeyboardEvent<HTMLElement>) {
-    if (!shouldHandleWorkbenchShortcut(event.nativeEvent, event.currentTarget)) return;
+    if (event.key !== 'Enter' || (!event.ctrlKey && !event.metaKey)) return;
+    const run = shouldHandleWorkbenchShortcut(event.nativeEvent, event.currentTarget);
     event.preventDefault();
-    void send();
+    if (run) void send();
   }
 
-  async function copy() {
+  function format() {
     try {
-      await navigator.clipboard.writeText(response);
-      setMessage('Response copied.');
+      const text = indentProtocolJSON(params, 65536);
+      if (!text || new TextEncoder().encode(text).length > 65536) {
+        setError('Formatted JSON would exceed 64 KiB. The draft is unchanged.');
+      } else {
+        setParams(text);
+        setError('');
+      }
     } catch {
-      setError('Clipboard unavailable. Select the response text to copy it.');
+      setError('Request JSON is invalid.');
     }
+    requestInput.current?.focus();
   }
-  function save() {
-    if (!result) return;
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' })
-    );
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'protopeek-capnp-response.json';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
-  }
+
+  const changed =
+    evidence &&
+    (evidence.executionIdentity !== executionIdentity ||
+      evidence.params !== params ||
+      evidence.bindings !== bindings ||
+      (result?.plan && evidence.rows !== rows));
   return (
     <div className="pp-capnp">
       <PageHeader className="pp-capnp-heading">
@@ -380,6 +421,23 @@ export function CapnpWorkbench() {
                 value={filter}
                 maxLength={128}
                 onChange={(event) => setFilter(event.target.value)}
+                onKeyDown={(event) => {
+                  if (
+                    event.key !== 'Enter' ||
+                    event.nativeEvent.isComposing ||
+                    event.repeat ||
+                    event.ctrlKey ||
+                    event.metaKey ||
+                    event.altKey ||
+                    event.shiftKey ||
+                    busy ||
+                    methods.length !== 1
+                  )
+                    return;
+                  event.preventDefault();
+                  selectMethod(methodKey(methods[0]));
+                  setMobileView({ pane: 'request', focus: true });
+                }}
               />
             </label>
             <label className="pp-capnp-mobile-method">
@@ -472,8 +530,13 @@ export function CapnpWorkbench() {
               Cancel {busy.toLowerCase()}
             </button>
           ) : (
-            <button type="submit" disabled={!method}>
-              Call method
+            <button
+              type="submit"
+              disabled={!method}
+              aria-label="Call method"
+              aria-keyshortcuts="Control+Enter Meta+Enter"
+            >
+              Call method <kbd>{modifierKeyLabel()}↵</kbd>
             </button>
           )}
         </form>
@@ -499,6 +562,8 @@ export function CapnpWorkbench() {
                   params={params}
                   bindings={bindings}
                   onBindingsChange={setBindings}
+                  rows={rows}
+                  onRowsChange={setRows}
                   onRun={(steps) => void send(steps)}
                   busy={Boolean(busy)}
                   executionIdentity={executionIdentity}
@@ -515,6 +580,7 @@ export function CapnpWorkbench() {
               Server name override
               <input
                 value={serverName}
+                disabled={Boolean(busy)}
                 maxLength={253}
                 onChange={(event) => setServerName(event.target.value)}
               />
@@ -523,6 +589,7 @@ export function CapnpWorkbench() {
               Additional CA certificates (PEM)
               <textarea
                 value={rootCaPem}
+                disabled={Boolean(busy)}
                 maxLength={32768}
                 rows={4}
                 spellCheck={false}
@@ -588,19 +655,30 @@ export function CapnpWorkbench() {
                   ))}
                 </dl>
               </details>
-              <label className="pp-capnp-json">
-                Request JSON
+              <header>
+                <label htmlFor="capnp-request">Request JSON</label>
+                <small>{bytes.toLocaleString()} / 65,536 bytes</small>
+                <button type="button" onClick={format} disabled={Boolean(busy)}>
+                  Format JSON
+                </button>
+              </header>
+              <div className="pp-capnp-json">
                 <textarea
+                  id="capnp-request"
+                  autoComplete="off"
                   onKeyDown={callShortcut}
                   ref={requestInput}
                   aria-label="Cap’n Proto request JSON"
                   value={params}
-                  onChange={(event) => setParams(event.target.value)}
+                  onChange={(event) => {
+                    setParams(event.target.value);
+                    setError('');
+                  }}
                   maxLength={65536}
                   spellCheck={false}
                   disabled={Boolean(busy)}
                 />
-              </label>
+              </div>
             </section>
             <section
               aria-label="Cap’n Proto response"
@@ -609,42 +687,32 @@ export function CapnpWorkbench() {
               id="capnp-mobile-pane-panel-response"
               className={mobilePane !== 'response' ? 'pp-capnp-pane-hidden' : undefined}
             >
-              <header>
-                <strong>Response</strong>
-                <div>
-                  {busy === 'Calling' || busy === 'Running plan' ? (
-                    <button type="button" className="pp-capnp-response-cancel" onClick={cancel}>
-                      Cancel active call
-                    </button>
-                  ) : null}
-                  <button type="button" disabled={!result} onClick={() => void copy()}>
-                    Copy
-                  </button>
-                  <button type="button" disabled={!result} onClick={save}>
-                    Save JSON
-                  </button>
-                </div>
-              </header>
               {result ? (
-                <>
-                  <small>
-                    {result.durationMs} ms · {result.remoteAddress} · {result.tlsVersion || 'TCP'} ·{' '}
-                    {new Date(result.observedAt).toLocaleTimeString()}
-                  </small>
-                  <textarea
-                    className="pp-capnp-response-json"
-                    aria-label="Cap’n Proto response JSON"
-                    readOnly
-                    value={response}
-                    spellCheck={false}
+                <Suspense fallback={<p>Loading response…</p>}>
+                  <ResponseEvidence
+                    key={result.observedAt}
+                    result={result}
+                    changed={Boolean(changed)}
                   />
-                </>
+                </Suspense>
               ) : (
-                <p className="pp-capnp-empty">
-                  {busy === 'Calling' || busy === 'Running plan'
-                    ? 'Waiting for the peer…'
-                    : 'Call the selected method to inspect its response.'}
-                </p>
+                <>
+                  <header>
+                    <strong>Response</strong>
+                    {busy === 'Calling' || busy === 'Running plan' ? (
+                      <button type="button" className="pp-capnp-response-cancel" onClick={cancel}>
+                        Cancel active call
+                      </button>
+                    ) : null}
+                  </header>
+                  <p className="pp-capnp-empty">
+                    {busy === 'Calling' || busy === 'Running plan'
+                      ? 'Waiting for the peer…'
+                      : error
+                        ? 'No response available. Review the request before retrying.'
+                        : 'Call the selected method to inspect its response.'}
+                  </p>
+                </>
               )}
             </section>
           </div>

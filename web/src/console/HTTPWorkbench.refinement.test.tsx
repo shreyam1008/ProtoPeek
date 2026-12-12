@@ -145,6 +145,10 @@ it('reviews a pasted cURL command without replacing or sending the current draft
     })
   );
   expect(screen.getByLabelText('HTTP request body')).toHaveValue('imported body');
+  fireEvent.click(screen.getByRole('button', { name: 'Restore previous draft' }));
+  expect(screen.getByLabelText('HTTP request body')).toHaveValue('original body');
+  expect(screen.getByLabelText('Request URL')).toHaveValue('https://original.test/');
+  expect(screen.queryByDisplayValue('import-secret')).toBeNull();
   expect(request).not.toHaveBeenCalled();
 });
 

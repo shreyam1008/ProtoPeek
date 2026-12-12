@@ -242,10 +242,15 @@ describe('TopologyCanvas', () => {
     render(<TopologyCanvas workspace={workspace()} onChange={onChange} />);
     const node = screen.getByRole('button', { name: /Catalog API.*192\.168\.1\.20/i });
 
+    // Synthetic pointer events don't register an active hardware pointer in jsdom.
+    const capture = vi.spyOn(node, 'setPointerCapture').mockImplementation(() => {});
+    const release = vi.spyOn(node, 'releasePointerCapture').mockImplementation(() => {});
     fireEvent.pointerDown(node, { button: 0, pointerId: 4, clientX: 100, clientY: 100 });
     fireEvent.pointerMove(node, { pointerId: 4, clientX: 160, clientY: 140 });
     fireEvent.pointerUp(node, { pointerId: 4, clientX: 160, clientY: 140 });
 
+    expect(capture).toHaveBeenCalledWith(4);
+    expect(release).toHaveBeenCalledWith(4);
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({
         nodes: expect.arrayContaining([

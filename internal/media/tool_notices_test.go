@@ -8,7 +8,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -164,9 +163,9 @@ func TestManagedInstallRetainsNoticeAndProvenanceBeforeReady(t *testing.T) {
 			defer server.Close()
 			base, _ := url.Parse(server.URL)
 			client := &http.Client{Transport: mediaRoundTrip(func(r *http.Request) (*http.Response, error) {
-				copy := r.Clone(r.Context())
-				copy.URL.Scheme, copy.URL.Host = base.Scheme, base.Host
-				return http.DefaultTransport.RoundTrip(copy)
+				req := r.Clone(r.Context())
+				req.URL.Scheme, req.URL.Host = base.Scheme, base.Host
+				return http.DefaultTransport.RoundTrip(req)
 			})}
 			asset := Asset{Engine: "deno", Platform: runtime.GOOS + "/" + runtime.GOARCH, Version: "v2.9.6", URL: server.URL + "/package.zip", Size: int64(len(payload)), SHA256: fixtureDigest(payload), Archive: "zip"}
 			executable := filepath.Join(t.TempDir(), "version", name)
@@ -272,6 +271,6 @@ func TestRetryRequiresMissingEngineToBeInstalled(t *testing.T) {
 		t.Fatalf("unavailable engine retry did not fail usefully: %v", err)
 	}
 	if got := s.Snapshot().Jobs[0].Status; got != "failed" {
-		t.Fatal(fmt.Sprintf("unavailable retry changed state to %s", got))
+		t.Fatalf("unavailable retry changed state to %s", got)
 	}
 }

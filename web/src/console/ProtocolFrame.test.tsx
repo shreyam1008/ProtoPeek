@@ -19,6 +19,26 @@ afterEach(() => {
 });
 
 describe('ProtocolFrame', () => {
+  it('opens session activity without leaving a draft and restores focus on Escape', async () => {
+    const router = createProtoPeekRouter(
+      createMemoryHistory({ initialEntries: ['/protocols/http'] })
+    );
+    render(<RouterProvider router={router} />);
+    const input = await screen.findByRole('textbox', { name: 'Request URL' });
+    fireEvent.change(input, { target: { value: 'https://example.org/unsent' } });
+    const trigger = screen.getByRole('button', { name: 'Session activity' });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const dialog = await screen.findByRole('dialog', { name: 'Session activity' });
+    await waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'Close activity' })).toHaveFocus()
+    );
+    expect(dialog).not.toHaveTextContent('unsent');
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    expect(trigger).toHaveFocus();
+    expect(input).toHaveValue('https://example.org/unsent');
+    expect(router.state.location.pathname).toBe('/protocols/http');
+  });
   it('opens the current guide in one action and restores focus without executing a tool', async () => {
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);

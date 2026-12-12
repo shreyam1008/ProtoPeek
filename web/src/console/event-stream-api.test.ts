@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { connectEventStream, parseStreamHeaders, sendStreamMessage } from './event-stream-api';
+import {
+  connectEventStream,
+  parseStreamHeaders,
+  prepareStreamRequest,
+  sendStreamMessage,
+  streamEndOutcome,
+} from './event-stream-api';
 
 const request = {
   protocol: 'sse' as const,
@@ -8,7 +14,10 @@ const request = {
   subprotocols: [],
   timeoutMs: 1000,
 };
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe('event stream transport', () => {
   it('decodes split UTF-8 and multiple frames without losing empty messages', async () => {
@@ -27,7 +36,7 @@ describe('event stream transport', () => {
         new Response(body, { headers: { 'Content-Type': 'application/x-ndjson' } })
       );
     vi.stubGlobal('fetch', fetcher);
-    document.cookie = '_protopeek_csrf_token=stream-token; path=/';
+    vi.spyOn(document, 'cookie', 'get').mockReturnValue('_protopeek_csrf_token=stream-token');
     const events = vi.fn();
     await connectEventStream(request, new AbortController().signal, events);
     expect(events.mock.calls.map(([event]) => event.data)).toEqual([undefined, '🌍', undefined]);
@@ -82,5 +91,23 @@ describe('event stream transport', () => {
       { name: 'X-Test', value: 'yes' },
     ]);
     expect(() => parseStreamHeaders(': bad')).toThrow('Name: value');
+    expect(() => parseStreamHeaders('no spaces: a')).toThrow('Header 1');
+    expect(() => parseStreamHeaders(`Cookie: ${'é'.repeat(4097)}`)).toThrow('8 KiB');
+  });
+  it('validates session inputs before dispatch, and never forwards WebSocket options to SSE', () => {
+    expect(prepareStreamRequest('sse', request.url, '1', '', 'not a token')).toEqual(request);
+    expect(() =>
+      prepareStreamRequest('websocket', 'ws://example.test/', '1', '', 'not a token')
+    ).toThrow('subprotocol');
+    expect(() => prepareStreamRequest('sse', 'https://host/#fragment', '1', '', '')).toThrow(
+      'fragment'
+    );
+    expect(() => prepareStreamRequest('sse', request.url, '121', '', '')).toThrow('duration');
+  });
+  it('distinguishes abnormal close with no evidence from the WebSocket receive limits', () => {
+    expect(streamEndOutcome('websocket', { kind: 'closed', elapsedMs: 20, status: 1006 }, 0)).toBe(
+      'failed'
+    );
+    expect(streamEndOutcome('websocket', { kind: 'limit', elapsedMs: 200 }, 500)).toBe('partial');
   });
 });

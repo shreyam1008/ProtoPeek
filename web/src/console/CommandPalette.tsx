@@ -1,4 +1,4 @@
-import { compareItems, rankItem } from '@tanstack/match-sorter-utils';
+import { rankItem, rankings } from '@tanstack/match-sorter-utils';
 import { Search, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { commandDestinationFeatures } from './app/feature-commands';
@@ -88,16 +88,25 @@ export function CommandPalette({
     const tokens = normalized.split(/\s+/).slice(0, 12);
     return allActions
       .map((action, index) => {
-        const text = `${action.label} ${action.keywords ?? ''}`;
-        const ranks = tokens.map((token) => rankItem(text, token));
-        return { action, index, ranks, labelRank: rankItem(action.label, normalized) };
+        // Allow abbreviations in names, but don't stitch fuzzy matches across unrelated
+        // keywords. A literal alias like "curl" should beat "Cloudflare tunnel".
+        const aliases = action.keywords?.toLowerCase() ?? '';
+        const ranks = tokens.map((token) =>
+          Math.max(
+            rankItem(action.label, token).rank,
+            aliases.includes(token) ? rankings.CONTAINS : 0
+          )
+        );
+        const labelRank = rankItem(action.label, normalized).rank;
+        const score = ranks.reduce((sum, rank) => sum + rank, 0);
+        return { action, index, score, labelRank, weakest: Math.min(...ranks) };
       })
-      .filter(({ ranks }) => ranks.every((rank) => rank.passed))
+      .filter(({ weakest }) => weakest > rankings.NO_MATCH)
       .sort(
         (a, b) =>
-          compareItems(a.labelRank, b.labelRank) ||
-          b.ranks.reduce((sum, rank) => sum + rank.rank, 0) -
-            a.ranks.reduce((sum, rank) => sum + rank.rank, 0) ||
+          b.weakest - a.weakest ||
+          b.score - a.score ||
+          b.labelRank - a.labelRank ||
           a.index - b.index
       )
       .map(({ action }) => action);
@@ -152,6 +161,7 @@ export function CommandPalette({
               setActiveIndex(0);
             }}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing) return;
               if (event.key === 'ArrowDown') {
                 event.preventDefault();
                 if (visibleActions.length) {
@@ -169,7 +179,9 @@ export function CommandPalette({
                 run(activeAction);
               }
             }}
-            placeholder="Type a command or method"
+            placeholder="Search tools, tasks and saved requests"
+            autoComplete="off"
+            spellCheck={false}
             aria-label="Search commands"
           />
           <button type="button" aria-label="Close command palette" onClick={onClose}>

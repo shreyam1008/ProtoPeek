@@ -1,35 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EmptyState } from '@/console/shell/EmptyState';
 import { PageHeader } from '@/console/shell/PageHeader';
-import { usePagination } from '@/shared/use-pagination';
 import { fetchJSON } from './api';
 import type { NetBirdSnapshot } from './netbird-api';
-import { useProtocolShell } from './ProtocolShellContext';
+import { PrivatePeerExplorer } from './PrivatePeerExplorer';
 import './netbird.css';
 
 export function NetBirdWorkbench() {
-  const { openScan } = useProtocolShell();
   const [snapshot, setSnapshot] = useState<NetBirdSnapshot | null>(null);
   const [busy, setBusy] = useState<'inspect' | 'action' | ''>('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [action, setAction] = useState<'connect' | 'disconnect' | ''>('');
-  const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState('');
-  const [port, setPort] = useState('80');
   const controller = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const rows = useMemo(
-    () =>
-      (snapshot?.peers ?? []).filter((peer) =>
-        `${peer.name} ${peer.ips.join(' ')} ${peer.state}`
-          .toLowerCase()
-          .includes(query.toLowerCase())
-      ),
-    [snapshot, query]
-  );
-  const table = usePagination(rows);
-  const peer = snapshot?.peers.find((item) => item.id === selected);
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => {
     if (action) heading.current?.focus();
@@ -39,6 +23,7 @@ export function NetBirdWorkbench() {
     const request = new AbortController();
     controller.current = request;
     setBusy(operation);
+    if (operation === 'inspect') setAction('');
     setError('');
     setMessage('');
     try {
@@ -58,9 +43,6 @@ export function NetBirdWorkbench() {
       const next = 'outcome' in result ? result.snapshot : result;
       setSnapshot(next);
       setAction('');
-      setSelected((current) =>
-        next?.peers.some((item) => item.id === current) ? current : (next?.peers[0]?.id ?? '')
-      );
       setMessage(
         'outcome' in result
           ? result.message
@@ -71,10 +53,8 @@ export function NetBirdWorkbench() {
     } catch (cause) {
       if (!request.signal.aborted) {
         setError(cause instanceof Error ? cause.message : 'NetBird operation failed.');
-        if (operation === 'action') {
-          setSnapshot(null);
-          setAction('');
-        }
+        setSnapshot(null);
+        setAction('');
       }
     } finally {
       if (controller.current === request) {
@@ -119,9 +99,10 @@ export function NetBirdWorkbench() {
       </p>
       {error ? <p role="alert">{error}</p> : null}
       {!snapshot ? (
-        <EmptyState title="Installed NetBird, native evidence">
-          Inspect the existing local daemon for Management, Signal, relay, ICE and DNS state.
-          ProtoPeek does not install, sign in or change provider settings.
+        <EmptyState title="Find a peer on NetBird">
+          Inspect the local daemon for Management, Signal, relay, ICE and DNS state. Select a peer
+          to prepare a service or network draft. Sign in with the installed NetBird client.{' '}
+          <a href="#/network/tailnet">Using Tailscale or Headscale?</a>
         </EmptyState>
       ) : !snapshot.available ? (
         <p>
@@ -133,16 +114,29 @@ export function NetBirdWorkbench() {
         </p>
       ) : (
         <>
-          <div className="pp-netbird-summary">
-            <strong>{snapshot.state}</strong>
-            <span>{snapshot.profile || 'Profile not reported'}</span>
-            <span>{snapshot.ips.join(', ') || 'No assigned address reported'}</span>
-            <span>
-              CLI {snapshot.cliVersion} · daemon {snapshot.daemonVersion}
-            </span>
-            <time dateTime={snapshot.observedAt}>
-              {new Date(snapshot.observedAt).toLocaleString()}
-            </time>
+          <div className="pp-peer-summary">
+            <div>
+              <small>Daemon</small>
+              <strong>{snapshot.state || 'Unknown'}</strong>
+              <span>{snapshot.daemonVersion || 'Version not reported'}</span>
+            </div>
+            <div>
+              <small>Profile</small>
+              <strong>{snapshot.profile || 'Not reported'}</strong>
+              <span>CLI {snapshot.cliVersion || 'version not reported'}</span>
+            </div>
+            <div>
+              <small>This device</small>
+              <strong>{snapshot.fqdn || 'Not reported'}</strong>
+              <code>{snapshot.ips.join(', ') || 'No assigned address reported'}</code>
+            </div>
+            <div>
+              <small>Observed</small>
+              <time dateTime={snapshot.observedAt}>
+                {new Date(snapshot.observedAt).toLocaleString()}
+              </time>
+              <span>{snapshot.peerTotal} peers reported</span>
+            </div>
           </div>
           {snapshot.warnings.map((warning) => (
             <p role="status" key={warning}>
@@ -154,7 +148,7 @@ export function NetBirdWorkbench() {
               <article key={kind}>
                 <h2>{kind === 'management' ? 'Management' : 'Signal'}</h2>
                 <p>
-                  {snapshot[kind].connected === null
+                  {typeof snapshot[kind].connected !== 'boolean'
                     ? 'Not reported'
                     : snapshot[kind].connected
                       ? 'Connected'
@@ -207,58 +201,14 @@ export function NetBirdWorkbench() {
               </button>
             </section>
           ) : null}
-          <section>
-            <h2>Peers · {snapshot.peerTotal} reported</h2>
-            <label>
-              Find NetBird peers{' '}
-              <input
-                type="search"
-                value={query}
-                maxLength={128}
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </label>
-            <div className="pp-netbird-table">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Peer</th>
-                    <th>Address</th>
-                    <th>State</th>
-                    <th>Connection</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {table.pageItems.map((item) => (
-                    <tr key={item.id}>
-                      <td>
-                        <button type="button" onClick={() => setSelected(item.id)}>
-                          {item.name || item.ips[0] || 'Unnamed peer'}
-                        </button>
-                      </td>
-                      <td>{item.ips.join(', ') || 'Not reported'}</td>
-                      <td>{item.state || 'Unknown'}</td>
-                      <td>{item.connectionType || 'Not reported'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="pp-netbird-actions">
-              <button type="button" disabled={!table.canPreviousPage} onClick={table.previousPage}>
-                Previous peers
-              </button>
-              <span>
-                Page {table.pageIndex + 1} of {Math.max(1, table.pageCount)}
-              </span>
-              <button type="button" disabled={!table.canNextPage} onClick={table.nextPage}>
-                Next peers
-              </button>
-            </div>
-          </section>
-          {peer ? (
-            <section aria-label="Selected NetBird peer">
-              <h3>{peer.name || 'Peer details'}</h3>
+          <PrivatePeerExplorer
+            provider="NetBird"
+            peers={snapshot.peers}
+            reported={snapshot.peerTotal}
+            observedAt={snapshot.observedAt}
+            busy={!!busy}
+          >
+            {(peer) => (
               <dl>
                 <dt>ICE candidates (local / remote)</dt>
                 <dd>
@@ -272,7 +222,7 @@ export function NetBirdWorkbench() {
                 <dd>{peer.relay || 'Not reported'}</dd>
                 <dt>Latency</dt>
                 <dd>
-                  {peer.latencyMs === null
+                  {typeof peer.latencyMs !== 'number'
                     ? 'Not reported'
                     : `${peer.latencyMs.toFixed(2)} ms · native client observation`}
                 </dd>
@@ -283,35 +233,8 @@ export function NetBirdWorkbench() {
                 <dt>Networks</dt>
                 <dd>{peer.networks.join(', ') || 'None reported'}</dd>
               </dl>
-              <div className="pp-netbird-actions">
-                <label>
-                  Service port{' '}
-                  <input
-                    aria-label="NetBird peer service port"
-                    inputMode="numeric"
-                    maxLength={5}
-                    value={port}
-                    onChange={(event) => setPort(event.target.value)}
-                  />
-                </label>
-                <button
-                  type="button"
-                  disabled={
-                    !peer.ips.length ||
-                    !/^\d+$/.test(port) ||
-                    Number(port) < 1 ||
-                    Number(port) > 65535
-                  }
-                  onClick={() => {
-                    const ip = peer.ips[0];
-                    openScan({ initialTarget: `${ip.includes(':') ? `[${ip}]` : ip}:${port}` });
-                  }}
-                >
-                  Inspect peer service
-                </button>
-              </div>
-            </section>
-          ) : null}
+            )}
+          </PrivatePeerExplorer>
           <div className="pp-netbird-endpoints">
             <section>
               <h2>Relays</h2>
@@ -320,7 +243,7 @@ export function NetBirdWorkbench() {
                   // biome-ignore lint/suspicious/noArrayIndexKey: immutable provider observations have positional identity and no child state
                   <p key={`${relay.uri}-${index}`}>
                     {relay.uri || 'URI not reported'} ·{' '}
-                    {relay.available === null
+                    {typeof relay.available !== 'boolean'
                       ? 'Not reported'
                       : relay.available
                         ? 'Available'
@@ -341,7 +264,7 @@ export function NetBirdWorkbench() {
                   <p key={`${group.servers.join(',')}-${index}`}>
                     {group.servers.join(', ') || 'No servers reported'} ·{' '}
                     {group.domains.join(', ') || 'No domains reported'} ·{' '}
-                    {group.enabled === null
+                    {typeof group.enabled !== 'boolean'
                       ? 'Not reported'
                       : group.enabled
                         ? 'Enabled'

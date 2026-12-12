@@ -41,6 +41,21 @@ Request run shortcuts apply only inside the request controls. Repeated key event
 input composition, and shortcuts in import panels or dialogs do not send or cancel requests.
 Leaving the HTTP tool cancels an active request.
 
+### Iterate from the keyboard · current source
+
+- In **Params** or **Headers**, press **Enter** to move from a name to its value, then to
+  the next row. Enter on the last value adds a row if the name is filled in.
+- **Ctrl+Enter** (**Cmd+Enter** on macOS) sends from the request controls, or cancels an
+  in-flight request. **Format JSON** changes whitespace only, preserving large integer IDs,
+  repeated keys and escape sequences. Invalid JSON can still be sent verbatim.
+- **Request not sent** means local validation stopped the request. Choose **Edit request** to
+  return to the relevant control. After a transport failure, **Diagnose this connection** can
+  prepare the sent origin for a separate check, without the path or query.
+
+Activity shows a running request, then the outcome, duration, HTTP status when received and
+an eligible origin only. An HTTP 404 or 500 is an observed response. Validation, loading a
+draft and copying cURL do not create request entries.
+
 ## Read the response as HTTP
 
 v0.7.0 labels each result with the method and sanitized URL that actually ran. Editing
@@ -58,6 +73,11 @@ The response inspector keeps HTTP vocabulary intact:
 - DNS, connect, TLS, first-byte, and total timing phases when observed.
 
 One phase can be absent when the transport reused a connection or did not expose that boundary. ProtoPeek reports the available evidence instead of manufacturing a complete waterfall.
+
+In current source the selected evidence tab stays open between sends. **Find in body**
+searches the displayed text literally, ignoring case. Use **Enter** and **Shift+Enter** to
+move through the first 1,000 matches; **Escape** clears the search. Copy still uses the raw
+body. **Filter headers** checks names and values and keeps repeated fields in order.
 
 ## Reuse without hiding secrets
 
@@ -120,6 +140,12 @@ Unsent HTTP drafts recover in the same browser after navigation or restart. Cred
 values and headers are redacted; auth must be entered again. Bodies stay in memory unless
 “Remember body in this browser” is enabled. Draft storage is bounded to 256 KiB, and storage failures
 are shown in the workbench. JSON responses offer a pretty/raw toggle without changing copied bytes.
+
+When a handoff, saved request, history entry, cURL import or OpenAPI operation replaces an
+edited request, **Restore previous draft** brings back one prior draft, including live auth
+and unsaved body text. This undo slot exists only in the open workbench. Restoring it does
+not resend anything. Sending, dismissing the notice, choosing **New request**, replacing the
+draft again or leaving the tool discards that slot.
 
 For a live WebSocket or SSE connection, use the separate [Event streams workbench](event-streams.md).
 Its finite sessions, negotiated subprotocols, event IDs and send/disconnect controls retain their

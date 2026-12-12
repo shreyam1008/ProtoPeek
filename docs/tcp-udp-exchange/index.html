@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TCP vs UDP: Check Text and Hex Replies | ProtoPeek</title>
+    <meta name="description" content="Check a local echo service with a three-byte payload. Compare TCP streams and UDP datagrams, then interpret partial reads, missing replies and byte limits." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/tcp-udp-exchange/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/tcp-udp-exchange.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="TCP vs UDP: Check Text and Hex Replies | ProtoPeek" />
+    <meta property="og:description" content="Check a local echo service with a three-byte payload. Compare TCP streams and UDP datagrams, then interpret partial reads, missing replies and byte limits." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/tcp-udp-exchange/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="TCP vs UDP: Check Text and Hex Replies | ProtoPeek" />
+    <meta name="twitter:description" content="Check a local echo service with a three-byte payload. Compare TCP streams and UDP datagrams, then interpret partial reads, missing replies and byte limits." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Compare TCP and UDP replies","description":"Check a local echo service with a three-byte payload. Compare TCP streams and UDP datagrams, then interpret partial reads, missing replies and byte limits.","url":"https://protopeek.shreyam1008.com.np/tcp-udp-exchange/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/tcp-udp-exchange/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/tcp-udp-exchange.md","keywords":["TCP exchange","UDP exchange","echo","UTF-8","hex bytes","datagram"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Network diagnostics","item":"https://protopeek.shreyam1008.com.np/network-diagnostics/"},{"@type":"ListItem","position":4,"name":"Compare TCP and UDP replies","item":"https://protopeek.shreyam1008.com.np/tcp-udp-exchange/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/network-diagnostics/">Network diagnostics</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Compare TCP and UDP replies</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Compare TCP and UDP replies</h1>
+              <p>Why did my echo service accept bytes but return a partial reply?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>Use <strong>Network → Diagnostics</strong> for a small exchange with a test service whose wire format you know. A TCP service reads a stream of bytes. A UDP service receives individual datagrams. Even when both use the same port number, they are separate endpoints.</p>
+<h2 id="check-a-local-echo-fixture">Check a local echo fixture</h2>
+<p>Suppose you run two echo fixtures on your own computer: a TCP server on <code>127.0.0.1:9001</code> that echoes one line and closes, and a UDP server on <code>127.0.0.1:9002</code> that echoes one datagram. Use the ports configured for your fixtures. ProtoPeek does not start the servers.</p>
+<ol><li><div class="pp-doc-list-title">Choose <strong>TCP exchange</strong> and enter <code>127.0.0.1:9001</code> as the target.</div><p>Use <code>host:port</code>, without a URL scheme. These exchanges do not negotiate TLS or construct an HTTP request.</p></li><li><div class="pp-doc-list-title">Choose <strong>Hex bytes</strong> under <strong>Payload encoding</strong>, enter <code>48 69 0a</code> and select <strong>Run diagnostic</strong>.</div><p>This sends the two letters <code>Hi</code> followed by a line feed. A matching echo shows three bytes sent, three received and <code>48690a</code> under <strong>Hexadecimal bytes</strong>.</p></li><li><div class="pp-doc-list-title">Switch to <strong>UDP exchange</strong> and use <code>127.0.0.1:9002</code>.</div><p>Check the encoding and payload again before running. The same three bytes now make up one datagram. ProtoPeek reads one reply.</p></li></ol>
+<p>In <strong>UTF-8 text</strong> mode, entering the literal characters <code>48 69 0a</code> sends eight bytes, including the spaces. Use hex pairs for exact binary data. The text view replaces invalid UTF-8, so compare hex when the reply contains bytes outside your expected encoding.</p>
+<h2 id="explain-a-partial-or-missing-reply">Explain a partial or missing reply</h2>
+<table tabindex="0" aria-labelledby="explain-a-partial-or-missing-reply"><thead><tr><th>Observation</th><th>Interpretation</th></tr></thead><tbody><tr><td>TCP connected, no reply</td><td>A line-based service may still be waiting for its delimiter. Check the last byte in your fixture.</td></tr><tr><td>TCP <code>partial</code>, expected bytes visible</td><td>The server may have kept the stream open. The reader saw bytes but did not observe completion before the read ended.</td></tr><tr><td>UDP <code>socket-open</code>, then timeout</td><td>The local socket opened. UDP has no delivery acknowledgement, so silence does not establish a closed port.</td></tr><tr><td>Empty payload</td><td>TCP connects and waits. UDP listens without sending even a zero-length datagram. An echo service has nothing to echo.</td></tr></tbody></table>
+<p>Each run uses one selected address, up to 4 KiB of outgoing data and a 64 KiB reply limit. TCP reads until the peer closes, a deadline expires or the read limit is reached. A truncation notice means the displayed bytes are incomplete. <strong>Export evidence</strong> leaves out the raw request and reply; addresses and byte counts can still identify the test.</p>
+<h2 id="choose-the-right-next-check">Choose the right next check</h2>
+<p>For address-family differences, <a href="/connection-check/">compare TCP connections</a>. For an encrypted service, <a href="/tls-certificate-check/">check its TLS certificate</a> before using the <a href="/http-workbench/">HTTP client</a> or <a href="/grpc-workbench/">gRPC client</a>. A matching echo proves only what your echo fixture returned.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#check-a-local-echo-fixture">Check a local echo fixture</a><a class="level-2" href="#explain-a-partial-or-missing-reply">Explain a partial or missing reply</a><a class="level-2" href="#choose-the-right-next-check">Choose the right next check</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/tcp-udp-exchange.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/tcp-udp-exchange.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/tcp-udp-exchange.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Raw exchanges send up to 4 KiB. A UDP socket alone cannot confirm delivery. Raw payload and reply bytes are omitted from exports.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/network-diagnostics/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Network diagnostics</strong>
+      </a>
+      <a href="/docs/#diagnostics">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Diagnose a connection</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

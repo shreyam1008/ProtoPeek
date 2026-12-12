@@ -145,12 +145,40 @@ it('retires a never-settling lookup immediately when the operator cancels', asyn
     target: { value: 'slow.example.test' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Look up route' }));
-  await screen.findByRole('button', { name: 'Cancel lookup' });
-  fireEvent.click(screen.getByRole('button', { name: 'Cancel lookup' }));
+  const cancel = await screen.findByRole('button', { name: 'Cancel lookup' });
+  expect(cancel).toHaveFocus();
+  fireEvent.click(cancel);
 
   expect(signal?.aborted).toBe(true);
   expect(screen.getByRole('button', { name: 'Look up route' })).toBeVisible();
   expect(screen.getByRole('alert')).toHaveTextContent('Route lookup cancelled.');
+  expect(screen.getByLabelText('Route destination')).toHaveFocus();
+  expect(readOperationReceipts()).toMatchObject([{ operation: 'route', outcome: 'cancelled' }]);
+});
+
+it('records an empty route response as failed and returns focus to the editable destination', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () =>
+      Response.json({
+        perspective: 'protopeek-process',
+        observedAt: new Date().toISOString(),
+        results: [],
+      })
+    )
+  );
+  render(<RoutesWorkbench />);
+  const run = screen.getByRole('button', { name: 'Look up route' });
+  expect(run).toBeDisabled();
+  const target = screen.getByLabelText('Route destination');
+  fireEvent.change(target, { target: { value: 'empty.test' } });
+  fireEvent.click(run);
+  expect(await screen.findByRole('alert')).toHaveTextContent('No route evidence returned');
+  expect(target).toHaveFocus();
+  expect(screen.queryByRole('heading', { name: /Routes selected/ })).not.toBeInTheDocument();
+  expect(readOperationReceipts()).toMatchObject([
+    { operation: 'route', outcome: 'failed', count: 0 },
+  ]);
 });
 
 it('renders exact process-perspective next-hop evidence and its permanent uncertainty', async () => {
@@ -200,6 +228,9 @@ it('renders exact process-perspective next-hop evidence and its permanent uncert
   fireEvent.click(screen.getByRole('button', { name: 'Look up route' }));
 
   expect(await screen.findAllByText('192.0.2.1')).not.toHaveLength(0);
+  expect(
+    screen.getByRole('region', { name: /example\.test · Routes selected: 1 of 1/ })
+  ).toHaveFocus();
   expect(screen.getByText('linux-netlink')).toBeInTheDocument();
   expect(screen.getByText('/24')).toBeInTheDocument();
   expect(screen.getByText('42')).toBeInTheDocument();

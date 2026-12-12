@@ -282,6 +282,35 @@ class PublishedReleaseVerification(unittest.TestCase):
             verify.inspect_archive(stream.getvalue(), "release.zip", {"tag": "v1.2.3", "sha": SHA}, Path(directory), "windows", "amd64", False)
         self.assertEqual(run.call_args.args[0][:3], ["go", "version", "-m"])
 
+    def test_trimmed_release_requires_exact_tagged_module_and_command(self):
+        info = (
+            "\tpath\tgithub.com/shreyam1008/ProtoPeek/cmd/pp\n"
+            "\tmod\tgithub.com/shreyam1008/ProtoPeek\tv1.2.3\t\n"
+            "\tbuild\t-trimpath=true\n"
+            "\tbuild\tGOOS=windows\n\tbuild\tGOARCH=amd64\n"
+            f"\tbuild\tvcs.revision={SHA}\n\tbuild\tvcs.modified=false\n"
+        )
+
+        def check(build):
+            verify.verify_build_info(build, "pp.exe", {"tag": "v1.2.3", "sha": SHA}, "windows", "amd64", True)
+
+        check(info)
+        legacy = info.replace("-trimpath=true", '-ldflags="-s -w -X main.version=v1.2.3"')
+        check(legacy)
+        for invalid in (
+            info.replace("v1.2.3", "v1.2.30"),
+            info.replace("ProtoPeek", "Other"),
+            info.replace("/cmd/pp", "/cmd/protopeek"),
+            info.replace("-trimpath=true", "-trimpath=false"),
+            info.replace(SHA, SHA + "a"),
+            info.replace("amd64", "amd64extra"),
+            info.replace("modified=false", "modified=true"),
+            info + '\tbuild\t-ldflags="-X main.version=v2.0.0"\n',
+            legacy.replace("main.version=v1.2.3", "main.version=v1.2.3 -X main.version=v2.0.0"),
+        ):
+            with self.subTest(build=invalid), self.assertRaises(ValueError):
+                check(invalid)
+
     def test_child_environment_drops_release_overrides_and_tokens(self):
         values = {"PROTOPEEK_DOWNLOAD_URL": "file:///untrusted", "protopeek_repo": "untrusted", "PROTOPEEK_VERSION": "v9.9.9", "GH_TOKEN": "test-sentinel", "GITHUB_TOKEN": "test-sentinel"}
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, values):

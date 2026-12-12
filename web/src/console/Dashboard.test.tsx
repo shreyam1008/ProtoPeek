@@ -18,7 +18,9 @@ const state = vi.hoisted(() => ({
   bootstrap: { version: 'test', initialScanTarget: '' },
 }));
 vi.mock('./ProtocolShellContext', () => ({ useProtocolShell: () => state }));
-vi.mock('./api', () => ({ fetchBootstrap: async () => state.bootstrap }));
+vi.mock('./launch-target', () => ({
+  fetchLaunchTarget: async () => state.bootstrap.initialScanTarget,
+}));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children, className }: { to: string; children: ReactNode; className?: string }) => (
     <a href={to} className={className}>

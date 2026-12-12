@@ -213,9 +213,9 @@ func (s *Supervisor) event(value *owned, message string) {
 func (s *Supervisor) session(value *owned) Session {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	copy := value.Session
-	copy.Events = append([]Event{}, value.Events...)
-	return copy
+	session := value.Session
+	session.Events = append([]Event{}, value.Events...)
+	return session
 }
 func (s *Supervisor) Inspect(parent context.Context) (Snapshot, error) {
 	s.mu.Lock()
@@ -241,9 +241,9 @@ func (s *Supervisor) Inspect(parent context.Context) (Snapshot, error) {
 	if s.current == nil {
 		return Snapshot{}, nil
 	}
-	copy := s.current.Session
-	copy.Events = append([]Event{}, copy.Events...)
-	return Snapshot{Session: &copy}, nil
+	session := s.current.Session
+	session.Events = append([]Event{}, session.Events...)
+	return Snapshot{Session: &session}, nil
 }
 
 // Verify is an explicit HEAD against the endpoint reported by the owned client.

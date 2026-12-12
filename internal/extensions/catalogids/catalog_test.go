@@ -27,8 +27,8 @@ func TestCatalogMatchesFrontendManifestIdentityCapabilityAndOrder(t *testing.T) 
 		}
 		seen[entry.ID] = true
 	}
-	copy := All()
-	copy[0].ID = "changed"
+	entries := All()
+	entries[0].ID = "changed"
 	if All()[0].ID == "changed" {
 		t.Fatal("caller changed the static catalog")
 	}

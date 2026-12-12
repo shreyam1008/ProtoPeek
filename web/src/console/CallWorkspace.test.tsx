@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type {
@@ -189,6 +190,29 @@ describe('CallWorkspace', () => {
     expect(onCancel).not.toHaveBeenCalled();
     fireEvent.keyDown(editor, { key: 'Enter', ctrlKey: true });
     expect(onCancel).toHaveBeenCalledOnce();
+  });
+
+  it('compares edits to the observed in-flight draft and keeps metadata out of evidence', () => {
+    const metadata = [{ name: 'authorization', value: 'private-value' }];
+    const loading = { loading: true, error: null, result: null, latencyMs: 0 };
+    const view = render(
+      <CallWorkspace {...props({ metadata, invokeState: { ...loading, loading: false } })} />
+    );
+    view.rerender(<CallWorkspace {...props({ metadata, invokeState: loading })} />);
+    view.rerender(
+      <CallWorkspace {...props({ metadata, invokeState: loading, timeoutSeconds: 3 })} />
+    );
+    expect(screen.getByText(/Editor changed/)).toBeVisible();
+    view.rerender(<CallWorkspace {...props({ metadata: structuredClone(metadata) })} />);
+    expect(screen.queryByText(/Editor changed/)).toBeNull();
+    view.rerender(
+      <CallWorkspace {...props({ metadata: [{ name: 'authorization', value: 'next-value' }] })} />
+    );
+    expect(screen.getByText(/Editor changed/)).toBeVisible();
+    expect(document.body).not.toHaveTextContent(/private-value|next-value/);
+    view.unmount();
+    render(<CallWorkspace {...props({ metadata })} />);
+    expect(screen.queryByText(/Editor changed/)).toBeNull();
   });
 
   it('reveals and focuses mobile Response only at invocation start and exposes cancellation there', async () => {
@@ -390,7 +414,7 @@ describe('CallWorkspace', () => {
     expect(screen.queryByText('Response JSON copied.')).not.toBeInTheDocument();
   });
 
-  it('shows the final gRPC error code while retaining preceding stream messages', () => {
+  it('shows the final gRPC error and opens its structured details without losing preceding messages', async () => {
     render(
       <CallWorkspace
         {...props({
@@ -400,7 +424,21 @@ describe('CallWorkspace', () => {
             latencyMs: 51,
             result: {
               ...response,
-              error: { name: 'InvalidArgument', code: 3, message: 'Bad input', details: [] },
+              error: {
+                name: 'InvalidArgument',
+                code: 3,
+                message: 'Bad input',
+                details: [
+                  {
+                    isError: false,
+                    sequence: 1,
+                    elapsedMs: null,
+                    message: {
+                      fieldViolations: [{ field: 'service', description: 'Unknown service' }],
+                    },
+                  },
+                ],
+              },
             },
           },
         })}
@@ -408,6 +446,145 @@ describe('CallWorkspace', () => {
     );
     expect(screen.getByRole('status', { name: 'RPC status INVALID_ARGUMENT' })).toBeVisible();
     expect(screen.getByRole('tab', { name: 'Messages 2' })).toBeVisible();
+    expect(screen.getByRole('alert')).toHaveTextContent('Bad input');
+    fireEvent.click(await screen.findByRole('button', { name: /Message 2/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'View status (3)' }));
+    expect(screen.getByRole('tab', { name: 'Status' })).toHaveFocus();
+    expect(screen.getByText('InvalidArgument (3)')).toBeVisible();
+    expect(screen.getByRole('region', { name: 'gRPC error details' })).toHaveTextContent(
+      'Unknown service'
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Messages 2' }));
+    expect(screen.getByRole('button', { name: /Message 2/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+  });
+
+  it('never calls an empty server error message a success', async () => {
+    render(
+      <CallWorkspace
+        {...props({
+          invokeState: {
+            loading: false,
+            latencyMs: 7,
+            error: null,
+            result: {
+              ...response,
+              responses: [],
+              error: { name: 'Unavailable', code: 14, message: '', details: [] },
+            },
+          },
+        })}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'View status (14)' }));
+    expect(await screen.findByText('Unavailable (14)')).toBeVisible();
+    expect(screen.getByText('No status message.')).toBeVisible();
+    expect(screen.queryByText('RPC completed successfully.')).toBeNull();
+  });
+
+  it('navigates retained message rows without following live updates or changing the invocation', async () => {
+    const onInvoke = vi.fn();
+    const result = {
+      ...response,
+      responses: [...response.responses, { ...response.responses[0], sequence: 3, elapsedMs: 80 }],
+    };
+    const { rerender } = render(
+      <CallWorkspace
+        {...props({ onInvoke, invokeState: { loading: true, latencyMs: 80, error: null, result } })}
+      />
+    );
+    const first = await screen.findByRole('button', { name: /Message 1/ });
+    const second = screen.getByRole('button', { name: /Message 2/ });
+    const last = screen.getByRole('button', { name: /Message 3/ });
+    expect(first).toHaveAttribute('tabindex', '0');
+    expect(second).toHaveAttribute('tabindex', '-1');
+    fireEvent.keyDown(first, { key: 'End' });
+    expect(last).toHaveFocus();
+    fireEvent.keyDown(last, { key: 'ArrowUp' });
+    expect(second).toHaveFocus();
+    rerender(
+      <CallWorkspace
+        {...props({
+          onInvoke,
+          invokeState: {
+            loading: false,
+            latencyMs: 90,
+            error: null,
+            result: structuredClone(result),
+          },
+        })}
+      />
+    );
+    expect(second).toHaveFocus();
+    expect(second).toHaveAttribute('tabindex', '0');
+    fireEvent.click(screen.getByRole('tab', { name: /Headers/ }));
+    const filter = screen.getByLabelText('Filter responses');
+    fireEvent.change(filter, { target: { value: 'NOT_SERVING' } });
+    expect(screen.getByText('1/3 messages')).toBeVisible();
+    expect(screen.getByRole('button', { name: /Message 2/ })).toHaveAttribute('tabindex', '0');
+    fireEvent.keyDown(filter, { key: 'Escape' });
+    expect(filter).toHaveValue('');
+    fireEvent.change(filter, { target: { value: 'missing' } });
+    expect(screen.getByText('No messages match the filter.')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear response filter' }));
+    expect(filter).toHaveFocus();
+    expect(screen.getByRole('button', { name: /Message 2/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(onInvoke).not.toHaveBeenCalled();
+  });
+
+  it('makes reset and format reversible in memory while preserving the original JSON tokens', () => {
+    const original = '{"a":9007199254740993,"a":"\\\\","b":[1.00e3]}';
+    const onInvoke = vi.fn();
+    function Harness() {
+      const [requestText, onRequestChange] = useState(original);
+      return (
+        <CallWorkspace
+          {...props({
+            onInvoke,
+            requestText,
+            onRequestChange,
+            onResetRequest: () => onRequestChange('{}'),
+          })}
+        />
+      );
+    }
+    render(<Harness />);
+    const editor = screen.getByLabelText('Request JSON');
+    fireEvent.click(screen.getByRole('button', { name: 'Format' }));
+    expect(editor).toHaveFocus();
+    expect(editor).toHaveValue(
+      '{\n  "a": 9007199254740993,\n  "a": "\\\\",\n  "b": [\n    1.00e3\n  ]\n}'
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(editor).toHaveValue(original);
+    const reset = screen.getByRole('button', { name: 'Reset' });
+    fireEvent.click(reset);
+    fireEvent.click(reset);
+    expect(editor).toHaveValue('{}');
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(editor).toHaveValue(original);
+    expect(editor).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Format' }));
+    const formatted = (editor as HTMLTextAreaElement).value;
+    fireEvent.click(reset);
+    fireEvent.click(reset);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(editor).toHaveValue(formatted);
+    fireEvent.click(reset);
+    fireEvent.change(editor, { target: { value: '{"next":true}' } });
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    fireEvent.click(reset);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(editor).toHaveValue('{"next":true}');
+    expect(onInvoke).not.toHaveBeenCalled();
+    expect(localStorage.length).toBe(0);
   });
   it('advertises the ordinary invoke wall at the deadline control', () => {
     render(<CallWorkspace {...props()} />);
@@ -448,13 +625,13 @@ describe('CallWorkspace', () => {
     expect(onInvoke).toHaveBeenCalledOnce();
   });
 
-  it('adds a prepared authorization field and exposes active cancellation', () => {
+  it('adds a prepared authorization field and exposes active cancellation', async () => {
     const onAddMetadata = vi.fn();
     const onCancel = vi.fn();
     const { rerender } = render(<CallWorkspace {...props({ onAddMetadata, onCancel })} />);
 
     fireEvent.click(screen.getByRole('tab', { name: /Metadata/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Bearer auth/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Bearer auth/ }));
     expect(onAddMetadata).toHaveBeenCalledWith({ name: 'authorization', value: 'Bearer ' });
 
     rerender(
@@ -469,6 +646,29 @@ describe('CallWorkspace', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel RPC' }));
     expect(onCancel).toHaveBeenCalledOnce();
     expect(screen.getByText(/Use Cancel to stop the RPC/)).toBeInTheDocument();
+  });
+
+  it('focuses existing authorization instead of adding a duplicate or replacing credentials', async () => {
+    const onAddMetadata = vi.fn();
+    const onInvoke = vi.fn();
+    render(
+      <CallWorkspace
+        {...props({
+          onAddMetadata,
+          onInvoke,
+          metadata: [{ name: 'Authorization', value: 'live-value' }],
+        })}
+      />
+    );
+    fireEvent.click(screen.getByRole('tab', { name: /Metadata/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Bearer auth' }));
+    const value = screen.getByLabelText('Metadata value 1');
+    await waitFor(() => expect(value).toHaveFocus());
+    expect(value).toHaveValue('live-value');
+    expect(onAddMetadata).not.toHaveBeenCalled();
+    fireEvent.keyDown(value, { key: 'Enter' });
+    expect(onAddMetadata).toHaveBeenCalledOnce();
+    expect(onInvoke).not.toHaveBeenCalled();
   });
 
   it('labels callback-observed handler boundaries separately from console round trip', () => {

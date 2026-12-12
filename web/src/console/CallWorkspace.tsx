@@ -4,10 +4,8 @@ import {
   Clock3,
   Copy,
   Download,
-  KeyRound,
   LoaderCircle,
   Play,
-  Plus,
   Save,
   Search,
   Square,
@@ -36,8 +34,11 @@ import {
 } from '@/shared/utils';
 
 import { AccessibleTabs, TabPanel } from './AccessibleTabs';
+import { indentProtocolJSON } from './protocol-json';
 import { shouldHandleWorkbenchShortcut } from './workbench-shortcut';
+import './CallWorkspace.css';
 
+const MetadataEditor = lazy(() => import('./CallWorkspaceMetadata'));
 const LazyResponseEvidence = lazy(() =>
   import('./GrpcResponseEvidence').then((module) => ({ default: module.GrpcResponseEvidence }))
 );
@@ -108,9 +109,33 @@ export function CallWorkspace({
   const [responseTab, setResponseTab] = useState<ResponseTab>('messages');
   const [mobilePane, setMobilePane] = useState<'request' | 'response'>('request');
   const requestRootRef = useRef<HTMLDivElement | null>(null);
+  const editor = useRef<HTMLTextAreaElement>(null);
+  const gutter = useRef<HTMLPreElement>(null);
+  const [undo, setUndo] = useState<{ text: string; reset: boolean } | null>(null);
+  const [formatError, setFormatError] = useState(false);
   const [responseQuery, setResponseQuery] = useState('');
+  const filterInput = useRef<HTMLInputElement>(null);
   const [selectedResponse, setSelectedResponse] = useState(0);
   const response = invokeState.result;
+  const wasLoading = useRef(invokeState.loading);
+  const [callDraft, setCallDraft] = useState<{
+    requestText: string;
+    timeoutSeconds: number;
+    metadata: MetadataEntry[];
+  } | null>(null);
+  // Observe a dispatch only while this editor is open. A restored result has no input snapshot.
+  const rememberCallDraft = useEffectEvent(() => {
+    setCallDraft({ requestText, timeoutSeconds, metadata });
+  });
+  const draftChanged =
+    callDraft &&
+    (callDraft.requestText !== requestText ||
+      callDraft.timeoutSeconds !== timeoutSeconds ||
+      callDraft.metadata.length !== metadata.length ||
+      (callDraft.metadata !== metadata &&
+        callDraft.metadata.some(
+          (entry, i) => entry.name !== metadata[i].name || entry.value !== metadata[i].value
+        )));
   const [copyState, setCopyState] = useState<'copied' | 'error' | ''>('');
   const copyGeneration = useRef(0);
   // biome-ignore lint/correctness/useExhaustiveDependencies: Changing displayed evidence invalidates pending clipboard results.
@@ -134,9 +159,32 @@ export function CallWorkspace({
       if (generation === copyGeneration.current) setCopyState('error');
     }
   }
-  const parsedRequest = useMemo(() => safeParseJson(requestText), [requestText]);
-  const lineCount = Math.max(1, requestText.split('\n').length);
+  const invalid = useMemo(() => Boolean(safeParseJson(requestText).error), [requestText]);
+  const lineNumbers = useMemo(() => {
+    // One text node rather than thousands of elements reconciled on each stream update.
+    const count = requestText.split('\n', 10001).length;
+    return count > 10000 ? '' : Array.from({ length: count }, (_, i) => i + 1).join('\n');
+  }, [requestText]);
   const modifier = modifierKeyLabel();
+
+  function replaceDraft(reset: boolean) {
+    setFormatError(false);
+    if (reset) {
+      // A repeated reset has nothing new to undo. Keep the last edited draft.
+      if (!undo?.reset) {
+        setUndo({ text: requestText, reset });
+        onResetRequest();
+      }
+    } else {
+      const formatted = indentProtocolJSON(requestText, 1024 * 1024);
+      if (!formatted) setFormatError(true);
+      else if (requestText !== formatted) {
+        setUndo({ text: requestText, reset });
+        onRequestChange(formatted);
+      }
+    }
+    editor.current?.focus();
+  }
 
   const filteredResponses = useMemo(() => {
     const query = responseQuery.trim().toLowerCase();
@@ -145,10 +193,12 @@ export function CallWorkspace({
       .filter(({ item }) => !query || prettyJson(item.message).toLowerCase().includes(query));
   }, [response, responseQuery]);
 
-  const firstResponse = response?.responses[0];
   useEffect(() => {
-    if (firstResponse) setSelectedResponse(0);
-  }, [firstResponse]);
+    if (!response) {
+      setSelectedResponse(0);
+      if (!invokeState.loading) setCallDraft(null);
+    }
+  }, [response, invokeState.loading]);
 
   useEffect(() => {
     function invokeFromKeyboard(event: KeyboardEvent) {
@@ -169,8 +219,12 @@ export function CallWorkspace({
     }
   });
   useEffect(() => {
-    if (invokeState.loading) revealPane('response');
-    else if (invokeState.validationError) revealPane('request');
+    if (invokeState.loading) {
+      if (!wasLoading.current) rememberCallDraft();
+      setUndo(null);
+      revealPane('response');
+    } else if (invokeState.validationError) revealPane('request');
+    wasLoading.current = invokeState.loading;
   }, [invokeState.loading, invokeState.validationError]);
 
   const visibleSelectedIndex = filteredResponses.some(({ index }) => index === selectedResponse)
@@ -336,41 +390,56 @@ export function CallWorkspace({
                 <Braces aria-hidden="true" /> JSON
               </span>
               <div>
-                <span className={parsedRequest.error ? 'pp-json-invalid' : 'pp-json-valid'}>
-                  {parsedRequest.error ? 'Invalid JSON' : 'Valid JSON'}
+                <span className={invalid ? 'pp-json-invalid' : 'pp-json-valid'}>
+                  {invalid ? 'Invalid JSON' : 'Valid JSON'}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!parsedRequest.error) onRequestChange(prettyJson(parsedRequest.value));
-                  }}
-                  disabled={Boolean(parsedRequest.error)}
-                >
+                <button type="button" onClick={() => replaceDraft(false)} disabled={invalid}>
                   Format
                 </button>
-                <button type="button" onClick={onResetRequest}>
+                <button type="button" onClick={() => replaceDraft(true)}>
                   Reset
                 </button>
+                {undo && undo.text !== requestText && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onRequestChange(undo.text);
+                      setUndo(null);
+                      editor.current?.focus();
+                    }}
+                  >
+                    Undo
+                  </button>
+                )}
               </div>
             </div>
             <div className="pp-json-editor">
-              <div className="pp-line-numbers" aria-hidden="true">
-                {Array.from({ length: lineCount }, (_, index) => (
-                  <span
-                    // biome-ignore lint/suspicious/noArrayIndexKey: visual line numbers follow source order
-                    key={index}
-                  >
-                    {index + 1}
-                  </span>
-                ))}
-              </div>
+              <pre ref={gutter} className="pp-line-numbers" aria-hidden="true">
+                {lineNumbers}
+              </pre>
               <textarea
+                ref={editor}
                 aria-label="Request JSON"
+                aria-invalid={invalid}
+                autoComplete="off"
+                wrap="off"
                 spellCheck={false}
                 value={requestText}
-                onChange={(event) => onRequestChange(event.target.value)}
+                onScroll={(event) => {
+                  if (gutter.current) gutter.current.scrollTop = event.currentTarget.scrollTop;
+                }}
+                onChange={(event) => {
+                  setUndo(null);
+                  setFormatError(false);
+                  onRequestChange(event.target.value);
+                }}
               />
             </div>
+            {formatError && (
+              <p role="alert" className="pp-error-text">
+                Formatted JSON would exceed 1 MiB. Draft unchanged.
+              </p>
+            )}
             <div className="pp-schema-note">
               {schema.requestStream ? 'Send a JSON array' : schema.requestType}
             </div>
@@ -381,12 +450,16 @@ export function CallWorkspace({
             className="pp-metadata-editor"
             active={requestTab === 'metadata'}
           >
-            <MetadataEditor
-              metadata={metadata}
-              onMetadataChange={onMetadataChange}
-              onAddMetadata={onAddMetadata}
-              onRemoveMetadata={onRemoveMetadata}
-            />
+            {requestTab === 'metadata' && (
+              <Suspense fallback={<p>Loading metadata editor…</p>}>
+                <MetadataEditor
+                  metadata={metadata}
+                  onMetadataChange={onMetadataChange}
+                  onAddMetadata={onAddMetadata}
+                  onRemoveMetadata={onRemoveMetadata}
+                />
+              </Suspense>
+            )}
           </TabPanel>
         </div>
         {invokeState.validationError ? (
@@ -414,7 +487,8 @@ export function CallWorkspace({
           <button
             type="button"
             className={classNames('pp-invoke-button', invokeState.loading && 'pp-cancel-button')}
-            disabled={!invokeState.loading && Boolean(parsedRequest.error)}
+            disabled={!invokeState.loading && invalid}
+            aria-keyshortcuts="Control+Enter Meta+Enter"
             onClick={invokeState.loading ? onCancel : onInvoke}
           >
             {invokeState.loading ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
@@ -456,7 +530,10 @@ export function CallWorkspace({
           <span title="Browser request through the ProtoPeek console relay">
             Console {response ? timingLabel(invokeState.latencyMs) : '—'}
           </span>
-          <span>{response?.responses.length ?? 0} messages</span>
+          <span>
+            {responseQuery.trim() && `${filteredResponses.length}/`}
+            {response?.responses.length ?? 0} messages
+          </span>
           {invokeState.loading ? (
             <button
               type="button"
@@ -470,12 +547,39 @@ export function CallWorkspace({
           <label className="pp-response-filter">
             <Search aria-hidden="true" />
             <input
+              ref={filterInput}
               value={responseQuery}
-              onChange={(event) => setResponseQuery(event.target.value)}
+              maxLength={128}
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(event) => {
+                setResponseQuery(event.target.value);
+                setResponseTab('messages');
+              }}
+              onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing || event.key !== 'Escape' || !responseQuery)
+                  return;
+                event.preventDefault();
+                event.stopPropagation();
+                setResponseQuery('');
+              }}
               placeholder="Filter responses"
               aria-label="Filter responses"
             />
           </label>
+          {responseQuery && (
+            <button
+              type="button"
+              className="pp-response-action"
+              aria-label="Clear response filter"
+              onClick={() => {
+                filterInput.current?.focus();
+                setResponseQuery('');
+              }}
+            >
+              <X aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             className="pp-response-action"
@@ -502,6 +606,9 @@ export function CallWorkspace({
           </button>
         </div>
 
+        {draftChanged && (
+          <p className="pp-call-leave-note">Editor changed. This RPC uses the earlier draft.</p>
+        )}
         {copyState ? (
           <p className="pp-rpc-copy-notice" role={copyState === 'error' ? 'alert' : 'status'}>
             {copyState === 'error'
@@ -517,6 +624,23 @@ export function CallWorkspace({
                 ? 'Call cancelled locally. Retained messages remain available; final server status was not observed.'
                 : invokeState.error}
           </p>
+        ) : null}
+        {response?.error &&
+        response.finalStatusObserved !== false &&
+        !response.localLimit &&
+        responseTab !== 'status' ? (
+          <div className="pp-rpc-server-error" role="alert">
+            <span>{response.error.message || 'No status message.'}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setResponseTab('status');
+                document.getElementById('grpc-response-tab-status')?.focus();
+              }}
+            >
+              View status ({response.error.code})
+            </button>
+          </div>
         ) : null}
         {response?.localLimit ? (
           <div className="pp-response-error" role="alert">
@@ -553,84 +677,5 @@ export function CallWorkspace({
         </div>
       </div>
     </section>
-  );
-}
-
-function MetadataEditor({
-  metadata,
-  onMetadataChange,
-  onAddMetadata,
-  onRemoveMetadata,
-}: {
-  metadata: MetadataEntry[];
-  onMetadataChange: (index: number, value: MetadataEntry) => void;
-  onAddMetadata: (entry?: MetadataEntry) => void;
-  onRemoveMetadata: (index: number) => void;
-}) {
-  function addBearer() {
-    const existing = metadata.findIndex((entry) => entry.name.toLowerCase() === 'authorization');
-    if (existing >= 0) return;
-    onAddMetadata({ name: 'authorization', value: 'Bearer ' });
-  }
-
-  return (
-    <div className="pp-metadata-editor">
-      <div className="pp-editor-toolbar">
-        <span>Outgoing metadata</span>
-        <div>
-          <button type="button" onClick={addBearer}>
-            <KeyRound aria-hidden="true" /> Bearer auth
-          </button>
-          <button type="button" onClick={() => onAddMetadata()}>
-            <Plus aria-hidden="true" /> Add field
-          </button>
-        </div>
-      </div>
-      <div className="pp-metadata-rows">
-        {metadata.map((entry, index) => (
-          <div
-            className="pp-metadata-row"
-            // biome-ignore lint/suspicious/noArrayIndexKey: editable metadata entries have positional identity
-            key={index}
-          >
-            <label>
-              <span className="sr-only">Metadata key {index + 1}</span>
-              <input
-                value={entry.name}
-                onChange={(event) =>
-                  onMetadataChange(index, { ...entry, name: event.target.value })
-                }
-                placeholder="authorization"
-              />
-            </label>
-            <label>
-              <span className="sr-only">Metadata value {index + 1}</span>
-              <input
-                value={entry.value}
-                onChange={(event) =>
-                  onMetadataChange(index, { ...entry, value: event.target.value })
-                }
-                placeholder="Bearer …"
-              />
-            </label>
-            <button
-              type="button"
-              className="pp-icon-button"
-              aria-label={`Remove metadata field ${index + 1}`}
-              onClick={() => onRemoveMetadata(index)}
-            >
-              <X aria-hidden="true" />
-            </button>
-          </div>
-        ))}
-        {metadata.length === 0 ? (
-          <p className="pp-empty-copy">No metadata. Add auth, tracing, or routing keys.</p>
-        ) : null}
-        <p className="pp-secret-note">
-          Sensitive metadata stays live here but is redacted from saved requests, history, and
-          exports.
-        </p>
-      </div>
-    </div>
   );
 }

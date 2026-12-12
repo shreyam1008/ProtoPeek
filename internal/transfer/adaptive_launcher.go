@@ -192,9 +192,9 @@ func (l *adaptiveLauncher) Start(ctx context.Context, config HostConfig, paths P
 		}
 		// Pin the result for this launch so PATH cannot change between selection
 		// and execution.
-		copy := *l.aria
-		copy.resolve = func(string) (string, error) { return binary, nil }
-		return copy.Start(ctx, config, paths)
+		pinned := *l.aria
+		pinned.resolve = func(string) (string, error) { return binary, nil }
+		return pinned.Start(ctx, config, paths)
 	}
 	if explicit || legacy {
 		return nil, resolveErr

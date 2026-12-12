@@ -1,13 +1,7 @@
-import { StrictMode } from 'react';
-import { hydrateRoot } from 'react-dom/client';
-
 import './protopeek.css';
-
-import { App } from './App';
+import { enhanceSite } from './enhance-site';
 import { registerWebMCP } from './webmcp';
 
-// Register before hydration so browser agents can discover the read-only tools
-// during the initial page-load pass.
 void registerWebMCP();
 
 const rootElement = document.getElementById('root');
@@ -16,9 +10,14 @@ if (!rootElement) {
   throw new Error('ProtoPeek site root element not found.');
 }
 
-hydrateRoot(
-  rootElement,
-  <StrictMode>
-    <App />
-  </StrictMode>
-);
+// Production ships the prerendered document. Only the Vite dev server starts
+// with an empty root and needs React to render the same markup.
+if (import.meta.env.DEV && !rootElement.firstElementChild) {
+  const [{ createRoot }, { App }] = await Promise.all([
+    import('react-dom/client'),
+    import('./App'),
+  ]);
+  createRoot(rootElement).render(<App />);
+} else {
+  enhanceSite(rootElement);
+}

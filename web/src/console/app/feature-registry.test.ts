@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import pages from '@/site/public-pages.json';
 import { commandDestinationFeatures } from './feature-commands';
 import {
   destinationForPath,
@@ -11,30 +12,14 @@ import {
 } from './feature-registry';
 import { handoffDraftKinds, handoffKinds } from './handoff-types';
 import {
+  currentSourceCapabilityIndex,
   currentSourceFeatures,
   handoffDestinationRoutes,
   releaseCapabilities,
   stableReleaseFeatures,
 } from './release-capabilities';
 
-const publicDocsSlugs = new Set([
-  'ai-agents',
-  'capnp-workbench',
-  'cloudflare-tunnels',
-  'downloader',
-  'extensions',
-  'event-streams',
-  'feature-roadmap',
-  'grpc-workbench',
-  'http-workbench',
-  'local-transfer',
-  'network-diagnostics',
-  'network-workbench',
-  'route-and-nmap-evidence',
-  'security',
-  'settings',
-  'this-pc',
-]);
+const publicDocsSlugs = new Set(pages.pages.map((page) => page.slug));
 
 describe('feature registry', () => {
   it('owns the six permanent destinations in deterministic product order', () => {
@@ -100,8 +85,8 @@ describe('feature registry', () => {
     expect(new Set(orders).size).toBe(orders.length);
     expect(new Set(aliases).size).toBe(aliases.length);
     expect(commandDestinationFeatures.map((feature) => feature.order)).toEqual([
-      10, 20, 30, 40, 45, 47, 54, 55, 60, 65, 66, 67, 70, 80, 90, 110, 115, 120, 122, 125, 128, 130,
-      140, 150, 155, 156, 160,
+      10, 20, 30, 40, 45, 47, 54, 55, 60, 65, 66, 67, 70, 80, 90, 100, 110, 115, 120, 122, 125, 128,
+      130, 140, 150, 155, 156, 160,
     ]);
     expect(aliases.every((alias) => !routeSet.has(alias))).toBe(true);
   });
@@ -122,7 +107,11 @@ describe('feature registry', () => {
   });
 
   it('uses only published, canonical documentation slugs', () => {
+    expect(releaseCapabilities.map(({ featureId }) => featureId).sort()).toEqual(
+      featureRegistry.map(({ id }) => id).sort()
+    );
     for (const capability of releaseCapabilities) {
+      expect(pages.toolGuides[capability.featureId].split('#')[0]).toBe(`/${capability.docsSlug}/`);
       expect(featureRegistry.some((feature) => feature.id === capability.featureId)).toBe(true);
       expect(capability.docsSlug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
       expect(publicDocsSlugs.has(capability.docsSlug)).toBe(true);
@@ -154,6 +143,7 @@ describe('feature registry', () => {
       'Trace a measured network path',
       'See nearby devices',
       'Open the network evidence map',
+      'Open network history',
       'Open This Device',
       'Open Tailscale workbench',
       'Open Downloader',
@@ -208,9 +198,11 @@ describe('feature registry', () => {
   it('routes every typed draft to an accepting owner and records current producers', () => {
     for (const kind of handoffDraftKinds) {
       const owner = featureForPath(handoffDestinationRoutes[kind]);
-      const capability = releaseCapabilities.find(({ featureId }) => featureId === owner?.id);
+      const capability = currentSourceCapabilityIndex.find(
+        ({ featureId }) => featureId === owner?.id
+      );
       expect(owner).toBeDefined();
-      expect(capability && 'accepts' in capability ? capability.accepts : []).toContain(kind);
+      expect(capability?.accepts).toContain(kind);
     }
 
     const producedBy = (featureId: string) => {
@@ -228,5 +220,23 @@ describe('feature registry', () => {
     expect(producedBy('security')).toEqual(['path-target-draft']);
     expect(producedBy('network-diagnostics')).toEqual(['grpc-target-draft', 'http-url-draft']);
     expect(producedBy('tunnels')).toEqual(['grpc-target-draft', 'http-url-draft']);
+    for (const id of ['overview', 'tailnet', 'netbird', 'network-diagnostics']) {
+      const current = currentSourceCapabilityIndex.find(({ featureId }) => featureId === id);
+      expect(current?.produces).toEqual([
+        'grpc-target-draft',
+        'http-url-draft',
+        'next-hop-target-draft',
+        'path-target-draft',
+        ...(['tailnet', 'netbird'].includes(id) ? ['diagnostic-target-draft'] : []),
+      ]);
+      expect(producedBy(id)).not.toContain('path-target-draft');
+    }
+    expect(
+      currentSourceCapabilityIndex.find(({ featureId }) => featureId === 'this-pc')?.produces
+    ).toContain('diagnostic-target-draft');
+    for (const feature of currentSourceCapabilityIndex) {
+      expect(new Set(feature.produces).size).toBe(feature.produces.length);
+      for (const kind of feature.produces) expect(handoffDestinationRoutes[kind]).toBeTruthy();
+    }
   });
 });

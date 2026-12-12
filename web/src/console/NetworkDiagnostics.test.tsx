@@ -1,7 +1,13 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createHandoffEnvelope } from './app/handoff-store';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  clearPendingHandoff,
+  consumePendingHandoff,
+  createHandoffEnvelope,
+  storePendingHandoff,
+} from './app/handoff-store';
 import type { PendingHandoffInput } from './app/handoff-types';
+import { clearOperationReceipts, readOperationReceipts } from './app/operation-receipts';
 import { NetworkDiagnostics } from './NetworkDiagnostics';
 import {
   type DiagnosticResult,
@@ -38,7 +44,127 @@ beforeEach(() => {
   mocks.search = {};
 });
 
+afterEach(() => {
+  clearPendingHandoff();
+  clearOperationReceipts();
+});
+
 describe('Diagnostics workspace', () => {
+  it('prepares one host from an unsent service authority and rejects credentials and ranges', () => {
+    const openHandoff = vi.fn(storePendingHandoff);
+    render(
+      <ProtocolShellContext.Provider value={{ openHandoff } as unknown as ProtocolShellValue}>
+        <NetworkDiagnostics />
+      </ProtocolShellContext.Provider>
+    );
+    const target = screen.getByLabelText('Target');
+    const prepare = screen.getByRole('button', { name: 'Prepare next hop' });
+    expect(prepare).toBeDisabled();
+    for (const value of ['https://user:secret@owned.test:8080/', '10.0.0.0/24']) {
+      fireEvent.change(target, { target: { value } });
+      fireEvent.click(screen.getByRole('button', { name: 'Prepare next hop' }));
+      expect(screen.getByRole('alert')).toBeVisible();
+      expect(openHandoff).not.toHaveBeenCalled();
+    }
+    for (const [value, host] of [
+      ['internal.test:50051', 'internal.test'],
+      ['[2001:db8::1]:8443', '2001:db8::1'],
+      ['2001:db8::443', '2001:db8::443'],
+      ['https://owned.test:443/health?token=secret#private', 'owned.test'],
+    ]) {
+      fireEvent.change(target, { target: { value } });
+      fireEvent.click(screen.getByRole('button', { name: 'Prepare next hop' }));
+      expect(consumePendingHandoff('next-hop-target-draft')).toMatchObject({
+        storage: 'memory',
+        provenance: { source: 'network-diagnostics', quality: 'manual' },
+        draft: { target: { target: host } },
+      });
+    }
+    expect(JSON.stringify(openHandoff.mock.calls)).not.toContain('secret');
+    expect(mocks.fetch).not.toHaveBeenCalled();
+    expect(readOperationReceipts()).toEqual([]);
+  });
+
+  it('uses the chosen resolved address and the observation time, even after editing the next target', async () => {
+    const observedAt = new Date(Date.now() - 42_000).toISOString();
+    mocks.search = { target: 'https://owned.test:8443' };
+    mocks.fetch.mockResolvedValue({
+      ...result,
+      target: 'owned.test:8443',
+      outcome: 'partial',
+      addresses: ['10.0.0.12', '2001:db8::12'],
+      observedAt: observedAt.replace('Z', '123456Z'),
+    });
+    render(
+      <ProtocolShellContext.Provider
+        value={{ openHandoff: storePendingHandoff } as unknown as ProtocolShellValue}
+      >
+        <NetworkDiagnostics />
+      </ProtocolShellContext.Provider>
+    );
+    expect(screen.getByLabelText('Target')).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Run diagnostic' }));
+    expect(await screen.findByRole('region', { name: 'Diagnostic result' })).toHaveFocus();
+    expect(screen.getByText(/Partial evidence/)).toBeVisible();
+    expect(screen.getByText(/does not mean every address was contacted/)).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Target'), { target: { value: 'new.test' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Prepare path' }));
+    expect(consumePendingHandoff('path-target-draft')).toMatchObject({
+      provenance: { quality: 'manual' },
+      draft: { target: { target: 'new.test' } },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Prepare path for 2001:db8::12' }));
+    expect(consumePendingHandoff('path-target-draft')).toMatchObject({
+      storage: 'memory',
+      provenance: { source: 'network-diagnostics', quality: 'observed', observedAt },
+      draft: { target: { target: '2001:db8::12' } },
+    });
+    expect(readOperationReceipts()).toMatchObject([
+      { operation: 'diagnostics', outcome: 'partial' },
+    ]);
+    expect(mocks.fetch).toHaveBeenCalledOnce();
+  });
+
+  it('rejects stale evidence instead of refreshing its timestamp on handoff', async () => {
+    mocks.search = { target: result.target };
+    mocks.fetch.mockResolvedValue({
+      ...result,
+      observedAt: new Date(Date.now() - 360_000).toISOString(),
+    });
+    render(
+      <ProtocolShellContext.Provider
+        value={{ openHandoff: storePendingHandoff } as unknown as ProtocolShellValue}
+      >
+        <NetworkDiagnostics />
+      </ProtocolShellContext.Provider>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Run diagnostic' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Prepare next hop for 127.0.0.1' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/stale/i);
+    expect(consumePendingHandoff('next-hop-target-draft')).toBeNull();
+    expect(mocks.fetch).toHaveBeenCalledOnce();
+  });
+
+  it('honors an explicit deep link over a pending listener draft and never runs either on load', () => {
+    mocks.search = { mode: 'dns', target: 'fixture.test' };
+    const pending = storePendingHandoff({
+      provenance: {
+        source: 'this-device',
+        observedAt: new Date().toISOString(),
+        quality: 'inferred',
+      },
+      draft: {
+        kind: 'diagnostic-target-draft',
+        target: { kind: 'connection-target', address: '127.0.0.1:8080', tls: false },
+      },
+    });
+    expect(pending.ok).toBe(true);
+    render(<NetworkDiagnostics />);
+    expect(screen.getByLabelText('DNS name')).toHaveValue('fixture.test');
+    expect(consumePendingHandoff('diagnostic-target-draft')).toBeNull();
+    expect(mocks.fetch).not.toHaveBeenCalled();
+  });
+
   const handoffModes = [
     'diagnose',
     'tls',
@@ -226,11 +352,41 @@ describe('Diagnostics workspace', () => {
     const signal = mocks.fetch.mock.calls[0][1].signal as AbortSignal;
     fireEvent.click(screen.getByRole('button', { name: 'Cancel diagnostic' }));
     expect(signal.aborted).toBe(true);
-    await act(async () => complete(result));
-    await waitFor(() =>
-      expect(screen.queryByRole('button', { name: 'Cancel diagnostic' })).not.toBeInTheDocument()
-    );
+    expect(screen.getByLabelText('Target')).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Run diagnostic' })).toBeEnabled();
+    expect(screen.getByRole('status')).toHaveTextContent('Cancelled');
     expect(screen.queryByRole('region', { name: 'Diagnostic result' })).not.toBeInTheDocument();
+    expect(readOperationReceipts()).toMatchObject([
+      { operation: 'diagnostics', outcome: 'cancelled' },
+    ]);
+    mocks.fetch.mockResolvedValueOnce({ ...result, summary: 'New evidence' });
+    fireEvent.click(screen.getByRole('button', { name: 'Run diagnostic' }));
+    await screen.findByText('New evidence');
+    await act(async () => complete(result));
+    expect(screen.queryByText(result.summary)).not.toBeInTheDocument();
+    expect(screen.getByText('New evidence')).toBeVisible();
+    expect(readOperationReceipts().map((receipt) => receipt.outcome)).toEqual([
+      'success',
+      'cancelled',
+    ]);
+  });
+  it('keeps a no-answer DNS observation without rendering an empty table', async () => {
+    mocks.search = { mode: 'dns', target: 'internal.test' };
+    mocks.fetch.mockResolvedValue({
+      ...result,
+      mode: 'dns',
+      target: 'internal.test',
+      addresses: [],
+      outcome: 'partial',
+      dns: [
+        { resolver: 'system', transport: 'OS', outcome: 'no-data', durationMs: 1, records: [] },
+      ],
+    });
+    render(<NetworkDiagnostics />);
+    fireEvent.click(screen.getByRole('button', { name: 'Run diagnostic' }));
+    expect(await screen.findByText('No records returned for this question.')).toBeVisible();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.queryByText('Pinned addresses')).not.toBeInTheDocument();
   });
   it('displays failures and sends only credentials relevant to the chosen mode', async () => {
     mocks.fetch.mockRejectedValue(new Error('Resolver could not answer.'));
@@ -239,6 +395,7 @@ describe('Diagnostics workspace', () => {
     fireEvent.change(screen.getByLabelText('DNS name'), { target: { value: 'example.test' } });
     fireEvent.click(screen.getByRole('button', { name: 'Run diagnostic' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Resolver could not answer.');
+    expect(screen.getByLabelText('DNS name')).toHaveFocus();
     const sent = JSON.parse(mocks.fetch.mock.calls[0][1].body);
     expect(sent.proxyPassword).toBe('');
     expect(sent.caPem).toBe('');

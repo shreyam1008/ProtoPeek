@@ -1,8 +1,10 @@
 .pp-media-downloader {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
   flex: 1;
   align-content: start;
-  gap: 18px;
+  gap: 12px;
   min-height: 0;
   min-width: 0;
 }
@@ -11,18 +13,18 @@
 }
 .pp-media-types {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
   gap: 12px;
 }
 .pp-media-types button {
   display: grid;
   gap: 8px;
-  padding: 18px;
   text-align: left;
 }
 .pp-media-types button[aria-pressed="true"] {
   border-color: var(--pp-accent);
-  background: color-mix(in srgb, var(--pp-accent) 12%, transparent);
+  background: var(--pp-accent-soft);
+  color: var(--pp-color-accent-strong);
 }
 .pp-media-types span,
 .pp-media-downloader small {
@@ -33,9 +35,10 @@
 .pp-media-composer,
 .pp-media-setup,
 .pp-media-job {
-  padding: 20px;
+  padding: 16px;
   border: 1px solid var(--pp-stroke);
   border-radius: 12px;
+  background: var(--pp-surface);
   min-width: 0;
 }
 .pp-media-composer {
@@ -52,6 +55,9 @@
   gap: 6px;
   flex: 1;
   min-width: 110px;
+}
+.pp-media-options label:has(select) {
+  flex-basis: 13rem;
 }
 .pp-media-downloader input,
 .pp-media-downloader select {
@@ -79,6 +85,7 @@
 }
 .pp-media-queue {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 .pp-media-job progress {
@@ -94,15 +101,17 @@
 }
 .pp-media-job-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
 }
 .pp-media-error {
-  color: var(--pp-danger);
+  color: var(--pp-danger-signal);
   overflow-wrap: anywhere;
 }
-@media (max-width: 700px) {
+@media (max-width: 1110px) {
   .pp-media-types {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
   .pp-media-downloader .pp-media-types button {
@@ -112,15 +121,20 @@
   .pp-media-types span {
     display: none;
   }
+}
+@media (max-width: 900px) {
   .pp-media-setup,
   .pp-media-submit,
   .pp-media-destination {
     flex-direction: column;
     align-items: stretch;
   }
+  .pp-media-options label:has(select) {
+    flex-basis: 100%;
+  }
 }
 
-.pp-media-downloader details {
+.pp-media-downloader :is(details, p) {
   overflow-wrap: anywhere;
 }
 
@@ -147,14 +161,8 @@
   border: 1px solid var(--pp-stroke);
   border-radius: 8px;
 }
-.pp-media-types button {
-  padding: 18px;
-}
 .pp-media-submit button {
   background: var(--pp-accent);
-  color: var(--pp-canvas);
+  color: var(--pp-inverse-text);
   font-weight: 650;
-}
-.pp-media-types button[aria-pressed="true"] {
-  border-color: var(--pp-accent);
 }

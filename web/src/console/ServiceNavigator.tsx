@@ -10,7 +10,15 @@ import {
   Settings,
   Upload,
 } from 'lucide-react';
-import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  memo,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { classNames } from '@/shared/runtime';
 import type { BootstrapService, MethodFilter } from '@/shared/types';
 
@@ -92,14 +100,15 @@ function ServiceGroup({
             <button
               key={method.fullName}
               type="button"
+              aria-current={method.fullName === selectedMethod ? 'true' : undefined}
+              title={method.fullName}
               className={classNames(
                 'pp-method-row',
                 method.fullName === selectedMethod && 'pp-method-row-active'
               )}
               onClick={() => onSelect(method.fullName)}
             >
-              <span>{method.name}</span>
-              <small>{methodMode(method)}</small>
+              <span>{method.name}</span> <small>{methodMode(method)}</small>
             </button>
           ))}
         </div>
@@ -164,9 +173,16 @@ export function ServiceNavigator({
   onImport: () => void;
 }) {
   const onSelectMethodRef = useRef(onSelectMethod);
+  const catalog = useRef<HTMLElement>(null);
+  const query = searchText.trim().toLowerCase();
+  const deferredQuery = useDeferredValue(query);
   useLayoutEffect(() => {
-    onSelectMethodRef.current = onSelectMethod;
-  }, [onSelectMethod]);
+    onSelectMethodRef.current = (method) => {
+      // Re-selecting a live method must not cancel its RPC or clear its evidence.
+      if (activeView === 'compose' && method === selectedMethod) onViewChange('compose');
+      else onSelectMethod(method);
+    };
+  }, [activeView, selectedMethod, onViewChange, onSelectMethod]);
   const selectMethod = useCallback((method: string) => onSelectMethodRef.current(method), []);
 
   return (
@@ -183,6 +199,41 @@ export function ServiceNavigator({
         <input
           id="method-search"
           value={searchText}
+          autoComplete="off"
+          aria-keyshortcuts="/"
+          title="↓ to browse · Enter to select a single match · Esc to clear"
+          onKeyDown={(event) => {
+            if (
+              event.nativeEvent.isComposing ||
+              event.repeat ||
+              event.ctrlKey ||
+              event.metaKey ||
+              event.altKey ||
+              event.shiftKey
+            )
+              return;
+            if (event.key === 'Escape' && searchText) {
+              event.preventDefault();
+              event.stopPropagation();
+              onSearchChange('');
+              return;
+            }
+            if (deferredQuery !== query) return;
+            if (event.key === 'ArrowDown') {
+              event.preventDefault();
+              catalog.current
+                ?.querySelector<HTMLButtonElement>(
+                  '.pp-method-row, .pp-service-heading[aria-expanded="false"]'
+                )
+                ?.focus();
+            }
+            if (event.key !== 'Enter' || !query || services.length !== 1) return;
+            const methods = services[0].methods;
+            if (methods.length === 1 && methods[0].fullName.toLowerCase().includes(query)) {
+              event.preventDefault();
+              selectMethod(methods[0].fullName);
+            }
+          }}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder="Filter services and methods"
           aria-label="Filter services and methods"
@@ -196,6 +247,7 @@ export function ServiceNavigator({
             key={entry.value}
             type="button"
             className={filter === entry.value ? 'is-active' : undefined}
+            aria-pressed={filter === entry.value}
             onClick={() => onFilterChange(entry.value)}
           >
             {entry.label}
@@ -203,14 +255,19 @@ export function ServiceNavigator({
         ))}
       </fieldset>
 
-      <div className="pp-service-scroll">
+      <section
+        ref={catalog}
+        className="pp-service-scroll"
+        aria-label="Service methods"
+        aria-busy={query !== deferredQuery}
+      >
         <ServiceCatalog
           services={services}
           selectedMethod={selectedMethod}
-          searchText={searchText}
+          searchText={deferredQuery}
           onSelect={selectMethod}
         />
-      </div>
+      </section>
 
       <nav className="pp-utility-nav" aria-label="Workbench tools">
         <button

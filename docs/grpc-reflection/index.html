@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>gRPC Without Reflection: Proto Files &amp; Protosets | ProtoPeek</title>
+    <meta name="description" content="Load a gRPC service contract from a browser folder, host proto paths or a compiled protoset. Resolve imports and distinguish schema errors from TLS failures." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/grpc-reflection/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/grpc-reflection.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="gRPC Without Reflection: Proto Files &amp; Protosets | ProtoPeek" />
+    <meta property="og:description" content="Load a gRPC service contract from a browser folder, host proto paths or a compiled protoset. Resolve imports and distinguish schema errors from TLS failures." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/grpc-reflection/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="gRPC Without Reflection: Proto Files &amp; Protosets | ProtoPeek" />
+    <meta name="twitter:description" content="Load a gRPC service contract from a browser folder, host proto paths or a compiled protoset. Resolve imports and distinguish schema errors from TLS failures." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Use gRPC without reflection","description":"Load a gRPC service contract from a browser folder, host proto paths or a compiled protoset. Resolve imports and distinguish schema errors from TLS failures.","url":"https://protopeek.shreyam1008.com.np/grpc-reflection/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/grpc-reflection/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/grpc-reflection.md","keywords":["gRPC server reflection","protobuf","protoc","descriptor set","import path"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"gRPC workbench","item":"https://protopeek.shreyam1008.com.np/grpc-workbench/"},{"@type":"ListItem","position":4,"name":"Use gRPC without reflection","item":"https://protopeek.shreyam1008.com.np/grpc-reflection/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/grpc-workbench/">gRPC workbench</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Use gRPC without reflection</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Use gRPC without reflection</h1>
+              <p>How can I load RPC methods when the server does not offer reflection?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>Server reflection supplies the method list and message types. An internal service can accept RPCs while withholding that schema. If you own the service, use the contract from the deployed build to populate the gRPC client without changing the server.</p>
+<h2 id="separate-connection-and-schema-failures">Separate connection and schema failures</h2>
+<p>In <strong>Inspect → gRPC</strong>, enter the host and port, for example <code>localhost:50051</code>. Use the transport your service expects. <strong>Reflection</strong> asks the server for its contract when you choose <strong>Connect</strong>. A refused TCP connection or a failed <a href="/tls-certificate-check/">TLS identity check</a> comes earlier: changing the schema source cannot fix either one.</p>
+<p>If the server does not offer reflection, keep the same address and transport. Change <strong>Schema source</strong> to match the files you have.</p>
+<table tabindex="0" aria-labelledby="separate-connection-and-schema-failures"><thead><tr><th>Source</th><th>Use it when</th><th>Check first</th></tr></thead><tbody><tr><td>Browser folder</td><td>Your browser has a local checkout</td><td>Pick a common root containing the imported files. Select it again after a reload.</td></tr><tr><td>Host proto paths</td><td>The machine running ProtoPeek can read the source tree</td><td>Enter the service definition and import roots, one path per line.</td></tr><tr><td>Host protoset paths</td><td>Your build produces a compiled descriptor set</td><td>Include imported descriptors and provide the host path to the set.</td></tr></tbody></table>
+<h2 id="fix-an-unresolved-import">Fix an unresolved import</h2>
+<p>Suppose your repository looks like this and <code>jobs.proto</code> contains <code>import &quot;common/id.proto&quot;;</code>:</p>
+<pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="fix-an-unresolved-import"><code data-lang="text">proto/
+  jobs/v1/jobs.proto
+  common/id.proto</code></pre>
+<p>For <strong>Browser folder</strong>, select <code>proto</code>, not <code>jobs/v1</code>. For <strong>Host proto paths</strong>, put <code>jobs/v1/jobs.proto</code> in <strong>Proto files</strong> and the absolute path to <code>proto</code> in <strong>Import paths</strong>. The import root is the folder from which both relative names make sense. If multiple roots contain the same name, order matters. In a container, use paths visible inside that container.</p>
+<h2 id="reuse-a-compiled-descriptor-set">Reuse a compiled descriptor set</h2>
+<p>If your build already uses the Protocol Buffers compiler, run this from the repository root to include the dependency in <code>jobs.protoset</code>:</p>
+<pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="reuse-a-compiled-descriptor-set"><code data-lang="sh">protoc -I proto --include_imports --descriptor_set_out=jobs.protoset jobs/v1/jobs.proto</code></pre>
+<p>This is an external build command. Choose <strong>Host protoset paths</strong>, enter its output path in <strong>Protoset files</strong>, then connect. Confirm that the expected package, service and method are present before invoking a read-only example on your test server.</p>
+<p>A local descriptor can list a method that the running server does not implement. If the RPC returns <code>UNIMPLEMENTED</code>, compare the fully qualified method and build revisions. Check the <a href="/grpc-workbench/#read-the-response-in-order">headers, trailers and final status</a> before concluding that the service is down.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#separate-connection-and-schema-failures">Separate connection and schema failures</a><a class="level-2" href="#fix-an-unresolved-import">Fix an unresolved import</a><a class="level-2" href="#reuse-a-compiled-descriptor-set">Reuse a compiled descriptor set</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/grpc-reflection.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/grpc-reflection.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/grpc-reflection.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>A local descriptor provides the method list. The running server determines whether a call is implemented.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/grpc-workbench/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>gRPC workbench</strong>
+      </a>
+      <a href="/docs/#protocols">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Inspect services</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

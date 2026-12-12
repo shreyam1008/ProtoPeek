@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PCAP &amp; PCAPNG File Reader: Inspect Packets | ProtoPeek</title>
+    <meta name="description" content="Open a packet capture locally without Wireshark. Filter retained rows, compare endpoint pairs, interpret TCP gaps and export metadata without payload." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/pcap-reader/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/pcap-reader.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="PCAP &amp; PCAPNG File Reader: Inspect Packets | ProtoPeek" />
+    <meta property="og:description" content="Open a packet capture locally without Wireshark. Filter retained rows, compare endpoint pairs, interpret TCP gaps and export metadata without payload." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/pcap-reader/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PCAP &amp; PCAPNG File Reader: Inspect Packets | ProtoPeek" />
+    <meta name="twitter:description" content="Open a packet capture locally without Wireshark. Filter retained rows, compare endpoint pairs, interpret TCP gaps and export metadata without payload." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Read a PCAP or PCAPNG file","description":"Open a packet capture locally without Wireshark. Filter retained rows, compare endpoint pairs, interpret TCP gaps and export metadata without payload.","url":"https://protopeek.shreyam1008.com.np/pcap-reader/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/pcap-reader/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/pcap-reader.md","keywords":["PCAP reader","PCAPNG",".cap","Wireshark file","TCP reassembly"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Network workbench","item":"https://protopeek.shreyam1008.com.np/network-workbench/"},{"@type":"ListItem","position":4,"name":"Read a PCAP or PCAPNG file","item":"https://protopeek.shreyam1008.com.np/pcap-reader/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/network-workbench/">Network workbench</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Read a PCAP or PCAPNG file</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Read a PCAP or PCAPNG file</h1>
+              <p>What does a saved packet capture show about one conversation?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>Open <strong>Network → Packets</strong>, choose a <code>.pcap</code>, <code>.pcapng</code> or <code>.cap</code> file from your own test environment and select <strong>Inspect file</strong>. ProtoPeek sends the file to its local server for analysis. It does not contact captured endpoints. Reading a file requires neither Wireshark nor a capture driver.</p>
+<h2 id="find-one-conversation">Find one conversation</h2>
+<p>Suppose a test run against your development API stalled. You have a saved capture and a log entry for TCP port <code>8080</code>.</p>
+<ol><li><div class="pp-doc-list-title">Read the format, packet count and warnings before applying filters.</div><p>The input limit is 16 MiB. ProtoPeek parses at most 20,000 packet records and retains the first 2,000 rows. A summary of 4,500 parsed packets does not mean all 4,500 are searchable.</p></li><li><div class="pp-doc-list-title">Enter <code>8080</code> in <strong>Filter packets</strong> and check the matching addresses and ports.</div><p>The filter searches text, including decoded details. A text match alone does not establish that the number is a port. Select a row to inspect its timestamp and protocol details.</p></li><li><div class="pp-doc-list-title">Expand <strong>endpoint pairs</strong> and select the matching conversation.</div><p>Compare direction counts and the observed time span. Clear the text and protocol filters to see all retained rows for the selected pair. TCP and UDP remain separate, as do different PCAPNG sections and interfaces.</p></li></ol>
+<p>If the request appears without a reply, first check the capture window, recording interface and retention warning. Missing rows do not prove that the server never responded.</p>
+<h2 id="decide-whether-tcp-bytes-will-help">Decide whether TCP bytes will help</h2>
+<p>Metadata is the default. It can show TCP flags, DNS questions, HTTP methods or statuses and TLS record signatures where decoded. A QUIC-like header does not identify the encrypted application. The reader cannot decrypt traffic or attribute it to a process.</p>
+<p>For a non-sensitive test fixture, select <strong>Reconstruct TCP payload evidence</strong> before inspection, then <strong>View TCP payload evidence</strong>. Compare directions separately. A gap means bytes are unavailable; conflicting overlap is withheld. Neither is a reason to join the surrounding text into one message. The limits are 32 flows, 512 segments, 64 KiB per flow and 256 KiB total. Choose <strong>Forget retained payload</strong> when finished.</p>
+<h2 id="export-the-right-artifact">Export the right artifact</h2>
+<p><strong>Save metadata</strong> writes JSON for the report, not a filtered capture. It excludes reconstructed payload, but addresses, DNS names and the source name can still be sensitive. Review the file before sharing it. <strong>Clear results</strong> leaves the original capture intact.</p>
+<p>Keep that original for deeper work in Wireshark. <a href="/network-workbench/#explicit-capture-through-installed-dumpcap">Live capture</a> is a separate, metadata-only workflow with <a href="/extensions/#capture-setup">host prerequisites</a>. For current process ownership, use <a href="/local-listeners/">local listeners</a> on a supported host.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#find-one-conversation">Find one conversation</a><a class="level-2" href="#decide-whether-tcp-bytes-will-help">Decide whether TCP bytes will help</a><a class="level-2" href="#export-the-right-artifact">Export the right artifact</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/pcap-reader.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/pcap-reader.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/pcap-reader.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>The built-in file reader contacts no captured endpoints. Payload reconstruction is opt-in and cannot decrypt traffic.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/network-workbench/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Network workbench</strong>
+      </a>
+      <a href="/docs/#network">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Inspect devices and traffic</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

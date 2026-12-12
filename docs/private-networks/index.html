@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tailscale &amp; NetBird: From Peer to Service | ProtoPeek</title>
+    <meta name="description" content="Read Tailscale and NetBird peer status, compare direct and relay evidence, and prepare an unsent service or route draft in a current-source build." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/private-networks/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/private-networks.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="Tailscale &amp; NetBird: From Peer to Service | ProtoPeek" />
+    <meta property="og:description" content="Read Tailscale and NetBird peer status, compare direct and relay evidence, and prepare an unsent service or route draft in a current-source build." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/private-networks/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tailscale &amp; NetBird: From Peer to Service | ProtoPeek" />
+    <meta name="twitter:description" content="Read Tailscale and NetBird peer status, compare direct and relay evidence, and prepare an unsent service or route draft in a current-source build." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"From a private peer to a service","description":"Read Tailscale and NetBird peer status, compare direct and relay evidence, and prepare an unsent service or route draft in a current-source build.","url":"https://protopeek.shreyam1008.com.np/private-networks/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/private-networks/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/private-networks.md","keywords":["Tailscale","NetBird","Headscale","private network","VPN","Taildrop","DERP"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Extensions and setup","item":"https://protopeek.shreyam1008.com.np/extensions/"},{"@type":"ListItem","position":4,"name":"From a private peer to a service","item":"https://protopeek.shreyam1008.com.np/private-networks/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/extensions/">Extensions and setup</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">From a private peer to a service</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">From a private peer to a service</h1>
+              <p>Does an online VPN peer mean my service is reachable?</p>
+
+    <span class="pp-page-status is-current is-full">
+      <i aria-hidden="true"></i>Current source · v0.9 target
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p><strong>v0.9.0 in development.</strong> This guide covers the expanded peer filters and draft shortcuts. Stable v0.8.0 includes installed-client Tailscale, the separate Headscale account flow and native NetBird inspection and controls introduced in v0.7.0. The new shortcuts are source changes.</p>
+<h2 id="find-the-right-peer">Find the right peer</h2>
+<ol><li><div class="pp-doc-list-title">Open <strong>Extensions → Tailscale</strong> or <strong>Extensions → NetBird</strong>. Choose <strong>Inspect</strong> for that</div><p>client. The client must be installed on the computer running ProtoPeek. See <a href="/extensions/">extension setup</a> if the executable or daemon is unavailable.</p></li><li><div class="pp-doc-list-title">Check <strong>This device</strong>, the tailnet or profile, and <strong>Observed</strong>. These are snapshots.</div><p>Refresh after a change. ProtoPeek does not poll either client.</p></li><li><div class="pp-doc-list-title">Under <strong>Devices</strong> (Tailscale) or <strong>Peers</strong> (NetBird), combine search terms with a state,</div><p>connection or feature filter. For example, <code>linux 10.42</code> can match an OS and a Tailscale route on the same device. NetBird search includes networks and ICE candidates. Counts describe the peer details returned; the NetBird client can report a larger total.</p></li><li><div class="pp-doc-list-title">Select a row and check the name and address in the detail pane. Filtering or changing pages</div><p>keeps the selection on a visible peer. <strong>Clear filters</strong> returns to the full snapshot.</p></li></ol>
+<p>Tailscale <strong>Online</strong> describes presence. An idle peer can have an assigned DERP region without using a relay. Check the reported connection, endpoint, last handshake and routes separately. On NetBird, read the peer&#39;s connection type, ICE candidates and latency alongside the separate Management, Signal, relay and DNS observations. Neither client&#39;s status proves access to a service.</p>
+<h2 id="prepare-one-unsent-draft">Prepare one unsent draft</h2>
+<p>Choose a reported IPv4 or IPv6 address. <strong>Copy IP</strong> copies only that address. A missing peer IP cannot be replaced by an ICE endpoint, DNS name, advertised route or relay.</p>
+<table tabindex="0" aria-labelledby="prepare-one-unsent-draft"><thead><tr><th>Question</th><th>Shortcut</th><th>What to review next</th></tr></thead><tbody><tr><td>Which interface would carry traffic?</td><td><strong>Next-hop draft</strong></td><td>Review the bare IP and choose <strong>Look up route</strong>.</td></tr><tr><td>What path could traffic take?</td><td><strong>Path draft</strong></td><td>Review the destination, method, limits and probe consent before tracing.</td></tr><tr><td>Can I reach this port?</td><td><strong>Diagnostics draft</strong></td><td>Review the selected IP, port and TLS choice. Choose <strong>Run diagnostic</strong> to test the connection.</td></tr><tr><td>Can I call a known service?</td><td><strong>HTTP draft</strong>, <strong>HTTPS draft</strong> or <strong>gRPC draft</strong></td><td>Set the port (1–65535) and choose Plaintext or TLS. Check the address before <strong>Send</strong> or <strong>Connect</strong>.</td></tr><tr><td>Which protocol does one service speak?</td><td><strong>Inspect peer service</strong></td><td>Review the single IP and port in the inspection dialog before starting a check.</td></tr></tbody></table>
+<p>For example, a selected <code>fd7a:115c:a1e0::42</code> on port <code>8443</code> with TLS becomes <code>https://[fd7a:115c:a1e0::42]:8443/</code> in HTTP or <code>[fd7a:115c:a1e0::42]:8443</code> with TLS in gRPC. The port and transport are your choices. A certificate may require a matching DNS name; review it in the destination workbench.</p>
+<p>The five protocol and network draft types use a one-time, in-memory handoff with the provider and observation time. No account, key, command output or peer list goes with it. Refresh if the observation is more than five minutes old. Opening a draft does not contact the peer. Once open, the destination&#39;s own draft-saving settings apply. Peer searches are not saved.</p>
+<h2 id="client-actions">Client actions</h2>
+<ul><li><strong>Tailscale:</strong> <strong>Check peer connection</strong> actively sends up to three native pings to the displayed client target. It is separate from the draft address selector. <strong>Review exit node</strong> and <strong>Choose file for Taildrop</strong> appear only for eligible peers. Check the recipient, path and effect before confirming. Cancel can stop waiting after a change or transfer has already begun.</li><li><strong>Headscale:</strong> use <strong>Tailscale → Accounts → Headscale / custom control server</strong>. Refresh the account list first. Review a separate HTTPS login without credentials, query or fragment. Complete registration in the native client, then refresh and verify the active account. Switching back also requires review. This flow does not administer the server.</li><li><strong>NetBird:</strong> use its installed client for enrollment. Reconnect and disconnect require a reviewed operation and an eligible daemon snapshot. If controls are disabled, follow the displayed client, profile, version or environment guidance.</li></ul>
+<p>Sign-in and elevation stay with the installed client and operating system. The two providers&#39; peer lists, permissions and control planes remain separate.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#find-the-right-peer">Find the right peer</a><a class="level-2" href="#prepare-one-unsent-draft">Prepare one unsent draft</a><a class="level-2" href="#client-actions">Client actions</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/private-networks.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/private-networks.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/private-networks.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Installed-client inspection is in v0.8.0. The expanded peer filters and draft shortcuts require current source. Sign-in stays with the native client.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/extensions/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Extensions and setup</strong>
+      </a>
+      <a href="/docs/#publish">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Connect and share services</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

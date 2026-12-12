@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verify SHA-256 for Downloads and LAN Transfers | ProtoPeek</title>
+    <meta name="description" content="Check an archive against its published SHA-256, send it over a LAN or existing VPN, then compare the receiver’s digest with the original checksum." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/file-checksums/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/file-checksums.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="Verify SHA-256 for Downloads and LAN Transfers | ProtoPeek" />
+    <meta property="og:description" content="Check an archive against its published SHA-256, send it over a LAN or existing VPN, then compare the receiver’s digest with the original checksum." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/file-checksums/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Verify SHA-256 for Downloads and LAN Transfers | ProtoPeek" />
+    <meta name="twitter:description" content="Check an archive against its published SHA-256, send it over a LAN or existing VPN, then compare the receiver’s digest with the original checksum." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Verify SHA-256 when sharing files","description":"Check an archive against its published SHA-256, send it over a LAN or existing VPN, then compare the receiver’s digest with the original checksum.","url":"https://protopeek.shreyam1008.com.np/file-checksums/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/file-checksums/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/file-checksums.md","keywords":["SHA256","file integrity","checksum","LAN file sharing","transfer receipt"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Local transfer","item":"https://protopeek.shreyam1008.com.np/local-transfer/"},{"@type":"ListItem","position":4,"name":"Verify SHA-256 when sharing files","item":"https://protopeek.shreyam1008.com.np/file-checksums/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/local-transfer/">Local transfer</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Verify SHA-256 when sharing files</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Verify SHA-256 when sharing files</h1>
+              <p>Did the other device receive the exact file I intended to send?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>A download checksum and a transfer receipt answer different questions. <strong>Downloader</strong> can compare an archive with a digest you already trust. <strong>Local transfer</strong> compares what the sender streamed with what the receiver got. Use both when moving a verified release from a connected computer to a second development machine.</p>
+<h2 id="verify-the-download-first">Verify the download first</h2>
+<ol><li><div class="pp-doc-list-title">Get the SHA-256 value for the exact filename, build, OS and architecture from the</div><p>publisher&#39;s trusted release record. An archive and the file extracted from it normally have different digests.</p></li><li><div class="pp-doc-list-title">In <strong>Files → Downloader</strong>, enter one HTTP(S) URL. Under <strong>Advanced per-job options</strong>,</div><p>paste just the 64 hexadecimal characters into <strong>Expected SHA-256</strong>. Name and checksum controls are disabled for batches.</p></li><li><div class="pp-doc-list-title">Start the job and select it. Read <strong>Integrity</strong> and the destination path. A completed</div><p>download with verification marked as not requested has not been compared to your expected value. A saved completion is historical; it does not recheck today&#39;s file.</p></li></ol>
+<h2 id="send-the-verified-bytes-to-another-device">Send the verified bytes to another device</h2>
+<p>On both machines, open <strong>Files → Local transfer</strong> in the local console. Set the receive folder and enable sharing. Choose the receiver, compare its full session fingerprint with <strong>Connection details for LAN or VPN</strong> on the other machine, then select the verified archive. The fingerprint identifies a session certificate, not the contents of your file.</p>
+<p>In current source, you can also use <strong>Choose file for local transfer…</strong> next to <strong>Copy path</strong> on a completed, verified download. Select the file at that path in your browser. Check the name and size in Local transfer before sending. This shortcut opens a draft and leaves the recipient choice and approval to you and the other device.</p>
+<p>Choose <strong>Send</strong> and have the receiver select <strong>Accept file</strong>. Keep both views open. After completion, expand <strong>SHA-256 matched receiver</strong> on the sender and <strong>SHA-256 of received file</strong> on the receiver. Compare the receiver&#39;s digest with the original publisher value. This last comparison is manual. A successful receipt by itself cannot tell whether you selected the right archive.</p>
+<h2 id="check-a-small-known-example">Check a small known example</h2>
+<p>For a reproducible fixture, a file containing exactly the three bytes <code>abc</code> with no trailing newline has this SHA-256:</p>
+<pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="check-a-small-known-example"><code data-lang="text">ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad</code></pre>
+<p>A text editor that adds a line ending changes the digest. If the two devices agree with each other but not this value, check the original file size and encoding first. For a real archive, stop before using a mismatch and compare the filename, source and trusted digest.</p>
+<h2 id="recover-from-an-interruption">Recover from an interruption</h2>
+<p>Use the actual saved path: the receiver avoids overwriting an existing file and can add a suffix. Interrupted direct transfers restart from the beginning. For a missing peer, use the <a href="/local-transfer/#lan-discovery-and-private-networks">existing VPN or LAN connection details</a>. For HTTP partial files, see <a href="/aria2-downloads/">download resume rules</a>.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#verify-the-download-first">Verify the download first</a><a class="level-2" href="#send-the-verified-bytes-to-another-device">Send the verified bytes to another device</a><a class="level-2" href="#check-a-small-known-example">Check a small known example</a><a class="level-2" href="#recover-from-an-interruption">Recover from an interruption</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/file-checksums.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/file-checksums.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/file-checksums.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>The transfer receipt compares streamed bytes. Authenticating the original release requires a separately trusted digest.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/local-transfer/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Local transfer</strong>
+      </a>
+      <a href="/docs/#files">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Download and send files</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

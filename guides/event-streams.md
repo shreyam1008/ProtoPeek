@@ -30,6 +30,24 @@ ProtoPeek does not reconnect automatically. If the service supports resumption, 
 Timeline offsets are browser observation times since Connect, not server emission times or
 one-way latency. A disconnected or capped stream is not a complete history of the service.
 
+### Inspect and reuse events · current source
+
+- **Ctrl+Enter** (**Cmd+Enter** on macOS) in the connection form opens a session. In the
+  WebSocket message box the same shortcut sends one message on the open connection.
+- **Filter events** searches retained data, direction labels (`sent` or `message`), event
+  names, IDs and subprotocols. Press **Down** to reach the rows, then **Up**, **Down**,
+  **Home** or **End** to inspect them. The selected detail stays readable when filtered out
+  or when its row rolls off the timeline. **Escape** clears a focused filter or closes detail.
+- **Copy data** copies the message as displayed, including base64 for binary messages.
+  **Copy event ID** helps prepare an SSE resume header. Neither action reconnects.
+- **Load into message** puts a sent or received WebSocket payload and its encoding into the
+  composer. **Restore message** recovers the previous draft. Review before sending.
+
+Activity records one outcome and duration per connection. Its count is received messages,
+including ones no longer shown. Sends, filtering and **Clear events** do not change that
+count. A duration or receive limit is partial; disconnecting or leaving is cancellation.
+The entry excludes the endpoint, headers, event IDs and data.
+
 ## Stop and keep the limits visible
 
 Choose **Disconnect** to stop waiting and close the upstream connection. Leaving Event streams
