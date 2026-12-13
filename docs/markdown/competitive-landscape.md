@@ -20,7 +20,7 @@ other products can change independently of this repository.
 
 ### Connected workflows reviewed 12 December 2026
 
-| Reference | Useful interaction | Decision in v0.9 development |
+| Reference | Useful interaction | Decision for v0.9 |
 | --- | --- | --- |
 | [Chrome DevTools Network](https://developer.chrome.com/docs/devtools/network/reference) | Filter a request list and inspect one result in detail | Session activity filters by tool, host and status. It counts explicit ProtoPeek work in the current tab. Full response evidence stays in the protocol editor. |
 | [Insomnia requests](https://developer.konghq.com/insomnia/requests/) | Import a cURL command directly into an editable request | Make cURL and OpenAPI searchable. Keep the reviewed, unsent draft and show which field needs attention before Send. |

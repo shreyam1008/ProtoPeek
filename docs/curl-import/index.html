@@ -33,7 +33,7 @@
     <meta name="twitter:description" content="Preview a browser’s Copy as cURL command in a local HTTP editor. Check cookies, quoting, body, timeout and compression before sending the request." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Import a cURL request","description":"Preview a browser’s Copy as cURL command in a local HTTP editor. Check cookies, quoting, body, timeout and compression before sending the request.","url":"https://protopeek.shreyam1008.com.np/curl-import/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/curl-import/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/curl-import.md","keywords":["Copy as cURL","DevTools","HTTP headers","cookies","bash"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"HTTP workbench","item":"https://protopeek.shreyam1008.com.np/http-workbench/"},{"@type":"ListItem","position":4,"name":"Import a cURL request","item":"https://protopeek.shreyam1008.com.np/curl-import/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Import a cURL request","description":"Preview a browser’s Copy as cURL command in a local HTTP editor. Check cookies, quoting, body, timeout and compression before sending the request.","url":"https://protopeek.shreyam1008.com.np/curl-import/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/curl-import/","dateModified":"2026-12-13","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/curl-import.md","keywords":["Copy as cURL","DevTools","HTTP headers","cookies","bash"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"HTTP workbench","item":"https://protopeek.shreyam1008.com.np/http-workbench/"},{"@type":"ListItem","position":4,"name":"Import a cURL request","item":"https://protopeek.shreyam1008.com.np/curl-import/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,7 +69,7 @@
               <p>How do I replay a browser request without running a shell command?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.8.0
+      <i aria-hidden="true"></i>Stable · v0.9.0
     </span>
 
 
@@ -92,7 +92,7 @@
   --max-time 5 \
   --compressed</code></pre>
 <ol><li><div class="pp-doc-list-title">Choose <strong>Preview request</strong>.</div><p>Expect <code>GET</code>, one header, zero body bytes and a five-second timeout. The compression notice is intentional: the local relay negotiates and decodes gzip. It omits <code>--compressed</code> and <code>Accept-Encoding</code> and does not decode other content encodings.</p></li><li><div class="pp-doc-list-title">Choose <strong>Load into editor</strong>.</div><p>Check the complete URL, including both <code>state</code> values. Inspect the live headers and any auth fields. Loading replaces the current draft. It does not contact the service.</p></li><li><div class="pp-doc-list-title">Choose <strong>Send</strong> only when the method and destination are right.</div><p>Compare the returned status, protocol and body with your browser&#39;s result. The request runs from the ProtoPeek host, which may have different DNS, proxies or trust roots.</p></li></ol>
-<p>In current source for v0.9, <a href="/session-activity/">Session activity</a> can help you distinguish an HTTP error response from a failed connection. Return to the editor for the full response.</p>
+<p><a href="/session-activity/">Session activity</a> can help you distinguish an HTTP error response from a failed connection. Return to the editor for the full response.</p>
 <h2 id="resolve-common-import-errors">Resolve common import errors</h2>
 <table tabindex="0" aria-labelledby="resolve-common-import-errors"><thead><tr><th>Source text</th><th>What to change</th></tr></thead><tbody><tr><td>PowerShell, cmd or a shell pipeline</td><td>Copy the bash/POSIX form of one command, without a prompt or shell expansion.</td></tr><tr><td>Unquoted <code>&amp;</code> in a query</td><td>Quote the whole URL. Use <code>--globoff</code> for literal brackets in a query.</td></tr><tr><td><code>--data @body.json</code> or several data flags</td><td>Supply one inline text body. For JSON, <code>--json</code> sets JSON defaults; plain <code>-d</code> defaults to form encoding.</td></tr><tr><td><code>-L</code>, a proxy option or disabled TLS verification</td><td>Review the original transport requirements. These options are rejected; a different policy can produce a different result.</td></tr></tbody></table>
 <p>Import accepts one absolute HTTP(S) URL and at most 512 KiB of command text. It reads no files or stdin. Literal cookies are supported, but the importer does not read a browser cookie jar.</p>
@@ -146,7 +146,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

@@ -16,6 +16,7 @@ import {
   currentSourceFeatures,
   handoffDestinationRoutes,
   releaseCapabilities,
+  stableReleaseCapabilityIndex,
   stableReleaseFeatures,
 } from './release-capabilities';
 
@@ -195,20 +196,23 @@ describe('feature registry', () => {
     expect(handoffKinds).toEqual(['grpc-target-draft', 'http-url-draft']);
   });
 
-  it('routes every typed draft to an accepting owner and records current producers', () => {
-    for (const kind of handoffDraftKinds) {
-      const owner = featureForPath(handoffDestinationRoutes[kind]);
-      const capability = currentSourceCapabilityIndex.find(
-        ({ featureId }) => featureId === owner?.id
-      );
-      expect(owner).toBeDefined();
-      expect(capability?.accepts).toContain(kind);
+  it('routes every typed draft within its own release scope', () => {
+    for (const index of [stableReleaseCapabilityIndex, currentSourceCapabilityIndex]) {
+      for (const kind of handoffDraftKinds) {
+        const owner = featureForPath(handoffDestinationRoutes[kind]);
+        const capability = index.find(({ featureId }) => featureId === owner?.id);
+        expect(owner).toBeDefined();
+        expect(capability?.accepts).toContain(kind);
+        expect(index.some((feature) => feature.produces?.includes(kind))).toBe(true);
+      }
+      for (const { produces = [] } of index) {
+        expect(new Set(produces).size).toBe(produces.length);
+        for (const kind of produces) expect(handoffDestinationRoutes[kind]).toBeTruthy();
+      }
     }
 
-    const producedBy = (featureId: string) => {
-      const capability = releaseCapabilities.find((entry) => entry.featureId === featureId);
-      return capability && 'produces' in capability ? capability.produces : [];
-    };
+    const producedBy = (featureId: string) =>
+      stableReleaseCapabilityIndex.find((entry) => entry.featureId === featureId)?.produces;
     expect(producedBy('grpc')).toEqual(['grpc-target-draft', 'http-url-draft']);
     expect(producedBy('network')).toEqual(['grpc-target-draft', 'http-url-draft']);
     expect(producedBy('this-pc')).toEqual([
@@ -216,27 +220,20 @@ describe('feature registry', () => {
       'http-url-draft',
       'next-hop-target-draft',
       'publish-origin-draft',
+      'diagnostic-target-draft',
     ]);
     expect(producedBy('security')).toEqual(['path-target-draft']);
-    expect(producedBy('network-diagnostics')).toEqual(['grpc-target-draft', 'http-url-draft']);
+    expect(producedBy('network-route')).toEqual(['path-target-draft']);
+    expect(producedBy('network-path')).toEqual(['next-hop-target-draft']);
     expect(producedBy('tunnels')).toEqual(['grpc-target-draft', 'http-url-draft']);
     for (const id of ['overview', 'tailnet', 'netbird', 'network-diagnostics']) {
-      const current = currentSourceCapabilityIndex.find(({ featureId }) => featureId === id);
-      expect(current?.produces).toEqual([
+      expect(producedBy(id)).toEqual([
         'grpc-target-draft',
         'http-url-draft',
         'next-hop-target-draft',
         'path-target-draft',
         ...(['tailnet', 'netbird'].includes(id) ? ['diagnostic-target-draft'] : []),
       ]);
-      expect(producedBy(id)).not.toContain('path-target-draft');
-    }
-    expect(
-      currentSourceCapabilityIndex.find(({ featureId }) => featureId === 'this-pc')?.produces
-    ).toContain('diagnostic-target-draft');
-    for (const feature of currentSourceCapabilityIndex) {
-      expect(new Set(feature.produces).size).toBe(feature.produces.length);
-      for (const kind of feature.produces) expect(handoffDestinationRoutes[kind]).toBeTruthy();
     }
   });
 });

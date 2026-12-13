@@ -1,8 +1,8 @@
 # From a private peer to a service
 
-**v0.9.0 in development.** This guide covers the expanded peer filters and draft shortcuts.
-Stable v0.8.0 includes installed-client Tailscale, the separate Headscale account flow and
-native NetBird inspection and controls introduced in v0.7.0. The new shortcuts are source changes.
+Use the installed Tailscale or NetBird client to find a device, then check a specific service
+on that device. In **v0.9.0**, you can filter the peer list and carry a selected address
+into a connection check, HTTP request or gRPC connection without retyping it.
 
 ## Find the right peer
 

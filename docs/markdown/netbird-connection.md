@@ -6,7 +6,7 @@
 
 Overview: [Extensions and setup](https://protopeek.shreyam1008.com.np/extensions/)
 
-**Stable · v0.8.0.** Inspect the installed NetBird client on demand. Reconnect requires an eligible saved profile. Enrollment stays in the native client.
+**Stable · v0.9.0.** Inspect the installed NetBird client on demand. Reconnect requires an eligible saved profile. Enrollment stays in the native client.
 
 The NetBird client can report a working connection to Management while a particular peer
 is disconnected. It can also list an available relay while your traffic goes directly to
@@ -15,7 +15,7 @@ that peer. Check the peer's own **Connection** value to tell these cases apart.
 ## Read one client snapshot
 
 1. Open **Extensions → NetBird** and choose **Inspect NetBird**.
-   Use a direct loopback browser connection. Stable v0.8.0 reads the installed client on
+   Use a direct loopback browser connection. ProtoPeek reads the installed client on
    the computer running ProtoPeek. Use the [official client](https://docs.netbird.io/get-started/install)
    for installation and sign-in.
 2. Check the daemon state, profile, assigned address and observation time.
@@ -60,4 +60,4 @@ specific peer again. If you cancel while waiting, inspect before retrying: the d
 may already have accepted the operation.
 
 To check your own application, use its known address in the [HTTP workbench](https://protopeek.shreyam1008.com.np/http-workbench/).
-Current source for the v0.9 target also supports [unsent drafts from a peer](https://protopeek.shreyam1008.com.np/private-networks/).
+You can also [prepare an unsent draft from a peer](https://protopeek.shreyam1008.com.np/private-networks/).

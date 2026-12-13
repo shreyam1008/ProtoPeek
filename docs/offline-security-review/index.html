@@ -33,7 +33,7 @@
     <meta name="twitter:description" content="Read a copy of your own HTTP response headers or package.json in the browser. Compare enforced and report-only policies and interpret declared dependencies." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Review your own website offline","description":"Read a copy of your own HTTP response headers or package.json in the browser. Compare enforced and report-only policies and interpret declared dependencies.","url":"https://protopeek.shreyam1008.com.np/offline-security-review/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/offline-security-review/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/security.md","keywords":["CSP","HSTS","Referrer-Policy","response headers","package.json"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Website security evidence","item":"https://protopeek.shreyam1008.com.np/security/"},{"@type":"ListItem","position":4,"name":"Review your own website offline","item":"https://protopeek.shreyam1008.com.np/offline-security-review/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Review your own website offline","description":"Read a copy of your own HTTP response headers or package.json in the browser. Compare enforced and report-only policies and interpret declared dependencies.","url":"https://protopeek.shreyam1008.com.np/offline-security-review/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/offline-security-review/","dateModified":"2026-12-13","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/security.md","keywords":["CSP","HSTS","Referrer-Policy","response headers","package.json"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Website security evidence","item":"https://protopeek.shreyam1008.com.np/security/"},{"@type":"ListItem","position":4,"name":"Review your own website offline","item":"https://protopeek.shreyam1008.com.np/offline-security-review/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -68,8 +68,8 @@
               <h1 id="page-title">Review your own website offline</h1>
               <p>What can I learn from my own response headers or package.json without making a request?</p>
 
-    <span class="pp-page-status is-current is-full">
-      <i aria-hidden="true"></i>Current source · v0.9 target
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.9.0
     </span>
 
 
@@ -84,7 +84,7 @@
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p>In the current source, open <strong>Inspect → Security → Offline review</strong>. Choose <strong>Response headers</strong> or <strong>package.json</strong>. You can start with a sanitized copy from your own project; no website URL is required. This review is separate from the <a href="/security/">website observation tools</a> in v0.7.0.</p>
+                <p>Open <strong>Inspect → Security → Offline review</strong>. Choose <strong>Response headers</strong> or <strong>package.json</strong>. You can start with a sanitized copy from your own project; no website URL is required. To compare the pasted information with a live response, use the <a href="/security/">website observation tools</a> separately.</p>
 <p>ProtoPeek processes up to 32 KiB in the browser when you choose <strong>Review</strong>. It does not send, save or export the paste, or put it in a website draft or HEAD report. Editing the text dismisses the result. <strong>Clear</strong>, switching sources or leaving Offline review removes the text and result.</p>
 <h2 id="read-one-response">Read one response</h2>
 <p>In your browser&#39;s Network panel, select the document response you want to understand. Copy only the response headers. Remove cookies, credentials, tokens, private URLs and any body. Paste one <code>Name: value</code> per line, up to 128 lines. An initial HTTP status line is optional.</p>
@@ -125,7 +125,7 @@ Referrer-Policy: strict-origin-when-cross-origin</code></pre>
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
                     <div class="pp-doc-side-label">Scope</div>
-                    <p>Offline review is not in v0.8.0. It reads pasted text in the browser, without contacting your site or a package registry.</p>
+                    <p>Review pasted text in the browser without contacting your site or a package registry. The report describes only what you supplied.</p>
                   </section>
             </aside>
           </div>
@@ -152,7 +152,7 @@ Referrer-Policy: strict-origin-when-cross-origin</code></pre>
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

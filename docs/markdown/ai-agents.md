@@ -4,11 +4,11 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/ai-agents/)
 
-**Stable + current source.** Stable v0.8.0 supports local MCP and CLI tools. Read-only peer transfer status and revised download results are current-source changes for the v0.9 target.
+**Stable · v0.9.0.** Inspect the 26 local CLI and MCP tools before pairing. Read-only access includes single-job download evidence and bounded peer-transfer status.
 
-**Stable v0.8.0** includes local MCP over stdio, `pp agent` commands, offline tool discovery and the
-shared download queue. **Current source (v0.9 target, unreleased)** adds `local_transfer_status`
-and narrows download results to status and verification evidence, with optional lookup by job ID.
+**ProtoPeek v0.9.0** has 26 local tools available through MCP over stdio and `pp agent`.
+Use `local_transfer_status` to check receiver decisions and transfer progress. Use `download_queue`
+for engine status, job progress and verification evidence, with optional lookup by job ID.
 Older builds can return download settings, paths and source details. Check the version before
 sharing queue evidence with a model.
 
@@ -78,7 +78,7 @@ panels. **Open HTTP** opens its workbench without automatically sending another 
 
 ## Check a download or peer transfer
 
-**Current source only (v0.9 target, unreleased).** In **Settings → AI agents → Read-only file
+In **Settings → AI agents → Read-only file
 checks**, copy a prompt for the tool you need. Copying a prompt does not run it. For example:
 
 ```text
@@ -100,8 +100,8 @@ pp agent schema download_queue
 pp agent schema local_transfer_status
 ```
 
-After pairing, run just the check you need. `workbench_info` also reports `allowWrites` in
-current source. Both status checks work with it set to `false`.
+After pairing, run just the check you need. Both status checks work when `workbench_info`
+reports `allowWrites` as `false`.
 
 ```sh
 echo '{}' | pp agent call workbench_info
@@ -190,7 +190,7 @@ during initialization and by `workbench_info`. Ctrl+C or MCP cancellation stops 
 
 | Tool | Action | Permission |
 | --- | --- | --- |
-| `workbench_info` | Version, scope, limits and instructions; current source also reports `allowWrites` | Inspection |
+| `workbench_info` | Version, scope, `allowWrites`, limits and instructions | Inspection |
 | `device_snapshot` | Local identity and interfaces | Inspection |
 | `device_listeners` | Listeners, connections and process evidence | Explicit local-inspection acknowledgement |
 | `http_request` | HTTP(S), body, headers, TLS and timings | GET/HEAD/OPTIONS; other methods need writes |
@@ -201,8 +201,8 @@ during initialization and by `workbench_info`. Ctrl+C or MCP cancellation stops 
 | `network_diagnose` | System DNS, a TLS handshake, or offline subnet math | One explicit target |
 | `extensions_list` | The 20 IDs and integration levels; no host lookup | Inspection |
 | `extension_inspect` | One selected entry’s CLI-location evidence; ChatGPT web remains external | Inspection, explicit host lookup for detectable entries |
-| `download_queue` | Shared queue; current source limits results to engine health, counts and job evidence, optionally by `id` | Inspection |
-| `local_transfer_status` | Local session and bounded peer transfer receipts (current source only) | Inspection |
+| `download_queue` | Engine health, counts and job evidence, optionally by `id` | Inspection |
+| `local_transfer_status` | Local session and bounded peer transfer receipts | Inspection |
 | `download_start_engine` | Start the configured downloader (built-in or aria2); may resume saved jobs | Writes |
 | `download_add` | Queue one URL in the configured directory | Writes |
 | `download_action` | Pause, resume or cancel a known 16-hex job ID; use Files → Downloader for 32-hex IDs | Writes |
@@ -266,14 +266,14 @@ active calls. It leaves already queued downloads under their ordinary queue cont
 - Use a direct literal loopback connection. Browser origins and UI CSRF are checked;
   redirects are refused and environment HTTP proxies are bypassed.
 - Two active agent calls and four active activity viewers. Default deadline: 60 seconds.
-  In current source `download_queue` has a 10-second deadline and `local_transfer_status` has
+  `download_queue` has a 10-second deadline and `local_transfer_status` has
   a 5-second deadline. gRPC and Cap’n Proto calls retain native deadlines up to 30 seconds, with
   `maxDurationSeconds: 35` reserving five seconds for native final/partial evidence. Other protocol
   and packet adapters declare 30 seconds; event reads are additionally limited to 0.1–10 seconds.
   Inspect the live catalog for per-tool limits.
 - Arguments fit within 128 KiB, with smaller per-tool limits. Handler response capture is bounded
   to 512 KiB; retained activity receipts keep at most 64 KiB. Oversized output generally becomes a
-  truncated preview. Current-source file tools return an error instead of a raw preview.
+  truncated preview. File tools return an error instead of a raw preview.
 - Raw packet and compiled-schema base64 must decode to at most 64 KiB. The entire request still
   fits within the existing 128 KiB envelope; metadata and params share that budget.
 - The latest 32 receipts retain at most 64 KiB each in memory. Inputs are not stored in activity.

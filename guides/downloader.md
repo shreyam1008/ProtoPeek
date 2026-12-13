@@ -1,7 +1,7 @@
 # Download a file and share it with another device
 
-These steps describe the current source workbench. Open **Files → Downloader → File
-downloads** for an HTTP or HTTPS file. Opening the queue reads local state. The engine
+Open **Files → Downloader → File downloads** for an HTTP or HTTPS file.
+Opening the queue reads local state. The engine
 starts when you choose **Start download** or **Restore saved queue**.
 
 ## Save a file

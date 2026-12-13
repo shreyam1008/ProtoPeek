@@ -368,20 +368,38 @@ describe('release metadata', () => {
       }>;
     };
 
-    const published = manifest.screenshots.filter(
+    const previous = manifest.screenshots.filter(
       (item) => item.releaseStatus === 'published-v0.8.0'
     );
-    expect(published.map(({ file }) => file)).toEqual(
+    expect(previous.map(({ file }) => file)).toEqual(
       ['http', 'home', 'extensions'].map(
         (name) => `../web/site/public/assets/protopeek-v0.8.0-${name}-20261212.webp`
       )
     );
-    for (const item of published) {
-      expect(item.captureStage).toBe('post-publication');
+    for (const item of previous) {
       expect(item.sourceCommit).toBe('471e5bb5a2f84ef28769c9bd68f341f8e295c4be');
       expect(item.artifactSha256).toBe(
         '8713d67c7ae8bf24f3ce1e4b6b6ea2e1d577f0763c384f070ed6b001d355ca11'
       );
+    }
+    const published = manifest.screenshots.filter(
+      (item) => item.releaseStatus === 'published-v0.9.0'
+    );
+    expect(published.map(({ file }) => file)).toEqual(
+      ['http', 'home', 'extensions', 'activity'].map(
+        (name) => `../web/site/public/assets/protopeek-v0.9.0-${name}-20261213.webp`
+      )
+    );
+    const siteIndex = readRepositoryFile('web/site/index.html');
+    for (const item of published) {
+      expect(item.sourceCommit).toBe('e46798a6936f9d3db2c71ec0b45a7749473b8f53');
+      expect(item.artifactSha256).toBe(
+        'd041a1e5c8ee32ba8c4d34a096d43e85f87b53cfba27e25415859dac313da2a4'
+      );
+      expect(siteIndex).toContain(item.file.replace('../web/site/public', ''));
+    }
+    for (const item of [...previous, ...published]) {
+      expect(item.captureStage).toBe('post-publication');
       const image = readRepositoryBytes(`guides/${item.file}`);
       expect(image.subarray(8, 16).toString()).toBe('WEBPVP8L');
       const dimensions = image.readUInt32LE(21);

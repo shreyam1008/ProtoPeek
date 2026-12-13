@@ -38,7 +38,8 @@ Search the service and method rail, then edit the schema-generated JSON request.
 
 The request keeps metadata, Bearer auth, deadlines, TLS choices, and cancellation beside the payload. Binary metadata and credential-like values are excluded from automatic history and default exports.
 
-### Iterate from the keyboard · current source
+<a id="iterate-from-the-keyboard-current-source"></a>
+### Iterate from the keyboard
 
 Press **/** outside an editor to focus method search. **Down** moves into the results,
 **Enter** selects a single match, and **Escape** clears the search. Selecting a method
@@ -76,11 +77,11 @@ Later messages do not move focus. A failed method-schema load keeps the method n
 target controls available, with Retry and a way to reconnect. Startup failures have a separate
 retry. Leaving this tool cancels its active call.
 
-In current source, **Filter responses** searches messages and shows the matching count.
+**Filter responses** searches messages and shows the matching count.
 **Escape** clears it. Tab to the selected message and use **Up**, **Down**, **Home** or
 **End** to inspect the visible messages. Timing gaps still use consecutive messages in the
 original stream. A final RPC error leaves earlier messages available. Choose **View status**
-to inspect its code, message and any structured error details. In v0.9.0 development, standard
+to inspect its code, message and any structured error details. In v0.9.0, standard
 `google.rpc` details such as `ErrorInfo` decode even when the service schema does not import them.
 For example, check `reason` and `domain` alongside the status message. An unknown custom type
 retains its type URL and base64 `@value` when no descriptor is available.

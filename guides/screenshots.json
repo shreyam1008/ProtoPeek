@@ -188,6 +188,66 @@
       "artifactSha256": "8713d67c7ae8bf24f3ce1e4b6b6ea2e1d577f0763c384f070ed6b001d355ca11",
       "sha256": "fa30efe998f28a3959ee937496e4da6ae22c4df3878fe729cf4361f83010cfbd",
       "workflow": "Chromium 159 opened the Extensions library without requesting installation or host checks. Lossless WebP pixels verified against the capture."
+    },
+    {
+      "file": "../web/site/public/assets/protopeek-v0.9.0-http-20261213.webp",
+      "alt": "ProtoPeek v0.9.0 HTTP workbench showing a 200 response from a local example service",
+      "platform": "desktop-linux",
+      "capturedVersion": "v0.9.0 Linux amd64 public release",
+      "releaseStatus": "published-v0.9.0",
+      "captureStage": "post-publication",
+      "capturedAt": "2026-12-13",
+      "width": 1440,
+      "height": 900,
+      "sourceCommit": "e46798a6936f9d3db2c71ec0b45a7749473b8f53",
+      "artifactSha256": "d041a1e5c8ee32ba8c4d34a096d43e85f87b53cfba27e25415859dac313da2a4",
+      "sha256": "6bdacbd2d0db55cede6ffc72dbb3d6009e86d876c997cc19616d8829173b55cd",
+      "workflow": "Chromium 159 opened Home in a fresh profile and prepared a local HTTP draft. Send made one real GET to a loopback fixture returning example JSON. Status and timing are the observed result. Encoded as lossless WebP; decoded pixels verified against the capture."
+    },
+    {
+      "file": "../web/site/public/assets/protopeek-v0.9.0-home-20261213.webp",
+      "alt": "ProtoPeek v0.9.0 Home with unsent HTTP and gRPC drafts and quick starts",
+      "platform": "desktop-linux",
+      "capturedVersion": "v0.9.0 Linux amd64 public release",
+      "releaseStatus": "published-v0.9.0",
+      "captureStage": "post-publication",
+      "capturedAt": "2026-12-13",
+      "width": 1440,
+      "height": 900,
+      "sourceCommit": "e46798a6936f9d3db2c71ec0b45a7749473b8f53",
+      "artifactSha256": "d041a1e5c8ee32ba8c4d34a096d43e85f87b53cfba27e25415859dac313da2a4",
+      "sha256": "9e1d491c33b0ab2f0167fef36033c7bc9de86f8385dad878a51de33f572d5956",
+      "workflow": "Chromium 159 opened Home with isolated browser and host storage, before any discovery. Lossless WebP pixels verified against the capture."
+    },
+    {
+      "file": "../web/site/public/assets/protopeek-v0.9.0-extensions-20261213.webp",
+      "alt": "ProtoPeek v0.9.0 Extensions showing Tailscale, NetBird, Cloudflare Tunnel and aria2 among 37 entries",
+      "platform": "desktop-linux",
+      "capturedVersion": "v0.9.0 Linux amd64 public release",
+      "releaseStatus": "published-v0.9.0",
+      "captureStage": "post-publication",
+      "capturedAt": "2026-12-13",
+      "width": 1440,
+      "height": 900,
+      "sourceCommit": "e46798a6936f9d3db2c71ec0b45a7749473b8f53",
+      "artifactSha256": "d041a1e5c8ee32ba8c4d34a096d43e85f87b53cfba27e25415859dac313da2a4",
+      "sha256": "efa35f38f783ec3a7ef07bcfe2f37ff58b9820c6b1c098593a85a2a063cab8aa",
+      "workflow": "Chromium 159 opened the Extensions library without requesting installation or host checks. Lossless WebP pixels verified against the capture."
+    },
+    {
+      "file": "../web/site/public/assets/protopeek-v0.9.0-activity-20261213.webp",
+      "alt": "ProtoPeek v0.9.0 Session activity showing a successful HTTP request and a 503 response",
+      "platform": "desktop-linux",
+      "capturedVersion": "v0.9.0 Linux amd64 public release",
+      "releaseStatus": "published-v0.9.0",
+      "captureStage": "post-publication",
+      "capturedAt": "2026-12-13",
+      "width": 1440,
+      "height": 900,
+      "sourceCommit": "e46798a6936f9d3db2c71ec0b45a7749473b8f53",
+      "artifactSha256": "d041a1e5c8ee32ba8c4d34a096d43e85f87b53cfba27e25415859dac313da2a4",
+      "sha256": "ca0af5f79a841416ad047df2081f348f9e600e4544ced94da5678b521e1331b1",
+      "workflow": "Chromium 159 sent two requests to an isolated loopback service. The first returned 200, the second 503. The drawer shows both outcomes without request paths or parameters. Lossless WebP pixels verified against the capture."
     }
   ]
 }

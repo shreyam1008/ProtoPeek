@@ -33,7 +33,7 @@
     <meta name="twitter:description" content="Inspect historical certificate names and one consented public website response with bounded DNS, TLS, HTTP, header, redirect, and timing evidence." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Website security evidence","description":"Inspect historical certificate names and one consented public website response with bounded DNS, TLS, HTTP, header, redirect, and timing evidence.","url":"https://protopeek.shreyam1008.com.np/security/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/security/","dateModified":"2026-10-23","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/website-analysis-security.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Website security evidence","item":"https://protopeek.shreyam1008.com.np/security/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Website security evidence","description":"Inspect historical certificate names and one consented public website response with bounded DNS, TLS, HTTP, header, redirect, and timing evidence.","url":"https://protopeek.shreyam1008.com.np/security/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/security/","dateModified":"2026-12-13","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/website-analysis-security.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Website security evidence","item":"https://protopeek.shreyam1008.com.np/security/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,7 +69,7 @@
               <p>What can I verify about this public website?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.8.0
+      <i aria-hidden="true"></i>Stable · v0.9.0
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
@@ -114,7 +114,7 @@
 
           <nav class="pp-task-guides" aria-label="Task guides">
     <h2>Task guides</h2>
-    <ul><li><a href="/offline-security-review/">Review your own website offline</a> · Current source · v0.9 target</li></ul>
+    <ul><li><a href="/offline-security-review/">Review your own website offline</a></li></ul>
   </nav>
 
     <section class="pp-feature-flow" aria-label="Workflow steps">
@@ -155,7 +155,7 @@
 <ul><li>sends one bounded request to the fixed <code>https://crt.name/v1/search</code> endpoint with <code>format=json</code>;</li><li>allows at most two concurrent client requests and is also wired behind a two-operation process admission limit;</li><li>uses a 25-second timeout, a 256 KiB response-body limit, at most 256 retained candidates, a 15-minute cache, and at most 32 cache entries by default;</li><li>suffix-checks, IDNA-normalizes, deduplicates, sorts, and bounds candidate names;</li><li>retains only each normalized name and whether it was a wildcard pattern; the provider adapter does not return per-candidate observation dates;</li><li>never resolves, probes, scans, or opens a returned candidate.</li></ul>
 <p>The provider indexes certificate transparency and other sources, including archived names and DNS datasets; see its <a href="https://crt.name/" rel="noreferrer" target="_blank">source description and API</a>. A candidate is not proof that a returned name is live, owned, still configured, or independently deployed. Wildcards remain patterns. DNS has no universal “list every subdomain” operation, and this adapter does not use <code>ANY</code>, attempt AXFR, brute-force labels, or fan out across returned names.</p>
 <p>The result list supports filtering and JSON export. Inspect on a non-wildcard name prepares a port-443 target for review; it does not run a scan. The last submitted domain and website origin are remembered in bounded browser storage, with individual Forget actions. Paths, queries, credentials, response evidence and acknowledgement are never written to this target store.</p>
-<h3 id="current-source-standard-path-plan-and-failed-certificates">Current source: standard path plan and failed certificates</h3>
+<h3 id="standard-path-plan-and-failed-certificates"><span id="current-source-standard-path-plan-and-failed-certificates">Standard path plan and failed certificates</span></h3>
 <p>Standard paths makes five HEAD observations at the entered origin: <code>/robots.txt</code>, <code>/sitemap.xml</code>, <code>/.well-known/security.txt</code>, <code>/security.txt</code>, and <code>/.__protopeek_missing_resource__</code>. The last is a missing-resource comparison, not an assertion that its name cannot exist. Two workers share a 30-second wall deadline; each observation independently resolves and pins public addresses, verifies TLS, reads no body and never follows redirects. The same process admission limiter covers single website observations and these plans. Responses retain status, type, reported length, redirect and duration; failures remain individual rows. A 200 comparison warns about possible fallback behavior, not a confirmed document or vulnerability.</p>
 <p>When TLS verification rejects a certificate, bounded peer-provided subject, issuer, dates and names are displayed explicitly as unverified evidence. Verification stays enabled; no HTTP request is sent after that failed TLS handshake. JSON report exports retain the stated boundary.</p>
 <h3 id="one-public-website-response">One public website response</h3>
@@ -171,7 +171,7 @@
 <h3 id="shared-destination-guard">Shared destination guard</h3>
 <p>Both current adapters use public-only pinned transports for their outbound website/provider request. The guard blocks loopback, RFC1918/RFC4193 private, link-local, shared/CGNAT, multicast, unspecified, documentation, benchmarking, protocol-assignment, and reserved ranges. IPv4-mapped IPv6 is unmapped before classification. A dial for any authority outside the approved pin set is refused.</p>
 <p>CSRF protects loopback browser mutations, but it is not user authentication and does not weaken the destination policy. Nothing runs on page load.</p>
-<h3 id="current-source-failure-and-response-interpretation">Current-source failure and response interpretation</h3>
+<h3 id="failure-and-response-interpretation"><span id="current-source-failure-and-response-interpretation">Failure and response interpretation</span></h3>
 <p>The website check is first on the Security page. Unsuccessful observations identify the last stage (DNS/address validation, connection, TLS handshake, or HTTP response) without returning raw transport errors or private addresses. A timeout does not mean that the website is down. The 15-second whole-operation limit includes DNS; a slow resolver can leave little time for the server.</p>
 <p>Redirects, error/access responses, and servers that reject HEAD have explicit explanatory copy. Their headers describe that one response, not the destination page or an authenticated browser GET. No automatic retry, GET fallback, redirect following, or relaxed TLS verification was added.</p>
 <h2 id="planned-not-shipped">Planned, not shipped</h2>
@@ -193,7 +193,7 @@
               <nav class="pp-doc-side-card" aria-labelledby="contents-label">
                 <div id="contents-label" class="pp-doc-side-label">On this page</div>
                 <div class="pp-doc-toc">
-                  <a class="level-2" href="#current-build">Current build</a><a class="level-3" href="#follow-one-website-through-the-workbench">Follow one website through the workbench</a><a class="level-3" href="#historical-indexed-names">Historical indexed names</a><a class="level-3" href="#current-source-standard-path-plan-and-failed-certificates">Current source: standard path plan and failed certificates</a><a class="level-3" href="#one-public-website-response">One public website response</a><a class="level-3" href="#v0-6-1-local-head-evidence-report">v0.6.1 local HEAD evidence report</a><a class="level-3" href="#shared-destination-guard">Shared destination guard</a><a class="level-3" href="#current-source-failure-and-response-interpretation">Current-source failure and response interpretation</a><a class="level-2" href="#planned-not-shipped">Planned, not shipped</a><a class="level-2" href="#authorization-tiers-for-future-work">Authorization tiers for future work</a><a class="level-2" href="#excluded-behavior">Excluded behavior</a><a class="level-2" href="#evidence-and-test-contract">Evidence and test contract</a>
+                  <a class="level-2" href="#current-build">Current build</a><a class="level-3" href="#follow-one-website-through-the-workbench">Follow one website through the workbench</a><a class="level-3" href="#historical-indexed-names">Historical indexed names</a><a class="level-3" href="#standard-path-plan-and-failed-certificates">Standard path plan and failed certificates</a><a class="level-3" href="#one-public-website-response">One public website response</a><a class="level-3" href="#v0-6-1-local-head-evidence-report">v0.6.1 local HEAD evidence report</a><a class="level-3" href="#shared-destination-guard">Shared destination guard</a><a class="level-3" href="#failure-and-response-interpretation">Failure and response interpretation</a><a class="level-2" href="#planned-not-shipped">Planned, not shipped</a><a class="level-2" href="#authorization-tiers-for-future-work">Authorization tiers for future work</a><a class="level-2" href="#excluded-behavior">Excluded behavior</a><a class="level-2" href="#evidence-and-test-contract">Evidence and test contract</a>
                 </div>
               </nav>
 
@@ -233,7 +233,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

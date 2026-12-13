@@ -33,7 +33,7 @@
     <meta name="twitter:description" content="Install, upgrade, roll back, or remove ProtoPeek on macOS, Linux, and Windows with verified releases, Homebrew, Scoop, direct scripts, or Docker." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Install ProtoPeek","description":"Install, upgrade, roll back, or remove ProtoPeek on macOS, Linux, and Windows with verified releases, Homebrew, Scoop, direct scripts, or Docker.","url":"https://protopeek.shreyam1008.com.np/install/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/install/","dateModified":"2026-12-06","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/INSTALLING.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Install ProtoPeek","item":"https://protopeek.shreyam1008.com.np/install/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Install ProtoPeek","description":"Install, upgrade, roll back, or remove ProtoPeek on macOS, Linux, and Windows with verified releases, Homebrew, Scoop, direct scripts, or Docker.","url":"https://protopeek.shreyam1008.com.np/install/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/install/","dateModified":"2026-12-13","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/INSTALLING.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Install ProtoPeek","item":"https://protopeek.shreyam1008.com.np/install/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,7 +69,7 @@
               <p>How do I install ProtoPeek?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.8.0
+      <i aria-hidden="true"></i>Stable · v0.9.0
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
@@ -141,6 +141,7 @@
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
                 <p>The default resolver installs the <a href="https://github.com/shreyam1008/ProtoPeek/releases/latest" rel="noreferrer" target="_blank">latest published stable release</a> from immutable, checksum-verified GitHub assets. It never falls back to a draft or prerelease. A source tag or candidate build does not make an archive available.</p>
+<p><strong>v0.9.0:</strong> Fresh installs and upgrades from v0.8.0 passed on Linux x64 and Windows x64. Homebrew installation passed on macOS and Linux. Both macOS release archives were checked against the tagged source. The direct installer and upgrade on macOS still need a native run.</p>
 <h2 id="install-through-an-owned-package-channel">Install through an owned package channel</h2>
 <p>Homebrew on macOS or Linux installs both <code>protopeek</code> and <code>pp</code>, plus both manpages:</p>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="install-through-an-owned-package-channel"><code data-lang="sh">brew install shreyam1008/tap/protopeek</code></pre>
@@ -187,7 +188,7 @@ protopeek update --check
 pp update --channel nightly
 protopeek update --channel stable</code></pre>
 <p>Without a channel flag, the updater follows the running release&#39;s stable, nightly or legacy edge channel. Stable checks never fall back to edge and never silently downgrade a newer stable version. An explicit preview-to-stable switch can remove preview features. Nightly and Edge compare the source revision, since its version tag is reused.</p>
-<p>Open <strong>Settings → Updates</strong> for installed version/platform, release notes, an update-available notice and a checked release preview. Checking contacts GitHub only when requested. In v0.8.0, choose <strong>Install ProtoPeek version</strong> to confirm the displayed release. Cancel stops checking or downloading; once file replacement starts, it completes or rolls back safely.</p>
+<p>Open <strong>Settings → Updates</strong> for installed version/platform, release notes, an update-available notice and a checked release preview. Checking contacts GitHub only when requested. Choose <strong>Install ProtoPeek version</strong> to confirm the displayed release. Cancel stops checking or downloading; once file replacement starts, it completes or rolls back safely.</p>
 <p>Direct installs download a size-bounded official archive, verify SHA-256, validate both Go executables, and stage replacements beside the install directory. An installation lock prevents concurrent updaters; stale previews and changed archives require a fresh check. Both <code>protopeek</code> and the owned <code>pp</code> are replaced; an unrelated <code>pp</code> is preserved. No shell installer runs, no privilege escalation is attempted, and browser/host preferences and transfer files are not changed. Existing manpages are maintained by the original installer.</p>
 <p>Homebrew, Scoop, detected system packages, Go-install paths, Nix, Snap and container images keep their own ownership. The CLI/UI shows the applicable manager command instead of replacing managed files. A read-only direct install must be updated by its installation owner.</p>
 <p><strong>Restart required:</strong> existing servers keep their current code and active transfers. Finish or pause work, stop the old process, then run <code>pp</code> or <code>protopeek</code> again; reloading the browser alone does not restart the server. Windows may retain previous executable backups in the reported <code>.protopeek-update-*</code> directory while old processes are running. Remove that exact backup directory after those processes exit. A failed replacement rolls back; if rollback is blocked, the error identifies retained recovery files. After a crash mid-replacement, stop old processes and rerun the verified installer to repair the pair.</p>
@@ -250,7 +251,7 @@ docker run --rm -p 127.0.0.1:8080:8080 protopeek:dev</code></pre>
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

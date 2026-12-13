@@ -6,7 +6,7 @@
 
 Overview: [Manage Cloudflare Tunnel locally](https://protopeek.shreyam1008.com.np/cloudflare-tunnels/)
 
-**Stable · v0.8.0.** Foreground sharing needs a compatible native client on Windows or Linux. Leaving the page does not stop an accepted session.
+**Stable · v0.9.0.** Foreground sharing needs a compatible native client on Windows or Linux. Leaving the page does not stop an accepted session.
 
 For a short review of your own development app, decide who should be able to reach it
 before choosing a connector. In **Extensions → Share a local service**, Tailscale Serve is
@@ -24,8 +24,8 @@ create public endpoints.
 Use a dedicated demo origin without private data or administrative controls. A temporary
 URL does not add authentication. For a private review, check the existing tailnet policy
 rather than switching to a public mode when a teammate cannot connect. The
-[private peer guide](https://protopeek.shreyam1008.com.np/private-networks/) explains how to read client state and which
-draft shortcuts require a current-source build.
+[private peer guide](https://protopeek.shreyam1008.com.np/private-networks/) explains how to read client state and try a
+connection from another device.
 
 ## Review a five-minute private session
 
@@ -53,7 +53,7 @@ not own rules another process created.
 
 ## Check platform support
 
-Stable v0.8.0 supports these foreground sessions on Windows and Linux with compatible native
+ProtoPeek supports these foreground sessions on Windows and Linux with compatible native
 tools. Linux requires the direct vendor Go executable; wrapper scripts are not supported.
 macOS foreground sharing is unavailable. Provider sign-in and policy changes stay with the
 provider. See [native lifecycle requirements](https://protopeek.shreyam1008.com.np/cloudflare-tunnels/#temporary-sharing-with-an-explicit-audience)

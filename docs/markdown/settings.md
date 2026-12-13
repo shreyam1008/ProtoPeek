@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/settings/)
 
-**Stable · v0.8.0.** Workspace data links to browser exports and the host queue. Updates are manual; managed installs use their package manager.
+**Stable · v0.9.0.** Workspace data links to browser exports and the host queue. Updates are manual; managed installs use their package manager.
 
 ProtoPeek separates browser-only preferences from private host configuration. Stable v0.5.0 includes appearance, local interface preferences, and the reversible GoBarryGo bridge; Downloader host controls are included in v0.6.1 and v0.7.0.
 
@@ -27,7 +27,7 @@ the live choice still applies and Settings shows that it is session-only. Retryi
 choice can save it after storage becomes available; saving a different preference does not hide
 the earlier failure.
 
-In v0.8.0, **Settings → Workspace data** shows the browser address used by this workspace
+**Settings → Workspace data** shows the browser address used by this workspace
 and links to HTTP libraries, gRPC workspace export, Network history, and the host download queue.
 Use an export before changing browser profiles or console addresses. An empty workspace at a
 different address does not mean the browser deleted the older data.
@@ -85,4 +85,4 @@ Direct installations show the checked release with progress,
 cancellation and an explicit server-restart notice. Managed installations show the correct
 manager command. `pp update` and `protopeek update` use the same backend on Windows, macOS
 and Linux. See the [installation guide](https://protopeek.shreyam1008.com.np/install/) for first-time bootstrap and recovery.
-In v0.8.0, **Install ProtoPeek version** confirms the displayed release in one step.
+**Install ProtoPeek version** confirms the displayed release in one step.

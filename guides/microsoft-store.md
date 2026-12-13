@@ -1,13 +1,22 @@
 # Microsoft Store preparation
 
+## v0.9.0 candidate · 13 December 2026
+
+The [Store package build](https://github.com/shreyam1008/ProtoPeek/actions/runs/49065365580)
+produced `ProtoPeek_0.9.0.0_x64.msix`, SHA-256
+`73b4b99ce37d44ec3e79d7ab4a06a5b43a0a0cd29a4a500039740a9948df6dc5`.
+The downloaded package has the expected x64 identity, version and aliases. Both executables,
+manuals and notices match the public Windows archive byte for byte. The aria2 ZIP matches the
+separate public companion. Submission, certification and Store-signed runtime checks are pending.
+The last verified Store delivery remains v0.7.0.0.
+
 ## v0.8.0 candidate · 6 December 2026
 
 The [Store package build](https://github.com/shreyam1008/ProtoPeek/actions/runs/47682356641)
 produced `ProtoPeek_0.8.0.0_x64.msix` from the verified public stable Windows archive and offline
 aria2 companion. The package SHA-256 is
 `1821b2f01cf421a203793bb27c60aba3a2fa77db582a6819d06c5b2c9d1cd5bf`.
-The v0.8.0.0 candidate awaits Store submission, certification and Store-signed runtime acceptance.
-The last verified Store delivery is v0.7.0.0.
+This candidate has been superseded by v0.9.0.0. It was not verified as a Store delivery.
 
 ## Public listing checkpoint · 23 October 2026
 

@@ -6,12 +6,12 @@
 
 Overview: [Website security evidence](https://protopeek.shreyam1008.com.np/security/)
 
-**Current source · v0.9 target.** Offline review is not in v0.8.0. It reads pasted text in the browser, without contacting your site or a package registry.
+**Stable · v0.9.0.** Review pasted text in the browser without contacting your site or a package registry. The report describes only what you supplied.
 
-In the current source, open **Inspect → Security → Offline review**. Choose **Response headers**
+Open **Inspect → Security → Offline review**. Choose **Response headers**
 or **package.json**. You can start with a sanitized copy from your own project; no website URL
-is required. This review is separate from the [website observation tools](https://protopeek.shreyam1008.com.np/security/)
-in v0.7.0.
+is required. To compare the pasted information with a live response, use the
+[website observation tools](https://protopeek.shreyam1008.com.np/security/) separately.
 
 ProtoPeek processes up to 32 KiB in the browser when you choose **Review**. It does not send,
 save or export the paste, or put it in a website draft or HEAD report. Editing the text dismisses

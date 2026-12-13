@@ -1,5 +1,10 @@
 # Connected Workbench integration plan
 
+> **Released 13 December 2026:** v0.9.0 adds [private peer drafts](private-networks.md),
+> [request monitoring](session-activity.md) and [download-to-transfer workflows](downloader.md).
+> For the current platform checks and proposals, see the [roadmap](feature-roadmap.md).
+> The dated implementation plans below describe earlier milestones.
+
 > **Current-source checkpoint — 22 October 2026:** the implemented slice now includes typed unsent
 > path/endpoint handoffs with original provenance, bounded memory-only session receipts, expanded
 > admitted agent protocol/packet adapters, Headscale and distinct NetBird client flows, reviewed

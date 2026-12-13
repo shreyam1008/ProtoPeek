@@ -1,15 +1,15 @@
 # Monitor requests in Session activity
 
-> Use the current-source Session activity drawer to monitor requests in one tab, filter errors and reopen an endpoint without replaying the request.
+> Monitor HTTP, gRPC, WebSocket, SSE and Cap’n Proto requests in one tab, filter errors and reopen an endpoint without replaying the request.
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/session-activity/)
 
 Overview: [HTTP workbench](https://protopeek.shreyam1008.com.np/http-workbench/)
 
-**Current source · v0.9 target.** The drawer provides read-only monitoring of explicit requests in this tab. It performs no passive capture and cannot stop running calls.
+**Stable · v0.9.0.** The drawer provides read-only monitoring of explicit requests in this tab. It performs no passive capture and cannot stop running calls.
 
-**Current source · v0.9.0 in development.** Stable v0.8.0 has a session history on Home.
-The global drawer, running counts, search and error filter described here are in development.
+In **v0.9.0**, open **Session activity** from any workbench. Check whether a request
+is still running, filter recent failures or return to an endpoint without resending data.
 
 ## See what is running
 

@@ -6,7 +6,7 @@
 
 Overview: [HTTP workbench](https://protopeek.shreyam1008.com.np/http-workbench/)
 
-**Stable · v0.8.0.** The importer parses one bash/POSIX cURL command. Preview and Load do not send it.
+**Stable · v0.9.0.** The importer parses one bash/POSIX cURL command. Preview and Load do not send it.
 
 To reproduce a request from your development browser, copy it as **cURL (bash)** and open
 **Inspect → HTTP → Request tools → Import cURL**. Paste the text into the importer. You can
@@ -35,7 +35,7 @@ curl 'http://localhost:8080/jobs?state=ready&state=waiting' \
    Compare the returned status, protocol and body with your browser's result. The request runs
    from the ProtoPeek host, which may have different DNS, proxies or trust roots.
 
-In current source for v0.9, [Session activity](https://protopeek.shreyam1008.com.np/session-activity/) can help you distinguish
+[Session activity](https://protopeek.shreyam1008.com.np/session-activity/) can help you distinguish
 an HTTP error response from a failed connection. Return to the editor for the full response.
 
 ## Resolve common import errors

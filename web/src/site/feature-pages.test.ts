@@ -138,7 +138,7 @@ describe('connected public feature guides', () => {
     }
   });
 
-  it('distinguishes installed-client guides from peer drafts and tab-local monitoring', () => {
+  it('links installed clients, peer drafts and tab-local monitoring from their parent guides', () => {
     const hub = parseHtml('docs/docs/index.html');
     const tools = Array.from(hub.querySelectorAll('#tools a'));
     for (const [label, slug] of [
@@ -157,10 +157,16 @@ describe('connected public feature guides', () => {
     for (const [parent, slug] of [
       ['extensions', 'private-networks'],
       ['http-workbench', 'session-activity'],
+      ['security', 'offline-security-review'],
+      ['downloader', 'download-and-share'],
     ]) {
       const overview = parseHtml(`docs/${parent}/index.html`);
       const link = overview.querySelector(`.pp-task-guides a[href="/${slug}/"]`);
-      expect(link?.parentElement?.textContent).toContain('Current source');
+      expect(link).not.toBeNull();
+      const task = parseHtml(`docs/${slug}/index.html`);
+      expect(task.querySelector('.pp-page-status.is-stable')?.textContent).toContain(
+        product.latestRelease.version
+      );
     }
     const activity = parseHtml('docs/session-activity/index.html');
     expect(activity.body.textContent).toMatch(/read-only monitoring.*this tab.*no passive capture/);
@@ -429,6 +435,11 @@ describe('connected public feature guides', () => {
     for (const link of network.querySelectorAll('.pp-doc-prose table a[href^="#"]')) {
       expect(network.getElementById(link.getAttribute('href')?.slice(1) ?? '')).not.toBeNull();
     }
+    const trace = network.getElementById('follow-one-destination');
+    expect(trace?.textContent).toBe('Follow one destination');
+    expect(
+      trace?.contains(network.getElementById('follow-one-destination-in-current-source'))
+    ).toBe(true);
     for (const boundary of [
       'Core PCAP/PCAPNG/.cap reader',
       'no Wireshark install or contact with captured endpoints',

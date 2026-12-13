@@ -20,12 +20,20 @@ export const handoffDestinationRoutes = {
   'publish-origin-draft': '/tunnels',
 } as const satisfies Record<HandoffKind, FeatureRoute>;
 
+const serviceDrafts = [
+  'grpc-target-draft',
+  'http-url-draft',
+  'next-hop-target-draft',
+  'path-target-draft',
+] as const;
+const peerDrafts = [...serviceDrafts, 'diagnostic-target-draft'] as const;
+
 export const releaseCapabilities = [
   {
     featureId: 'overview',
     releaseStatus: 'stable',
     docsSlug: 'open-a-service',
-    produces: ['grpc-target-draft', 'http-url-draft'],
+    produces: serviceDrafts,
   },
   { featureId: 'protocols', releaseStatus: 'stable', docsSlug: 'docs' },
   {
@@ -58,6 +66,7 @@ export const releaseCapabilities = [
     releaseStatus: 'stable',
     docsSlug: 'route-evidence',
     accepts: ['next-hop-target-draft'],
+    produces: ['path-target-draft'],
   },
   {
     featureId: 'this-pc',
@@ -68,6 +77,7 @@ export const releaseCapabilities = [
       'http-url-draft',
       'next-hop-target-draft',
       'publish-origin-draft',
+      'diagnostic-target-draft',
     ],
   },
   {
@@ -77,13 +87,24 @@ export const releaseCapabilities = [
     accepts: ['publish-origin-draft'],
     produces: ['grpc-target-draft', 'http-url-draft'],
   },
-  { featureId: 'tailnet', releaseStatus: 'stable', docsSlug: 'tailscale-headscale' },
-  { featureId: 'netbird', releaseStatus: 'stable', docsSlug: 'netbird-connection' },
+  {
+    featureId: 'tailnet',
+    releaseStatus: 'stable',
+    docsSlug: 'tailscale-headscale',
+    produces: peerDrafts,
+  },
+  {
+    featureId: 'netbird',
+    releaseStatus: 'stable',
+    docsSlug: 'netbird-connection',
+    produces: peerDrafts,
+  },
   {
     featureId: 'network-diagnostics',
     releaseStatus: 'stable',
     docsSlug: 'network-diagnostics',
-    produces: ['grpc-target-draft', 'http-url-draft'],
+    accepts: ['diagnostic-target-draft'],
+    produces: serviceDrafts,
   },
   { featureId: 'publishing', releaseStatus: 'stable', docsSlug: 'share-local-service' },
   {
@@ -91,6 +112,7 @@ export const releaseCapabilities = [
     releaseStatus: 'stable',
     docsSlug: 'route-evidence',
     accepts: ['path-target-draft'],
+    produces: ['next-hop-target-draft'],
   },
   { featureId: 'downloader', releaseStatus: 'stable', docsSlug: 'downloader' },
   { featureId: 'local-transfer', releaseStatus: 'stable', docsSlug: 'local-transfer' },
@@ -125,30 +147,7 @@ export function currentSourceFeatures<Capability extends Pick<ReleaseCapability,
   return capabilities.filter((capability) => capability.releaseStatus !== 'planned');
 }
 
-export const stableReleaseCapabilityIndex = stableReleaseFeatures(releaseCapabilities);
-
-// A shipped workbench can gain a draft shortcut before the next release.
-// Keep added producers and consumers out of the published v0.8 capability index.
-const networkDrafts = ['next-hop-target-draft', 'path-target-draft'] as const;
-const peerDrafts = [
-  'grpc-target-draft',
-  'http-url-draft',
-  ...networkDrafts,
-  'diagnostic-target-draft',
-] as const;
-const additionalDrafts: Partial<Record<FeatureId, readonly HandoffKind[]>> = {
-  overview: networkDrafts,
-  'this-pc': ['diagnostic-target-draft'],
-  tailnet: peerDrafts,
-  netbird: peerDrafts,
-  'network-diagnostics': networkDrafts,
-  'network-route': ['path-target-draft'],
-  'network-path': ['next-hop-target-draft'],
-};
-export const currentSourceCapabilityIndex = currentSourceFeatures(releaseCapabilities).map(
-  (feature: ReleaseCapability): ReleaseCapability & { produces: HandoffKind[] } => ({
-    ...feature,
-    ...(feature.featureId === 'network-diagnostics' && { accepts: ['diagnostic-target-draft'] }),
-    produces: [...(feature.produces ?? []), ...(additionalDrafts[feature.featureId] ?? [])],
-  })
-);
+export const stableReleaseCapabilityIndex =
+  stableReleaseFeatures<ReleaseCapability>(releaseCapabilities);
+export const currentSourceCapabilityIndex =
+  currentSourceFeatures<ReleaseCapability>(releaseCapabilities);

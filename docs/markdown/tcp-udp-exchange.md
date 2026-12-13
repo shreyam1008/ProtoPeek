@@ -6,7 +6,7 @@
 
 Overview: [Network diagnostics](https://protopeek.shreyam1008.com.np/network-diagnostics/)
 
-**Stable · v0.8.0.** Raw exchanges send up to 4 KiB. A UDP socket alone cannot confirm delivery. Raw payload and reply bytes are omitted from exports.
+**Stable · v0.9.0.** Raw exchanges send up to 4 KiB. A UDP socket alone cannot confirm delivery. Raw payload and reply bytes are omitted from exports.
 
 Use **Network → Diagnostics** for a small exchange with a test service whose wire format
 you know. A TCP service reads a stream of bytes. A UDP service receives individual datagrams.

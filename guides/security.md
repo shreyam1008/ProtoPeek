@@ -1,9 +1,9 @@
 # Review your own website offline
 
-In the current source, open **Inspect → Security → Offline review**. Choose **Response headers**
+Open **Inspect → Security → Offline review**. Choose **Response headers**
 or **package.json**. You can start with a sanitized copy from your own project; no website URL
-is required. This review is separate from the [website observation tools](website-analysis-security.md)
-in v0.7.0.
+is required. To compare the pasted information with a live response, use the
+[website observation tools](website-analysis-security.md) separately.
 
 ProtoPeek processes up to 32 KiB in the browser when you choose **Review**. It does not send,
 save or export the paste, or put it in a website draft or HEAD report. Editing the text dismisses

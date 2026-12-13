@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/security/)
 
-**Stable · v0.8.0.** Inspect website, TLS and header evidence, fixed HEAD path checks and historical names as separate observations; no security score.
+**Stable · v0.9.0.** Inspect website, TLS and header evidence, fixed HEAD path checks and historical names as separate observations; no security score.
 
 Status: one passive historical-name lookup and one direct website observation ship in v0.5.0.
 v0.7.0 also provides copy/save reports, rejected-certificate metadata, a five-path HEAD
@@ -59,7 +59,8 @@ port-443 target for review; it does not run a scan. The last submitted domain an
 are remembered in bounded browser storage, with individual Forget actions. Paths, queries,
 credentials, response evidence and acknowledgement are never written to this target store.
 
-### Current source: standard path plan and failed certificates
+<a id="current-source-standard-path-plan-and-failed-certificates"></a>
+### Standard path plan and failed certificates
 
 Standard paths makes five HEAD observations at the entered origin: `/robots.txt`, `/sitemap.xml`,
 `/.well-known/security.txt`, `/security.txt`, and `/.__protopeek_missing_resource__`. The last is a
@@ -137,7 +138,8 @@ refused.
 CSRF protects loopback browser mutations, but it is not user authentication and does not weaken the
 destination policy. Nothing runs on page load.
 
-### Current-source failure and response interpretation
+<a id="current-source-failure-and-response-interpretation"></a>
+### Failure and response interpretation
 
 The website check is first on the Security page. Unsuccessful observations identify the last
 stage (DNS/address validation, connection, TLS handshake, or HTTP response) without returning raw
@@ -204,4 +206,4 @@ planned section.
 
 ## Task guides
 
-- [Review your own website offline](https://protopeek.shreyam1008.com.np/offline-security-review/) — Current source · v0.9 target
+- [Review your own website offline](https://protopeek.shreyam1008.com.np/offline-security-review/) — Stable · v0.9.0

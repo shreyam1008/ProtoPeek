@@ -4,9 +4,9 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/extensions/)
 
-**Stable · v0.8.0.** The 37 entries include six native workbenches and 20 managed companions. Managed setup availability depends on the host.
+**Stable · v0.9.0.** The 37 entries include six native workbenches and 20 managed companions. Managed setup availability depends on the host.
 
-**Stable v0.8.0:** Extensions contains **37 entries**, including six native workbenches and
+Extensions contains **37 entries**, including six native workbenches and
 **20 managed companions**. Managed setup availability depends on the host and architecture.
 The six destinations are Home, Inspect, Network, Extensions, Files and Settings. Older v0.6.1
 binaries use the earlier layout. Native-client/account acceptance remains separate.
@@ -26,7 +26,7 @@ scan, capture, sign-in flow, model download or service. Cancelling a slow check 
 an OS filesystem lookup already waiting may still finish.
 
 Choose **Guide** to walk through the controls and prerequisites of the selected tool.
-Stable v0.8.0 Windows x64 can install aria2 on demand, use its verified offline ZIP beside the
+On Windows x64, ProtoPeek can install aria2 on demand, use its verified offline ZIP beside the
 executable, or reuse a verified v0.7.0 cache. The Store package builder pairs a lightweight
 Windows release with its verified offline ZIP inside the MSIX. See the
 [offline build instructions](https://github.com/shreyam1008/ProtoPeek/blob/master/internal/bundledaria2/README.md#optional-windows-x64-lightweight-local-preview).
@@ -215,6 +215,6 @@ entry does not require a new ProtoPeek plugin or background service.
 
 ## Task guides
 
-- [Add a Headscale account in Tailscale](https://protopeek.shreyam1008.com.np/tailscale-headscale/) — Stable · v0.8.0
-- [Check a NetBird peer connection](https://protopeek.shreyam1008.com.np/netbird-connection/) — Stable · v0.8.0
-- [From a private peer to a service](https://protopeek.shreyam1008.com.np/private-networks/) — Current source · v0.9 target
+- [Add a Headscale account in Tailscale](https://protopeek.shreyam1008.com.np/tailscale-headscale/) — Stable · v0.9.0
+- [Check a NetBird peer connection](https://protopeek.shreyam1008.com.np/netbird-connection/) — Stable · v0.9.0
+- [From a private peer to a service](https://protopeek.shreyam1008.com.np/private-networks/) — Stable · v0.9.0

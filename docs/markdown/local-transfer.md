@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/local-transfer/)
 
-**Stable + current source.** Stable v0.8.0 supports encrypted transfers with recipient approval. The recipient view and shared Downloader file picker shown here are in current source for v0.9.
+**Stable · v0.9.0.** Select files and a destination device on an existing LAN or VPN. The recipient reviews the offer before an encrypted transfer starts.
 
 Direct device-to-device transfer shipped in v0.7.0. The steps here use the current
 source workbench, including the file picker shared with Downloader.
@@ -102,4 +102,4 @@ growth visible; the current production build reports the actual chunk sizes.
 
 ## Task guides
 
-- [Verify SHA-256 when sharing files](https://protopeek.shreyam1008.com.np/file-checksums/) — Stable · v0.8.0
+- [Verify SHA-256 when sharing files](https://protopeek.shreyam1008.com.np/file-checksums/) — Stable · v0.9.0

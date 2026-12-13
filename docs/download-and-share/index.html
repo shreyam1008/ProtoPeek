@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Recover a Download and Send It to a Device | ProtoPeek</title>
-    <meta name="description" content="Recover a failed HTTP download, review the saved path and checksum, then use the current-source file picker to prepare a direct transfer to another device." />
+    <meta name="description" content="Retry an HTTP download, check the saved path and SHA-256, then send the file directly to another device on your LAN or VPN with the recipient’s approval." />
     <meta name="author" content="Shreyam Adhikari" />
     <meta name="creator" content="Shreyam Adhikari" />
     <meta name="application-name" content="ProtoPeek" />
@@ -19,7 +19,7 @@
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="ProtoPeek" />
     <meta property="og:title" content="Recover a Download and Send It to a Device | ProtoPeek" />
-    <meta property="og:description" content="Recover a failed HTTP download, review the saved path and checksum, then use the current-source file picker to prepare a direct transfer to another device." />
+    <meta property="og:description" content="Retry an HTTP download, check the saved path and SHA-256, then send the file directly to another device on your LAN or VPN with the recipient’s approval." />
     <meta property="og:url" content="https://protopeek.shreyam1008.com.np/download-and-share/" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
@@ -30,10 +30,10 @@
     <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Recover a Download and Send It to a Device | ProtoPeek" />
-    <meta name="twitter:description" content="Recover a failed HTTP download, review the saved path and checksum, then use the current-source file picker to prepare a direct transfer to another device." />
+    <meta name="twitter:description" content="Retry an HTTP download, check the saved path and SHA-256, then send the file directly to another device on your LAN or VPN with the recipient’s approval." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Send a completed download to another device","description":"Recover a failed HTTP download, review the saved path and checksum, then use the current-source file picker to prepare a direct transfer to another device.","url":"https://protopeek.shreyam1008.com.np/download-and-share/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/download-and-share/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/downloader.md","keywords":["file downloads","saved queue","retry","transfer picker","send a file"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Downloader","item":"https://protopeek.shreyam1008.com.np/downloader/"},{"@type":"ListItem","position":4,"name":"Send a completed download to another device","item":"https://protopeek.shreyam1008.com.np/download-and-share/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Send a completed download to another device","description":"Retry an HTTP download, check the saved path and SHA-256, then send the file directly to another device on your LAN or VPN with the recipient’s approval.","url":"https://protopeek.shreyam1008.com.np/download-and-share/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/download-and-share/","dateModified":"2026-12-13","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/downloader.md","keywords":["file downloads","saved queue","retry","transfer picker","send a file"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Downloader","item":"https://protopeek.shreyam1008.com.np/downloader/"},{"@type":"ListItem","position":4,"name":"Send a completed download to another device","item":"https://protopeek.shreyam1008.com.np/download-and-share/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -68,8 +68,8 @@
               <h1 id="page-title">Send a completed download to another device</h1>
               <p>How do I move a saved download from the queue to Local transfer?</p>
 
-    <span class="pp-page-status is-current is-full">
-      <i aria-hidden="true"></i>Current source · v0.9 target
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.9.0
     </span>
 
 
@@ -84,7 +84,7 @@
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p>These steps describe the current source workbench. Open <strong>Files → Downloader → File downloads</strong> for an HTTP or HTTPS file. Opening the queue reads local state. The engine starts when you choose <strong>Start download</strong> or <strong>Restore saved queue</strong>.</p>
+                <p>Open <strong>Files → Downloader → File downloads</strong> for an HTTP or HTTPS file. Opening the queue reads local state. The engine starts when you choose <strong>Start download</strong> or <strong>Restore saved queue</strong>.</p>
 <h2 id="save-a-file">Save a file</h2>
 <ol><li><div class="pp-doc-list-title">Paste a direct link without a username or password. Leave <strong>Destination folder</strong></div><p>blank to use the displayed default, enter an absolute path, or <strong>Browse folders</strong> on the machine running ProtoPeek.</p></li><li><div class="pp-doc-list-title">For a single file, open <strong>Advanced per-job options</strong> to rename it or enter the</div><p>publisher&#39;s 64-character <strong>Expected SHA-256</strong>. To queue several files instead, paste up to 32 links, one per line. Each is a separate job. Request headers and the User-Agent override apply to every link in that batch.</p></li><li><div class="pp-doc-list-title">Select <strong>Start download</strong> or <strong>Queue … downloads</strong>. Check the engine reported at</div><p>the top and select a row under <strong>Transfers</strong> to see the path, progress, connection count and <strong>Integrity</strong> evidence. If only some links were queued, the others remain in the form. Re-enter any required headers before submitting them again.</p></li></ol>
 <p>For a video, gallery or webpage, switch to <a href="/media-downloads/">Media, galleries &amp; webpages</a>. The two views have separate queues. Drafts survive switching between them while you stay in Downloader. Keep ProtoPeek running for downloads to continue after you leave.</p>
@@ -117,7 +117,7 @@
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
                     <div class="pp-doc-side-label">Scope</div>
-                    <p>Stable v0.8.0 includes both workflows. The file picker that connects Downloader to Local transfer is in current source. Sending still requires a recipient and approval.</p>
+                    <p>Select the saved file in your browser and confirm the intended device. The recipient must approve the transfer.</p>
                   </section>
             </aside>
           </div>
@@ -144,7 +144,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

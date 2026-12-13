@@ -30,7 +30,8 @@ ProtoPeek does not reconnect automatically. If the service supports resumption, 
 Timeline offsets are browser observation times since Connect, not server emission times or
 one-way latency. A disconnected or capped stream is not a complete history of the service.
 
-### Inspect and reuse events · current source
+<a id="inspect-and-reuse-events-current-source"></a>
+### Inspect and reuse events
 
 - **Ctrl+Enter** (**Cmd+Enter** on macOS) in the connection form opens a session. In the
   WebSocket message box the same shortcut sends one message on the open connection.

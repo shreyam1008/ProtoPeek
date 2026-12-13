@@ -33,7 +33,7 @@
     <meta name="twitter:description" content="Use ProtoPeek’s local gRPC workbench for reflection, proto files, streaming RPCs, metadata, trailers, Health checks, repeat runs, and saved requests." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"gRPC workbench","description":"Use ProtoPeek’s local gRPC workbench for reflection, proto files, streaming RPCs, metadata, trailers, Health checks, repeat runs, and saved requests.","url":"https://protopeek.shreyam1008.com.np/grpc-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/grpc-workbench/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/grpc-workbench.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"gRPC workbench","item":"https://protopeek.shreyam1008.com.np/grpc-workbench/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"gRPC workbench","description":"Use ProtoPeek’s local gRPC workbench for reflection, proto files, streaming RPCs, metadata, trailers, Health checks, repeat runs, and saved requests.","url":"https://protopeek.shreyam1008.com.np/grpc-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/grpc-workbench/","dateModified":"2026-12-13","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/grpc-workbench.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"gRPC workbench","item":"https://protopeek.shreyam1008.com.np/grpc-workbench/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -68,8 +68,8 @@
               <h1 id="page-title">gRPC workbench</h1>
               <p>What happened inside this gRPC call?</p>
 
-    <span class="pp-page-status is-mixed is-full">
-      <i aria-hidden="true"></i>Stable + current source
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.9.0
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
@@ -157,7 +157,7 @@
 <h2 id="send-the-native-rpc-shape">Send the native RPC shape</h2>
 <p>Search the service and method rail, then edit the schema-generated JSON request. Unary, server-streaming, client-streaming, and bidirectional methods stay visibly different.</p>
 <p>The request keeps metadata, Bearer auth, deadlines, TLS choices, and cancellation beside the payload. Binary metadata and credential-like values are excluded from automatic history and default exports.</p>
-<h3 id="iterate-from-the-keyboard-current-source">Iterate from the keyboard · current source</h3>
+<h3 id="iterate-from-the-keyboard"><span id="iterate-from-the-keyboard-current-source">Iterate from the keyboard</span></h3>
 <p>Press <strong>/</strong> outside an editor to focus method search. <strong>Down</strong> moves into the results, <strong>Enter</strong> selects a single match, and <strong>Escape</strong> clears the search. Selecting a method prepares its schema. Selecting the current method again in Invoke keeps its call and evidence.</p>
 <p><strong>Format</strong> preserves JSON tokens, including numeric spelling. After Format or <strong>Reset</strong>, use <strong>Undo</strong> before editing again to recover the previous JSON in the open editor. For protobuf 64-bit integers, use decimal strings to preserve precision during invocation.</p>
 <p>In <strong>Metadata</strong>, <strong>Bearer auth</strong> focuses an existing authorization value or adds a new field. Use <strong>Enter</strong> to move from key to value and advance to the next field. <strong>Ctrl+Enter</strong> (<strong>Cmd+Enter</strong> on macOS) in the request controls invokes the RPC, or cancels the active call. If you keep Invoke open and edit the JSON, metadata or deadline after starting a call, an editor-changed notice distinguishes those edits from the call. This comparison is local to the open editor and ends when you switch views.</p>
@@ -167,7 +167,7 @@
 <p>Those timings are not packet arrival, server processing time, or universal TTFB. If a local response limit ends the call, retained messages remain visible and the unobserved server status is not invented.</p>
 <p>v0.7.0 puts request/metadata and response-evidence tabs beside the editors. Arrow Up/Down navigates those lists. Copy actions report success or failure, and changing the displayed response invalidates pending clipboard feedback.</p>
 <p>On narrow screens, invoking reveals Response immediately with cancellation still available. Later messages do not move focus. A failed method-schema load keeps the method navigator and target controls available, with Retry and a way to reconnect. Startup failures have a separate retry. Leaving this tool cancels its active call.</p>
-<p>In current source, <strong>Filter responses</strong> searches messages and shows the matching count. <strong>Escape</strong> clears it. Tab to the selected message and use <strong>Up</strong>, <strong>Down</strong>, <strong>Home</strong> or <strong>End</strong> to inspect the visible messages. Timing gaps still use consecutive messages in the original stream. A final RPC error leaves earlier messages available. Choose <strong>View status</strong> to inspect its code, message and any structured error details. In v0.9.0 development, standard <code>google.rpc</code> details such as <code>ErrorInfo</code> decode even when the service schema does not import them. For example, check <code>reason</code> and <code>domain</code> alongside the status message. An unknown custom type retains its type URL and base64 <code>@value</code> when no descriptor is available.</p>
+<p><strong>Filter responses</strong> searches messages and shows the matching count. <strong>Escape</strong> clears it. Tab to the selected message and use <strong>Up</strong>, <strong>Down</strong>, <strong>Home</strong> or <strong>End</strong> to inspect the visible messages. Timing gaps still use consecutive messages in the original stream. A final RPC error leaves earlier messages available. Choose <strong>View status</strong> to inspect its code, message and any structured error details. In v0.9.0, standard <code>google.rpc</code> details such as <code>ErrorInfo</code> decode even when the service schema does not import them. For example, check <code>reason</code> and <code>domain</code> alongside the status message. An unknown custom type retains its type URL and base64 <code>@value</code> when no descriptor is available.</p>
 <h2 id="reuse-a-request-carefully">Reuse a request carefully</h2>
 <p>Saved requests, environments, assertions, recent calls, and workspace import/export stay in local browser storage. Default exports redact sensitive metadata, but saved request bodies are deliberate workspace data and must be reviewed before sharing.</p>
 <p>Unary Repeat runs 2–50 sequential real RPCs with cancellation, explicit deadlines, partial evidence, and separate transport versus gRPC-status outcomes. It is a diagnostic aid, not a load generator; every call may change server data.</p>
@@ -182,7 +182,7 @@
               <nav class="pp-doc-side-card" aria-labelledby="contents-label">
                 <div id="contents-label" class="pp-doc-side-label">On this page</div>
                 <div class="pp-doc-toc">
-                  <a class="level-2" href="#connect-one-target">Connect one target</a><a class="level-2" href="#choose-the-schema-source">Choose the schema source</a><a class="level-2" href="#send-the-native-rpc-shape">Send the native RPC shape</a><a class="level-3" href="#iterate-from-the-keyboard-current-source">Iterate from the keyboard · current source</a><a class="level-2" href="#read-the-response-in-order">Read the response in order</a><a class="level-2" href="#reuse-a-request-carefully">Reuse a request carefully</a><a class="level-2" href="#ask-health-directly">Ask Health directly</a><a class="level-2" href="#go-deeper">Go deeper</a>
+                  <a class="level-2" href="#connect-one-target">Connect one target</a><a class="level-2" href="#choose-the-schema-source">Choose the schema source</a><a class="level-2" href="#send-the-native-rpc-shape">Send the native RPC shape</a><a class="level-3" href="#iterate-from-the-keyboard">Iterate from the keyboard</a><a class="level-2" href="#read-the-response-in-order">Read the response in order</a><a class="level-2" href="#reuse-a-request-carefully">Reuse a request carefully</a><a class="level-2" href="#ask-health-directly">Ask Health directly</a><a class="level-2" href="#go-deeper">Go deeper</a>
                 </div>
               </nav>
 
@@ -195,7 +195,7 @@
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
                     <div class="pp-doc-side-label">Scope</div>
-                    <p>Stable v0.8.0 streams messages, headers and final status. The new keyboard controls, JSON undo and response filters use current source for v0.9.</p>
+                    <p>Inspect a method, edit and undo JSON, then filter streamed messages. Headers, trailers and the final gRPC status stay separate.</p>
                   </section>
             </aside>
           </div>
@@ -222,7 +222,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

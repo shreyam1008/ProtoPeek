@@ -7,7 +7,7 @@ that peer. Check the peer's own **Connection** value to tell these cases apart.
 ## Read one client snapshot
 
 1. Open **Extensions → NetBird** and choose **Inspect NetBird**.
-   Use a direct loopback browser connection. Stable v0.8.0 reads the installed client on
+   Use a direct loopback browser connection. ProtoPeek reads the installed client on
    the computer running ProtoPeek. Use the [official client](https://docs.netbird.io/get-started/install)
    for installation and sign-in.
 2. Check the daemon state, profile, assigned address and observation time.
@@ -52,4 +52,4 @@ specific peer again. If you cancel while waiting, inspect before retrying: the d
 may already have accepted the operation.
 
 To check your own application, use its known address in the [HTTP workbench](http-workbench.md).
-Current source for the v0.9 target also supports [unsent drafts from a peer](private-networks.md).
+You can also [prepare an unsent draft from a peer](private-networks.md).

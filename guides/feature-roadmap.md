@@ -1,6 +1,6 @@
 # ProtoPeek roadmap
 
-**Updated 12 December 2026.** The default installers deliver **v0.8.0**. Use the running
+**Updated 13 December 2026.** The default installers deliver **v0.9.0**. Use the running
 version and the [distribution log](distribution-log.md) to check what a particular channel
 actually supplies. The versions below describe the order of work, not release dates.
 
@@ -8,17 +8,19 @@ actually supplies. The versions below describe the order of work, not release da
 | --- | --- | --- |
 | v0.6.1 | Published history | Six destinations, typed protocol editors, network and host observations |
 | v0.7.0 | Published history | Local transfer, private clients, expanded diagnostics and agent workflows |
-| v0.8.0 | Published stable | Consistent local address, guided tools, built-in downloads and optional companions |
-| v0.9.0 | In development | Carry a target between tools, see the outcome and recover the next draft |
+| v0.8.0 | Published history | Consistent local address, guided tools, built-in downloads and optional companions |
+| v0.9.0 | Published stable | Carry a target between tools, see the outcome and recover the next draft |
 | v0.10 | Proposed | Repeat a diagnosis and recover work across interruptions |
 | v1.0 | Candidates | Documented compatibility, tested upgrades and support boundaries |
 
-## v0.9.0 · Connected workbench · in development
+<a id="v0-9-0-connected-workbench-in-development"></a>
+## v0.9.0 · Connected workbench
 
-The following journeys are implemented in current source. An item is ready for release only
-after its checks pass on the release candidate. Native provider acceptance is tracked separately.
+These journeys ship in [v0.9.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0).
+The last column describes what to check when changing them. A local fixture cannot establish
+that a particular provider account or physical network works.
 
-| Journey | Current source | What must pass |
+| Journey | Available in v0.9.0 | Regression checks and external acceptance |
 | --- | --- | --- |
 | Start from one address | Home prepares HTTP, gRPC, next-hop and network-path drafts. Search finds commands by tasks and tool names. | Test bare hosts, bracketed IPv6, invalid ports, pasted URLs and expired observations. Verify that opening a draft makes no request. |
 | Monitor a request | [Session activity](session-activity.md) shows active protocol counts and searchable results. The original workbench owns the full response. | Distinguish a returned 503 from transport failure, cancellation and a partial stream. Check redaction, clear, reload and focus return on phones. |
@@ -26,7 +28,7 @@ after its checks pass on the release candidate. Native provider acceptance is tr
 | Diagnose a path | Move from a [local listener](local-listeners.md) to a [connection check](connection-check.md), [the selected route and a trace](route-evidence.md) without retyping the host. | Preserve the chosen address and observation source. Distinguish timeouts, local routes and measured replies on each supported OS. |
 | Review a website offline | [Offline review](security.md) explains owner-supplied response headers and declared package dependencies. | Check malformed, oversized and sensitive input. Verify that local review causes no requests and clears pasted material when leaving. |
 | Move a file | Choose [built-in HTTP(S) or aria2](aria2-downloads.md), review the queue or open [direct transfer](local-transfer.md). | Test missing engines, interrupted downloads, incorrect hashes, refusal, cancellation and receiver approval. Verify transfers between real devices separately. |
-| Check work from an agent | [CLI and MCP](ai-agents.md) expose 26 tools in source, including bounded peer-transfer status and individual job lookup. | Confirm parity for a paired client, read-only access, response limits and redaction of paths, file names, URLs, peer identity and raw provider errors. |
+| Check work from an agent | [CLI and MCP](ai-agents.md) expose 26 tools, including bounded peer-transfer status and individual job lookup. | Confirm parity for a paired client, read-only access, response limits and redaction of paths, file names, URLs, peer identity and raw provider errors. |
 | Keep startup small | Home asks only for a launch target. Protocol styles load with their tools. The public homepage is prerendered. | Compare the binary, cold start, idle memory, first-view bytes and full lazy bundle with the published build. Exercise direct links and browser navigation. |
 
 ## v0.10 · Proposed recovery and comparison work
@@ -52,7 +54,8 @@ schemas. Publish reproducible size and memory comparisons, offline setup and rec
 instructions. Longer-lived Cap’n Proto sessions and deeper QUIC evidence need independent
 design and acceptance before inclusion. None is a prerequisite for using today's stable build.
 
-## Stable v0.8.0 · 6 December 2026
+<a id="stable-v0-8-0-6-december-2026"></a>
+## v0.8.0 · 6 December 2026
 
 - Plain launches prefer `http://127.0.0.1:8844/`. **Settings → Workspace data** points to existing browser exports and host controls.
 - Choose **Guide** on any of the 29 registered workbenches or the Files media view. Follow the highlighted control, or read the prerequisite for an unavailable step. **Search tools** opens the command palette directly.
@@ -213,22 +216,25 @@ Browser file selection was exercised through actual PCAP and compiled Cap’n Pr
 capture still needs an installed capture backend and native acceptance; parser tests alone do not prove it.
 
 Run the frontend type/lint/tests, all Go packages, generated-site checks, bundle budgets and applicable
-installer/package tests. Release CI repeats Windows/Linux/macOS tests, cross-platform generated builds,
-container smoke and checksum/SBOM archive checks. The Windows installer is exercised from System32 in
-both Windows PowerShell 5.1 and PowerShell 7.
+installer/package tests. The default matrix includes Windows, Linux and macOS. For v0.9.0, hosted
+Apple Silicon capacity delayed native source CI and direct installer checks on macOS. Both macOS
+archives passed static verification and Homebrew passed on macOS. Windows and Linux passed source,
+fresh install and upgrade checks. See the [distribution log](distribution-log.md) for exact runs.
 
 Keep the runtime local-first, route-lazy and quiet when idle. Measure binary and initial/aggregate web
 size, avoid unnecessary polling and bound every operation’s time, concurrency and retained evidence.
 The detailed architectural contracts remain linked from the [documentation index](../README.md).
 
-### Size and delivery in v0.9.0 source
+<a id="size-and-delivery-in-v0-9-0-source"></a>
+### Size and delivery in v0.9.0
 
-On 12 December 2026, a Linux amd64 development build was compared with the published v0.8.0
-executable. Chromium opened the console on loopback in a fresh profile. Home loaded 11 resources
-instead of 17, about 136 KB instead of 531 KB of encoded resource bodies, including the bootstrap
-response. A return visit at the same origin transferred no JS or CSS. The stripped executable
-was about 42.7 MB, down from 43.9 MB. These measurements describe a local run, not a startup
-guarantee on other machines.
+On 13 December 2026 we repeated the Linux amd64 browser survey with the public v0.9.0 package.
+Compared with v0.8.0, Home loaded 11 resources instead of 17 and transferred 135,999 instead of
+530,600 bytes of encoded resource bodies, including bootstrap. A return visit to the same
+loopback origin transferred no JS or CSS. The `pp` executable shrank from 43.9 MB to 42.7 MB.
+The amd64 Debian package shrank from 29.1 MB to 14.7 MB by sharing one executable between
+commands. The Linux amd64 archive still ships both binaries and grew by 1%. These are local
+measurements, not a startup guarantee on other machines.
 
 - **First view:** Home loads a small launch-target response. Protocol editors and their styles load
   on demand. `bun run check:bundle-budget` follows static imports and counts Home separately from
