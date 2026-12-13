@@ -1,4 +1,5 @@
 name: Verify release downloads and installation
+run-name: Verify ${{ inputs.tag }} (${{ inputs.mode }}) on ${{ inputs.defer_macos && 'Linux and Windows (macOS deferred)' || 'Linux, macOS and Windows' }}
 
 on:
   workflow_dispatch:
@@ -22,12 +23,16 @@ on:
         default: v0.6.1
         required: true
         type: string
+      defer_macos:
+        description: Defer native macOS acceptance during a hosted runner shortage
+        default: false
+        type: boolean
 
 permissions:
   contents: read
 
 # Only the selected draft invocation grants push visibility for unpublished
-# assets. Both invocations execute the same three-OS acceptance implementation.
+# assets. Both modes use the same native checks and default to all three OSes.
 jobs:
   draft:
     if: inputs.mode == 'draft'
@@ -36,6 +41,7 @@ jobs:
     uses: ./.github/workflows/release-native-acceptance.yml
     with:
       mode: draft
+      defer_macos: ${{ inputs.defer_macos }}
       tag: ${{ inputs.tag }}
       expected_sha: ${{ inputs.expected_sha }}
       previous_tag: ${{ inputs.previous_tag }}
@@ -46,6 +52,7 @@ jobs:
     uses: ./.github/workflows/release-native-acceptance.yml
     with:
       mode: public
+      defer_macos: ${{ inputs.defer_macos }}
       tag: ${{ inputs.tag }}
       expected_sha: ${{ inputs.expected_sha }}
       previous_tag: ${{ inputs.previous_tag }}
