@@ -521,6 +521,7 @@ function ProductTasks() {
             <input
               id="find-tool"
               type="search"
+              disabled
               maxLength={160}
               autoComplete="off"
               aria-controls="guide-results"
