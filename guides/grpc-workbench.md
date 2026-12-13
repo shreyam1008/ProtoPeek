@@ -38,6 +38,23 @@ Search the service and method rail, then edit the schema-generated JSON request.
 
 The request keeps metadata, Bearer auth, deadlines, TLS choices, and cancellation beside the payload. Binary metadata and credential-like values are excluded from automatic history and default exports.
 
+### Iterate from the keyboard · current source
+
+Press **/** outside an editor to focus method search. **Down** moves into the results,
+**Enter** selects a single match, and **Escape** clears the search. Selecting a method
+prepares its schema. Selecting the current method again in Invoke keeps its call and evidence.
+
+**Format** preserves JSON tokens, including numeric spelling. After Format or **Reset**, use
+**Undo** before editing again to recover the previous JSON in the open editor. For protobuf
+64-bit integers, use decimal strings to preserve precision during invocation.
+
+In **Metadata**, **Bearer auth** focuses an existing authorization value or adds a new field.
+Use **Enter** to move from key to value and advance to the next field. **Ctrl+Enter**
+(**Cmd+Enter** on macOS) in the request controls invokes the RPC, or cancels the active call.
+If you keep Invoke open and edit the JSON, metadata or deadline after starting a call, an
+editor-changed notice distinguishes those edits from the call. This comparison is local to
+the open editor and ends when you switch views.
+
 ## Read the response in order
 
 ProtoPeek separates:
@@ -58,6 +75,15 @@ On narrow screens, invoking reveals Response immediately with cancellation still
 Later messages do not move focus. A failed method-schema load keeps the method navigator and
 target controls available, with Retry and a way to reconnect. Startup failures have a separate
 retry. Leaving this tool cancels its active call.
+
+In current source, **Filter responses** searches messages and shows the matching count.
+**Escape** clears it. Tab to the selected message and use **Up**, **Down**, **Home** or
+**End** to inspect the visible messages. Timing gaps still use consecutive messages in the
+original stream. A final RPC error leaves earlier messages available. Choose **View status**
+to inspect its code, message and any structured error details. In v0.9.0 development, standard
+`google.rpc` details such as `ErrorInfo` decode even when the service schema does not import them.
+For example, check `reason` and `domain` alongside the status message. An unknown custom type
+retains its type URL and base64 `@value` when no descriptor is available.
 
 ## Reuse a request carefully
 

@@ -59,9 +59,7 @@
         <main id="main-content">
 
     <nav class="pp-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
-      <a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Install ProtoPeek</span>
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Install ProtoPeek</span>
     </nav>
 
           <section class="pp-doc-hero" aria-labelledby="page-title">
@@ -75,8 +73,8 @@
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
-                <li>macOS, Linux, Windows</li><li>Checksum verification</li><li>Rollback path</li>
-              </ul>
+                    <li>macOS, Linux, Windows</li><li>Checksum verification</li><li>Rollback path</li>
+                  </ul>
             </div>
 
     <figure class="pp-doc-visual pp-visual-install">
@@ -115,7 +113,8 @@
           </section>
 
 
-    <section class="pp-feature-flow" aria-label="Three-step feature path">
+
+    <section class="pp-feature-flow" aria-label="Workflow steps">
 
             <article>
               <span>01 · Choose</span>
@@ -208,12 +207,12 @@ docker run --rm -p 127.0.0.1:8080:8080 protopeek:dev</code></pre>
             </article>
 
             <aside class="pp-doc-aside">
-              <section class="pp-doc-side-card">
-                <div class="pp-doc-side-label">On this page</div>
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
                 <div class="pp-doc-toc">
                   <a class="level-2" href="#install-through-an-owned-package-channel">Install through an owned package channel</a><a class="level-2" href="#install-through-the-release-resolver">Install through the release resolver</a><a class="level-2" href="#install-a-pinned-release">Install a pinned release</a><a class="level-2" href="#nightly-builds">Nightly builds</a><a class="level-2" href="#upgrade-from-the-cli-or-ui">Upgrade from the CLI or UI</a><a class="level-2" href="#upgrade-and-rollback">Upgrade and rollback</a><a class="level-2" href="#uninstall">Uninstall</a><a class="level-2" href="#docker">Docker</a>
                 </div>
-              </section>
+              </nav>
 
               <section class="pp-doc-side-card">
                 <div class="pp-doc-side-label">Source</div>
@@ -223,9 +222,9 @@ docker run --rm -p 127.0.0.1:8080:8080 protopeek:dev</code></pre>
               </section>
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
-                <div class="pp-doc-side-label">Product boundary</div>
-                <p>Verified installers select the latest published stable release. Package manifests independently identify their packaged version.</p>
-              </section>
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Verified installers select the latest published stable release. Package manifests independently identify their packaged version.</p>
+                  </section>
             </aside>
           </div>
 

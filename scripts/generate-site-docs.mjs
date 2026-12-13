@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { destinations, featureRegistry } from '../web/src/console/app/feature-registry.ts';
 import { resolveDocumentLink } from './site-doc-links.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -8,20 +9,43 @@ const repoRoot = path.resolve(__dirname, '..');
 const docsRoot = path.join(repoRoot, 'docs');
 const markdownDirectory = path.join(docsRoot, 'markdown');
 const publicRoot = path.join(repoRoot, 'web', 'site', 'public');
-const { screenshots } = JSON.parse(await fs.readFile(path.join(repoRoot, 'guides/screenshots.json'), 'utf8'));
+const { screenshots } = JSON.parse(
+  await fs.readFile(path.join(repoRoot, 'guides/screenshots.json'), 'utf8')
+);
 const siteBase = '';
-const siteRoot = 'https://protopeek.shreyam1008.com.np';
-const repoRootURL = 'https://github.com/shreyam1008/ProtoPeek';
-const { latestRelease } = JSON.parse(await fs.readFile(path.join(repoRoot, 'product.json'), 'utf8'));
+const {
+  latestRelease,
+  canonicalUrl,
+  repository: repoRootURL,
+} = JSON.parse(await fs.readFile(path.join(repoRoot, 'product.json'), 'utf8'));
+const siteRoot = new URL(canonicalUrl).origin;
 const stableTag = `v${latestRelease.version}`;
 const registryPath = path.join(repoRoot, 'web', 'src', 'site', 'public-pages.json');
 const registry = JSON.parse(await fs.readFile(registryPath, 'utf8'));
 const publicPages = registry.pages;
 const publishedPages = publicPages.filter((page) => page.generator === 'markdown');
-const hubPages = publicPages.filter((page) => page.group && page.kind !== 'root');
+const hubPages = registry.groups.flatMap((group) =>
+  publicPages.filter((page) => page.group === group.id)
+);
+// Preserve the established previous/next sequence even when the hub regroups guides.
+const overviewPages = publicPages.filter((page) => page.group && !page.taskFor);
 const downloaderPage = requirePage('downloader');
 
 validateRegistry();
+
+// Use the console's labels and destinations at generation time. The public links go to
+// documentation, never to a localhost workbench or an operation on a user's machine.
+const toolGroups = destinations.map((destination) => ({
+  label: destination.label,
+  tools: featureRegistry
+    .filter((feature) => feature.destination === destination.id)
+    .sort((a, b) => a.order - b.order)
+    .map(({ id, label }) => ({ label, href: registry.toolGuides[id] })),
+}));
+
+function tasksFor(page) {
+  return publishedPages.filter((candidate) => candidate.taskFor === page.id);
+}
 
 async function main() {
   await fs.mkdir(markdownDirectory, { recursive: true });
@@ -45,6 +69,8 @@ function validateRegistry() {
   }
   const ids = new Set();
   const paths = new Set();
+  const titles = new Set();
+  const descriptions = new Set();
   for (const page of publicPages) {
     if (!page.id || ids.has(page.id)) throw new Error(`Duplicate or missing page id: ${page.id}`);
     if (!page.path?.startsWith('/') || (page.path !== '/' && !page.path.endsWith('/'))) {
@@ -53,14 +79,34 @@ function validateRegistry() {
     if (page.path.includes('#') || paths.has(page.path)) {
       throw new Error(`Duplicate or fragment public page path: ${page.path}`);
     }
-    if (!page.documentTitle || !page.description) {
+    if (
+      !page.documentTitle ||
+      !page.description ||
+      titles.has(page.documentTitle) ||
+      descriptions.has(page.description)
+    ) {
       throw new Error(`Public page ${page.id} needs unique title and description metadata.`);
+    }
+    if (page.group && !registry.groups.some((group) => group.id === page.group)) {
+      throw new Error(`Unknown guide group for ${page.id}: ${page.group}`);
+    }
+    if (page.taskFor) {
+      const overview = requirePage(page.taskFor);
+      if (
+        !overviewPages.includes(overview) ||
+        overview.group !== page.group ||
+        page.generator !== 'markdown' ||
+        !page.sitemap ||
+        !page.status
+      ) {
+        throw new Error(`Invalid task guide ${page.id} for ${page.taskFor}.`);
+      }
     }
     if (page.generator === 'markdown' && !page.sourcePath) {
       throw new Error(`Markdown page ${page.id} is missing sourcePath.`);
     }
     if (
-      ['markdown', 'hub'].includes(page.generator) &&
+      page.kind !== 'root' &&
       (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(page.slug) || page.path !== `/${page.slug}/`)
     ) {
       throw new Error(`Expected a canonical guide slug for Markdown negotiation: ${page.path}`);
@@ -74,6 +120,14 @@ function validateRegistry() {
     }
     ids.add(page.id);
     paths.add(page.path);
+    titles.add(page.documentTitle);
+    descriptions.add(page.description);
+  }
+  for (const { id } of featureRegistry) {
+    const href = registry.toolGuides[id];
+    if (!href || !paths.has(href.split('#')[0]) || href.split('#')[0] === '/') {
+      throw new Error(`Missing public guide or guide section for workbench: ${id}`);
+    }
   }
   const capabilityIds = new Set();
   if (!Array.isArray(registry.currentCapabilities)) {
@@ -164,6 +218,7 @@ Repository: ${repoRootURL}
 - Downloader product page: ${siteRoot}/downloader/
 
 - ${stableTag} is the current stable release with Home, Inspect, Network, Extensions, Files and Settings. Release notes: ${latestRelease.url}
+- v0.9 is a development target, not a published release. See ${siteRoot}/feature-roadmap/ for current-source work.
 - Nightly is the opt-in rolling preview built from main/master, not a stable promotion. Read its release page for the source in the current archive: ${repoRootURL}/releases/tag/v0.0.0-nightly. Source guides can describe changes that have not reached a published archive.
 - Stable builds since v0.7.0 and compatible Nightly builds include pp update and protopeek update for verified direct installs on Windows, macOS and Linux. Settings > Updates provides manual checks, confirmation, cancellation and restart guidance. Managed installs show their package-manager commands. Older binaries, including v0.6.1, need one installer upgrade first.
 - Legacy Edge (v0.0.0-edge) is an older manual prerelease retained with dated browser evidence. It is not the rolling preview channel; stable installers do not select it. Historical acceptance: ${siteRoot}/workspace-ui/.
@@ -188,7 +243,7 @@ Native macOS socket/process ownership and foreground publishing remain unavailab
 
 ## Public features and guides
 
-[Browse all guides in Markdown](${siteRoot}/markdown/docs.md), or send \`Accept: text/markdown\`
+[Find a guide by workbench](${siteRoot}/docs/#tools), [browse all guides in Markdown](${siteRoot}/markdown/docs.md), or send \`Accept: text/markdown\`
 to a guide’s canonical URL to read its Markdown version.
 
 ${pages}
@@ -265,19 +320,7 @@ async function writeDownloaderPage() {
       price: '0',
       priceCurrency: 'USD',
     },
-    breadcrumb: {
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteRoot}/` },
-        { '@type': 'ListItem', position: 2, name: 'Guides', item: `${siteRoot}/docs/` },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          name: downloaderPage.title,
-          item: downloaderCanonicalURL,
-        },
-      ],
-    },
+    breadcrumb: breadcrumbSchema(downloaderPage),
   }).replaceAll('<', '\\u003c');
 
   const html = `<!doctype html>
@@ -294,6 +337,7 @@ async function writeDownloaderPage() {
     <meta name="theme-color" content="#0b5cff" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="canonical" href="${downloaderCanonicalURL}" />
+    <link rel="alternate" type="text/markdown" href="${siteRoot}/markdown/${downloaderPage.slug}.md" title="Markdown guide" />
     <link rel="icon" type="image/svg+xml" href="${siteBase}/favicon.svg" />
     <link rel="manifest" href="${siteBase}/site.webmanifest" />
     <link rel="stylesheet" href="${siteBase}/docs.css" />
@@ -323,7 +367,7 @@ async function writeDownloaderPage() {
         ${renderTopbar()}
 
         <main class="pp-download-main" id="main-content">
-          ${renderBreadcrumb(downloaderPage.title, downloaderPage.path)}
+          ${renderBreadcrumb(downloaderPage)}
           <section class="pp-download-hero" aria-labelledby="downloader-title">
             <div class="pp-download-hero-copy">
               <h1 id="downloader-title">Download locally. Keep every decision visible.</h1>
@@ -370,32 +414,34 @@ async function writeDownloaderPage() {
             </figure>
           </section>
 
+          ${renderTaskNavigation(downloaderPage)}
+
           <section class="pp-download-section" aria-labelledby="media-source-title">
             <div class="pp-download-section-heading">
               <h2 id="media-source-title">Media, galleries and webpages.</h2>
-              <p>Native Go saves direct files, discovers media links in HTML and saves original HTML snapshots. Optional yt-dlp and gallery-dl engines install with verified checksums for supported sites. Media jobs have bounded item ranges, cancellation and progress. ArchiveBox remains a separately installed application on supported hosts.</p>
+              <p>Native Go saves direct files, discovers media links in HTML and saves original HTML snapshots. Optional yt-dlp and gallery-dl engines install with verified checksums for supported sites. See <a href="/media-downloads/">media, galleries and webpage capture</a> for supported formats and setup.</p>
             </div>
           </section>
 
           <section class="pp-download-section" aria-labelledby="workflow-title">
             <div class="pp-download-section-heading">
-              <h2 id="workflow-title">A bounded transfer workflow, not a hidden service.</h2>
-              <p>The browser surface starts its local engine only when asked and keeps control and verification evidence beside the queue.</p>
+              <h2 id="workflow-title">Download a file and check the result.</h2>
+              <p>Open Files → Downloader. The engine starts when you start a job or restore a saved queue.</p>
             </div>
             <ol class="pp-download-steps">
-              <li><strong>Queue deliberately.</strong><span>Add one URL or up to 32 independent jobs. A destination, bounded headers, and User-Agent can apply to each; output name and SHA-256 stay single-job only.</span></li>
-              <li><strong>Control visibly.</strong><span>Pause or resume one job or the whole queue, retry, or cancel from the same local surface that owns the engine.</span></li>
-              <li><strong>Finish with evidence.</strong><span>See the terminal state, completed path, and checksum result without an opaque cloud job.</span></li>
+              <li><strong>Enter the URL.</strong><span>Use one URL to set an output name and expected SHA-256, or paste up to 32 independent URLs, one per line. The destination, bounded headers, and User-Agent apply to every URL in a batch.</span></li>
+              <li><strong>Check the engine.</strong><span>Look below the queue in v0.8.0 or at the top in v0.9 development. Pause or resume one job or the whole queue.</span></li>
+              <li><strong>Verify the file.</strong><span>Select the job and compare its destination and integrity result with your expected file. A completed job may have no checksum requested.</span></li>
             </ol>
           </section>
 
-          <section aria-labelledby="local-transfer-title">
+          <section class="pp-download-section" aria-labelledby="local-transfer-title">
             <h2 id="local-transfer-title">Direct device-to-device transfer.</h2>
             <p>Files → Local transfer discovers nearby ProtoPeek devices and streams accepted files
             over encrypted LAN or existing VPN connections, with progress, cancellation, and SHA-256
             verification. Both devices enable a temporary session. This is independent of Downloader
             and Taildrop; VPN setup and internet relays remain outside this feature.</p>
-            <p><a href="/local-transfer/">Read the local transfer guide</a>.</p>
+            <p><a href="/local-transfer/">Read the local transfer guide</a> or <a href="/file-checksums/">compare download and transfer checksums</a>.</p>
           </section>
 
           <section class="pp-download-split" aria-labelledby="cli-title">
@@ -412,11 +458,11 @@ async function writeDownloaderPage() {
             </figure>
 
             <div class="pp-download-cli">
-              <h2 id="cli-title">The same boundary in one command.</h2>
+              <h2 id="cli-title">Download from the command line.</h2>
               <p>
-                v0.5.0 also exposes a one-shot command for scripts and terminals. It
+                The one-shot command for scripts and terminals
                 owns its local engine session, writes progress to stderr, prints the completed path
-                to stdout, and preserves partial data plus the aria2 session if interrupted.
+                to stdout, and preserves partial data if interrupted.
               </p>
               <pre tabindex="0" role="group" aria-labelledby="cli-title"><code>pp download [--output NAME] [--sha256 64_HEX] URL</code></pre>
               <p class="pp-download-note">
@@ -443,6 +489,7 @@ async function writeDownloaderPage() {
               </p>
             </div>
             <div class="pp-download-requirement-links">
+              <a href="/markdown/downloader.md">Read Markdown</a>
               <a href="${siteBase}/docs/">Published documentation</a>
               <a href="${repoRootURL}/blob/master/README.md" rel="noreferrer" target="_blank">Release setup</a>
               <a href="${escapeAttr(latestRelease.url)}" rel="noreferrer" target="_blank">Stable ${stableTag} release</a>
@@ -472,6 +519,28 @@ async function writeDownloaderPage() {
 `;
 
   await fs.writeFile(destination, html.replace(/[ \t]+$/gm, ''));
+  await writeMarkdownAlternate(
+    downloaderPage,
+    `## Download a file
+
+${downloaderPage.flow.map((step, index) => `${index + 1}. **${step.title}.** ${step.detail}`).join('\n')}
+
+One URL per line creates independent jobs, not mirrors. File naming and expected SHA-256 are single-job options. Closing the browser leaves jobs running while ProtoPeek remains open.
+
+The built-in engine uses one connection per download. Safe resume requires a strong ETag. A configured or installed aria2 enables advanced connection settings. Review [host settings](${siteRoot}/settings/#configure-downloader-on-the-host) before changing engines.
+
+Check the active engine below the queue in v0.8.0 or at the top in v0.9 development. Select a job to review its destination and integrity result before [sending the file to another device](${siteRoot}/file-checksums/).
+
+## One-shot CLI
+
+\`\`\`sh
+pp download [--output NAME] [--sha256 64_HEX] URL
+\`\`\`
+
+This command runs its own HTTP(S) download session. It writes progress to stderr and the completed path to stdout. See the [pp manual](${siteRoot}/man/pp.1).
+
+For [media and webpages](${siteRoot}/media-downloads/) choose the media view. For [direct file sharing](${siteRoot}/local-transfer/) enable Local transfer on both devices and [compare the checksums](${siteRoot}/file-checksums/).`
+  );
 }
 
 async function writeMarkdownPage(page) {
@@ -492,7 +561,7 @@ async function writeMarkdownPage(page) {
       sourceURL: `${repoRootURL}/blob/master/${page.sourcePath}`,
       sourcePath: page.sourcePath,
       highlights: page.highlights,
-      heroVisual: renderFeatureVisual(page),
+      heroVisual: page.taskFor ? '' : renderFeatureVisual(page),
       status: page.status,
       flow: page.flow,
       pageId: page.id,
@@ -528,12 +597,18 @@ function guideMarkdown(source, page) {
 
 function writeMarkdownAlternate(page, body) {
   const canonical = `${siteRoot}${page.path}`;
+  const tasks = tasksFor(page);
+  const overview = page.taskFor && requirePage(page.taskFor);
   const sections = [
     `# ${page.title}`,
     `> ${page.description}`,
     `[Read the HTML guide](${canonical})`,
+    overview ? `Overview: [${overview.title}](${siteRoot}${overview.path})` : '',
     page.status ? `**${page.status.label}.** ${page.status.detail}` : '',
     body.trim(),
+    tasks.length
+      ? `## Task guides\n\n${tasks.map((task) => `- [${task.title}](${siteRoot}${task.path}) — ${task.status.label}`).join('\n')}`
+      : '',
   ];
   return fs.writeFile(
     path.join(markdownDirectory, `${page.slug}.md`),
@@ -545,7 +620,7 @@ async function writeDocsHubPage() {
   const docsPage = requirePage('docs');
   const destination = path.join(docsRoot, 'docs', 'index.html');
   await fs.mkdir(path.dirname(destination), { recursive: true });
-  const body = registry.groups
+  const groups = registry.groups
     .map((group) => {
       const pages = hubPages.filter((page) => page.group === group.id);
       if (!pages.length) return '';
@@ -577,6 +652,24 @@ async function writeDocsHubPage() {
     })
     .join('');
 
+  const tools = `<nav class="pp-guide-group pp-tool-index" id="tools" aria-labelledby="tools-title">
+    <header class="pp-guide-group-heading">
+      <h2 id="tools-title">Find by tool</h2>
+      <p>Choose the name you see in the ProtoPeek sidebar to open its guide or section.</p>
+    </header>
+    ${toolGroups
+      .map((group) => {
+        const link = (tool) => `<a href="${escapeAttr(tool.href)}">${escapeHtml(tool.label)}</a>`;
+        const root = group.tools.find((tool) => tool.label === group.label);
+        const items = group.tools.filter((tool) => tool !== root);
+        return `<div>
+          <h3>${root ? link(root) : escapeHtml(group.label)}</h3>
+          ${items.length ? `<ul>${items.map((tool) => `<li>${link(tool)}</li>`).join('')}</ul>` : ''}
+        </div>`;
+      })
+      .join('')}
+  </nav>`;
+  const intro = `Browse by task or find a tool by its name in the app. Stable guides cover ${stableTag}. Current source describes work toward v0.9.`;
   await fs.writeFile(
     destination,
     renderPageTemplate({
@@ -584,14 +677,14 @@ async function writeDocsHubPage() {
       documentTitle: docsPage.documentTitle,
       description: docsPage.description,
       canonicalPath: docsPage.path,
-      intro:
-        'Choose the thing you want to understand. Every page shows what to do, what evidence appears, and where the boundary ends.',
-      body,
-      toc: registry.groups.map((group) => ({ id: group.id, text: group.title, level: 2 })),
+      intro,
+      body: groups + tools,
+      toc: [
+        { id: 'tools', text: 'Find by tool', level: 2 },
+        ...registry.groups.map((group) => ({ id: group.id, text: group.title, level: 2 })),
+      ],
       sourceURL: `${repoRootURL}/blob/master/web/src/site/public-pages.json`,
       sourcePath: 'web/src/site/public-pages.json',
-      highlights: docsPage.highlights,
-      heroVisual: renderFeatureVisual(docsPage),
       schemaType: 'CollectionPage',
       pageId: docsPage.id,
       lastModified: docsPage.lastModified,
@@ -603,8 +696,7 @@ async function writeDocsHubPage() {
         .filter((page) => page.group === group.id)
         .map((page) => {
           const canonical = `${siteRoot}${page.path}`;
-          const alternate =
-            page.generator === 'markdown' ? ` · [Markdown](${siteRoot}/markdown/${page.slug}.md)` : '';
+          const alternate = ` · [Markdown](${siteRoot}/markdown/${page.slug}.md)`;
           const status = page.status ? ` (${page.status.label})` : '';
           return `- [${page.title}](${canonical})${alternate}${status} — ${page.description}`;
         });
@@ -612,7 +704,16 @@ async function writeDocsHubPage() {
     })
     .filter(Boolean)
     .join('\n\n');
-  await writeMarkdownAlternate(docsPage, markdown);
+  const toolLinks = toolGroups
+    .map(({ label, tools }) => {
+      const links = tools.map((tool) => `[${tool.label}](${siteRoot}${tool.href})`);
+      return `- **${label}:** ${links.join(' · ')}`;
+    })
+    .join('\n');
+  await writeMarkdownAlternate(
+    docsPage,
+    `${intro}\n\n## Find by tool\n\n${toolLinks}\n\n${markdown}`
+  );
 }
 
 function renderMarkdownPage(markdown, page) {
@@ -654,7 +755,9 @@ function renderMarkdownPage(markdown, page) {
       if (!capture) throw new Error(`Missing screenshot record for ${image[2]}`);
       flushParagraph();
       const src = `/assets/${path.basename(capture.file)}`;
-      html.push(`<p><a href="${src}" aria-label="Open full-size screenshot: ${escapeAttr(image[1])}"><img src="${src}" alt="${escapeAttr(image[1])}" width="${capture.width}" height="${capture.height}" loading="lazy" decoding="async" style="max-width:100%;height:auto"></a></p>`);
+      html.push(
+        `<p><a href="${src}" aria-label="Open full-size screenshot: ${escapeAttr(image[1])}"><img src="${src}" alt="${escapeAttr(image[1])}" width="${capture.width}" height="${capture.height}" loading="lazy" decoding="async" style="max-width:100%;height:auto"></a></p>`
+      );
       index += 1;
       continue;
     }
@@ -852,8 +955,8 @@ function renderPageTemplate({
   toc,
   sourceURL,
   sourcePath,
-  highlights,
-  heroVisual,
+  highlights = [],
+  heroVisual = '',
   schemaType = 'TechArticle',
   status,
   flow,
@@ -862,12 +965,9 @@ function renderPageTemplate({
   keywords = [],
 }) {
   const canonicalURL = `${siteRoot}${canonicalPath}`;
-  const markdownURL = `${siteRoot}/markdown/${requirePage(pageId).slug}.md`;
-  const breadcrumbItems = [
-    { name: 'Home', item: `${siteRoot}/` },
-    { name: 'Guides', item: `${siteRoot}/docs/` },
-  ];
-  if (canonicalPath !== '/docs/') breadcrumbItems.push({ name: title, item: canonicalURL });
+  const page = requirePage(pageId);
+  const markdownURL = `${siteRoot}/markdown/${page.slug}.md`;
+  const hub = page.generator === 'hub';
   const structuredData = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': schemaType,
@@ -895,14 +995,18 @@ function renderPageTemplate({
       operatingSystem: ['Linux', 'macOS', 'Windows'],
       applicationCategory: 'DeveloperApplication',
     },
-    breadcrumb: {
-      '@type': 'BreadcrumbList',
-      itemListElement: breadcrumbItems.map((item, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        ...item,
-      })),
-    },
+    breadcrumb: breadcrumbSchema(page),
+    mainEntity: hub
+      ? {
+          '@type': 'ItemList',
+          itemListElement: hubPages.map((guide, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: guide.title,
+            url: `${siteRoot}${guide.path}`,
+          })),
+        }
+      : undefined,
   }).replaceAll('<', '\\u003c');
   const html = `<!doctype html>
 <html lang="en">
@@ -922,7 +1026,7 @@ function renderPageTemplate({
     <link rel="icon" type="image/svg+xml" href="${siteBase}/favicon.svg" />
     <link rel="manifest" href="${siteBase}/site.webmanifest" />
     <link rel="stylesheet" href="${siteBase}/docs.css" />
-    <meta property="og:type" content="article" />
+    <meta property="og:type" content="${hub ? 'website' : 'article'}" />
     <meta property="og:site_name" content="ProtoPeek" />
     <meta property="og:title" content="${escapeAttr(documentTitle)}" />
     <meta property="og:description" content="${escapeAttr(description)}" />
@@ -947,22 +1051,27 @@ function renderPageTemplate({
       <div class="pp-doc-container">
         ${renderTopbar()}
 
-        <main id="main-content">
-          ${renderBreadcrumb(title, canonicalPath)}
-          <section class="pp-doc-hero" aria-labelledby="page-title">
+        <main id="main-content"${hub ? ' class="pp-guide-hub"' : ''}>
+          ${renderBreadcrumb(page)}
+          <section class="pp-doc-hero${heroVisual ? '' : ' is-compact'}" aria-labelledby="page-title">
           <div class="pp-doc-hero-grid">
             <div class="pp-doc-hero-copy">
               <h1 id="page-title">${escapeHtml(title)}</h1>
               <p>${escapeHtml(intro)}</p>
               ${renderStatus(status)}
-              <ul class="pp-doc-highlights" aria-label="Page highlights">
-                ${highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-              </ul>
+              ${
+                highlights.length
+                  ? `<ul class="pp-doc-highlights" aria-label="Page highlights">
+                    ${highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+                  </ul>`
+                  : ''
+              }
             </div>
             ${heroVisual}
           </div>
           </section>
 
+          ${renderTaskNavigation(page)}
           ${renderFlow(flow)}
 
           <div class="pp-doc-main">
@@ -973,8 +1082,8 @@ function renderPageTemplate({
             </article>
 
             <aside class="pp-doc-aside">
-              <section class="pp-doc-side-card">
-                <div class="pp-doc-side-label">On this page</div>
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">${hub ? 'Browse guides' : 'On this page'}</div>
                 <div class="pp-doc-toc">
                   ${
                     toc.length > 0
@@ -987,7 +1096,7 @@ function renderPageTemplate({
                       : '<span class="pp-doc-empty">Use the guide groups below.</span>'
                   }
                 </div>
-              </section>
+              </nav>
 
               <section class="pp-doc-side-card">
                 <div class="pp-doc-side-label">Source</div>
@@ -996,10 +1105,14 @@ function renderPageTemplate({
                 · <a href="${markdownURL}">Read Markdown</a>
               </section>
 
-              <section class="pp-doc-side-card pp-doc-boundary-card">
-                <div class="pp-doc-side-label">Product boundary</div>
-                <p>${escapeHtml(status?.detail || 'This page is documentation, not a new product or release claim.')}</p>
-              </section>
+              ${
+                status
+                  ? `<section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>${escapeHtml(status.detail)}</p>
+                  </section>`
+                  : ''
+              }
             </aside>
           </div>
 
@@ -1097,16 +1210,52 @@ function renderTopbar() {
   `;
 }
 
-function renderBreadcrumb(title, canonicalPath) {
-  const current =
-    canonicalPath === '/docs/' ? '' : `<span aria-current="page">${escapeHtml(title)}</span>`;
+function breadcrumbTrail(page) {
+  const trail = [
+    { title: 'Home', path: '/' },
+    { title: 'Guides', path: '/docs/' },
+  ];
+  if (page.taskFor) trail.push(requirePage(page.taskFor));
+  if (page.generator !== 'hub') trail.push(page);
+  return trail;
+}
+
+function breadcrumbSchema(page) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbTrail(page).map(({ title, path }, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: title,
+      item: `${siteRoot}${path}`,
+    })),
+  };
+}
+
+function renderBreadcrumb(page) {
+  const items = breadcrumbTrail(page).map(({ title, path }) =>
+    path === page.path
+      ? `<span aria-current="page">${escapeHtml(title)}</span>`
+      : `<a href="${escapeAttr(path)}">${escapeHtml(title)}</a>`
+  );
   return `
     <nav class="pp-breadcrumb" aria-label="Breadcrumb">
-      <a href="${siteBase}/">Home</a>
-      ${arrowIcon()}
-      ${canonicalPath === '/docs/' ? '<span aria-current="page">Guides</span>' : `<a href="${siteBase}/docs/">Guides</a>${arrowIcon()}${current}`}
+      ${items.join(arrowIcon())}
     </nav>
   `;
+}
+
+function renderTaskNavigation(page) {
+  const tasks = tasksFor(page);
+  if (!tasks.length) return '';
+  const links = tasks.map((task) => {
+    const status = task.status.tone === 'stable' ? '' : ` · ${escapeHtml(task.status.label)}`;
+    return `<li><a href="${task.path}">${escapeHtml(task.title)}</a>${status}</li>`;
+  });
+  return `<nav class="pp-task-guides" aria-label="Task guides">
+    <h2>Task guides</h2>
+    <ul>${links.join('')}</ul>
+  </nav>`;
 }
 
 function renderStatus(status, variant = 'full') {
@@ -1121,7 +1270,7 @@ function renderStatus(status, variant = 'full') {
 function renderFlow(flow) {
   if (!flow?.length) return '';
   return `
-    <section class="pp-feature-flow" aria-label="Three-step feature path">
+    <section class="pp-feature-flow" aria-label="Workflow steps">
       ${flow
         .map(
           (step, index) => `
@@ -1139,18 +1288,24 @@ function renderFlow(flow) {
 
 function renderRelatedNavigation(pageId) {
   if (!pageId || pageId === 'docs') return '';
-  const index = hubPages.findIndex((page) => page.id === pageId);
-  if (index < 0) return '';
-  const previous = hubPages[index - 1] || hubPages.at(-1);
-  const next = hubPages[index + 1] || hubPages[0];
+  const page = requirePage(pageId);
+  const index = overviewPages.indexOf(page);
+  if (index < 0 && !page.taskFor) return '';
+  const previous = page.taskFor ? requirePage(page.taskFor) : overviewPages.at(index - 1);
+  const next = page.taskFor
+    ? {
+        path: `/docs/#${page.group}`,
+        title: registry.groups.find((g) => g.id === page.group).title,
+      }
+    : overviewPages[index + 1] || overviewPages[0];
   return `
     <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
       <a href="${previous.path}">
-        <span>${arrowIcon('back')} Previous guide</span>
+        <span>${arrowIcon('back')} ${page.taskFor ? 'Overview' : 'Previous guide'}</span>
         <strong>${escapeHtml(previous.title)}</strong>
       </a>
       <a href="${next.path}">
-        <span>Next guide ${arrowIcon()}</span>
+        <span>${page.taskFor ? 'More guides' : 'Next guide'} ${arrowIcon()}</span>
         <strong>${escapeHtml(next.title)}</strong>
       </a>
     </nav>

@@ -107,6 +107,20 @@ describe('bundle budget contract', () => {
         'index-a.js',
         'preload-b.js',
       ]);
+      await writeFile(
+        join(directory, 'Dashboard-d.js'),
+        'import "./draft-e.js";import("./lazy.js")'
+      );
+      await writeFile(join(directory, 'draft-e.js'), 'import "./helper-c.js";');
+      const home = await startupAssetNames(directory, ['Dashboard-d.js', 'Dashboard-d.css']);
+      expect([...home].sort()).toEqual([
+        'Dashboard-d.css',
+        'Dashboard-d.js',
+        'draft-e.js',
+        'helper-c.js',
+        'index-a.js',
+        'preload-b.js',
+      ]);
       expect(
         staticJavaScriptImports(
           'import("./lazy.js");import"./side.js";export{x}from"./reexport.js";'

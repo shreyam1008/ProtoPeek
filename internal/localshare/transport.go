@@ -6,7 +6,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -58,7 +57,7 @@ func (s *Service) offer(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = controller.SetReadDeadline(time.Time{})
 	if !validFile(in.Name, in.Size) || len(in.Sender) > 80 {
-		http.Error(w, "Invalid file details", 400)
+		http.Error(w, "Invalid file details", http.StatusBadRequest)
 		return
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -66,7 +65,7 @@ func (s *Service) offer(w http.ResponseWriter, r *http.Request) {
 	j, err := s.newJob(in.Name, in.Sender+" ("+host+")", "receive", in.Size, cancel)
 	if err != nil {
 		cancel()
-		http.Error(w, err.Error(), 429)
+		http.Error(w, err.Error(), http.StatusTooManyRequests)
 		return
 	}
 	s.update(j.ID, func(j *Job) {
@@ -81,22 +80,22 @@ func (s *Service) offer(w http.ResponseWriter, r *http.Request) {
 	case accepted := <-j.decision:
 		if !accepted {
 			cancel()
-			s.finish(j.ID, errors.New("Declined by receiver"), "", "")
-			http.Error(w, "Receiver declined this file", 403)
+			s.finish(j.ID, transferMessage("Declined by receiver"), "", "")
+			http.Error(w, "Receiver declined this file", http.StatusForbidden)
 			return
 		}
 	case <-r.Context().Done():
 		cancel()
-		s.finish(j.ID, errors.New("Sender disconnected"), "", "")
+		s.finish(j.ID, transferMessage("Sender disconnected"), "", "")
 		return
 	case <-ctx.Done():
-		s.finish(j.ID, errors.New("Transfer cancelled"), "", "")
-		http.Error(w, "Transfer cancelled", 409)
+		s.finish(j.ID, transferMessage("Transfer cancelled"), "", "")
+		http.Error(w, "Transfer cancelled", http.StatusConflict)
 		return
 	case <-timer.C:
 		cancel()
-		s.finish(j.ID, errors.New("Offer expired after two minutes"), "", "")
-		http.Error(w, "Receiver did not answer within two minutes", 408)
+		s.finish(j.ID, transferMessage("Offer expired after two minutes"), "", "")
+		http.Error(w, "Receiver did not answer within two minutes", http.StatusRequestTimeout)
 		return
 	}
 	token := randomID()
@@ -123,12 +122,12 @@ func (s *Service) upload(w http.ResponseWriter, r *http.Request) {
 	j := s.jobs[r.URL.Query().Get("id")]
 	if j == nil || j.Direction != "receive" || j.State != "waiting" || j.token == "" || r.Header.Get("Authorization") != "Bearer "+j.token {
 		s.mu.Unlock()
-		http.Error(w, "Invalid or expired transfer token", 403)
+		http.Error(w, "Invalid or expired transfer token", http.StatusForbidden)
 		return
 	}
 	if r.ContentLength != j.Size {
 		s.mu.Unlock()
-		http.Error(w, "File size differs from the accepted offer", 400)
+		http.Error(w, "File size differs from the accepted offer", http.StatusBadRequest)
 		return
 	}
 	j.State = "receiving"
@@ -151,7 +150,7 @@ func (s *Service) upload(w http.ResponseWriter, r *http.Request) {
 	root, err := os.OpenRoot(directory)
 	if err != nil {
 		s.finish(j.ID, err, "", "")
-		http.Error(w, "Receive directory unavailable", 500)
+		http.Error(w, "Receive directory unavailable", http.StatusInternalServerError)
 		return
 	}
 	defer root.Close()
@@ -159,7 +158,7 @@ func (s *Service) upload(w http.ResponseWriter, r *http.Request) {
 	f, err := root.OpenFile(temp, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil {
 		s.finish(j.ID, err, "", "")
-		http.Error(w, "Cannot create receive file", 500)
+		http.Error(w, "Cannot create receive file", http.StatusInternalServerError)
 		return
 	}
 	defer root.Remove(temp)
@@ -167,7 +166,7 @@ func (s *Service) upload(w http.ResponseWriter, r *http.Request) {
 	reader := &progressReader{reader: io.LimitReader(r.Body, j.Size+1), service: s, id: j.ID, deadline: setReadDeadline}
 	n, err := io.CopyBuffer(io.MultiWriter(f, h), reader, make([]byte, 256<<10))
 	if err == nil && n != j.Size {
-		err = errors.New("Incomplete file; partial data removed")
+		err = transferMessage("Incomplete file; partial data removed")
 	}
 	if err == nil {
 		err = j.ctx.Err()
@@ -216,7 +215,7 @@ func (s *Service) upload(w http.ResponseWriter, r *http.Request) {
 	s.mu.Unlock()
 	if err != nil {
 		s.finish(j.ID, err, "", "")
-		http.Error(w, "Transfer failed; partial file removed", 500)
+		http.Error(w, "Transfer failed; partial file removed", http.StatusInternalServerError)
 		return
 	}
 	jsonResponse(w, receipt{SHA256: digest})
@@ -246,13 +245,13 @@ func (s *Service) Connect(ctx context.Context, address, fingerprint string) (Pee
 	host, port, err := net.SplitHostPort(address)
 	portNumber, portErr := strconv.Atoi(port)
 	if err != nil || net.ParseIP(host) == nil || portErr != nil || portNumber < 1 || portNumber > 65535 {
-		return Peer{}, errors.New("Use an IP address and port, for example 192.168.1.20:53318 or [fd00::20]:53318")
+		return Peer{}, transferMessage("Use an IP address and port, for example 192.168.1.20:53318 or [fd00::20]:53318")
 	}
 	if len(fingerprint) != 64 {
-		return Peer{}, errors.New("Paste the receiver's full SHA-256 fingerprint")
+		return Peer{}, transferMessage("Paste the receiver's full SHA-256 fingerprint")
 	}
 	if _, err := hex.DecodeString(fingerprint); err != nil {
-		return Peer{}, errors.New("Invalid fingerprint")
+		return Peer{}, transferMessage("Invalid fingerprint")
 	}
 	ctx, cancel := context.WithTimeout(ctx, 6*time.Second)
 	defer cancel()
@@ -268,13 +267,13 @@ func (s *Service) Connect(ctx context.Context, address, fingerprint string) (Pee
 		Fingerprint string `json:"fingerprint"`
 	}
 	if resp.StatusCode != 200 || json.NewDecoder(io.LimitReader(resp.Body, 8192)).Decode(&in) != nil || in.Protocol != protocol || len(in.Name) > 80 {
-		return Peer{}, errors.New("This address is not a ProtoPeek transfer receiver")
+		return Peer{}, transferMessage("This address is not a ProtoPeek transfer receiver")
 	}
 	p := Peer{ID: strings.ToLower(fingerprint), Name: in.Name, Address: address, Seen: time.Now(), Manual: true}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.server == nil {
-		return Peer{}, errors.New("Enable local transfer first")
+		return Peer{}, errSharingOff
 	}
 	s.prunePeers(p.Seen)
 	if _, known := s.peers[p.ID]; !known && len(s.peers) >= maxPeers {
@@ -285,7 +284,7 @@ func (s *Service) Connect(ctx context.Context, address, fingerprint string) (Pee
 			}
 		}
 		if oldest.ID == "" {
-			return Peer{}, errors.New("Connected device limit reached; restart sharing to clear this session")
+			return Peer{}, transferMessage("Connected device limit reached; restart sharing to clear this session")
 		}
 		delete(s.peers, oldest.ID)
 	}
@@ -296,14 +295,14 @@ func (s *Service) Connect(ctx context.Context, address, fingerprint string) (Pee
 // Send streams the request body to the peer without staging or loading the file in RAM.
 func (s *Service) Send(ctx context.Context, peerID, name string, size int64, body io.Reader) error {
 	if !validFile(name, size) {
-		return errors.New("Invalid file name or size")
+		return transferMessage("Invalid file name or size")
 	}
 	s.mu.Lock()
 	p, ok := s.peers[peerID]
 	sender := s.name
 	s.mu.Unlock()
 	if !ok {
-		return errors.New("Connect to the receiver first")
+		return transferMessage("Connect to the receiver first")
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -338,7 +337,7 @@ func (s *Service) Send(ctx context.Context, peerID, name string, size int64, bod
 		return err
 	}
 	if len(offer.ID) != 48 || len(offer.Token) != 48 {
-		err = errors.New("Invalid transfer session from peer")
+		err = transferMessage("Invalid transfer session from peer")
 		return err
 	}
 	s.update(j.ID, func(j *Job) {
@@ -364,7 +363,7 @@ func (s *Service) Send(ctx context.Context, peerID, name string, size int64, bod
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != 200 {
-		err = fmt.Errorf("Receiver could not save the file (HTTP %d)", resp.StatusCode)
+		err = transferMessage(fmt.Sprintf("Receiver could not save the file (HTTP %d)", resp.StatusCode))
 		return err
 	}
 	var result receipt
@@ -374,7 +373,7 @@ func (s *Service) Send(ctx context.Context, peerID, name string, size int64, bod
 	}
 	digest = hex.EncodeToString(h.Sum(nil))
 	if digest != result.SHA256 {
-		err = errors.New("Receiver checksum did not match the sent file")
+		err = transferMessage("Receiver checksum did not match the sent file")
 		return err
 	}
 	return nil

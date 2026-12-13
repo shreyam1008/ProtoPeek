@@ -1,8 +1,8 @@
 import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react-swc';
+import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import { normalizeHTMLInput } from './vite.html';
+import { normalizeHTMLInput } from './vite.html.ts';
 
 export function sharedViteConfig() {
   return defineConfig({
@@ -21,7 +21,7 @@ export function sharedViteConfig() {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, 'src'),
+        '@': path.resolve(import.meta.dirname, 'src'),
       },
     },
   });

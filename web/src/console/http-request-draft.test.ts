@@ -94,6 +94,7 @@ describe('prepareHTTPRequestDraft', () => {
     for (const timeoutMs of [Number.NaN, Number.POSITIVE_INFINITY, 0, 99, 120_001, 100.5]) {
       expect(prepareHTTPRequestDraft({ ...baseDraft, timeoutMs })).toEqual({
         ok: false,
+        field: 'timeout',
         error: 'Set the timeout between 0.1 and 120 seconds.',
       });
     }
@@ -163,7 +164,7 @@ describe('prepareHTTPRequestDraft', () => {
     });
     for (const value of ['', 'bad host', 'example.test/path', 'café.test']) {
       expect(prepareHTTPRequestDraft({ ...baseDraft, headers: [{ name: 'Host', value }] })).toEqual(
-        { ok: false, error: 'Invalid HTTP Host header.' }
+        { ok: false, field: 'header-value', headerIndex: 0, error: 'Invalid HTTP Host header.' }
       );
     }
   });
@@ -186,6 +187,7 @@ describe('prepareHTTPRequestDraft', () => {
       prepareHTTPRequestDraft({ ...baseDraft, url: 'https://user:secret@example.test/' })
     ).toEqual({
       ok: false,
+      field: 'url',
       error: 'Credentials are not allowed in URLs; use the Auth or Headers tab.',
     });
   });

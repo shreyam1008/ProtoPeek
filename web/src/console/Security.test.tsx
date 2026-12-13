@@ -35,6 +35,7 @@ it('shows certificate failure evidence without presenting a successful website r
   fireEvent.click(screen.getByRole('button', { name: 'Observe website' }));
   const evidence = await screen.findByRole('region', { name: 'Unverified certificate evidence' });
   expect(within(evidence).getByText('CN=Fixture CA')).toBeInTheDocument();
+  expect(screen.getByRole('alert')).toHaveTextContent('check the hostname and validity dates');
   expect(screen.queryByText('200 OK')).not.toBeInTheDocument();
 });
 
@@ -282,7 +283,9 @@ describe('Security', () => {
     expect(
       await screen.findByRole('heading', { name: 'HEAD evidence report' }, { timeout: 5_000 })
     ).toBeVisible();
-    fireEvent.click(screen.getByText(/^Response policies ·/));
+    fireEvent.click(
+      screen.getByText('Response policies · 4 observed · 5 not observed · 0 need review')
+    );
     expect(screen.getByRole('list', { name: 'HEAD response evidence checks' })).toBeVisible();
     expect(
       within(screen.getByRole('list', { name: 'HEAD response evidence checks' })).getAllByRole(
@@ -300,11 +303,102 @@ describe('Security', () => {
     }
     expect(within(tlsCheck).getByText('Observed')).toBeVisible();
     expect(within(hstsCheck).getByText('Not observed')).toBeVisible();
+    expect(hstsCheck).toHaveTextContent('Strict-Transport-Security: max-age=300 over HTTPS');
     expect(within(serverCheck).getByText('Observed')).toBeVisible();
+    expect(fetchMock).toHaveBeenCalledOnce();
     expect(
       screen.getByText(/HEAD evidence can differ from GET responses and application behavior/i)
     ).toBeVisible();
     expect(screen.getByText(/no vulnerability verdict or score is produced/i)).toBeVisible();
+  });
+
+  it('reviews one pasted response in memory and clears it on edits, Clear and leaving the tab', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const save = vi.spyOn(Storage.prototype, 'setItem');
+    render(<Security />);
+    fireEvent.change(screen.getByLabelText('Public website URL'), {
+      target: { value: 'example.com' },
+    });
+    const offline = screen.getByRole('tab', { name: 'Offline review' });
+    fireEvent.click(offline);
+    const input = await screen.findByLabelText('Sanitized response headers');
+    const review = screen.getByRole('button', { name: 'Review headers' });
+    expect(review).toBeDisabled();
+    const value = [
+      'HTTP/2 200',
+      'Strict-Transport-Security: max-age=86400',
+      "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'",
+      'X-Content-Type-Options: invalid',
+      'Server: ignored-example',
+    ].join('\r\n');
+    fireEvent.change(input, { target: { value } });
+    expect(screen.queryByRole('list', { name: 'Pasted browser policies' })).not.toBeInTheDocument();
+    fireEvent.click(review);
+
+    const list = screen.getByRole('list', { name: 'Pasted browser policies' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(6);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '3 observed · 2 not observed · 1 needs review'
+    );
+    expect(list).toHaveTextContent('A paste cannot verify HTTPS delivery');
+    expect(list).toHaveTextContent('X-Content-Type-Options: nosniff');
+    expect(list).not.toHaveTextContent('ignored-example');
+    expect(screen.queryByRole('button', { name: /JSON report/ })).not.toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: 'Set-Cookie: fixture' } });
+    expect(list).not.toBeInTheDocument();
+    fireEvent.click(review);
+    expect(screen.getByRole('alert')).toHaveTextContent('Remove cookies');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(input).toHaveValue('');
+    expect(input).toHaveFocus();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.change(input, { target: { value } });
+    fireEvent.click(review);
+    fireEvent.click(screen.getByRole('tab', { name: 'Response & TLS' }));
+    expect(input).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Public website URL')).toHaveValue('example.com');
+    fireEvent.click(offline);
+    expect(screen.getByLabelText('Sanitized response headers')).toHaveValue('');
+    expect(screen.queryByRole('list', { name: 'Pasted browser policies' })).not.toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('explains known package declarations locally and discards drafts when changing sources', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const save = vi.spyOn(Storage.prototype, 'setItem');
+    render(<Security />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Offline review' }));
+    const input = await screen.findByLabelText('Sanitized response headers');
+    fireEvent.change(input, { target: { value: 'Content-Type: text/html' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'package.json' }));
+    const manifest = screen.getByLabelText('Sanitized package.json');
+    expect(manifest).toHaveValue('');
+    fireEvent.change(manifest, {
+      target: {
+        value: JSON.stringify({
+          dependencies: { next: '^15.0.0', 'private-name': '1' },
+          devDependencies: { vite: 'file:private-path' },
+        }),
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Review package.json' }));
+    const stack = screen.getByRole('region', { name: 'Declared stack' });
+    expect(stack).toHaveTextContent('2 of 3 direct declarations');
+    expect(stack).toHaveTextContent('Next.js framework for React');
+    expect(stack).toHaveTextContent('next · ^15.0.0');
+    expect(stack).toHaveTextContent('devDependencies');
+    expect(stack).toHaveTextContent('vite · specifier hidden');
+    expect(stack).not.toHaveTextContent('private');
+    fireEvent.click(screen.getByRole('radio', { name: 'Response headers' }));
+    expect(stack).not.toBeInTheDocument();
+    expect(manifest).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Sanitized response headers')).toHaveValue('');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
   });
 
   it('copies a versioned JSON report without making another network request', async () => {

@@ -21,6 +21,25 @@ function PaletteHarness({ actions }: { actions: PaletteAction[] }) {
 }
 
 describe('CommandPalette', () => {
+  it.each([
+    ['p2p', '/files/local'],
+    ['aria2', '/downloader'],
+    ['curl', '/protocols/http'],
+    ['rest api', '/protocols/http'],
+    ['headscale', '/network/tailnet'],
+    ['tailscout', '/network/tailnet'],
+    ['compare snapshots', '/network/history'],
+    ['MCP', '/agents'],
+  ])('takes %s straight to its tool and ignores Enter during composition', (query, route) => {
+    const navigate = vi.fn();
+    render(<CommandPalette open actions={[]} onNavigate={navigate} onClose={vi.fn()} />);
+    const input = screen.getByRole('combobox');
+    fireEvent.change(input, { target: { value: query } });
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    expect(navigate).not.toHaveBeenCalled();
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(route);
+  });
   it('ranks fuzzy abbreviations and matches keywords in any word order', () => {
     render(
       <CommandPalette

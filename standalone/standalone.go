@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/jhump/protoreflect/desc"
 	"github.com/jhump/protoreflect/dynamic/grpcdynamic"
@@ -30,14 +31,24 @@ import (
 	"github.com/shreyam1008/ProtoPeek/internal/webobserve"
 )
 
-func init() {
-	// Explicitly register critical web MIME types so the embedded console
-	// isn't broken on minimal OS images missing /etc/mime.types.
-	_ = mime.AddExtensionType(".css", "text/css; charset=utf-8")
-	_ = mime.AddExtensionType(".js", "application/javascript")
-	_ = mime.AddExtensionType(".svg", "image/svg+xml")
-	_ = mime.AddExtensionType(".html", "text/html; charset=utf-8")
-	_ = mime.AddExtensionType(".json", "application/json")
+// Keep console types deterministic even on scratch. Registering these globally
+// would load the host's entire MIME database at process startup.
+func assetContentType(name string) string {
+	ext := path.Ext(name)
+	switch strings.ToLower(ext) {
+	case ".css":
+		return "text/css; charset=utf-8"
+	case ".js":
+		return "application/javascript"
+	case ".svg":
+		return "image/svg+xml"
+	case ".html":
+		return "text/html; charset=utf-8"
+	case ".json":
+		return "application/json"
+	default:
+		return mime.TypeByExtension(ext)
+	}
 }
 
 const csrfCookieName = "_protopeek_csrf_token"
@@ -101,10 +112,7 @@ func Handler(ch grpcdynamic.Channel, target string, methods []*desc.MethodDescri
 		panic(err)
 	}
 
-	staticFS, err := fs.Sub(appassets.Files(), "dist")
-	if err != nil {
-		panic(err)
-	}
+	staticFS := appassets.Files()
 	indexContents, err := fs.ReadFile(staticFS, "index.html")
 	if err != nil {
 		panic(err)
@@ -125,6 +133,14 @@ func Handler(ch grpcdynamic.Channel, target string, methods []*desc.MethodDescri
 
 	mux.HandleFunc("/api/bootstrap", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
+		// Home only needs the explicit launcher target. Keep service descriptors,
+		// default metadata and certificate paths in the protocol workbench.
+		if r.URL.Query().Get("view") == "home" {
+			_ = json.NewEncoder(w).Encode(struct {
+				InitialScanTarget string `json:"initialScanTarget,omitempty"`
+			}{uiOpts.initialScanTarget})
+			return
+		}
 		_, _ = w.Write(bootstrapJSON)
 	})
 	mux.HandleFunc("/api/protos", func(w http.ResponseWriter, r *http.Request) {
@@ -457,11 +473,40 @@ func Handler(ch grpcdynamic.Channel, target string, methods []*desc.MethodDescri
 			http.NotFound(w, r)
 			return
 		}
-		if _, err := fs.Stat(staticFS, cleanPath); err == nil {
+		file, err := staticFS.Open(cleanPath)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		defer file.Close()
+
+		// Regular embed.FS files are seekable and have no modification time.
+		// Leave directory handling and canonical redirects to FileServer.
+		content, ok := file.(io.ReadSeeker)
+		if !ok || path.Base(cleanPath) == "index.html" || strings.HasSuffix(r.URL.Path, "/") {
 			staticServer.ServeHTTP(w, r)
 			return
 		}
-		http.NotFound(w, r)
+		if _, set := w.Header()["Content-Type"]; !set {
+			if ct := assetContentType(cleanPath); ct != "" {
+				w.Header().Set("Content-Type", ct)
+			}
+		}
+		if appassets.Packed && (path.Ext(cleanPath) == ".js" || path.Ext(cleanPath) == ".css") {
+			content, err = consoleRepresentation(w, r, content)
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			if content == nil {
+				http.Error(w, "No acceptable encoding", http.StatusNotAcceptable)
+				return
+			}
+		}
+		if (r.Method == http.MethodGet || r.Method == http.MethodHead) && hashedConsoleAsset.MatchString(cleanPath) {
+			w.Header().Set("Cache-Control", "private, max-age=31536000, immutable")
+		}
+		http.ServeContent(w, r, cleanPath, time.Time{}, content)
 	})
 
 	// make sure we always have a csrf token cookie
@@ -524,7 +569,7 @@ type resource struct {
 
 func newResource(uriPath string, data []byte, contentType string, public bool) *resource {
 	if contentType == "" {
-		contentType = mime.TypeByExtension(path.Ext(uriPath))
+		contentType = assetContentType(uriPath)
 	}
 	return &resource{
 		Path: uriPath,
@@ -540,7 +585,7 @@ func newResource(uriPath string, data []byte, contentType string, public bool) *
 
 func newDeferredResource(uriPath string, open func() (io.ReadCloser, error), contentType string) *resource {
 	if contentType == "" {
-		contentType = mime.TypeByExtension(path.Ext(uriPath))
+		contentType = assetContentType(uriPath)
 	}
 	return &resource{
 		Path: uriPath,
@@ -594,7 +639,7 @@ func (res *resource) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	ct := res.ContentType
 	if ct == "" {
-		ct = mime.TypeByExtension(path.Ext(r.URL.Path))
+		ct = assetContentType(r.URL.Path)
 	}
 	if ct != "" {
 		w.Header().Set("Content-Type", ct)

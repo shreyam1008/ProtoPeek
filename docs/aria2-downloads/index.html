@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>aria2 vs Built-In Downloads: Setup and Resume | ProtoPeek</title>
+    <meta name="description" content="Choose a local HTTP download engine, configure aria2c without losing an existing queue and understand strong ETags, byte ranges and preserved partial files." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/aria2-downloads/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/aria2-downloads.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="aria2 vs Built-In Downloads: Setup and Resume | ProtoPeek" />
+    <meta property="og:description" content="Choose a local HTTP download engine, configure aria2c without losing an existing queue and understand strong ETags, byte ranges and preserved partial files." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/aria2-downloads/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="aria2 vs Built-In Downloads: Setup and Resume | ProtoPeek" />
+    <meta name="twitter:description" content="Choose a local HTTP download engine, configure aria2c without losing an existing queue and understand strong ETags, byte ranges and preserved partial files." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Choose aria2 or built-in downloads","description":"Choose a local HTTP download engine, configure aria2c without losing an existing queue and understand strong ETags, byte ranges and preserved partial files.","url":"https://protopeek.shreyam1008.com.np/aria2-downloads/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/aria2-downloads/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/aria2-downloads.md","keywords":["aria2c","resumable download","ETag","HTTP range","download manager"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Downloader","item":"https://protopeek.shreyam1008.com.np/downloader/"},{"@type":"ListItem","position":4,"name":"Choose aria2 or built-in downloads","item":"https://protopeek.shreyam1008.com.np/aria2-downloads/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/downloader/">Downloader</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Choose aria2 or built-in downloads</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Choose aria2 or built-in downloads</h1>
+              <p>When do I need aria2, and why won’t a partial download resume?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>For a normal HTTP or HTTPS download, start in <strong>Files → Downloader</strong>. ProtoPeek v0.8.0 includes a single-connection engine. Use <code>aria2c</code> when you need controls such as multiple connections per host or when you already have an aria2 queue to resume.</p>
+<h2 id="identify-the-active-engine">Identify the active engine</h2>
+<p>After starting a job, check the engine label at the bottom of the v0.8.0 queue. In the <a href="/download-and-share/">v0.9.0 workbench</a>, open <strong>File downloads</strong> and look at the top of the page. <strong>Automatic</strong> describes how a new queue will start. <strong>Built-in engine</strong> or <strong>aria2</strong> and its version tell you which engine is running. Installing aria2 does not migrate an existing queue.</p>
+<table tabindex="0" aria-labelledby="identify-the-active-engine"><thead><tr><th>Need</th><th>What to use</th></tr></thead><tbody><tr><td>One archive with a published SHA-256</td><td>Either engine. Enter a single URL and its <a href="/file-checksums/">expected checksum</a>.</td></tr><tr><td>Several separate files</td><td>Enter one URL per line, up to 32 jobs. These are independent downloads, not mirrors of one file.</td></tr><tr><td>Several connections for one file</td><td>Use aria2 and review <strong>Connections per host</strong>. Server support and limits still apply.</td></tr><tr><td>A page containing media links</td><td>Choose <a href="/media-downloads/">Media, galleries &amp; webpages</a>. Installing aria2 does not add a site extractor.</td></tr></tbody></table>
+<p>Only HTTP(S) URLs are accepted for these file jobs. Other protocols supported by a standalone aria2 installation do not become Downloader inputs.</p>
+<h2 id="use-an-installed-aria2c">Use an installed aria2c</h2>
+<ol><li><div class="pp-doc-list-title">Finish outstanding built-in jobs before switching. Installing aria2 does not convert</div><p>their partial files. If Downloader is running, use <strong>Settings → Downloads → Save queue and stop Downloader</strong> before editing host settings.</p></li><li><div class="pp-doc-list-title">Set <strong>aria2 executable/path</strong> to your installed <code>aria2c</code> on the machine running ProtoPeek,</div><p>or leave it blank for automatic selection. A blank field does not force the built-in engine. Windows x64 also offers a <a href="/extensions/#manage-a-local-companion">verified aria2 companion</a>.</p></li><li><div class="pp-doc-list-title">Save the settings. Return to Downloader and restore the saved queue if offered, or</div><p>start a new job. Confirm the engine label and inspect <strong>Connections</strong> on the job.</p></li></ol>
+<p>In current source, <strong>Set up aria2</strong> opens the extension instructions. To choose a specific executable from Downloader, use <strong>Save queue and stop</strong> if running, then <strong>Choose engine</strong>. Enter its full path and select <strong>Require aria2</strong>. The next start will report an unavailable engine if it cannot use that executable.</p>
+<p>If an explicit path conflicts with unfinished built-in jobs, clear it while stopped and finish those jobs first. An existing aria2 session needs its compatible engine back; the built-in engine will not silently take it over.</p>
+<h2 id="why-a-built-in-download-will-not-resume">Why a built-in download will not resume</h2>
+<p>Suppose you pause <code>build.zip</code> after 8 MiB. To append bytes, the built-in engine needs a strong ETag such as <code>&quot;build-42&quot;</code>, the same final URL, and a valid range response starting at byte <code>8388608</code>. A weak tag like <code>W/&quot;build-42&quot;</code> or a modification date alone is insufficient. Changing a redirect target can also make resume unsafe.</p>
+<p>Read the job error before choosing <strong>Retry</strong>. A retry can preserve the old partial separately and restart from zero. Check <strong>Preserved partial files</strong> for paths; forgetting a record does not delete the file. Keep ProtoPeek running if you close the browser during a download. See the <a href="/settings/#configure-downloader-on-the-host">host settings and storage rules</a>.</p>
+<p>If you are using current source for v0.9, you can also <a href="/download-and-share/#send-the-result">select the completed file for local transfer</a>.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#identify-the-active-engine">Identify the active engine</a><a class="level-2" href="#use-an-installed-aria2c">Use an installed aria2c</a><a class="level-2" href="#why-a-built-in-download-will-not-resume">Why a built-in download will not resume</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/aria2-downloads.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/aria2-downloads.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/aria2-downloads.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>The built-in engine uses one connection per file. Existing queues are not silently converted between engines.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/downloader/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Downloader</strong>
+      </a>
+      <a href="/docs/#files">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Download and send files</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

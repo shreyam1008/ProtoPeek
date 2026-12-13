@@ -1,0 +1,56 @@
+.pp-call-workspace .pp-editor-toolbar,
+.pp-call-workspace .pp-editor-toolbar > div {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.pp-call-workspace .pp-editor-toolbar {
+  padding-block: 6px;
+}
+.pp-call-workspace .pp-json-editor {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.pp-call-workspace .pp-json-editor textarea {
+  min-height: 0;
+}
+.pp-call-workspace .pp-line-numbers {
+  display: block;
+  overflow: hidden;
+  min-width: 2.6rem;
+  margin: 0;
+  font-size: 0.78rem;
+  white-space: pre;
+  user-select: none;
+}
+.pp-call-workspace .pp-message-row {
+  scroll-margin-top: 42px;
+}
+.pp-rpc-server-error {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 8px 14px;
+  color: var(--pp-color-danger);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  max-height: 6rem;
+  overflow: auto;
+}
+.pp-rpc-server-error button {
+  flex: none;
+  text-decoration: underline;
+}
+.pp-call-workspace .pp-status-grid strong,
+.pp-rpc-error-details pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.pp-rpc-error-details {
+  padding: 0 1rem 1rem;
+  font-size: 12px;
+}
+.pp-rpc-error-details h3 {
+  color: var(--pp-color-text-muted);
+  margin-bottom: 6px;
+}

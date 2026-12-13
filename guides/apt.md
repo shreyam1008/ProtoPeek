@@ -28,6 +28,11 @@ Remove the package with `sudo apt remove protopeek`.
 
 ## Maintenance
 
+Current-source Debian builds install one executable and a relative link,
+`/usr/bin/pp -> protopeek`. The published v0.8.0 package installs two regular
+executables. The lifecycle check matches each regular executable to its own
+entry in the tagged Linux archive and accepts only the exact link above.
+
 `.github/workflows/apt.yml` runs on published stable releases or manually for an
 existing stable tag. It verifies release SHA-256 checksums and Debian metadata,
 signs indexes with a persistent key, tests installation/removal on Ubuntu amd64,

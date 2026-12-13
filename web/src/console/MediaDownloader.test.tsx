@@ -367,7 +367,10 @@ describe('Media downloader', () => {
     render(<MediaDownloader />);
     expect(await screen.findByRole('button', { name: 'Retry' })).toBeDisabled();
     expect(screen.getByText('Install yt-dlp before retrying this download.')).toBeVisible();
-    expect(fetcher.mock.calls.some(([url]) => url.endsWith('/action'))).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Review yt-dlp setup' }));
+    expect(screen.getByRole('region', { name: 'Engine setup' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: /Install yt-dlp/ })).toBeEnabled();
+    expect(fetcher).toHaveBeenCalledOnce();
     enginePresent = true;
     fireEvent.click(screen.getByRole('button', { name: 'Refresh media queue' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Retry' })).toBeEnabled());

@@ -17,7 +17,7 @@ describe('Download workspace', () => {
     );
     await screen.findByRole('heading', { name: 'File transfer queue' });
     expect(screen.queryByRole('heading', { name: 'Media download queue' })).not.toBeInTheDocument();
-    const files = screen.getByRole('button', { name: 'Files', pressed: true });
+    const files = screen.getByRole('button', { name: 'File downloads', pressed: true });
     fireEvent.click(screen.getByRole('button', { name: 'Media, galleries & webpages' }));
     await screen.findByRole('heading', { name: 'Media download queue' });
     expect(files).toHaveAttribute('aria-pressed', 'false');
@@ -37,7 +37,7 @@ describe('Download workspace', () => {
     expect(within(help).getByText(/Choose the media type/)).toBeVisible();
     expect(router.state.location.pathname).toBe('/downloader');
     fireEvent.click(within(help).getByRole('button', { name: 'Close help' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Files' }));
+    fireEvent.click(screen.getByRole('button', { name: 'File downloads' }));
     await screen.findByRole('heading', { name: 'File transfer queue' });
     fireEvent.click(screen.getByRole('button', { name: 'Open ProtoPeek help' }));
     const filesHelp = await screen.findByRole('dialog', { name: 'Help for this tool' });

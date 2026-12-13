@@ -6,58 +6,51 @@
   overflow: hidden auto;
   background: var(--pp-canvas);
   color: var(--pp-text);
+  overflow-wrap: anywhere;
 }
 
-.pp-download-observation {
+.pp-download-observation,
+.pp-engine-options > div {
   display: flex;
   flex: none;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.4rem 1rem;
-  padding: 0.35rem 1.55rem;
   font-size: 0.75rem;
   color: var(--pp-text-muted);
 }
 
-.pp-download-observation label {
+.pp-download-observation :is(a, summary) {
+  color: var(--pp-color-accent-strong);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.pp-engine-options[open] {
+  flex-basis: 100%;
+}
+
+.pp-engine-options p {
+  margin-block: 8px;
+}
+
+.pp-engine-options input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--pp-stroke);
+}
+
+.pp-transfer-queue-tools label {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   white-space: nowrap;
 }
 
-.pp-downloader-heading {
-  display: flex;
-  min-height: 3.5rem;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem;
-  border-bottom: 1px solid var(--pp-stroke);
-  padding: 0.55rem 1rem;
-  background: color-mix(in srgb, var(--pp-canvas) 92%, transparent);
-}
-
-.pp-downloader-heading h1 {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 780;
-  letter-spacing: -0.035em;
-}
-
-.pp-downloader-heading p {
-  margin-top: 0.35rem;
-  color: var(--pp-text-muted);
-  font-size: 0.78rem;
-}
-
 .pp-engine-state {
-  display: grid;
-  min-width: min(18rem, 30vw);
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.18rem 0.65rem;
-  border-left: 1px solid var(--pp-stroke);
-  padding-left: 1rem;
+  display: flex;
+  gap: 8px;
 }
 
 .pp-engine-state > span {
@@ -79,22 +72,12 @@
   background: var(--pp-text-faint);
 }
 
-.pp-engine-state > span.is-ready .pp-engine-dot,
-.pp-downloader-status > span.is-ready .pp-engine-dot {
+.pp-engine-state > span.is-ready .pp-engine-dot {
   background: var(--pp-success-signal);
   box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--pp-success-signal) 14%, transparent);
 }
 
-.pp-engine-state small {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  color: var(--pp-text-faint);
-  font-size: 0.75rem;
-}
-
 .pp-engine-state button {
-  grid-row: 1 / 3;
-  grid-column: 2;
   align-self: center;
   padding: 0.45rem;
   color: var(--pp-text-muted);
@@ -159,7 +142,7 @@
   box-shadow: 0 0 0 2px var(--pp-accent-soft);
 }
 
-.pp-download-composer button {
+.pp-download-composer > button {
   display: inline-flex;
   min-width: 10.5rem;
   align-items: center;
@@ -173,7 +156,7 @@
   font-weight: 780;
 }
 
-.pp-download-composer button:disabled {
+.pp-downloader button:disabled {
   cursor: not-allowed;
   opacity: 0.48;
 }
@@ -182,6 +165,7 @@
   width: 0.95rem;
 }
 
+.pp-download-composer > [role="status"],
 .pp-download-options {
   grid-column: 1 / -1;
   color: var(--pp-text-muted);
@@ -189,13 +173,23 @@
 }
 
 .pp-download-options summary {
-  display: flex;
   width: fit-content;
-  align-items: center;
-  gap: 0.45rem;
   cursor: pointer;
   color: var(--pp-text-muted);
   font-family: var(--font-mono);
+}
+
+.pp-download-composer > .pp-directory-picker {
+  margin: 0;
+}
+
+.pp-download-composer > .pp-directory-picker > button {
+  width: 100%;
+  min-height: 44px;
+}
+
+.pp-download-composer > .pp-directory-picker:has(section) {
+  grid-column: 1 / -1;
 }
 
 .pp-download-options summary span {
@@ -208,7 +202,7 @@
 }
 
 .pp-batch-hint {
-  grid-column: 1;
+  grid-column: 1 / -1;
   color: var(--pp-text-faint);
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -309,6 +303,7 @@
   gap: 0.35rem;
 }
 
+.pp-download-observation button,
 .pp-transfer-queue-tools button {
   display: inline-flex;
   height: 1.8rem;
@@ -328,24 +323,17 @@
   color: var(--pp-accent-signal);
 }
 
-.pp-transfer-queue-tools button:disabled {
-  cursor: not-allowed;
-  opacity: 0.42;
-}
-
 .pp-transfer-queue-tools button svg {
   width: 0.72rem;
 }
 
-.pp-transfer-queue-tools > span {
-  margin-left: 0.25rem;
-  color: var(--pp-text-faint);
-  font-family: var(--font-mono);
+.pp-transfer-queue-tools label {
   font-size: 0.75rem;
 }
 
 .pp-transfer-filters {
   display: flex;
+  flex-wrap: wrap;
   min-height: 2.65rem;
   flex: none;
   gap: 0.2rem;
@@ -357,6 +345,7 @@
   position: relative;
   display: inline-flex;
   align-items: center;
+  min-height: 32px;
   gap: 0.35rem;
   padding: 0 0.55rem;
   color: var(--pp-text-muted);
@@ -469,6 +458,8 @@
 
 .pp-job-state {
   display: inline-flex;
+  white-space: nowrap;
+  flex: none;
   width: fit-content;
   align-items: center;
   gap: 0.34rem;
@@ -564,11 +555,6 @@
   text-align: center;
 }
 
-.pp-transfer-notice svg {
-  width: 1.2rem;
-  color: var(--pp-accent-signal);
-}
-
 .pp-transfer-notice strong {
   color: var(--pp-text);
   font-size: 0.75rem;
@@ -582,6 +568,7 @@
 
 .pp-transfer-queue > footer {
   display: flex;
+  flex-wrap: wrap;
   min-height: 2.3rem;
   flex: none;
   align-items: center;
@@ -608,33 +595,11 @@
 .pp-transfer-inspector > header small {
   display: block;
   margin-top: 0.25rem;
-  overflow: hidden;
   color: var(--pp-text-faint);
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pp-transfer-inspector.is-empty {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 0.6rem;
-  padding: 2rem;
-  color: var(--pp-text-muted);
-  text-align: center;
-}
-
-.pp-transfer-inspector.is-empty > svg {
-  width: 1.4rem;
-  color: var(--pp-accent-signal);
-}
-
-.pp-transfer-inspector.is-empty p {
-  max-width: 23rem;
-  font-size: 0.75rem;
-  line-height: 1.5;
+  max-height: 4.5em;
+  overflow: auto;
 }
 
 .pp-inspector-progress,
@@ -662,7 +627,8 @@
 
 .pp-inspector-progress dl {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 0.8rem;
   margin-top: 0.75rem;
 }
 
@@ -672,11 +638,11 @@
   padding: 0 0.65rem;
 }
 
-.pp-inspector-progress dl > div:first-child {
+.pp-inspector-progress dl > div:nth-child(odd) {
   padding-left: 0;
 }
 
-.pp-inspector-progress dl > div:last-child {
+.pp-inspector-progress dl > div:nth-child(even) {
   border-right: 0;
 }
 
@@ -705,7 +671,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  margin-top: 0.6rem;
+  min-height: 32px;
   color: var(--pp-accent-signal);
   font-size: 0.75rem;
 }
@@ -714,6 +680,7 @@
   width: 0.72rem;
 }
 
+.pp-inspector-actions small,
 .pp-copy-status {
   display: block;
   margin-top: 0.45rem;
@@ -752,8 +719,9 @@
   align-items: center;
 }
 
-.pp-inspector-action-row {
-  margin-top: 0.6rem;
+.pp-inspector-section .pp-inspector-action-row {
+  margin-top: 0.3rem;
+  justify-content: space-between;
 }
 
 .pp-inspector-actions button {
@@ -779,45 +747,8 @@
   color: var(--pp-danger-signal);
 }
 
-.pp-inspector-actions button:disabled {
-  cursor: not-allowed;
-  opacity: 0.42;
-}
-
 .pp-inspector-actions svg {
   width: 0.78rem;
-}
-
-.pp-downloader-status {
-  display: flex;
-  min-height: 2.4rem;
-  flex: none;
-  align-items: center;
-  gap: 1.1rem;
-  border-top: 1px solid var(--pp-stroke);
-  padding: 0 1rem;
-  background: var(--pp-chrome);
-  color: var(--pp-text-faint);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-}
-
-.pp-downloader-status > span {
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-  gap: 0.4rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pp-downloader-status > span:nth-child(3) {
-  flex: 1;
-}
-
-.pp-downloader-status > span:last-child {
-  margin-left: auto;
 }
 
 .is-spinning {
@@ -873,19 +804,7 @@
   opacity: 0.4;
 }
 
-@media (max-width: 840px) {
-  .pp-downloader {
-    overflow-y: auto;
-  }
-
-  .pp-downloader-heading {
-    align-items: flex-start;
-  }
-
-  .pp-engine-state {
-    min-width: 16rem;
-  }
-
+@media (max-width: 970px) {
   .pp-downloader-workspace {
     display: flex;
     min-height: auto;
@@ -893,45 +812,24 @@
   }
 
   .pp-transfer-queue {
-    min-height: 28rem;
+    min-height: 24rem;
+    max-height: 65vh;
   }
 
   .pp-transfer-inspector {
     min-height: 24rem;
     overflow: visible;
   }
-
-  .pp-downloader-status {
-    flex-wrap: wrap;
-    padding-block: 0.55rem;
-  }
 }
 
 @media (max-width: 620px) {
-  .pp-downloader-heading {
-    display: grid;
-    padding: 0.9rem;
-  }
-
-  .pp-engine-state {
-    min-width: 0;
-    border-top: 1px solid var(--pp-stroke);
-    border-left: 0;
-    padding-top: 0.7rem;
-    padding-left: 0;
-  }
-
   .pp-download-composer {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 0.75rem 0.9rem;
   }
 
   .pp-download-composer button {
     min-height: 2.65rem;
-  }
-
-  .pp-batch-hint {
-    grid-column: 1;
   }
 
   .pp-transfer-queue > header {
@@ -941,14 +839,6 @@
 
   .pp-transfer-queue > header > div:first-child {
     flex: none;
-  }
-
-  .pp-transfer-queue-tools {
-    max-width: 12rem;
-  }
-
-  .pp-downloader-workspace {
-    padding: 0.5rem;
   }
 
   .pp-transfer-columns {
@@ -970,20 +860,6 @@
     grid-row: 1;
     grid-column: 2;
   }
-
-  .pp-inspector-progress dl {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.8rem 0;
-  }
-
-  .pp-inspector-progress dl > div:nth-child(2) {
-    border-right: 0;
-  }
-
-  .pp-downloader-status > span:nth-child(2),
-  .pp-downloader-status > span:nth-child(3) {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -992,9 +868,6 @@
   }
 }
 
-.pp-download-observation small {
-  font-size: 0.75rem;
-}
 .pp-preserved-partials {
   flex: none;
   margin: 0.5rem 1rem;

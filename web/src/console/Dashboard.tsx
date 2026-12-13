@@ -7,50 +7,37 @@ import {
   Network,
   Puzzle,
   Radar,
+  Send,
   Server,
   ShieldCheck,
 } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { PageHeader } from '@/console/shell/PageHeader';
 import { compactDate } from '@/shared/runtime';
-import { fetchBootstrap } from './api';
-import { homeEntryFeatures } from './app/feature-registry';
 import { prepareDiscoveryTarget } from './discovery-target';
-import { OperationHistoryControl } from './OperationHistoryControl';
+import { fetchLaunchTarget } from './launch-target';
 import { useProtocolShell } from './ProtocolShellContext';
 import { prepareServiceEntry, type ServiceWorkbench } from './service-entry';
 import './dashboard.css';
 
 const quickStarts = [
-  {
-    route: '/protocols/http',
-    label: 'HTTP request',
-    icon: Globe2,
-  },
-  {
-    route: '/protocols/grpc',
-    label: 'gRPC call',
-    icon: Server,
-  },
-  {
-    route: '/network/local',
-    label: 'Nearby devices',
-    icon: Radar,
-  },
-  {
-    route: '/downloader',
-    label: 'Download a file',
-    icon: Download,
-  },
+  ['/protocols/http', 'HTTP request', 'REST, cURL & OpenAPI', Globe2],
+  ['/protocols/grpc', 'gRPC call', 'Reflection & schemas', Server],
+  ['/downloader', 'Download a file', 'Built-in or aria2', Download],
+  ['/files/local', 'Send or receive', 'Peer to peer · LAN or VPN', Send],
+  ['/network/tailnet', 'Tailscale', 'Peers & Headscale', Network],
+  ['/extensions/netbird', 'NetBird', 'Private connections', Radar],
 ] as const;
-const moreIcons = {
-  'network-path': Network,
-  'this-pc': Monitor,
-  extensions: Puzzle,
-  'local-transfer': Download,
-  security: ShieldCheck,
-} as const;
-const moreTools = homeEntryFeatures.filter((feature) => feature.id in moreIcons);
+const moreTools = [
+  ['/protocols/events', 'WebSocket & SSE', Globe2],
+  ['/protocols/capnp', 'Cap’n Proto', Server],
+  ['/security', 'Check a website', ShieldCheck],
+  ['/network/diagnostics', 'DNS, TLS & connectivity', Network],
+  ['/network/local', 'Nearby devices', Radar],
+  ['/this-pc', 'Check this device', Monitor],
+  ['/extensions', 'Add optional tools', Puzzle],
+  ['/agents', 'Connect an AI agent', Server],
+] as const;
 
 export function Dashboard() {
   const {
@@ -73,18 +60,15 @@ export function Dashboard() {
     openScan({ initialTarget: target, autoStart: true });
   });
   useEffect(() => {
-    let cancelled = false;
-    void fetchBootstrap()
-      .then((bootstrap) => {
-        if (cancelled) return;
-        if (bootstrap.initialScanTarget) openInitialScan(bootstrap.initialScanTarget);
+    const controller = new AbortController();
+    void fetchLaunchTarget(controller.signal)
+      .then((target) => {
+        if (!controller.signal.aborted && target) openInitialScan(target);
       })
       .catch(() => {
         // Starting a tool remains available when build metadata cannot be loaded.
       });
-    return () => {
-      cancelled = true;
-    };
+    return () => controller.abort();
   }, []);
 
   function findService() {
@@ -116,14 +100,14 @@ export function Dashboard() {
       <PageHeader>
         <div>
           <h1>What do you need to check?</h1>
-          <p>Start with an address or open a tool.</p>
+          <p>Open a draft or choose a tool below.</p>
         </div>
       </PageHeader>
       <div className="pp-home-content">
         <section className="pp-home-start" aria-labelledby="home-target-title">
-          <div>
-            <h2 id="home-target-title">Open a service</h2>
-          </div>
+          <h2 id="home-target-title" className="sr-only">
+            Open a service
+          </h2>
           <form
             aria-label="Open a service"
             onSubmit={(event) => {
@@ -143,6 +127,8 @@ export function Dashboard() {
                 <option value="http">HTTP request</option>
                 <option value="grpc-tls">gRPC · TLS</option>
                 <option value="grpc-plaintext">gRPC · plaintext</option>
+                <option value="route">Next hop</option>
+                <option value="path">Network path</option>
               </select>
             </label>
             <label className="pp-home-target">
@@ -154,7 +140,13 @@ export function Dashboard() {
                   setScanTarget(event.target.value);
                   setTargetError('');
                 }}
-                placeholder="localhost:8080 or https://api.example.com"
+                placeholder={
+                  workbench === 'http'
+                    ? 'https://api.example.com'
+                    : workbench.startsWith('grpc')
+                      ? 'localhost:50051'
+                      : 'Hostname or IP address'
+                }
                 autoComplete="off"
                 spellCheck={false}
                 onKeyDown={(event) => {
@@ -167,25 +159,34 @@ export function Dashboard() {
                 aria-invalid={Boolean(targetError)}
               />
             </label>
-            <button type="submit">Open {workbench === 'http' ? 'HTTP' : 'gRPC'}</button>
+            <button type="submit">
+              Open{' '}
+              {workbench === 'http'
+                ? 'HTTP'
+                : workbench === 'route'
+                  ? 'next hop'
+                  : workbench === 'path'
+                    ? 'path'
+                    : 'gRPC'}
+            </button>
           </form>
           {targetError ? (
             <p id="home-target-error" className="pp-home-error" role="alert">
               {targetError}
             </p>
           ) : null}
-          <p className="pp-home-hint">
-            <span id="home-target-help">Unsent draft.</span>{' '}
+          <div className="pp-home-hint">
+            <span id="home-target-help">Unsent draft.</span>
+            <button
+              type="button"
+              className="pp-home-discover"
+              aria-describedby="home-scan-help"
+              onClick={findService}
+            >
+              Find a service instead
+            </button>
             <span id="home-scan-help">Discovery probes TCP, HTTP and gRPC reflection.</span>
-          </p>
-          <button
-            type="button"
-            className="pp-home-discover"
-            aria-describedby="home-scan-help"
-            onClick={findService}
-          >
-            Find a service instead
-          </button>
+          </div>
         </section>
         <div className="pp-home-columns">
           <section className="pp-home-quick" aria-labelledby="home-quick-title">
@@ -194,10 +195,13 @@ export function Dashboard() {
               <Link to="/protocols">All inspection tools</Link>
             </header>
             <div className="pp-home-quick-grid">
-              {quickStarts.map(({ route, label, icon: Icon }) => (
-                <Link key={route} to={route} className="pp-home-quick-link">
+              {quickStarts.map(([route, label, detail, Icon]) => (
+                <Link key={route} to={route} preload={false} className="pp-home-quick-link">
                   <Icon aria-hidden="true" />
-                  <strong>{label}</strong>
+                  <span>
+                    <strong>{label}</strong>
+                    <small>{detail}</small>
+                  </span>
                 </Link>
               ))}
             </div>
@@ -256,6 +260,9 @@ export function Dashboard() {
                 <button type="button" onClick={() => targetRef.current?.focus()}>
                   Check an address <ArrowRight aria-hidden="true" />
                 </button>
+                <Link to="/network/path">
+                  Trace a network path <ArrowRight aria-hidden="true" />
+                </Link>
               </div>
             )}
           </section>
@@ -263,23 +270,17 @@ export function Dashboard() {
         <section className="pp-home-more" aria-labelledby="home-more-title">
           <h2 id="home-more-title">More tools</h2>
           <div>
-            {moreTools.map((feature) => {
-              const Icon = moreIcons[feature.id as keyof typeof moreIcons];
+            {moreTools.map(([route, label, Icon]) => {
               return (
-                <Link
-                  key={feature.id}
-                  to={feature.route}
-                  preload={feature.id === 'extensions' ? false : undefined}
-                >
+                <Link key={route} to={route} preload={false}>
                   <Icon aria-hidden="true" />
-                  <span>{feature.homeEntry.label}</span>
+                  <span>{label}</span>
                   <ArrowRight aria-hidden="true" />
                 </Link>
               );
             })}
           </div>
         </section>
-        <OperationHistoryControl />
       </div>
     </div>
   );

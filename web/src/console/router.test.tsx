@@ -222,7 +222,12 @@ describe('protocol routes', () => {
       'href',
       '/protocols/grpc'
     );
-    expect(within(quickStarts).getByRole('link', { name: /^Nearby devices/ })).toHaveAttribute(
+    expect(within(quickStarts).getByRole('link', { name: /^Send or receive/ })).toHaveAttribute(
+      'href',
+      '/files/local'
+    );
+    const moreTools = screen.getByRole('region', { name: 'More tools' });
+    expect(within(moreTools).getByRole('link', { name: 'Nearby devices' })).toHaveAttribute(
       'href',
       '/network/local'
     );
@@ -242,7 +247,7 @@ describe('protocol routes', () => {
       'href',
       '/this-pc'
     );
-    expect(screen.getByRole('link', { name: 'Check a public website' })).toHaveAttribute(
+    expect(within(moreTools).getByRole('link', { name: 'Check a website' })).toHaveAttribute(
       'href',
       '/security'
     );

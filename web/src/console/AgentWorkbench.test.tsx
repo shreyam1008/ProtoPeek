@@ -137,6 +137,65 @@ describe('AI agent workbench', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('offers copy-only file prompts for read-only tools in the running catalog', async () => {
+    state.tools = [
+      {
+        name: 'download_queue',
+        route: '/downloader',
+        writes: false,
+        description: 'Queue',
+        inputSchema: {},
+      },
+      {
+        name: 'local_transfer_status',
+        route: '/files/local',
+        writes: false,
+        description: 'Transfer',
+        inputSchema: {},
+      },
+    ];
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    render(<AgentWorkbench />);
+    fireEvent.click(await screen.findByText('Read-only file checks'));
+    expect(screen.getByText("echo '{}' | pp agent call download_queue")).toBeVisible();
+    expect(screen.getByText("echo '{}' | pp agent call local_transfer_status")).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Copy peer transfer prompt' }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Leave approvals to me'));
+    expect(writeText.mock.calls[0][0]).not.toContain(state.connectionFile);
+    fireEvent.click(screen.getByRole('button', { name: 'Copy download prompt' }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('download_queue once'));
+    expect(screen.getByRole('checkbox', { name: 'Allow write actions' })).not.toBeChecked();
+
+    state = { ...state, revision: 2, tools: [{ ...state.tools[0], writes: true }] };
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh agent activity' }));
+    await waitFor(() =>
+      expect(screen.queryByText('Read-only file checks')).not.toBeInTheDocument()
+    );
+    expect(vi.mocked(agentFetch).mock.calls.every(([path]) => path.startsWith('state'))).toBe(true);
+  });
+
+  it('points to receiver review from a local transfer receipt without acting on the offer', async () => {
+    state.records = [
+      {
+        id: 'one',
+        tool: 'local_transfer_status',
+        route: '/files/local',
+        state: 'completed',
+        startedAt: '2026-12-12T00:00:00Z',
+        durationMs: 2,
+        status: 200,
+      },
+    ];
+    render(<AgentWorkbench />);
+    expect(await screen.findByRole('link', { name: 'Open Local transfer' })).toHaveAttribute(
+      'href',
+      '/files/local'
+    );
+    expect(screen.getByText(/Only the receiver can accept/)).toBeVisible();
+    expect(agentFetch).not.toHaveBeenCalledWith('control', expect.anything(), expect.anything());
+  });
+
   it('cancels the selected running call and stops waiting when unmounted', async () => {
     state.enabled = true;
     state.records = [

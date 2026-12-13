@@ -1,11 +1,11 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { EmptyState } from '@/console/shell/EmptyState';
 import { PageHeader } from '@/console/shell/PageHeader';
-import { usePagination } from '@/shared/use-pagination';
 import { fetchJSON } from './api';
 import { DirectoryPicker } from './DirectoryPicker';
+import { PrivatePeerExplorer } from './PrivatePeerExplorer';
 import { ProtocolInfo } from './ProtocolInfo';
-import { useProtocolShell } from './ProtocolShellContext';
+import { isPeerIP, tailPresence } from './private-peer';
 import { type TailAction, type TailSnapshot, tailActions } from './tailnet-api';
 import './tailnet.css';
 
@@ -17,29 +17,21 @@ const HeadscaleAccount = lazy(() =>
   import('./HeadscaleAccount').then((module) => ({ default: module.HeadscaleAccount }))
 );
 type Section = (typeof sections)[number];
-function readView(): { section: Section; query: string } {
+function readView(): Section {
   try {
     const encoded = localStorage.getItem('protopeek.tailnet.view.v1') || '{}';
     const value = encoded.length <= 2048 ? JSON.parse(encoded) : {};
-    return {
-      section: sections.includes(value.section) ? value.section : 'Devices',
-      query: typeof value.query === 'string' ? value.query.slice(0, 256) : '',
-    };
+    return sections.includes(value.section) ? value.section : 'Devices';
   } catch {
-    return { section: 'Devices', query: '' };
+    return 'Devices';
   }
 }
 type Draft = { action: TailAction; target: string; label: string; path: string };
 
 export function TailnetWorkbench() {
-  const { openScan } = useProtocolShell();
   const [snapshot, setSnapshot] = useState<TailSnapshot | null>(null);
-  const [initial] = useState(readView);
-  const [section, setSection] = useState<Section>(initial.section);
-  const [query, setQuery] = useState(initial.query);
+  const [section, setSection] = useState(readView);
   const [storageWarning, setStorageWarning] = useState('');
-  const [selected, setSelected] = useState('');
-  const [port, setPort] = useState('80');
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -48,37 +40,42 @@ export function TailnetWorkbench() {
     action: TailAction;
     text: string;
     observedAt: string;
+    peer: string;
   } | null>(null);
   const [filePath, setFilePath] = useState('');
+  const [recipientId, setRecipientId] = useState('');
   const [previousProfile, setPreviousProfile] = useState('');
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => {
     try {
-      localStorage.setItem('protopeek.tailnet.view.v1', JSON.stringify({ section, query }));
+      localStorage.setItem('protopeek.tailnet.view.v1', JSON.stringify({ section }));
       setStorageWarning('');
     } catch {
       setStorageWarning('Tailscale view preferences could not be saved in this browser.');
     }
-  }, [section, query]);
-  const peers = useMemo(() => snapshot?.peers ?? [], [snapshot]);
-  const peer = peers.find((item) => item.id === selected) ?? null;
-  const rows = useMemo(
-    () =>
-      peers.filter((item) =>
-        `${item.name} ${item.dnsName} ${item.ips.join(' ')} ${item.os}`
-          .toLowerCase()
-          .includes(query.toLowerCase())
-      ),
-    [peers, query]
-  );
-  const table = usePagination(rows);
+  }, [section]);
+  const peers = snapshot?.peers ?? [];
+  const recipients =
+    section === 'Taildrop'
+      ? peers.filter((peer) => peer.taildropAvailable && isPeerIP(peer.ips[0]))
+      : [];
+  const recipient = recipients.find((peer) => peer.id === recipientId);
+  const profile = snapshot?.profiles.find((item) => item.selected);
+
+  function changePath(path: string) {
+    if (busy) return;
+    setFilePath(path);
+    setDraft(null);
+  }
 
   async function inspect() {
     if (request.current) return;
     const controller = new AbortController();
     request.current = controller;
     setBusy('Inspecting Tailscale…');
+    setDraft(null);
+    setOutput(null);
     setError('');
     setMessage('');
     try {
@@ -88,14 +85,13 @@ export function TailnetWorkbench() {
       });
       if (controller.signal.aborted) return;
       setSnapshot(next);
-      setDraft(null);
-      setSelected((current) =>
-        next.peers.some((item) => item.id === current) ? current : (next.peers[0]?.id ?? '')
-      );
-      setMessage('Local client snapshot refreshed.');
+      setRecipientId('');
+      setMessage(next.available ? 'Local client snapshot refreshed.' : 'Tailscale unavailable.');
     } catch (cause) {
-      if (!controller.signal.aborted)
+      if (!controller.signal.aborted) {
+        setSnapshot(null);
         setError(cause instanceof Error ? cause.message : 'Cannot inspect Tailscale.');
+      }
     } finally {
       if (request.current === controller) {
         request.current = null;
@@ -104,6 +100,7 @@ export function TailnetWorkbench() {
     }
   }
   function prepare(action: TailAction, target = '', label = '', path = '') {
+    if (busy) return;
     if (action === 'ping' || action === 'netcheck') {
       setDraft(null);
       void execute({ action, target, label, path });
@@ -149,9 +146,15 @@ export function TailnetWorkbench() {
         controller.signal
       );
       if (controller.signal.aborted) return;
-      setOutput({ action: operation.action, text: result.output, observedAt: result.observedAt });
+      setOutput({
+        action: operation.action,
+        text: result.output,
+        observedAt: result.observedAt,
+        peer: operation.action === 'ping' ? operation.label : '',
+      });
       setDraft(null);
       setSnapshot(result.snapshot ?? null);
+      setRecipientId('');
       if (operation.action === 'login-server' && result.previousProfileId)
         setPreviousProfile(result.previousProfileId);
       setMessage(
@@ -162,8 +165,11 @@ export function TailnetWorkbench() {
             : 'Operation completed. Refresh to observe the current client state.'
       );
     } catch (cause) {
-      if (!controller.signal.aborted)
+      if (!controller.signal.aborted) {
+        setDraft(null);
+        setSnapshot(null);
         setError(cause instanceof Error ? cause.message : 'Tailscale operation failed.');
+      }
     } finally {
       if (request.current === controller) {
         request.current = null;
@@ -195,10 +201,22 @@ export function TailnetWorkbench() {
           {warning}
         </p>
       ))}
+      {output ? (
+        <section aria-label="Tailscale command result">
+          <h2>
+            {tailActions[output.action].label} · result{output.peer && ` · ${output.peer}`}
+          </h2>
+          {output.observedAt ? (
+            <small>Observed {new Date(output.observedAt).toLocaleString()}</small>
+          ) : null}
+          <pre>{output.text}</pre>
+        </section>
+      ) : null}
       {!snapshot ? (
-        <EmptyState title="Your private network, in one place">
-          Inspect the installed Tailscale client to see devices, accounts, exit nodes, connection
-          diagnostics and Taildrop.
+        <EmptyState title="Find a device on your tailnet">
+          Inspect Tailscale to see peers, routes and Taildrop recipients, or open a service draft.
+          For Headscale, inspect the installed client and choose Accounts.{' '}
+          <a href="#/extensions/netbird">Using NetBird?</a>
         </EmptyState>
       ) : !snapshot.available ? (
         <p>
@@ -209,13 +227,29 @@ export function TailnetWorkbench() {
         </p>
       ) : (
         <>
-          <div className="pp-tailnet-summary">
-            <strong>{snapshot.state}</strong>
-            <span>{snapshot.tailnet || 'Tailnet unknown'}</span>
-            <span>
-              {snapshot.self?.name} · {snapshot.self?.ips.join(', ')}
-            </span>
-            <small>Observed {new Date(snapshot.observedAt).toLocaleString()}</small>
+          <div className="pp-peer-summary">
+            <div>
+              <small>Client</small>
+              <strong>{snapshot.state || 'Unknown'}</strong>
+              <span>{snapshot.version || 'Version not reported'}</span>
+            </div>
+            <div>
+              <small>Tailnet</small>
+              <strong>{snapshot.tailnet || 'Not reported'}</strong>
+              <span>{profile?.nickname || profile?.account || 'Account not reported'}</span>
+            </div>
+            <div>
+              <small>This device</small>
+              <strong>{snapshot.self?.name || 'Not reported'}</strong>
+              <code>{snapshot.self?.ips.join(', ') || 'No address reported'}</code>
+            </div>
+            <div>
+              <small>Observed</small>
+              <time dateTime={snapshot.observedAt}>
+                {new Date(snapshot.observedAt).toLocaleString()}
+              </time>
+              <span>Exit node: {peers.find((item) => item.exitNode)?.name || 'None reported'}</span>
+            </div>
           </div>
           <div className="pp-tailnet-body">
             <nav aria-label="Tailscale sections">
@@ -228,6 +262,7 @@ export function TailnetWorkbench() {
                     setSection(name);
                     if (!busy) {
                       setDraft(null);
+                      setRecipientId('');
                     }
                   }}
                 >
@@ -237,83 +272,59 @@ export function TailnetWorkbench() {
             </nav>
             <div className="pp-tailnet-content">
               {section === 'Devices' ? (
-                <div className="pp-tailnet-devices">
-                  <div className="pp-tailnet-inventory">
-                    <div className="pp-tailnet-toolbar">
-                      <input
-                        aria-label="Find a Tailscale device"
-                        maxLength={256}
-                        placeholder="Name, IP or operating system"
-                        value={query}
-                        onChange={(event) => {
-                          setQuery(event.target.value);
-                          table.setPageIndex(0);
-                        }}
-                      />
-                      <span>{rows.length} devices</span>
-                    </div>
-                    <div className="pp-tailnet-table">
-                      <table>
-                        <thead>
-                          <tr>
-                            <th>Device</th>
-                            <th>Address</th>
-                            <th>Presence</th>
-                            <th>Connection</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {table.pageItems.map((item) => (
-                            <tr key={item.id} aria-selected={peer?.id === item.id}>
-                              <td>
-                                <button type="button" onClick={() => setSelected(item.id)}>
-                                  {item.name}
-                                </button>
-                                <small>{item.os || 'Unknown OS'}</small>
-                              </td>
-                              <td>{item.ips[0] || 'Unknown'}</td>
-                              <td>
-                                {item.online === null
-                                  ? 'Unknown'
-                                  : item.online
-                                    ? 'Online'
-                                    : 'Offline'}
-                              </td>
-                              <td>{item.connection}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                    {!rows.length ? <p>No matching peers in this snapshot.</p> : null}
-                    <div className="pp-tailnet-toolbar">
-                      <button
-                        type="button"
-                        disabled={!table.canPreviousPage}
-                        onClick={() => table.previousPage()}
-                      >
-                        Previous devices
-                      </button>
-                      <span>
-                        Page {table.pageIndex + 1} of {Math.max(1, table.pageCount)}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={!table.canNextPage}
-                        onClick={() => table.nextPage()}
-                      >
-                        Next devices
-                      </button>
-                    </div>
-                  </div>
-                  {peer ? (
-                    <aside aria-label={`Device ${peer.name}`}>
-                      <h2>{peer.name}</h2>
-                      <a href="#/files/local">Send files with ProtoPeek local transfer</a>
-                      <p>{peer.dnsName || 'No DNS name reported'}</p>
+                <PrivatePeerExplorer
+                  provider="Tailscale"
+                  peers={peers}
+                  observedAt={snapshot.observedAt}
+                  busy={!!busy}
+                >
+                  {(peer) => (
+                    <>
+                      <div className="pp-peer-tools">
+                        <button
+                          type="button"
+                          disabled={!!busy || !isPeerIP(peer.ips[0])}
+                          aria-describedby="tailnet-peer-check"
+                          onClick={() => prepare('ping', peer.id, `${peer.name} · ${peer.ips[0]}`)}
+                        >
+                          Check peer connection
+                        </button>
+                        {peer.taildropAvailable && isPeerIP(peer.ips[0]) ? (
+                          <button
+                            type="button"
+                            disabled={!!busy}
+                            onClick={() => {
+                              setRecipientId(peer.id);
+                              setFilePath('');
+                              setSection('Taildrop');
+                            }}
+                          >
+                            Choose file for Taildrop
+                          </button>
+                        ) : null}
+                        {peer.exitNodeOption &&
+                        !peer.exitNode &&
+                        peer.online &&
+                        isPeerIP(peer.ips[0]) ? (
+                          <button
+                            type="button"
+                            disabled={!!busy}
+                            onClick={() => {
+                              setSection('Exit nodes');
+                              prepare('exit-node', peer.id, `${peer.name} · ${peer.ips[0]}`);
+                            }}
+                          >
+                            Review exit node
+                          </button>
+                        ) : null}
+                      </div>
+                      <small id="tailnet-peer-check">
+                        {tailActions.ping.detail}
+                        {isPeerIP(peer.ips[0]) && ` Client target: ${peer.ips[0]}.`}
+                      </small>
                       <dl>
-                        <dt>Addresses</dt>
-                        <dd>{peer.ips.join(', ') || 'Unknown'}</dd>
+                        <dt>DNS name</dt>
+                        <dd>{peer.dnsName || 'Not reported'}</dd>
                         <dt>Connection endpoint</dt>
                         <dd>{peer.endpoint || 'No active endpoint reported'}</dd>
                         <dt>Assigned DERP region</dt>
@@ -322,56 +333,27 @@ export function TailnetWorkbench() {
                         </dd>
                         <dt>Allowed routes beyond own IPs</dt>
                         <dd>{peer.routes.join(', ') || 'None reported'}</dd>
+                        <dt>Taildrop</dt>
+                        <dd>
+                          {peer.taildropAvailable
+                            ? 'Available'
+                            : peer.fileSharingReason || 'Not reported as available'}
+                        </dd>
                         <dt>Received / sent</dt>
                         <dd>
                           {peer.rxBytes} / {peer.txBytes} bytes · client counters
                         </dd>
+                        <dt>Last seen</dt>
+                        <dd>{peer.lastSeen || 'Unknown'}</dd>
                         <dt>Last handshake</dt>
                         <dd>{peer.lastHandshake || 'Unknown'}</dd>
                         <dt>Key expiry</dt>
                         <dd>{peer.keyExpiry || 'Not reported'}</dd>
                       </dl>
-                      <div className="pp-tailnet-toolbar">
-                        <label>
-                          Service port{' '}
-                          <input
-                            aria-label="Peer service port"
-                            value={port}
-                            inputMode="numeric"
-                            maxLength={5}
-                            onChange={(event) => setPort(event.target.value)}
-                          />
-                        </label>
-                        <button
-                          type="button"
-                          disabled={
-                            !peer.ips.length ||
-                            !/^\d+$/.test(port) ||
-                            Number(port) < 1 ||
-                            Number(port) > 65535
-                          }
-                          onClick={() => {
-                            const ip = peer.ips[0];
-                            openScan({
-                              initialTarget: `${ip.includes(':') ? `[${ip}]` : ip}:${port}`,
-                            });
-                          }}
-                        >
-                          Inspect peer service
-                        </button>
-                        <button
-                          type="button"
-                          disabled={!!busy || !peer.ips.length}
-                          aria-describedby="tailnet-peer-check"
-                          onClick={() => prepare('ping', peer.id, peer.name)}
-                        >
-                          Check peer connection
-                        </button>
-                      </div>
-                      <small id="tailnet-peer-check">{tailActions.ping.detail}</small>
-                    </aside>
-                  ) : null}
-                </div>
+                      <a href="#/files/local">Send files with ProtoPeek local transfer</a>
+                    </>
+                  )}
+                </PrivatePeerExplorer>
               ) : null}
               {section === 'Accounts' ? (
                 <>
@@ -430,7 +412,13 @@ export function TailnetWorkbench() {
                   <Suspense fallback={null}>
                     <HeadscaleAccount
                       busy={!!busy}
-                      accountsObserved={snapshot.accountsObserved === true}
+                      accountsObserved={
+                        snapshot.accountsObserved === true &&
+                        (!snapshot.profiles.length || !!profile)
+                      }
+                      onEdit={() => {
+                        if (draft?.action === 'login-server') setDraft(null);
+                      }}
                       onPrepare={(url) => prepare('login-server', url, url)}
                     />
                   </Suspense>
@@ -479,12 +467,17 @@ export function TailnetWorkbench() {
                       <article key={item.id}>
                         <strong>{item.name}</strong>
                         <p>
-                          {item.ips.join(', ')} · {item.online ? 'Online' : 'Offline or unknown'}
+                          {item.ips.filter(isPeerIP).join(', ') || 'No address reported'} ·{' '}
+                          {tailPresence(item)}
                         </p>
                         <button
                           type="button"
-                          disabled={!!busy || item.exitNode || !item.online}
-                          onClick={() => prepare('exit-node', item.id, item.name)}
+                          disabled={
+                            !!busy || item.exitNode || !item.online || !isPeerIP(item.ips[0])
+                          }
+                          onClick={() =>
+                            prepare('exit-node', item.id, `${item.name} · ${item.ips[0]}`)
+                          }
                         >
                           {item.exitNode ? 'Current exit node' : 'Use this exit node'}
                         </button>
@@ -521,10 +514,11 @@ export function TailnetWorkbench() {
                       aria-label="Taildrop local path"
                       value={filePath}
                       maxLength={4096}
-                      onChange={(event) => setFilePath(event.target.value)}
+                      disabled={!!busy}
+                      onChange={(event) => changePath(event.target.value)}
                     />
                   </label>
-                  <DirectoryPicker initialPath={filePath} onChoose={setFilePath} />
+                  <DirectoryPicker initialPath={filePath} onChoose={changePath} />
                   <button
                     type="button"
                     disabled={!!busy || !filePath}
@@ -533,23 +527,44 @@ export function TailnetWorkbench() {
                     Receive pending files here
                   </button>
                   <h3>Available recipients</h3>
-                  {peers
-                    .filter((item) => item.taildropAvailable)
-                    .map((item) => (
-                      <article key={item.id}>
-                        <strong>{item.name}</strong>
+                  {recipients.length ? (
+                    <div className="pp-tailnet-toolbar">
+                      <select
+                        aria-label="Taildrop recipient"
+                        value={recipient?.id ?? ''}
+                        disabled={!!busy}
+                        onChange={(event) => {
+                          setRecipientId(event.target.value);
+                          setDraft(null);
+                        }}
+                      >
+                        <option value="">Choose a recipient</option>
+                        {recipients.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.name} · {item.ips[0]}
+                          </option>
+                        ))}
+                      </select>
+                      {recipient ? (
                         <button
                           type="button"
                           disabled={!!busy || !filePath}
-                          onClick={() => prepare('send-file', item.id, item.name, filePath)}
+                          onClick={() =>
+                            prepare(
+                              'send-file',
+                              recipient.id,
+                              `${recipient.name} · ${recipient.ips[0]}`,
+                              filePath
+                            )
+                          }
                         >
-                          Send file to {item.name}
+                          Send file to {recipient.name}
                         </button>
-                      </article>
-                    ))}
-                  {!peers.some((item) => item.taildropAvailable) ? (
-                    <p>The client reports no available Taildrop recipients.</p>
-                  ) : null}
+                      ) : null}
+                    </div>
+                  ) : (
+                    <p>The client reports no available Taildrop recipients with a usable IP.</p>
+                  )}
                   <p>
                     A file transfer has a five-minute limit. A timed-out transfer may have sent
                     bytes; inspect the destination before retrying.
@@ -570,15 +585,6 @@ export function TailnetWorkbench() {
           ) : null}
         </>
       )}
-      {output ? (
-        <section aria-label="Tailscale command result">
-          <h2>{tailActions[output.action].label} · result</h2>
-          {output.observedAt ? (
-            <small>Observed {new Date(output.observedAt).toLocaleString()}</small>
-          ) : null}
-          <pre>{output.text}</pre>
-        </section>
-      ) : null}
     </section>
   );
 }

@@ -136,7 +136,8 @@
   border-radius: 0.3rem;
   font: inherit;
 }
-.pp-agent-client code {
+.pp-agent-setup code,
+.pp-agent-result-title h3 {
   overflow-wrap: anywhere;
 }
 .pp-agent-client .pp-agent-code-title button {

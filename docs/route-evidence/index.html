@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Next Hop vs Traceroute: Read Route Evidence | ProtoPeek</title>
+    <meta name="description" content="Check the source IP, interface and next hop selected by your kernel. Compare that decision with a bounded trace, silent hops and round-trip times." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/route-evidence/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/route-evidence.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="Next Hop vs Traceroute: Read Route Evidence | ProtoPeek" />
+    <meta property="og:description" content="Check the source IP, interface and next hop selected by your kernel. Compare that decision with a bounded trace, silent hops and round-trip times." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/route-evidence/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Next Hop vs Traceroute: Read Route Evidence | ProtoPeek" />
+    <meta name="twitter:description" content="Check the source IP, interface and next hop selected by your kernel. Compare that decision with a bounded trace, silent hops and round-trip times." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Next hop vs network path","description":"Check the source IP, interface and next hop selected by your kernel. Compare that decision with a bounded trace, silent hops and round-trip times.","url":"https://protopeek.shreyam1008.com.np/route-evidence/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/route-evidence/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/route-evidence.md","keywords":["traceroute","route lookup","gateway","RTT","VPN","source address"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Network workbench","item":"https://protopeek.shreyam1008.com.np/network-workbench/"},{"@type":"ListItem","position":4,"name":"Next hop vs network path","item":"https://protopeek.shreyam1008.com.np/route-evidence/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/network-workbench/">Network workbench</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Next hop vs network path</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Next hop vs network path</h1>
+              <p>Which route did the kernel choose, and which hops actually answered?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>Use <strong>Next hop</strong> to answer &quot;Which interface would my machine choose for this address?&quot; Use <strong>Network path</strong> to answer &quot;Which hops replied during this trace?&quot; The first reads a local routing decision. The second sends traffic. Neither measures the return route.</p>
+<h2 id="read-a-kernel-route">Read a kernel route</h2>
+<p>In <strong>Network → Next hop</strong>, enter the address of your own service, select <strong>Resolution family</strong> and choose <strong>Look up route</strong>. A hostname can trigger DNS queries. A literal IP avoids that step. The lookup sends no route probes and does not change the routing table.</p>
+<p>For example, suppose you expect <code>10.20.0.42</code> to use your lab VPN:</p>
+<table tabindex="0" aria-labelledby="read-a-kernel-route"><thead><tr><th>Field</th><th>Example</th><th>Interpretation</th></tr></thead><tbody><tr><td>Source IP</td><td><code>10.8.0.6</code></td><td>Address the kernel selected for this destination</td></tr><tr><td>Interface</td><td><code>lab-vpn</code></td><td>Outgoing interface in the network environment of the ProtoPeek process</td></tr><tr><td>Next hop</td><td><code>On-link</code></td><td>The kernel treats the destination as directly reachable through that interface; no separate gateway is reported</td></tr></tbody></table>
+<p>If the result instead names the office LAN, compare the target IP with your intended VPN prefix. For a hostname, inspect each returned address: IPv4 and IPv6 can select different interfaces. A proxy can also be the actual destination of an application connection. See <a href="/dns-lookup/">DNS comparison</a> and <a href="/proxy-check/">proxy checks</a>.</p>
+<h2 id="read-a-trace-to-the-same-address">Read a trace to the same address</h2>
+<p>If you need hop replies on a path you operate, open <strong>Network → Network path</strong> and enter the same numeric address. Review <strong>Probe plan and limits</strong> before choosing <strong>Trace path</strong>. Auto uses native UDP on Linux and ICMP on Windows and macOS, subject to host support. Record the method, destination and observation time with the result.</p>
+<p>Imagine hop 1 replies in 3 ms, hop 2 times out, hop 3 replies in 22 ms and the destination replies in 15 ms. That is a consistent result:</p>
+<ul><li>Hop 2 supplied no matching response before the deadline. Later responses show why the gap alone is not proof of a broken link.</li><li>The 22 ms and 15 ms values are independent round trips from the source. Subtracting them would produce a meaningless negative link delay.</li><li>A destination median needs replies from the exact pinned target. The last router to answer cannot stand in for a silent destination.</li></ul>
+<h2 id="compare-before-and-after">Compare before and after</h2>
+<p>Use <strong>Save trace</strong> and <a href="/network-snapshots/">compare snapshots</a> after a route change. Keep the same source machine, network namespace, destination and method. Report silent hops and multiple responders as observed, without drawing conclusions about physical links. For a service problem, follow up with a <a href="/connection-check/">connection check</a> on its port. See the <a href="/route-and-nmap-evidence/#platform-boundary">platform-specific route limits</a>.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#read-a-kernel-route">Read a kernel route</a><a class="level-2" href="#read-a-trace-to-the-same-address">Read a trace to the same address</a><a class="level-2" href="#compare-before-and-after">Compare before and after</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/route-evidence.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/route-evidence.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/route-evidence.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Next hop reads the kernel. Network path sends active probes and measures round trips from the source, not per-link delays.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/network-workbench/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Network workbench</strong>
+      </a>
+      <a href="/docs/#network">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Inspect devices and traffic</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

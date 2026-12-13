@@ -2,9 +2,11 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { clearPendingHandoff, storePendingHandoff } from './app/handoff-store';
 import {
+  beginProtocolRequest,
   clearOperationReceipts,
   createReceiptRecorder,
   readOperationReceipts,
+  readRunningRequests,
   recordOperationReceipt,
 } from './app/operation-receipts';
 import OperationHistory from './OperationHistory';
@@ -51,23 +53,65 @@ it('shows bounded sanitized evidence, resumes only a manual draft, and clears al
   );
   expect(screen.getByText(/HTTP 200/)).toBeVisible();
   expect(screen.getByText(/gRPC code 13/)).toBeVisible();
+  fireEvent.click(screen.getByText(/Resume an endpoint/));
   expect(screen.getByText(/Earlier success does not establish current reachability/)).toBeVisible();
   expect(screen.queryByText(/password|private\?|token=secret/)).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /localhost:50051/ })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'https://example.com/ · HTTP request' }));
-  expect(openHandoff).toHaveBeenCalledWith({
-    provenance: {
-      source: 'operation-history',
-      quality: 'manual',
-      observedAt: expect.any(String),
-      evidenceIds: [receipt?.id],
+  expect(openHandoff).toHaveBeenCalledWith(
+    {
+      provenance: {
+        source: 'operation-history',
+        quality: 'manual',
+        observedAt: expect.any(String),
+        evidenceIds: [receipt?.id],
+      },
+      draft: { kind: 'http-url-draft', target: { kind: 'http-url', url: 'https://example.com/' } },
     },
-    draft: { kind: 'http-url-draft', target: { kind: 'http-url', url: 'https://example.com/' } },
-  });
+    { memoryOnly: true }
+  );
   expect(readOperationReceipts()).toHaveLength(2);
   fireEvent.click(screen.getByRole('button', { name: 'Clear all session activity' }));
   expect(readOperationReceipts()).toEqual([]);
   expect(screen.getByText('No explicit operations recorded in this view.')).toBeVisible();
+});
+
+it('tracks concurrent protocol calls through cancellation, clearing and filtered results', () => {
+  const finish = beginProtocolRequest('http');
+  const close = beginProtocolRequest('websocket');
+  const cancel = beginProtocolRequest('http');
+  render(<OperationHistory drawer />);
+  expect(screen.getByRole('status')).toHaveTextContent('HTTP request × 2');
+  act(() => {
+    cancel({ outcome: 'cancelled' });
+    cancel({ outcome: 'success' });
+  });
+  expect(readRunningRequests().http).toBe(1);
+  expect(readOperationReceipts()).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Clear all session activity' }));
+  expect(screen.getByRole('status')).toHaveTextContent('Running');
+  act(() => {
+    close({ outcome: 'success', count: 4 });
+    finish({
+      outcome: 'success',
+      httpStatus: 503,
+      target: { kind: 'http-url', url: 'https://example.org/token?secret=yes' },
+    });
+    recordOperationReceipt({ operation: 'grpc', outcome: 'partial' });
+  });
+  expect(screen.queryByText(/Running/)).toBeNull();
+  expect(screen.getByText(/HTTP request · Error response/)).toBeVisible();
+  expect(screen.queryByText(/secret|token/)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /Errors & partial/ }));
+  expect(screen.queryByText(/WebSocket/)).toBeNull();
+  expect(screen.getByText(/gRPC call · Partial/)).toBeVisible();
+  const input = screen.getByRole('searchbox');
+  fireEvent.change(input, { target: { value: '503 EXAMPLE' } });
+  expect(screen.queryByText(/Partial/)).toBeNull();
+  expect(screen.getByText(/HTTP 503/)).toBeVisible();
+  fireEvent.change(input, { target: { value: 'token' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
+  expect(screen.getByText(/WebSocket connection · Completed/)).toBeVisible();
 });
 
 it('updates only the selected tool activity and records each terminal operation once', () => {

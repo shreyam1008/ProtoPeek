@@ -92,12 +92,13 @@ it('offers draft-only destinations for TCP listeners and leaves UDP as evidence'
     ['HTTP', 'http-url-draft'],
     ['gRPC', 'grpc-target-draft'],
     ['Route', 'next-hop-target-draft'],
+    ['Diagnostics', 'diagnostic-target-draft'],
     ['Plan Cloudflare route', 'publish-origin-draft'],
   ] as const) {
     fireEvent.click(within(menu).getByRole('button', { name: label }));
     expect(onHandoff).toHaveBeenLastCalledWith(tcp, kind);
   }
-  expect(onHandoff).toHaveBeenCalledTimes(4);
+  expect(onHandoff).toHaveBeenCalledTimes(5);
 });
 
 it('does not offer URL-shaped drafts for a scoped IPv6 listener', () => {
@@ -123,6 +124,7 @@ it('does not offer URL-shaped drafts for a scoped IPv6 listener', () => {
   expect(menu).not.toBeNull();
   if (!menu) return;
   expect(within(menu).queryByRole('button', { name: 'HTTP' })).not.toBeInTheDocument();
+  expect(within(menu).queryByRole('button', { name: 'Diagnostics' })).not.toBeInTheDocument();
   expect(
     within(menu).queryByRole('button', { name: 'Plan Cloudflare route' })
   ).not.toBeInTheDocument();

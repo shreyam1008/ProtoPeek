@@ -5,6 +5,17 @@ version source of truth.
 
 ## Unreleased
 
+## v0.9.0 — 2026-12-12
+
+- Start from one address on Home. Find a tool by task, open an unsent draft, and follow a connection from a local TCP listener or private peer to Diagnostics, Next hop and Network path.
+- Open **Session activity** from any tool to see active protocol requests, search recent outcomes, filter errors and partial results, or reopen a successful endpoint. The tab keeps at most 40 receipts, excluding credentials, HTTP paths, parameters and payloads.
+- Recover an HTTP draft after replacement, search responses, navigate gRPC methods and streamed messages by keyboard, decode standard `google.rpc` error details, reuse WebSocket messages and keep method-specific Cap’n Proto drafts.
+- Search Tailscale, Headscale and NetBird peer snapshots, select an IPv4 or IPv6 address and review the service port and transport before connecting.
+- Review sanitized response headers and `package.json` locally under **Inspect → Security**. The report distinguishes declared dependencies from observed website evidence.
+- Choose built-in HTTP(S) or aria2, review download progress and checksum evidence, and pick files for a recipient-approved direct transfer. Paired CLI and MCP clients can read a single download job and bounded `local_transfer_status`.
+- Find task guides on the prerendered site using the same search index in the browser and WebMCP. The in-app roadmap separates versions, proposed work and outstanding acceptance checks.
+- Package precompressed console assets and cache fingerprinted JS and CSS. Load protocol styles on demand, keep the Home bootstrap small, and share one executable between `protopeek` and `pp` in Docker and Debian packages.
+
 ## v0.8.0 — 2026-12-06
 
 - Confirm reviewed actions directly in publishing, Cloudflare, Tailscale, NetBird, updates, and GoBarryGo migration. The action names the change, and previews still bind it to the reviewed state.

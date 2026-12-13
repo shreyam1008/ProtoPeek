@@ -178,6 +178,28 @@ def member_name(name):
     return str(path)
 
 
+def verify_build_info(info, name, value, goos, goarch, strict_clean):
+    lines = [line.split() for line in info.splitlines()]
+    settings = [line[1:] for line in lines if line[:1] == ["build"]]
+    flags = [line for line in settings if line and line[0].startswith("-ldflags=")]
+    if ["-trimpath=true"] in settings:
+        # Go omits -ldflags under -trimpath because they can contain local paths.
+        # Tagged builds still record the main module version. The native install
+        # checks independently run -version on both installed commands.
+        module = "github.com/" + REPO
+        require([line for line in lines if line[:1] == ["mod"]] == [["mod", module, value["tag"]]],
+                "Executable module version differs from tag")
+        require([line for line in lines if line[:1] == ["path"]] == [["path", module + "/cmd/" + Path(name).stem]],
+                "Executable command path differs from archive")
+    if flags or ["-trimpath=true"] not in settings:
+        versions = re.findall(r"(?:^|\s)main\.version=([^\s\"']+)", " ".join(token for line in flags for token in line))
+        require(versions == [value["tag"]], "Executable linker version differs from tag")
+    require(["vcs.revision=" + value["sha"]] in settings, "Executable source revision differs from tag")
+    require(["GOOS=" + goos] in settings and ["GOARCH=" + goarch] in settings, "Executable platform differs from archive")
+    if strict_clean:
+        require(["vcs.modified=false"] in settings, "Target executable has modified source metadata")
+
+
 def inspect_archive(data, filename, value, output, goos, goarch, strict_clean):
     if filename.endswith(".zip"):
         archive = zipfile.ZipFile(io.BytesIO(data))
@@ -223,11 +245,7 @@ def inspect_archive(data, filename, value, output, goos, goarch, strict_clean):
         else:
             target.chmod(0o755)
             info = subprocess.run(["go", "version", "-m", str(target)], capture_output=True, timeout=15, env={**os.environ, "GOTOOLCHAIN": "local", "GOWORK": "off", "GOENV": "off"}, check=True).stdout.decode("utf-8")
-            require(re.search(r"main\.version=" + re.escape(value["tag"]) + r"(?=\s|[\"']|$)", info), "Executable linker version differs from tag")
-            require("vcs.revision=" + value["sha"] in info, "Executable source revision differs from tag")
-            require("GOOS=" + goos in info and "GOARCH=" + goarch in info, "Executable platform differs from archive")
-            if strict_clean:
-                require("vcs.modified=false" in info, "Target executable has modified source metadata")
+            verify_build_info(info, name, value, goos, goarch, strict_clean)
             buildinfo[name] = info
     archive.close()
     value.update(archive=filename, archiveMembers=len(names), hashes=hashes, buildinfo=buildinfo)

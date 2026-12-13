@@ -159,6 +159,7 @@
 }
 .pp-capnp-editors header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -168,7 +169,20 @@
   display: flex;
   gap: 5px;
 }
+.pp-capnp-editors :is(small, strong, p) {
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.pp-capnp-editors [role="status"] {
+  color: var(--pp-color-accent-strong);
+}
+.pp-capnp-connect kbd {
+  font-size: 11px;
+  margin-left: 4px;
+}
 .pp-capnp-json {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-height: 180px;
 }
@@ -271,9 +285,6 @@
   }
   .pp-capnp-editors > .pp-capnp-pane-hidden {
     display: none;
-  }
-  .pp-capnp-editors header {
-    flex-wrap: wrap;
   }
   .pp-capnp-editors header > div {
     flex-wrap: wrap;

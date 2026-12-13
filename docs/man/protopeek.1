@@ -1,4 +1,4 @@
-.TH PROTOPEEK 1 "December 2026" "ProtoPeek 0.8.0" "User Commands"
+.TH PROTOPEEK 1 "December 2026" "ProtoPeek 0.9.0" "User Commands"
 .SH NAME
 protopeek \- open the local ProtoPeek gRPC and HTTP workbench
 .SH SYNOPSIS
@@ -216,8 +216,12 @@ Copy compatible preferences and session after reviewing the preview:
 .TP
 Guardedly restore a recorded pre-import state:
 .B protopeek migrate-gobarry --rollback RECEIPT_ID
-.SH LOCAL AI AGENTS (CURRENT SOURCE)
-This addition is available in source after v0.6.1, not in v0.6.1 stable binaries.
+.SH LOCAL AI AGENTS
+.B protopeek agent search
+and
+.B protopeek agent schema
+read the installed catalog without pairing.
+.PP
 Pair the running workbench from Settings > AI agents, then configure an MCP
 stdio server with command protopeek and argument mcp. No model is bundled.
 .PP
@@ -227,7 +231,12 @@ prints tool names and JSON input schemas.
 prints workflow instructions.
 .B protopeek agent call NAME
 reads one JSON arguments object from stdin and returns a JSON result and receipt.
-Calls share the running UI services and appear in its activity view.
+Calls share the running UI services and appear in AI agent activity.
+.PP
+The read-only download_queue tool accepts an empty object for the queue or an
+id for a single job. The local_transfer_status tool returns a bounded summary
+without file names, paths, peer identities or pairing data. Review and accept
+incoming offers in Files > Local transfer on the receiving machine.
 .PP
 HTTP write methods and download controls require explicit write access.
 At most two calls run concurrently, with a 60-second deadline. Ctrl+C or MCP
@@ -237,6 +246,10 @@ Re-pair after restarting ProtoPeek. The private connection file lives beneath
 the OS user configuration directory in protopeek/agent-connection.json.
 PROTOPEEK_AGENT_CONNECTION selects an absolute alternative pairing-file path.
 .SH STATE
+Session activity shows explicit workbench operations in the current browser
+tab. Reloading clears its receipts. Opening a recovered endpoint prepares a
+draft without repeating the request.
+.PP
 Saved targets, requests, and workspace settings are stored in the local browser
 profile. Automatic history and default exports redact known credential fields,
 but exported debugging data should still be reviewed before sharing.

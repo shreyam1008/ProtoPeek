@@ -46,6 +46,9 @@ const HelpDrawer = lazy(() =>
   import('./HelpDrawer').then((module) => ({ default: module.HelpDrawer }))
 );
 const ToolTour = lazy(() => import('./ToolTour').then((module) => ({ default: module.ToolTour })));
+const ActivityDrawer = lazy(() => import('./ActivityDrawer'));
+
+type Overlay = 'activity' | 'help' | 'commands' | 'navigation' | 'scan' | { tour: FeatureId };
 
 function systemPrefersDark() {
   if (typeof window.matchMedia !== 'function') return false;
@@ -76,11 +79,7 @@ function discoveryProvenance(result: ScanResult): HandoffProvenance {
 export function ProtocolFrame() {
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
-  const [helpOpen, setHelpOpen] = useState(false);
-  const [tourFeature, setTourFeature] = useState<FeatureId | null>(null);
-  const [commandOpen, setCommandOpen] = useState(false);
-  const [navigationOpen, setNavigationOpen] = useState(false);
-  const [scanOpen, setScanOpen] = useState(false);
+  const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [scanRequest, setScanRequest] = useState<ScanDialogRequest>({});
   const [scanGeneration, setScanGeneration] = useState(0);
   const [claimInitialScan] = useState(createInitialScanClaim);
@@ -100,15 +99,8 @@ export function ProtocolFrame() {
   const [discoveries, setDiscoveries] = useState<RecentDiscovery[]>(() =>
     normalizeRecentDiscoveries(loadStoredValue<unknown>(appStorageKeys.discoveries, []))
   );
-  const closeHelp = useCallback(() => setHelpOpen(false), []);
-  const closeTour = useCallback(() => setTourFeature(null), []);
-  const startTour = useCallback((feature: FeatureId) => {
-    setCommandOpen(false);
-    setNavigationOpen(false);
-    setScanOpen(false);
-    setHelpOpen(false);
-    setTourFeature(feature);
-  }, []);
+  const closeOverlay = useCallback(() => setOverlay(null), []);
+  const startTour = useCallback((tour: FeatureId) => setOverlay({ tour }), []);
   const modifier = modifierKeyLabel();
 
   const resolvedAppearance = useMemo(
@@ -158,38 +150,13 @@ export function ProtocolFrame() {
   }, [discoveries]);
 
   const openScan = useCallback((request: ScanDialogRequest = {}) => {
-    setTourFeature(null);
-    setCommandOpen(false);
-    setHelpOpen(false);
-    setNavigationOpen(false);
     setScanRequest(request);
     setScanGeneration((generation) => generation + 1);
-    setScanOpen(true);
+    setOverlay('scan');
   }, []);
 
-  const openCommand = useCallback(() => {
-    setTourFeature(null);
-    setHelpOpen(false);
-    setNavigationOpen(false);
-    setScanOpen(false);
-    setCommandOpen(true);
-  }, []);
-
-  const openHelp = useCallback(() => {
-    setTourFeature(null);
-    setCommandOpen(false);
-    setNavigationOpen(false);
-    setScanOpen(false);
-    setHelpOpen(true);
-  }, []);
-
-  const openNavigation = useCallback(() => {
-    setTourFeature(null);
-    setCommandOpen(false);
-    setHelpOpen(false);
-    setScanOpen(false);
-    setNavigationOpen(true);
-  }, []);
+  const openHelp = useCallback(() => setOverlay('help'), []);
+  const openActivity = useCallback(() => setOverlay('activity'), []);
 
   const recordResults = useCallback((results: ScanResult[], provenance?: HandoffProvenance) => {
     const detected = results.filter((result) => result.alive);
@@ -211,7 +178,7 @@ export function ProtocolFrame() {
       const stored = storePendingHandoff(handoff, options);
       if (!stored.ok) return stored;
       const route = handoffDestinationRoutes[stored.value.draft.kind];
-      setScanOpen(false);
+      setOverlay(null);
       window.dispatchEvent(new Event(protocolShellEvents.pendingHandoff));
       void navigate({ to: route });
       return stored;
@@ -250,6 +217,13 @@ export function ProtocolFrame() {
   const actions = useMemo<PaletteAction[]>(() => {
     return [
       {
+        id: 'activity',
+        label: 'View session activity',
+        keywords:
+          'requests history monitoring logs errors status duration latency receipts live traffic',
+        run: openActivity,
+      },
+      {
         id: 'scan',
         label: 'Probe or import discovery evidence',
         keywords: 'discover grpc http tcp nmap xml',
@@ -272,7 +246,7 @@ export function ProtocolFrame() {
         run: openHelp,
       },
     ];
-  }, [appearance, openHelp, openScan, resolvedAppearance.theme, setAppearance]);
+  }, [appearance, openActivity, openHelp, openScan, resolvedAppearance.theme, setAppearance]);
 
   const loadSavedActions = useCallback(async () => {
     const { readHTTPLibrary } = await import('./http-library');
@@ -300,11 +274,7 @@ export function ProtocolFrame() {
       if ((!event.metaKey && !event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      setHelpOpen(false);
-      setTourFeature(null);
-      setNavigationOpen(false);
-      setScanOpen(false);
-      setCommandOpen((open) => !open);
+      setOverlay((current) => (current === 'commands' ? null : 'commands'));
     }
     window.addEventListener('keydown', handleGlobalShortcut, true);
     return () => window.removeEventListener('keydown', handleGlobalShortcut, true);
@@ -347,11 +317,12 @@ export function ProtocolFrame() {
         destinations={destinations}
         modifier={modifier}
         resolvedTheme={resolvedAppearance.theme}
-        navigationOpen={navigationOpen}
+        navigationOpen={overlay === 'navigation'}
         onInspect={() => openScan()}
-        onOpenNavigation={openNavigation}
-        onCloseNavigation={() => setNavigationOpen(false)}
-        onOpenCommand={openCommand}
+        onOpenNavigation={() => setOverlay('navigation')}
+        onCloseNavigation={closeOverlay}
+        onOpenCommand={() => setOverlay('commands')}
+        onOpenActivity={openActivity}
         onOpenHelp={openHelp}
         onOpenTour={() => startTour(featureForPath(pathname)?.id ?? 'overview')}
         onToggleTheme={() =>
@@ -364,7 +335,12 @@ export function ProtocolFrame() {
         <Outlet />
       </DesktopShell>
 
-      {scanOpen ? (
+      {overlay === 'activity' ? (
+        <Suspense fallback={<span role="status">Opening activity…</span>}>
+          <ActivityDrawer onClose={closeOverlay} />
+        </Suspense>
+      ) : null}
+      {overlay === 'scan' ? (
         <Suspense
           fallback={
             <div className="pp-scan-dialog-layer">
@@ -380,14 +356,14 @@ export function ProtocolFrame() {
             open
             initialTarget={scanRequest.initialTarget}
             autoStart={scanRequest.autoStart}
-            onClose={() => setScanOpen(false)}
+            onClose={closeOverlay}
             onResults={recordResults}
             onOpenGRPC={openGRPCDiscovery}
             onOpenHTTP={openHTTPDiscovery}
           />
         </Suspense>
       ) : null}
-      {commandOpen ? (
+      {overlay === 'commands' ? (
         <Suspense
           fallback={
             <span className="pp-shell-announcement" role="status">
@@ -417,11 +393,11 @@ export function ProtocolFrame() {
               });
             }}
             loadExtraActions={loadSavedActions}
-            onClose={() => setCommandOpen(false)}
+            onClose={closeOverlay}
           />
         </Suspense>
       ) : null}
-      {helpOpen ? (
+      {overlay === 'help' ? (
         <Suspense
           fallback={
             <span className="pp-shell-announcement" role="status">
@@ -429,12 +405,12 @@ export function ProtocolFrame() {
             </span>
           }
         >
-          <HelpDrawer onClose={closeHelp} onStartTour={startTour} />
+          <HelpDrawer onClose={closeOverlay} onStartTour={startTour} />
         </Suspense>
       ) : null}
-      {tourFeature ? (
+      {overlay && typeof overlay === 'object' ? (
         <Suspense fallback={<span role="status">Opening guided steps…</span>}>
-          <ToolTour feature={tourFeature} onClose={closeTour} />
+          <ToolTour feature={overlay.tour} onClose={closeOverlay} />
         </Suspense>
       ) : null}
     </ProtocolShellContext.Provider>

@@ -9,7 +9,7 @@ const commands = [
   {
     id: 'protocols',
     label: 'Open Inspect',
-    keywords: 'inspect api protocol grpc http rest openapi workbench',
+    keywords: 'inspect protocols choose workbench overview',
   },
   {
     id: 'grpc',
@@ -19,7 +19,8 @@ const commands = [
   {
     id: 'http',
     label: 'Open HTTP workbench',
-    keywords: 'rest request response headers tls',
+    keywords:
+      'rest api request response headers tls curl swagger openapi json post body auth import',
   },
   {
     id: 'events',
@@ -45,7 +46,7 @@ const commands = [
   {
     id: 'netbird',
     label: 'Open NetBird',
-    keywords: 'private access vpn ice relay dns peers installed client',
+    keywords: 'private access mesh vpn ice relay dns peers installed client open source',
   },
   {
     id: 'network-route',
@@ -78,6 +79,11 @@ const commands = [
     keywords: 'network map topology graph inventory history',
   },
   {
+    id: 'network-history',
+    label: 'Open network history',
+    keywords: 'compare snapshots saved diff previous evidence',
+  },
+  {
     id: 'this-pc',
     label: 'Open This Device',
     keywords: 'machine device interfaces listeners connections traffic benchmark public ip',
@@ -85,7 +91,8 @@ const commands = [
   {
     id: 'tailnet',
     label: 'Open Tailscale workbench',
-    keywords: 'tailscout tailnet wireguard tailscale peers accounts exit node taildrop netcheck',
+    keywords:
+      'tailscout tailnet wireguard tailscale headscale peers accounts exit node taildrop netcheck private vpn',
   },
   {
     id: 'extensions',
@@ -106,22 +113,25 @@ const commands = [
   {
     id: 'downloader',
     label: 'Open Downloader',
-    keywords: 'download transfer queue artifact aria2 media video audio galleries webpage',
+    keywords:
+      'download manager transfer queue artifact aria2 aria2c resume checksum sha256 media video audio galleries webpage',
   },
   {
     id: 'local-transfer',
     label: 'Send files to a nearby device',
-    keywords: 'local transfer lan send receive peer wireguard files',
+    keywords:
+      'local transfer lan send receive peer to peer p2p vpn wifi share files device wireless',
   },
   {
     id: 'security',
     label: 'Open Security evidence',
-    keywords: 'domain certificate tls dns authorized checks',
+    keywords:
+      'website domain certificate tls dns authorized checks headers privacy technology stack',
   },
   {
     id: 'settings',
     label: 'Open Settings',
-    keywords: 'appearance density keyboard browser local preferences',
+    keywords: 'appearance density keyboard browser local preferences workspace data export',
   },
   {
     id: 'agents',

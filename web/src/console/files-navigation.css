@@ -1,0 +1,40 @@
+.pp-download-modes {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  padding: 8px var(--pp-workspace-gutter);
+  border-bottom: 1px solid var(--pp-stroke);
+  background: var(--pp-canvas);
+}
+.pp-download-modes > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--pp-text-muted);
+  text-decoration: none;
+  text-align: center;
+}
+.pp-download-modes > :hover {
+  background: var(--pp-color-hover);
+}
+.pp-download-modes > :is([aria-pressed="true"], [aria-current="page"]) {
+  color: var(--pp-color-accent-strong);
+  background: var(--pp-accent-soft);
+  border-color: var(--pp-accent);
+}
+@media (max-width: 955px) {
+  .pp-download-modes span {
+    display: none;
+  }
+  .pp-download-modes > * {
+    padding: 6px;
+    min-height: 44px;
+    font-size: 12px;
+  }
+}

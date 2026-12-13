@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Import cURL from Browser DevTools | ProtoPeek HTTP Client</title>
+    <meta name="description" content="Preview a browser’s Copy as cURL command in a local HTTP editor. Check cookies, quoting, body, timeout and compression before sending the request." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/curl-import/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/curl-import.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="Import cURL from Browser DevTools | ProtoPeek HTTP Client" />
+    <meta property="og:description" content="Preview a browser’s Copy as cURL command in a local HTTP editor. Check cookies, quoting, body, timeout and compression before sending the request." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/curl-import/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Import cURL from Browser DevTools | ProtoPeek HTTP Client" />
+    <meta name="twitter:description" content="Preview a browser’s Copy as cURL command in a local HTTP editor. Check cookies, quoting, body, timeout and compression before sending the request." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Import a cURL request","description":"Preview a browser’s Copy as cURL command in a local HTTP editor. Check cookies, quoting, body, timeout and compression before sending the request.","url":"https://protopeek.shreyam1008.com.np/curl-import/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/curl-import/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/curl-import.md","keywords":["Copy as cURL","DevTools","HTTP headers","cookies","bash"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"HTTP workbench","item":"https://protopeek.shreyam1008.com.np/http-workbench/"},{"@type":"ListItem","position":4,"name":"Import a cURL request","item":"https://protopeek.shreyam1008.com.np/curl-import/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/http-workbench/">HTTP workbench</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Import a cURL request</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Import a cURL request</h1>
+              <p>How do I replay a browser request without running a shell command?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>To reproduce a request from your development browser, copy it as <strong>cURL (bash)</strong> and open <strong>Inspect → HTTP → Request tools → Import cURL</strong>. Paste the text into the importer. You can inspect the request before making a network call, without running a shell command.</p>
+<h2 id="preview-a-request-without-sending-it">Preview a request without sending it</h2>
+<p>Try this example for a local service you control. The endpoint does not need to be running to preview the request.</p>
+<pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="preview-a-request-without-sending-it"><code data-lang="sh">curl &#39;http://localhost:8080/jobs?state=ready&amp;state=waiting&#39; \
+  -H &#39;Accept: application/json&#39; \
+  --max-time 5 \
+  --compressed</code></pre>
+<ol><li><div class="pp-doc-list-title">Choose <strong>Preview request</strong>.</div><p>Expect <code>GET</code>, one header, zero body bytes and a five-second timeout. The compression notice is intentional: the local relay negotiates and decodes gzip. It omits <code>--compressed</code> and <code>Accept-Encoding</code> and does not decode other content encodings.</p></li><li><div class="pp-doc-list-title">Choose <strong>Load into editor</strong>.</div><p>Check the complete URL, including both <code>state</code> values. Inspect the live headers and any auth fields. Loading replaces the current draft. It does not contact the service.</p></li><li><div class="pp-doc-list-title">Choose <strong>Send</strong> only when the method and destination are right.</div><p>Compare the returned status, protocol and body with your browser&#39;s result. The request runs from the ProtoPeek host, which may have different DNS, proxies or trust roots.</p></li></ol>
+<p>In current source for v0.9, <a href="/session-activity/">Session activity</a> can help you distinguish an HTTP error response from a failed connection. Return to the editor for the full response.</p>
+<h2 id="resolve-common-import-errors">Resolve common import errors</h2>
+<table tabindex="0" aria-labelledby="resolve-common-import-errors"><thead><tr><th>Source text</th><th>What to change</th></tr></thead><tbody><tr><td>PowerShell, cmd or a shell pipeline</td><td>Copy the bash/POSIX form of one command, without a prompt or shell expansion.</td></tr><tr><td>Unquoted <code>&amp;</code> in a query</td><td>Quote the whole URL. Use <code>--globoff</code> for literal brackets in a query.</td></tr><tr><td><code>--data @body.json</code> or several data flags</td><td>Supply one inline text body. For JSON, <code>--json</code> sets JSON defaults; plain <code>-d</code> defaults to form encoding.</td></tr><tr><td><code>-L</code>, a proxy option or disabled TLS verification</td><td>Review the original transport requirements. These options are rejected; a different policy can produce a different result.</td></tr></tbody></table>
+<p>Import accepts one absolute HTTP(S) URL and at most 512 KiB of command text. It reads no files or stdin. Literal cookies are supported, but the importer does not read a browser cookie jar.</p>
+<h2 id="keep-a-reusable-version">Keep a reusable version</h2>
+<p>Browser copies can include live cookies, tokens and private body text. Remove anything unrelated before pasting. The preview sanitizes the displayed URL; it does not sanitize your clipboard. Credentials stay in the live editor. Bodies are not saved automatically, but an explicitly included saved body or a copied command can contain the original text.</p>
+<p>Use <a href="/http-workbench/#reuse-without-hiding-secrets">Saved requests and environments</a> for reuse. If you have a list of operations rather than a recorded request, <a href="/openapi-import/">import OpenAPI JSON</a>.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#preview-a-request-without-sending-it">Preview a request without sending it</a><a class="level-2" href="#resolve-common-import-errors">Resolve common import errors</a><a class="level-2" href="#keep-a-reusable-version">Keep a reusable version</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/curl-import.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/curl-import.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/curl-import.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>The importer parses one bash/POSIX cURL command. Preview and Load do not send it.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/http-workbench/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>HTTP workbench</strong>
+      </a>
+      <a href="/docs/#protocols">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Inspect services</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

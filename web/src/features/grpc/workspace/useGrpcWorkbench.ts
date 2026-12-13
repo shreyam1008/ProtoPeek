@@ -122,6 +122,10 @@ export function useGrpcWorkbench() {
   const connectRequestRef = useRef(0);
   const connectAbortRef = useRef<AbortController | null>(null);
   const workspaceSessionIdRef = useRef(workspaceSessionId);
+  const [connectedEndpoint, setConnectedEndpoint] = useState<{
+    sessionId: string;
+    target: GRPCTargetRef;
+  }>();
   workspaceSessionIdRef.current = workspaceSessionId;
   const deferredSearchText = useDeferredValue(searchText);
 
@@ -156,6 +160,8 @@ export function useGrpcWorkbench() {
     service: currentService,
     method: currentMethod,
     workspaceSessionId,
+    receiptTarget:
+      connectedEndpoint?.sessionId === workspaceSessionId ? connectedEndpoint.target : undefined,
     requestText,
     timeoutSeconds,
     metadata,
@@ -567,6 +573,11 @@ export function useGrpcWorkbench() {
         return false;
       }
       workspaceSessionIdRef.current = result.sessionId;
+      // Bind activity to the actual connection, never an edited or unsaved profile.
+      setConnectedEndpoint({
+        sessionId: result.sessionId,
+        target: { kind: 'grpc-target', address: target.address, plaintext: target.plaintext },
+      });
       dispatchSession({
         type: 'connect.succeeded',
         requestId,

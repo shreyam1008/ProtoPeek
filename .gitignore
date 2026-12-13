@@ -1,6 +1,7 @@
 dist/
 !internal/resources/app/dist/
 !internal/resources/app/dist/**
+/internal/resources/app/.packed/
 VERSION
 .idea/
 *.iml

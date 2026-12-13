@@ -3,10 +3,12 @@ import { useState } from 'react';
 export function HeadscaleAccount({
   busy,
   accountsObserved,
+  onEdit,
   onPrepare,
 }: {
   busy: boolean;
   accountsObserved: boolean;
+  onEdit: () => void;
   onPrepare: (url: string) => void;
 }) {
   const [server, setServer] = useState('');
@@ -16,16 +18,21 @@ export function HeadscaleAccount({
       className="pp-tailnet-custom"
       onSubmit={(event) => {
         event.preventDefault();
-        if (busy) return;
+        if (busy || !accountsObserved) return;
         try {
-          const url = new URL(server.trim());
+          const input = server.trim();
+          const authority = input.match(/^https:\/\/([^/]+)/i)?.[1];
+          const url = new URL(input);
           if (
+            !authority ||
+            /[\\?#\s]/.test(input) ||
+            authority.includes('@') ||
+            authority.endsWith(':') ||
+            url.href.length > 2048 ||
             url.protocol !== 'https:' ||
             !url.hostname ||
             url.username ||
-            url.password ||
-            url.search ||
-            url.hash
+            url.password
           )
             throw new Error();
           setError('');
@@ -46,9 +53,12 @@ export function HeadscaleAccount({
           type="url"
           required
           maxLength={2048}
+          autoComplete="off"
+          disabled={busy}
           placeholder="https://headscale.example.test"
           value={server}
           onChange={(event) => {
+            onEdit();
             setServer(event.target.value);
             setError('');
           }}
@@ -59,7 +69,10 @@ export function HeadscaleAccount({
         Review custom login
       </button>
       {!accountsObserved ? (
-        <p>Refresh the saved account list before adding a custom login.</p>
+        <p>
+          Refresh the account list and confirm the current profile in Tailscale before adding a
+          custom login.
+        </p>
       ) : null}
       {error ? <p role="alert">{error}</p> : null}
     </form>

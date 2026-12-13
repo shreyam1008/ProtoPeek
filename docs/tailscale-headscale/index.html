@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tailscale: Add a Headscale Account &amp; Switch Back | ProtoPeek</title>
+    <meta name="description" content="Review a Headscale HTTPS control-server URL, complete sign-in with the installed Tailscale client and switch back to your previous saved account." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/tailscale-headscale/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/tailscale-headscale.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="Tailscale: Add a Headscale Account &amp; Switch Back | ProtoPeek" />
+    <meta property="og:description" content="Review a Headscale HTTPS control-server URL, complete sign-in with the installed Tailscale client and switch back to your previous saved account." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/tailscale-headscale/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tailscale: Add a Headscale Account &amp; Switch Back | ProtoPeek" />
+    <meta name="twitter:description" content="Review a Headscale HTTPS control-server URL, complete sign-in with the installed Tailscale client and switch back to your previous saved account." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Add a Headscale account in Tailscale","description":"Review a Headscale HTTPS control-server URL, complete sign-in with the installed Tailscale client and switch back to your previous saved account.","url":"https://protopeek.shreyam1008.com.np/tailscale-headscale/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/tailscale-headscale/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/tailscale-headscale.md","keywords":["Tailscale","Headscale","tailnet","login-server","custom control server","switch account"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Extensions and setup","item":"https://protopeek.shreyam1008.com.np/extensions/"},{"@type":"ListItem","position":4,"name":"Add a Headscale account in Tailscale","item":"https://protopeek.shreyam1008.com.np/tailscale-headscale/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/extensions/">Extensions and setup</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Add a Headscale account in Tailscale</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Add a Headscale account in Tailscale</h1>
+              <p>How do I join a Headscale network without losing my existing Tailscale account?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>Use the installed Tailscale client to join a Headscale network while keeping your existing account. The separate login flow shipped in v0.7.0 and is available in stable v0.8.0. ProtoPeek can start the login and show which account is selected. Your Headscale operator handles registration and server administration.</p>
+<h2 id="check-which-account-is-active">Check which account is active</h2>
+<ol><li><div class="pp-doc-list-title">Open <strong>Extensions → Tailscale</strong> and choose <strong>Inspect Tailscale</strong>.</div><p>Use a direct loopback browser connection on the machine running ProtoPeek. If the client is missing, start with <a href="/extensions/">Extensions setup</a>.</p></li><li><div class="pp-doc-list-title">Under <strong>Accounts</strong>, note the account and tailnet marked <strong>Current account</strong>.</div><p>For example, if <code>Work</code> is active and <code>Lab</code> is already saved, choose <strong>Switch to this account</strong> for <code>Lab</code> and review <strong>Switch account</strong>. You do not need another login.</p></li><li><div class="pp-doc-list-title">If the account you need is missing, get its HTTPS control-server URL from the operator.</div><p>A peer&#39;s address, a dashboard link and a one-time registration link serve different purposes.</p></li></ol>
+<p>Changing the active account can interrupt existing connections. Finish any transfers that depend on the current tailnet before switching.</p>
+<h2 id="review-a-new-login">Review a new login</h2>
+<p>Under <strong>Headscale / custom control server</strong>, enter <strong>Control-server URL</strong>, for example <code>https://headscale.lab.test</code>. Substitute your own server. Omit credentials, query parameters and fragments. No auth key is needed in this form.</p>
+<p>Choose <strong>Review custom login</strong> and compare the displayed target with the operator&#39;s URL, including any non-default port. <strong>Dismiss operation</strong> lets you start over. To proceed, choose <strong>Add custom control-server account</strong> and complete sign-in with the installed client. OS authorization stays on that computer.</p>
+<table tabindex="0" aria-labelledby="review-a-new-login"><thead><tr><th>What happened</th><th>What to do next</th></tr></thead><tbody><tr><td>The account list could not be read, or no saved profile is marked current</td><td>Check the selected account in Tailscale, then choose <strong>Refresh Tailscale</strong>. An unreadable list is different from a confirmed empty one.</td></tr><tr><td>The host has no graphical browser</td><td>Expand <strong>Finish sign-in on this computer</strong> in the review. Use the displayed command on that host and complete the native registration flow. Keep the private link out of the URL field and support logs.</td></tr><tr><td>The 30-second login attempt ended before registration finished</td><td>Check the native client and refresh the account list before retrying. The client may already have changed state.</td></tr></tbody></table>
+<h2 id="verify-the-change-or-switch-back">Verify the change or switch back</h2>
+<p>Choose <strong>Refresh Tailscale</strong>. Confirm that the intended account is marked current and that the tailnet and <strong>Devices</strong> list match your expectation. A successful login alone says nothing about whether a particular application is running.</p>
+<p>To return to <code>Work</code>, choose <strong>Review switch back to previous account</strong> if offered, or find <code>Work</code> under <strong>Accounts</strong> and choose <strong>Switch to this account</strong>. Confirm <strong>Switch account</strong> and refresh again. <strong>Log out</strong> expires the active login; it is unnecessary for switching.</p>
+<p>If you are using current source for the v0.9 target, the <a href="/private-networks/">private peer guide</a> shows how to prepare a service draft from a selected device. For a known service address in stable v0.8.0, <a href="/open-a-service/">open a draft from Home</a>.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#check-which-account-is-active">Check which account is active</a><a class="level-2" href="#review-a-new-login">Review a new login</a><a class="level-2" href="#verify-the-change-or-switch-back">Verify the change or switch back</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/tailscale-headscale.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/tailscale-headscale.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/tailscale-headscale.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>The installed Tailscale client handles login and account switching. ProtoPeek does not administer the Headscale server.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/extensions/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Extensions and setup</strong>
+      </a>
+      <a href="/docs/#publish">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Connect and share services</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

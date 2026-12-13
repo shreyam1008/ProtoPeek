@@ -246,12 +246,12 @@ func TestInstallRejectsExistingFileAndSymlinkBeforeNetwork(t *testing.T) {
 
 func TestMediaAcceptsOSConfigAliasButRejectsAppOwnedSymlink(t *testing.T) {
 	base := t.TempDir()
-	real := filepath.Join(base, "actual")
-	if err := os.Mkdir(real, 0700); err != nil {
+	actual := filepath.Join(base, "actual")
+	if err := os.Mkdir(actual, 0700); err != nil {
 		t.Fatal(err)
 	}
 	alias := filepath.Join(base, "config-alias")
-	if err := os.Symlink(real, alias); err != nil {
+	if err := os.Symlink(actual, alias); err != nil {
 		t.Skipf("host cannot create symlinks: %v", err)
 	}
 	t.Setenv("APPDATA", alias)
@@ -287,7 +287,7 @@ func TestMediaAcceptsOSConfigAliasButRejectsAppOwnedSymlink(t *testing.T) {
 	if err := os.MkdirAll(config, 0700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Symlink(real, filepath.Join(config, "protopeek")); err != nil {
+	if err := os.Symlink(actual, filepath.Join(config, "protopeek")); err != nil {
 		t.Fatal(err)
 	}
 	if s, err := New(); err == nil {

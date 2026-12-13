@@ -61,8 +61,8 @@ describe('release metadata', () => {
     try {
       await registerWebMCP();
       expect(legacy.provideContext).not.toHaveBeenCalled();
-      expect(registerTool).toHaveBeenCalledTimes(2);
-      const [releaseTool, resourceTool] = registerTool.mock.calls.map(([tool]) => tool);
+      expect(registerTool).toHaveBeenCalledTimes(3);
+      const [releaseTool, resourceTool, searchTool] = registerTool.mock.calls.map(([tool]) => tool);
       expect(releaseTool.name).toBe('get_protopeek_release');
       expect(releaseTool.execute()).toEqual({
         version: stableVersion,
@@ -72,6 +72,9 @@ describe('release metadata', () => {
       const markdown = new URL('/markdown/docs.md', window.location.origin).href;
       expect(resourceTool.execute({ resource: 'markdownGuides' })).toEqual({ url: markdown });
       expect(open).toHaveBeenCalledWith(markdown, '_blank', 'noopener,noreferrer');
+      expect(searchTool.name).toBe('search_protopeek_guides');
+      expect(searchTool.execute({ query: 42 })).toEqual({ guides: [] });
+      expect(open).toHaveBeenCalledTimes(1);
 
       Reflect.deleteProperty(document, 'modelContext');
       await registerWebMCP();
@@ -79,6 +82,7 @@ describe('release metadata', () => {
         tools: [
           expect.objectContaining({ name: releaseTool.name }),
           expect.objectContaining({ name: resourceTool.name }),
+          expect.objectContaining({ name: searchTool.name }),
         ],
       });
     } finally {
@@ -364,7 +368,27 @@ describe('release metadata', () => {
       }>;
     };
 
-    expect(manifest.screenshots).toHaveLength(12);
+    const published = manifest.screenshots.filter(
+      (item) => item.releaseStatus === 'published-v0.8.0'
+    );
+    expect(published.map(({ file }) => file)).toEqual(
+      ['http', 'home', 'extensions'].map(
+        (name) => `../web/site/public/assets/protopeek-v0.8.0-${name}-20261212.webp`
+      )
+    );
+    for (const item of published) {
+      expect(item.captureStage).toBe('post-publication');
+      expect(item.sourceCommit).toBe('471e5bb5a2f84ef28769c9bd68f341f8e295c4be');
+      expect(item.artifactSha256).toBe(
+        '8713d67c7ae8bf24f3ce1e4b6b6ea2e1d577f0763c384f070ed6b001d355ca11'
+      );
+      const image = readRepositoryBytes(`guides/${item.file}`);
+      expect(image.subarray(8, 16).toString()).toBe('WEBPVP8L');
+      const dimensions = image.readUInt32LE(21);
+      expect((dimensions & 0x3fff) + 1).toBe(item.width);
+      expect(((dimensions >> 14) & 0x3fff) + 1).toBe(item.height);
+      expect(createHash('sha256').update(image).digest('hex')).toBe(item.sha256);
+    }
     const releaseCaptures = manifest.screenshots.filter(
       (screenshot) => screenshot.releaseStatus === 'released-v0.5.0'
     );

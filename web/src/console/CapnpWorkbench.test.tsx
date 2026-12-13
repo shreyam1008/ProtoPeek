@@ -1,9 +1,17 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import {
+  clearOperationReceipts,
+  readOperationReceipts,
+  readRunningRequests,
+} from './app/operation-receipts';
 import { CapnpWorkbench } from './CapnpWorkbench';
 import { callCapnp, readCapnpFiles } from './capnp-api';
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  clearOperationReceipts();
+  vi.unstubAllGlobals();
+});
 it('reports a failed compiler check instead of checking forever', async () => {
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
   render(<CapnpWorkbench />);
@@ -56,6 +64,7 @@ it('loads a schema without connecting and preserves exact numeric input on call'
   fireEvent.click(screen.getByRole('button', { name: 'Compile pasted schema' }));
   await screen.findByRole('button', { name: /example.capnp:Workbench add/ });
   expect(calls.some((call) => call.path.endsWith('/call'))).toBe(false);
+  expect(readOperationReceipts()).toHaveLength(0);
   fireEvent.change(screen.getByLabelText('Cap’n Proto request JSON'), {
     target: { value: '{"a":9007199254740993}' },
   });
@@ -68,6 +77,19 @@ it('loads a schema without connecting and preserves exact numeric input on call'
   expect(calls.find((call) => call.path.endsWith('/call'))?.body).toContain(
     '"params":{"a":9007199254740993}'
   );
+  expect(readOperationReceipts()).toMatchObject([
+    { operation: 'capnp', outcome: 'success', count: 1 },
+  ]);
+  expect(JSON.stringify(readOperationReceipts())).not.toMatch(/localhost|9007199254740993|schema/);
+  fireEvent.change(screen.getByLabelText('Cap’n Proto endpoint'), {
+    target: { value: 'other:7000' },
+  });
+  expect(screen.getByText(/Editor changed/)).toBeVisible();
+  expect(screen.getByText(/localhost:7000 → 127.0.0.1:7000/)).toBeVisible();
+  fireEvent.change(screen.getByLabelText('Cap’n Proto endpoint'), {
+    target: { value: 'localhost:7000' },
+  });
+  expect(screen.queryByText(/Editor changed/)).toBeNull();
 });
 
 it('cancels a call and ignores a late result', async () => {
@@ -93,10 +115,17 @@ it('cancels a call and ignores a late result', async () => {
   await screen.findByRole('button', { name: /example.capnp:Workbench add/ });
   fireEvent.click(screen.getByRole('button', { name: 'Call method' }));
   await screen.findByRole('button', { name: 'Cancel calling' });
+  expect(readRunningRequests().capnp).toBe(1);
   fireEvent.click(screen.getByRole('button', { name: 'Cancel calling' }));
   expect(signal?.aborted).toBe(true);
   finish(Response.json(response));
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Cancelled'));
+  await waitFor(() =>
+    expect(readOperationReceipts()).toMatchObject([
+      { operation: 'capnp', outcome: 'cancelled', count: 0 },
+    ])
+  );
+  expect(readRunningRequests().capnp).toBe(0);
   expect(screen.queryByLabelText('Cap’n Proto response JSON')).not.toBeInTheDocument();
 });
 
@@ -200,7 +229,79 @@ it('starts a plan only after review and cancels it without accepting a late comp
     })
   );
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Cancelled'));
+  await waitFor(() =>
+    expect(readOperationReceipts()).toMatchObject([
+      { operation: 'capnp', outcome: 'cancelled', count: 0 },
+    ])
+  );
   expect(screen.queryByLabelText('Cap’n Proto response JSON')).not.toBeInTheDocument();
+});
+
+it('settles a pending peer call once on unmount and discards the late result', async () => {
+  let resolveCall!: (value: Response) => void;
+  let signal: AbortSignal | undefined | null;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: URL, options?: RequestInit) => {
+      if (url.pathname.endsWith('capabilities')) return Response.json({ available: true });
+      if (url.pathname.endsWith('schema')) return Response.json(schema);
+      signal = options?.signal;
+      return new Promise<Response>((resolve) => {
+        resolveCall = resolve;
+      });
+    })
+  );
+  const view = render(<CapnpWorkbench />);
+  await loadFixture();
+  fireEvent.click(screen.getByRole('button', { name: 'Call method' }));
+  await waitFor(() => expect(readRunningRequests().capnp).toBe(1));
+  view.unmount();
+  expect(signal?.aborted).toBe(true);
+  await act(async () => resolveCall(Response.json(response)));
+  expect(readRunningRequests().capnp).toBe(0);
+  expect(readOperationReceipts()).toMatchObject([
+    { operation: 'capnp', outcome: 'cancelled', count: 0 },
+  ]);
+});
+
+it.each([
+  true,
+  false,
+])('records one result for a finished plan and zero on first-step failure (completed: %s)', async (completed) => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: URL) => {
+      if (url.pathname.endsWith('capabilities')) return Response.json({ available: true });
+      if (url.pathname.endsWith('schema')) return Response.json(schema);
+      return Response.json({
+        ...response,
+        plan: {
+          sentSteps: 1,
+          completed,
+          steps: [
+            {
+              step: 0,
+              interfaceId: method.interfaceId,
+              ordinal: method.ordinal,
+              ...(completed
+                ? { result: response.result }
+                : { result: null, error: 'Peer refused' }),
+            },
+          ],
+        },
+      });
+    })
+  );
+  render(<CapnpWorkbench />);
+  await loadFixture();
+  fireEvent.click(screen.getByText('Capability call plan · up to 8 steps'));
+  fireEvent.click(screen.getByRole('button', { name: 'Review plan' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Run reviewed plan' }));
+  await screen.findByLabelText('Cap’n Proto response JSON');
+  expect(readOperationReceipts()).toMatchObject([
+    { operation: 'capnp', outcome: completed ? 'success' : 'failed', count: completed ? 1 : 0 },
+  ]);
+  expect(readOperationReceipts()[0]).not.toHaveProperty('target');
 });
 
 it('discards a reviewed plan when reloading a schema with the same method IDs', async () => {
@@ -357,6 +458,7 @@ it.each([
   expect(panes.getByRole('tab', { name: 'Request' })).toHaveAttribute('aria-selected', 'true');
   expect(responseTab.scrollIntoView).not.toHaveBeenCalled();
   expect(fetchMock.mock.calls.some(([url]) => url.pathname.endsWith('/call'))).toBe(false);
+  expect(readOperationReceipts()).toHaveLength(0);
 });
 
 it('requires complete generic method bindings locally before revealing mobile Response', async () => {
@@ -456,4 +558,109 @@ it('uses the compact picker to change methods without connecting, and resets the
     'true'
   );
   expect(fetchMock.mock.calls.some(([url]) => url.pathname.endsWith('/call'))).toBe(false);
+});
+
+it('restores per-method JSON, bindings and plan edits but never restores a reviewed plan', async () => {
+  const fetchMock = vi.fn(async (url: URL) =>
+    Response.json(
+      url.pathname.endsWith('capabilities')
+        ? { available: true }
+        : {
+            ...schema,
+            methods: [
+              { ...method, implicitParameters: ['T'] },
+              { ...method, ordinal: 2, name: 'other' },
+            ],
+          }
+    )
+  );
+  vi.stubGlobal('fetch', fetchMock);
+  render(<CapnpWorkbench />);
+  await loadFixture();
+  const params = '{"a":9007199254740993,"escape":"\\u00f0","nested":[{},1.20e-2]}';
+  const editor = screen.getByLabelText('Cap’n Proto request JSON');
+  fireEvent.change(editor, { target: { value: params } });
+  fireEvent.click(screen.getByRole('button', { name: 'Format JSON' }));
+  const formatted =
+    '{\n  "a": 9007199254740993,\n  "escape": "\\u00f0",\n  "nested": [\n    {},\n    1.20e-2\n  ]\n}';
+  expect(editor).toHaveValue(formatted);
+  fireEvent.change(screen.getByLabelText('Selected method method type T'), {
+    target: { value: 'Text' },
+  });
+  const panel = screen.getByText('Generic type bindings & capability plan');
+  fireEvent.click(screen.getByText('Capability call plan · up to 8 steps'));
+  fireEvent.click(screen.getByRole('button', { name: 'Add step' }));
+  fireEvent.change(screen.getByLabelText('Step 2 method'), {
+    target: { value: `${method.interfaceId}/2` },
+  });
+  fireEvent.change(screen.getByLabelText('Step 2 request JSON'), { target: { value: params } });
+  fireEvent.click(screen.getByRole('button', { name: 'Review plan' }));
+  expect(screen.getByRole('button', { name: 'Run reviewed plan' })).toBeEnabled();
+  fireEvent.click(panel);
+  await waitFor(() => expect(screen.queryByLabelText('Cap’n Proto advanced calls')).toBeNull());
+  fireEvent.click(screen.getByRole('button', { name: 'example.capnp:Workbench add' }));
+  expect(editor).toHaveValue(formatted);
+  fireEvent.click(screen.getByRole('button', { name: 'example.capnp:Workbench other' }));
+  expect(editor).toHaveValue('{}');
+  const filter = screen.getByRole('searchbox', { name: 'Find a method' });
+  fireEvent.change(filter, { target: { value: 'add' } });
+  fireEvent.keyDown(filter, { key: 'Enter' });
+  expect(editor).toHaveValue(formatted);
+  expect(screen.getByText(/Method draft restored/)).toBeVisible();
+  fireEvent.click(screen.getByText('Generic type bindings & capability plan'));
+  expect(await screen.findByLabelText('Selected method method type T')).toHaveValue('Text');
+  fireEvent.click(screen.getByText('Capability call plan · up to 8 steps'));
+  expect(screen.getByLabelText('Step 2 request JSON')).toHaveValue(params);
+  expect(screen.queryByRole('button', { name: 'Run reviewed plan' })).toBeNull();
+  expect(fetchMock.mock.calls.some(([url]) => url.pathname.endsWith('/call'))).toBe(false);
+  expect(localStorage.length).toBe(0);
+});
+
+it('counts only successful plan steps, exposes failure context and distinguishes a failed call', async () => {
+  const step = { interfaceId: method.interfaceId, ordinal: 1 };
+  const fetchMock = vi.fn(async (url: URL, options?: RequestInit) => {
+    if (url.pathname.endsWith('capabilities')) return Response.json({ available: true });
+    if (url.pathname.endsWith('schema')) return Response.json(schema);
+    if (!JSON.parse(String(options?.body)).steps)
+      return new Response('Peer unavailable', { status: 502 });
+    return Response.json({
+      ...response,
+      plan: {
+        sentSteps: 2,
+        completed: false,
+        steps: [
+          { ...step, step: 0, result: response.result },
+          { ...step, step: 1, result: null, error: 'Rejected by peer' },
+        ],
+      },
+    });
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  render(<CapnpWorkbench />);
+  await loadFixture();
+  fireEvent.click(screen.getByText('Capability call plan · up to 8 steps'));
+  fireEvent.click(screen.getByRole('button', { name: 'Add step' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Review plan' }));
+  expect(readOperationReceipts()).toHaveLength(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Run reviewed plan' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Step 2 failed: Rejected by peer');
+  expect(readOperationReceipts()).toMatchObject([
+    { operation: 'capnp', outcome: 'partial', count: 1 },
+  ]);
+  fireEvent.change(screen.getByLabelText('Step 2 request JSON'), {
+    target: { value: '{"private":true}' },
+  });
+  expect(screen.getByText(/Editor changed/)).toBeVisible();
+  fireEvent.keyDown(screen.getByLabelText('Cap’n Proto request JSON'), {
+    key: 'Enter',
+    metaKey: true,
+  });
+  expect(await screen.findByText('Peer unavailable')).toHaveAttribute('role', 'alert');
+  expect(readOperationReceipts()).toHaveLength(2);
+  expect(readOperationReceipts()[0]).toMatchObject({
+    operation: 'capnp',
+    outcome: 'failed',
+    count: 0,
+  });
+  expect(JSON.stringify(readOperationReceipts())).not.toMatch(/private|peer|localhost/i);
 });

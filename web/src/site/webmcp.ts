@@ -1,4 +1,5 @@
 import product from '../../../product.json';
+import { searchGuides } from './guide-search';
 
 type WebMCPTool = {
   name: string;
@@ -61,6 +62,29 @@ export async function registerWebMCP() {
         const resourceUrl = new URL(path, window.location.origin).href;
         window.open(resourceUrl, '_blank', 'noopener,noreferrer');
         return { url: resourceUrl };
+      },
+    },
+    {
+      name: 'search_protopeek_guides',
+      description:
+        'Find public ProtoPeek task guides by tool or workflow. Returns up to six links without opening a tab.',
+      inputSchema: {
+        type: 'object',
+        properties: { query: { type: 'string', minLength: 1, maxLength: 160 } },
+        required: ['query'],
+        additionalProperties: false,
+      },
+      execute: ({ query } = {}) => {
+        const list = document.querySelector<HTMLElement>('#guide-results ul');
+        if (!list || typeof query !== 'string' || query.length > 160) return { guides: [] };
+        const matches = searchGuides(list, query) ?? [];
+        return {
+          guides: matches.slice(0, 6).map(({ title, description, path }) => ({
+            title,
+            description,
+            url: new URL(path, window.location.origin).href,
+          })),
+        };
       },
     },
   ];

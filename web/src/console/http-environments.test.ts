@@ -158,6 +158,7 @@ it.each([
   const result = prepareHTTPExecution({ ...emptyHTTPDraft(), ...change }, auth, profile);
   expect(result).toEqual({
     ok: false,
+    field: 'environment',
     error: 'Secret variable credential is allowed only in Auth and header values.',
   });
 });

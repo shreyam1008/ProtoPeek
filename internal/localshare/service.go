@@ -33,6 +33,14 @@ const maxOffers = 4
 const maxPeers = 128
 const offerBodyTimeout = 5 * time.Second
 
+// transferMessage is a local explanation for a transfer control or receipt.
+// Peer responses and underlying I/O errors are separate from these messages.
+type transferMessage string
+
+func (m transferMessage) Error() string { return string(m) }
+
+const errSharingOff transferMessage = "Enable local transfer first"
+
 type Peer struct {
 	ID      string    `json:"id"`
 	Name    string    `json:"name"`
@@ -94,14 +102,14 @@ func (s *Service) Start(name, directory string, port int) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.server != nil {
-		return errors.New("Local transfer is already enabled")
+		return transferMessage("Local transfer is already enabled")
 	}
 	name = strings.TrimSpace(name)
 	if name == "" || len(name) > 80 {
-		return errors.New("Choose a device name of 1–80 bytes")
+		return transferMessage("Choose a device name of 1–80 bytes")
 	}
 	if !filepath.IsAbs(directory) {
-		return errors.New("Choose an absolute receive directory")
+		return transferMessage("Choose an absolute receive directory")
 	}
 	root, err := os.OpenRoot(directory)
 	if err != nil {
@@ -109,7 +117,7 @@ func (s *Service) Start(name, directory string, port int) error {
 	}
 	root.Close()
 	if port < 0 || port > 65535 {
-		return errors.New("Invalid port")
+		return transferMessage("Invalid port")
 	}
 	cert, fingerprint, err := certificate()
 	if err != nil {
@@ -208,7 +216,7 @@ func (s *Service) newJob(name, peer, direction string, size int64, cancel contex
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.server == nil {
-		return nil, errors.New("Enable local transfer first")
+		return nil, errSharingOff
 	}
 	count := 0
 	for _, j := range s.jobs {
@@ -217,7 +225,7 @@ func (s *Service) newJob(name, peer, direction string, size int64, cancel contex
 		}
 	}
 	if count >= 4 {
-		return nil, errors.New("Four transfers are already active; wait or cancel one")
+		return nil, transferMessage("Four transfers are already active; wait or cancel one")
 	}
 	if len(s.jobs) >= maxJobs {
 		var oldest *Job
@@ -261,14 +269,14 @@ func (s *Service) Decide(id string, accept bool) error {
 	defer s.mu.Unlock()
 	j := s.jobs[id]
 	if j == nil || j.State != "pending" {
-		return errors.New("This offer is no longer waiting")
+		return transferMessage("This offer is no longer waiting")
 	}
 	select {
 	case j.decision <- accept:
 		j.State = "waiting"
 		return nil
 	default:
-		return errors.New("Already answered")
+		return transferMessage("Already answered")
 	}
 }
 func (s *Service) Cancel(id string) error {
@@ -276,7 +284,7 @@ func (s *Service) Cancel(id string) error {
 	defer s.mu.Unlock()
 	j := s.jobs[id]
 	if j == nil || !active(j.State) {
-		return errors.New("Transfer is no longer active")
+		return transferMessage("Transfer is no longer active")
 	}
 	j.State = "cancelled"
 	if j.cancel != nil {
@@ -307,7 +315,7 @@ func client(fingerprint string) *http.Client {
 	return &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return errors.New("Peer redirects are not allowed") }, Transport: &http.Transport{Proxy: nil, DialContext: (&net.Dialer{Timeout: 5 * time.Second}).DialContext, DisableKeepAlives: true, TLSHandshakeTimeout: 5 * time.Second, ResponseHeaderTimeout: 125 * time.Second, TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS13, InsecureSkipVerify: true, // Identity is the explicitly pinned certificate, not a public CA hostname.
 		VerifyConnection: func(cs tls.ConnectionState) error {
 			if len(cs.PeerCertificates) == 0 {
-				return errors.New("Missing peer certificate")
+				return transferMessage("Missing peer certificate")
 			}
 			h := sha256.Sum256(cs.PeerCertificates[0].Raw)
 			if hex.EncodeToString(h[:]) != fingerprint {

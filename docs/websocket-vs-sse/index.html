@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebSocket vs SSE: Test Live Messages Locally | ProtoPeek</title>
+    <meta name="description" content="Choose a WebSocket or Server-Sent Events client. Compare an echo message with an SSE progress event, check replay IDs and troubleshoot a quiet stream." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/websocket-vs-sse/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/websocket-vs-sse.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="WebSocket vs SSE: Test Live Messages Locally | ProtoPeek" />
+    <meta property="og:description" content="Choose a WebSocket or Server-Sent Events client. Compare an echo message with an SSE progress event, check replay IDs and troubleshoot a quiet stream." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/websocket-vs-sse/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="WebSocket vs SSE: Test Live Messages Locally | ProtoPeek" />
+    <meta name="twitter:description" content="Choose a WebSocket or Server-Sent Events client. Compare an echo message with an SSE progress event, check replay IDs and troubleshoot a quiet stream." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"WebSocket vs SSE","description":"Choose a WebSocket or Server-Sent Events client. Compare an echo message with an SSE progress event, check replay IDs and troubleshoot a quiet stream.","url":"https://protopeek.shreyam1008.com.np/websocket-vs-sse/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/websocket-vs-sse/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/websocket-vs-sse.md","keywords":["Server-Sent Events","Last-Event-ID","WebSocket echo","event stream","wss"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"WebSocket and SSE workbench","item":"https://protopeek.shreyam1008.com.np/event-streams/"},{"@type":"ListItem","position":4,"name":"WebSocket vs SSE","item":"https://protopeek.shreyam1008.com.np/websocket-vs-sse/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/event-streams/">WebSocket and SSE workbench</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">WebSocket vs SSE</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">WebSocket vs SSE</h1>
+              <p>Which client should I use, and why is my stream silent?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>Start with the service contract. Use <strong>SSE</strong> for an HTTP response that stays open and delivers <code>text/event-stream</code>. Use <strong>WebSocket</strong> when the client and server exchange messages over one connection. Seeing JSON arrive every few seconds does not distinguish them.</p>
+<h2 id="choose-the-right-client">Choose the right client</h2>
+<p>Open <strong>Inspect → Event streams</strong> on the machine that can reach your service. These are examples for your own development server; ProtoPeek does not start an echo server or event feed.</p>
+<table tabindex="0" aria-labelledby="choose-the-right-client"><thead><tr><th>Your endpoint</th><th>Choose</th><th>Look for</th></tr></thead><tbody><tr><td><code>http://localhost:8080/jobs/42/events</code></td><td>SSE</td><td>Named events, IDs and multiline text sent by the server</td></tr><tr><td><code>ws://localhost:8080/jobs</code></td><td>WebSocket</td><td>A negotiated subprotocol when required, then independent sent and received messages</td></tr><tr><td><code>http://localhost:8080/jobs/42</code> returning a single JSON object</td><td><a href="/http-workbench/">HTTP</a></td><td>A completed response with status, headers and body</td></tr></tbody></table>
+<p>For encrypted endpoints use <code>https://</code> or <code>wss://</code> respectively. Set a duration long enough to include one expected update. <strong>Connect</strong> starts the session. Neither mode follows redirects: use the service&#39;s final URL.</p>
+<h2 id="read-one-sse-event">Read one SSE event</h2>
+<p>A progress feed might write these lines followed by a blank line:</p>
+<pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="read-one-sse-event"><code data-lang="text">id: 42
+event: progress
+data: build 17
+data: 60% complete
+</code></pre>
+<p>Select the timeline row. Expect one <code>progress</code> event, ID <code>42</code>, with a newline between the two data values. A server that writes lines without a blank delimiter or buffers its output can leave the timeline quiet. Check the event framing and flush behavior on your server.</p>
+<p>For a feed with documented replay support, disconnect, open <strong>Connection options → Headers</strong>, add <code>Last-Event-ID: 42</code> and reconnect. Compare the next ID with your server log. ProtoPeek does not reconnect automatically, and the server decides what it can replay.</p>
+<h2 id="check-the-websocket-conversation">Check the WebSocket conversation</h2>
+<p>If your server requires a subprotocol, enter its documented name under <strong>Connection options</strong> before connecting. Inspect the selected subprotocol in the connection details. Some services wait for a subscription; an open connection alone can be silent.</p>
+<p>For a local text echo endpoint, select <strong>Text / JSON</strong>, enter <code>{&quot;job&quot;:42}</code> and choose <strong>Send message</strong> once. An outgoing row records the send. A separate incoming row shows what the application returned. For a binary echo contract, <strong>Binary (base64)</strong> with <code>SGk=</code> sends the two bytes for <code>Hi</code>; text mode would send the four literal characters.</p>
+<h2 id="explain-a-missing-update">Explain a missing update</h2>
+<p>Check whether the session ended, the timeline dropped an older row, or the application never sent the update. Sessions run for at most 120 seconds and keep only the latest 200 rows. Timestamps measure when the browser observed events, so a gap alone cannot locate a delay. See the <a href="/event-streams/#stop-and-keep-the-limits-visible">session and message limits</a> or, for an RPC with trailers and a final status, use the <a href="/grpc-workbench/">gRPC workbench</a>.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#choose-the-right-client">Choose the right client</a><a class="level-2" href="#read-one-sse-event">Read one SSE event</a><a class="level-2" href="#check-the-websocket-conversation">Check the WebSocket conversation</a><a class="level-2" href="#explain-a-missing-update">Explain a missing update</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/websocket-vs-sse.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/websocket-vs-sse.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/websocket-vs-sse.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>WebSocket supports explicit sends. SSE is receive-only, with no automatic reconnection or replay.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/event-streams/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>WebSocket and SSE workbench</strong>
+      </a>
+      <a href="/docs/#protocols">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Inspect services</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

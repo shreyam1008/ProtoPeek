@@ -40,7 +40,7 @@ import { AccessibleTabs, TabPanel } from './AccessibleTabs';
 import { sendHTTPRequest } from './api';
 import { handoffEvidence } from './app/handoff-display';
 import { consumeLegacyHandoff, consumePendingHandoff } from './app/handoff-store';
-import { type ReceiptOutcome, recordOperationReceipt } from './app/operation-receipts';
+import { beginProtocolRequest, type ReceiptOutcome } from './app/operation-receipts';
 import { HTTPResponsePanel } from './HTTPResponsePanel';
 import { buildCurlCommand } from './http-curl';
 import type { ImportedHTTPRequest } from './http-curl-import';
@@ -49,11 +49,12 @@ import type { HTTPEnvironment } from './http-environments';
 import { prepareHTTPExecution } from './http-execution';
 import { type HTTPRecipe, readHTTPLibrary } from './http-library';
 import { consumeHTTPRecipe, httpRecipeLoadEvent } from './http-library-handoff';
-import { formatJSONDraft } from './http-request-draft';
+import { formatJSONDraft, type HTTPDraftIssue } from './http-request-draft';
 import { diagnosticDraftTarget } from './network-diagnostics';
 import type { OpenAPICollection, OpenAPIOperation } from './openapi';
 import { ProtocolInfo } from './ProtocolInfo';
 import { protocolShellEvents } from './ProtocolShellContext';
+import { useFieldRows } from './protocol-field-rows';
 import { OperationStatus } from './shell/OperationStatus';
 import { shouldHandleWorkbenchShortcut } from './workbench-shortcut';
 import './http-workbench.css';
@@ -80,7 +81,7 @@ type RequestTab = 'params' | 'headers' | 'auth' | 'body';
 type BodyMode = 'none' | 'json' | 'text';
 type AuthMode = 'none' | 'bearer' | 'basic' | 'api-key';
 type CurlCopyNotice = { kind: 'success' | 'error'; message: string };
-type HandoffRecovery = {
+type DraftRecovery = {
   draft: HTTPDraft;
   auth: { mode: AuthMode; name: string; user: string; secret: string };
   tab: RequestTab;
@@ -118,10 +119,10 @@ export function HTTPWorkbench() {
   const [requestPending, setRequestPending] = useState(false);
   const [requestCancelled, setRequestCancelled] = useState(false);
   const [requestFailure, setRequestFailure] = useState<string | null>(null);
-  const [validationError, setValidationError] = useState<string | null>(null);
+  const [validationError, setValidationError] = useState<HTTPDraftIssue | null>(null);
   const [historyNotice, setHistoryNotice] = useState<string | null>(null);
   const [handoffNotice, setHandoffNotice] = useState<string | null>(null);
-  const [handoffRecovery, setHandoffRecovery] = useState<HandoffRecovery | null>(null);
+  const [draftRecovery, setDraftRecovery] = useState<DraftRecovery | null>(null);
   const [historyStorageError, setHistoryStorageError] = useState<string | null>(null);
   const [curlCopyNotice, setCurlCopyNotice] = useState<CurlCopyNotice | null>(null);
   const [openAPIImportOpen, setOpenAPIImportOpen] = useState(false);
@@ -137,6 +138,10 @@ export function HTTPWorkbench() {
   const [curlImportNotice, setCurlImportNotice] = useState<string | null>(null);
   const [curlImportInput, setCurlImportInput] = useState({ command: '', revision: 0 });
   const [environment, setEnvironment] = useState<HTTPEnvironment | null>(null);
+  const changeEnvironment = useCallback((next: HTTPEnvironment | null) => {
+    setEnvironment(next);
+    setValidationError((issue) => (issue?.field === 'environment' ? null : issue));
+  }, []);
   const [activeRecipe, setActiveRecipe] = useState<HTTPRecipe | null>(null);
   const [history, setHistory] = useState<HTTPHistoryEntry[]>(() =>
     normalizeHTTPHistory(loadStoredValue<unknown>(appStorageKeys.httpHistory, []))
@@ -251,7 +256,7 @@ export function HTTPWorkbench() {
     setSelectedOpenAPIOperation(null);
     setDraftNotice(null);
     setHandoffNotice(null);
-    setHandoffRecovery(null);
+    setDraftRecovery(null);
     setRequestCancelled(false);
     requestGenerationRef.current++;
     curlCopyGenerationRef.current++;
@@ -296,6 +301,7 @@ export function HTTPWorkbench() {
 
   function applyOpenAPIOperation(operation: OpenAPIOperation) {
     invalidateActiveRequest();
+    keepPreviousDraft();
     setRememberBody(false);
     setMethod(operation.method);
     setURL(operation.url);
@@ -405,28 +411,10 @@ export function HTTPWorkbench() {
     }
   }
 
-  const applyPendingHTTPHandoff = useEffectEvent((includeLegacy: boolean) => {
-    const pending =
-      consumePendingHandoff('http-url-draft') ??
-      (includeLegacy ? consumeLegacyHandoff('http-url-draft') : null);
-    if (!pending) return;
-    const previous = {
-      draft: {
-        method,
-        url,
-        params,
-        headers,
-        bodyMode,
-        body,
-        rememberBody,
-        timeoutSeconds,
-        followRedirects,
-      },
-      auth: { mode: authMode, name: authName, user: authUser, secret: authSecret },
-      tab: requestTab,
-      recipe: activeRecipe,
-    };
+  // One undo slot for replacement actions. Never persist credentials or a second draft.
+  function keepPreviousDraft() {
     const hasPreviousDraft =
+      activeRecipe ||
       method !== 'GET' ||
       url !== 'http://localhost:8080/' ||
       params.length > 0 ||
@@ -436,11 +424,25 @@ export function HTTPWorkbench() {
       authMode !== 'none' ||
       timeoutSeconds !== 30 ||
       followRedirects;
+    if (!hasPreviousDraft) return;
+    setDraftRecovery({
+      draft: draftRef.current,
+      auth: { mode: authMode, name: authName, user: authUser, secret: authSecret },
+      tab: requestTab,
+      recipe: activeRecipe,
+    });
+  }
+
+  const applyPendingHTTPHandoff = useEffectEvent((includeLegacy: boolean) => {
+    const pending =
+      consumePendingHandoff('http-url-draft') ??
+      (includeLegacy ? consumeLegacyHandoff('http-url-draft') : null);
+    if (!pending) return;
     resetRequest(
       pending.draft.target.url,
       `${handoffEvidence(pending.provenance, 'storage' in pending && pending.storage === 'memory')}. Review the URL, then choose Send; no request has been sent.`
     );
-    if (hasPreviousDraft) setHandoffRecovery(previous);
+    keepPreviousDraft();
   });
 
   useEffect(() => {
@@ -491,6 +493,7 @@ export function HTTPWorkbench() {
     curlCopyGenerationRef.current++;
     setCurlCopyNotice(null);
     setCurlImportNotice(null);
+    setValidationError(null);
   }
 
   const prepareCurrentDraft = useCallback(
@@ -534,10 +537,38 @@ export function HTTPWorkbench() {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(max-width: 760px)').matches
     ) {
+      setLibraryOpen(false);
       requestAnimationFrame(() => {
         document.getElementById('http-mobile-pane-tab-response')?.focus();
       });
     }
+  }
+
+  function editRequest(issue: HTTPDraftIssue | null) {
+    const field = issue?.field ?? 'url';
+    setMobilePane('request');
+    if (field === 'body' || field === 'auth') setRequestTab(field);
+    if (field === 'header-name' || field === 'header-value') setRequestTab('headers');
+    requestAnimationFrame(() => {
+      const line = requestLineRef.current;
+      const editor = requestEditorRef.current;
+      if (!line || !editor) return;
+      const selector = {
+        timeout: 'input[type="number"]',
+        body: '#http-request-panel-body textarea',
+        auth: '#http-request-panel-auth input',
+        environment: '.pp-http-environments > button',
+        'header-name': '#http-request-panel-headers input:nth-child(1)',
+        'header-value': '#http-request-panel-headers input:nth-child(2)',
+      };
+      const control =
+        field === 'url'
+          ? urlInputRef.current
+          : field === 'method'
+            ? line.querySelector('select')
+            : editor.querySelectorAll<HTMLElement>(selector[field])[issue?.headerIndex ?? 0];
+      (control ?? urlInputRef.current)?.focus();
+    });
   }
 
   async function handleSend() {
@@ -553,7 +584,7 @@ export function HTTPWorkbench() {
     sentExecutionRef.current = null;
     const prepared = prepareCurrentDraft();
     if (!prepared.ok) {
-      setValidationError(prepared.error);
+      setValidationError(prepared);
       showResponsePane();
       return;
     }
@@ -561,7 +592,8 @@ export function HTTPWorkbench() {
     sentExecutionRef.current = JSON.stringify(input);
     setSentRequest({ method: input.method, url: sanitizeURLForPersistence(input.url) });
     setHandoffNotice(null);
-    setHandoffRecovery(null);
+    setDraftRecovery(null);
+    setDraftNotice(null);
     if (prepared.redactedQueryCount > 0) {
       setHistoryNotice(
         `${prepared.redactedQueryCount} redacted query ${prepared.redactedQueryCount === 1 ? 'value was' : 'values were'} left blank. Re-enter before sending if the endpoint requires them.`
@@ -576,13 +608,11 @@ export function HTTPWorkbench() {
     abortRef.current = controller;
     setRequestPending(true);
     showResponsePane();
-    const receiptStarted = performance.now();
-    const receiptURL = url;
     let receiptOutcome: ReceiptOutcome = 'failed';
     let receiptHTTPStatus: number | undefined;
+    const finishRequest = beginProtocolRequest('http');
     try {
       const result = await sendHTTPRequest(input, controller.signal);
-      receiptHTTPStatus = result.statusCode;
       receiptOutcome = controller.signal.aborted ? 'cancelled' : 'success';
       if (requestGenerationRef.current !== requestGeneration || abortRef.current !== controller) {
         if (!controller.signal.aborted) receiptOutcome = 'stale';
@@ -590,6 +620,7 @@ export function HTTPWorkbench() {
       }
       if (controller.signal.aborted)
         throw new DOMException('HTTP request cancelled.', 'AbortError');
+      receiptHTTPStatus = result.statusCode;
       setResponse(result);
       setHistory((entries) =>
         normalizeHTTPHistory([
@@ -619,11 +650,9 @@ export function HTTPWorkbench() {
         );
       }
     } finally {
-      recordOperationReceipt({
-        operation: 'http',
+      finishRequest({
         outcome: receiptOutcome,
-        target: { kind: 'http-url', url: receiptURL },
-        durationMs: performance.now() - receiptStarted,
+        target: { kind: 'http-url', url },
         httpStatus: receiptHTTPStatus,
       });
       if (abortRef.current === controller) {
@@ -702,12 +731,20 @@ export function HTTPWorkbench() {
     return () => window.removeEventListener('keydown', handleShortcut);
   }, []);
 
-  const requestError = validationError ?? requestFailure;
+  const requestError = validationError?.error ?? requestFailure;
+  const diagnosticTarget =
+    requestFailure && sentRequest ? diagnosticDraftTarget(sentRequest.url) : undefined;
   const visibleHistoryNotice = historyStorageError ?? historyNotice;
-  const jsonDraft = useMemo(
-    () => (bodyMode === 'json' ? formatJSONDraft(body) : null),
-    [bodyMode, body]
-  );
+  const jsonDraft = useMemo(() => {
+    if (bodyMode !== 'json') return null;
+    if (!body.trim()) return 'Empty JSON · will send verbatim';
+    try {
+      JSON.parse(body);
+      return 'Valid JSON';
+    } catch {
+      return 'Invalid JSON · will send verbatim';
+    }
+  }, [bodyMode, body]);
   const bodyBytes = useMemo(
     () => new TextEncoder().encode(bodyMode === 'none' ? '' : body).length,
     [bodyMode, body]
@@ -722,6 +759,7 @@ export function HTTPWorkbench() {
 
   function loadHistory(entry: HTTPHistoryEntry) {
     invalidateActiveRequest();
+    keepPreviousDraft();
     setRememberBody(false);
     const replayURL = prepareURLForReplay(entry.url);
     const replayHeaders = prepareMetadataForReplay(entry.requestHeaders);
@@ -752,6 +790,7 @@ export function HTTPWorkbench() {
 
   function loadRecipe(recipe: HTTPRecipe) {
     resetRequest(recipe.draft.url);
+    keepPreviousDraft();
     setActiveRecipe(recipe);
     const draft = recipe.draft;
     setMethod(draft.method);
@@ -766,9 +805,9 @@ export function HTTPWorkbench() {
     if (window.matchMedia?.('(max-width: 760px)').matches) setLibraryOpen(false);
   }
 
-  function restoreHandoffDraft() {
-    if (!handoffRecovery) return;
-    const { draft, auth, tab, recipe } = handoffRecovery;
+  function restorePreviousDraft() {
+    if (!draftRecovery) return;
+    const { draft, auth, tab, recipe } = draftRecovery;
     resetRequest(draft.url);
     setMethod(draft.method);
     setParams(draft.params);
@@ -815,7 +854,7 @@ export function HTTPWorkbench() {
       return;
     }
     loadRecipe(recipe);
-    setLibraryOpen(true);
+    setLibraryOpen(!window.matchMedia?.('(max-width: 760px)').matches);
     setOpenAPIRailVisible(false);
   });
   useEffect(() => {
@@ -1009,6 +1048,7 @@ export function HTTPWorkbench() {
         </select>
         <input
           ref={urlInputRef}
+          autoComplete="off"
           value={url}
           onChange={(event) => {
             invalidateCurlCopy();
@@ -1036,6 +1076,7 @@ export function HTTPWorkbench() {
         <button
           type="button"
           className={classNames('pp-http-send', requestPending && 'is-cancel')}
+          aria-keyshortcuts="Control+Enter Meta+Enter"
           onClick={requestPending ? () => abortRef.current?.abort() : () => void handleSend()}
         >
           {requestPending ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
@@ -1054,7 +1095,7 @@ export function HTTPWorkbench() {
       {requestPending ? (
         <p className="pp-http-running-notice">Leaving this tool cancels the request.</p>
       ) : null}
-      {draftSaveError || draftNotice ? (
+      {draftSaveError || (draftNotice && !draftRecovery) ? (
         <div className="pp-http-replay-notice" role="status">
           <span>{draftSaveError ?? draftNotice}</span>
           {!draftSaveError ? (
@@ -1070,22 +1111,27 @@ export function HTTPWorkbench() {
         </div>
       ) : null}
 
-      {handoffNotice ? (
+      {handoffNotice || draftRecovery ? (
         <div className="pp-http-replay-notice" role="status">
           <Clock3 className="pp-http-notice-icon" aria-hidden="true" />
-          <span>{handoffNotice} HTTP drafts autosave with recognized credentials redacted.</span>
-          {handoffRecovery ? (
-            <button type="button" className="pp-http-restore-draft" onClick={restoreHandoffDraft}>
+          <span>
+            {handoffNotice
+              ? `${handoffNotice} HTTP drafts autosave with recognized credentials redacted.`
+              : (draftNotice ?? 'Request loaded. No request has been sent.')}
+          </span>
+          {draftRecovery ? (
+            <button type="button" className="pp-http-restore-draft" onClick={restorePreviousDraft}>
               Restore previous draft
             </button>
           ) : null}
           <button
             type="button"
             className="pp-http-notice-dismiss"
-            aria-label="Dismiss HTTP handoff notice"
+            aria-label={handoffNotice ? 'Dismiss HTTP handoff notice' : 'Dismiss draft notice'}
             onClick={() => {
+              if (!handoffNotice) setDraftNotice(null);
               setHandoffNotice(null);
-              setHandoffRecovery(null);
+              setDraftRecovery(null);
             }}
           >
             <X className="pp-http-notice-icon" aria-hidden="true" />
@@ -1201,7 +1247,7 @@ export function HTTPWorkbench() {
         >
           <div className="pp-http-request-settings">
             <Suspense fallback={null}>
-              <HTTPEnvironmentControls onChange={setEnvironment} />
+              <HTTPEnvironmentControls onChange={changeEnvironment} />
             </Suspense>
             <label>
               <Clock3 aria-hidden="true" /> Timeout
@@ -1299,6 +1345,7 @@ export function HTTPWorkbench() {
                 <label>
                   <span>Username</span>
                   <input
+                    autoComplete="off"
                     value={authUser}
                     onChange={(event) => {
                       invalidateCurlCopy();
@@ -1366,16 +1413,17 @@ export function HTTPWorkbench() {
                 <span className="pp-http-body-state">
                   {jsonDraft ? (
                     <>
-                      <em className={jsonDraft.ok ? 'is-valid' : 'is-invalid'}>
-                        {jsonDraft.ok ? 'Valid JSON' : jsonDraft.error}
+                      <em className={jsonDraft === 'Valid JSON' ? 'is-valid' : 'is-invalid'}>
+                        {jsonDraft}
                       </em>
                       <button
                         type="button"
-                        disabled={!jsonDraft.ok}
+                        disabled={jsonDraft !== 'Valid JSON'}
                         onClick={() => {
-                          if (!jsonDraft.ok) return;
+                          const formatted = formatJSONDraft(body);
                           invalidateCurlCopy();
-                          setBody(jsonDraft.text);
+                          if (formatted.ok) setBody(formatted.text);
+                          else setCurlImportNotice(formatted.error);
                         }}
                       >
                         Format JSON
@@ -1396,6 +1444,7 @@ export function HTTPWorkbench() {
               </label>
               <textarea
                 value={body}
+                autoComplete="off"
                 disabled={bodyMode === 'none'}
                 onChange={(event) => {
                   invalidateCurlCopy();
@@ -1421,17 +1470,27 @@ export function HTTPWorkbench() {
             cancelled={requestCancelled}
             sentRequest={sentRequest}
             draftChanged={sentDraftChanged}
+            recovery={
+              requestError ? (
+                <div className="pp-http-error-actions">
+                  <button
+                    type="button"
+                    className="pp-http-restore-draft"
+                    onClick={() => editRequest(validationError)}
+                  >
+                    Edit request
+                  </button>
+                  {diagnosticTarget && (
+                    <a
+                      href={`#/network/diagnostics?mode=diagnose&target=${encodeURIComponent(diagnosticTarget)}`}
+                    >
+                      Diagnose this connection
+                    </a>
+                  )}
+                </div>
+              ) : null
+            }
           />
-          {requestFailure && sentRequest && diagnosticDraftTarget(sentRequest.url) ? (
-            <p>
-              <a
-                href={`#/network/diagnostics?mode=diagnose&target=${encodeURIComponent(diagnosticDraftTarget(sentRequest.url) ?? '')}`}
-              >
-                Diagnose this connection
-              </a>{' '}
-              · Review the target before running.
-            </p>
-          ) : null}
         </div>
       </div>
     </div>
@@ -1475,11 +1534,14 @@ function KeyValueEditor({
   valuePlaceholder: string;
   onChange: (entries: MetadataEntry[]) => void;
 }) {
+  const { rows, addButton, add, advance, focus } = useFieldRows(entries, () =>
+    onChange([...entries, { name: '', value: '' }])
+  );
   return (
-    <div className="pp-http-key-values">
+    <div className="pp-http-key-values" ref={rows}>
       <header>
         <strong>{label}</strong>
-        <button type="button" onClick={() => onChange([...entries, { name: '', value: '' }])}>
+        <button type="button" ref={addButton} onClick={add}>
           <Plus aria-hidden="true" /> Add
         </button>
       </header>
@@ -1489,6 +1551,7 @@ function KeyValueEditor({
           <input
             value={entry.name}
             aria-label={`${label} name ${index + 1}`}
+            onKeyDown={(event) => advance(event, index)}
             placeholder={namePlaceholder}
             onChange={(event) =>
               onChange(
@@ -1501,6 +1564,8 @@ function KeyValueEditor({
           <input
             value={entry.value}
             aria-label={`${label} value ${index + 1}`}
+            autoComplete="off"
+            onKeyDown={(event) => advance(event, index, true)}
             placeholder={valuePlaceholder}
             onChange={(event) =>
               onChange(
@@ -1513,7 +1578,10 @@ function KeyValueEditor({
           <button
             type="button"
             aria-label={`Remove ${label.toLowerCase()} row ${index + 1}`}
-            onClick={() => onChange(entries.filter((_, itemIndex) => itemIndex !== index))}
+            onClick={() => {
+              onChange(entries.filter((_, itemIndex) => itemIndex !== index));
+              focus(Math.min(index, entries.length - 2));
+            }}
           >
             <X aria-hidden="true" />
           </button>

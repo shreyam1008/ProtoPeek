@@ -1407,7 +1407,7 @@ describe('gRPC replay safety', () => {
     expect(screen.getByLabelText('Request JSON')).toHaveValue('{"from":"saved"}');
     expect(screen.getByText(/redacted metadata value was left blank/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /Metadata/ }));
-    expect(screen.getByLabelText('Metadata value 1')).toHaveValue('');
+    expect(await screen.findByLabelText('Metadata value 1')).toHaveValue('');
     expect(screen.getByLabelText('Metadata value 2')).toHaveValue('request-1');
 
     fireEvent.click(
@@ -2542,7 +2542,7 @@ describe('unary repeat', () => {
       target: { value: '{"private":"request-secret"}' },
     });
     fireEvent.click(within(workspace).getByRole('tab', { name: /Metadata/ }));
-    fireEvent.click(within(workspace).getByRole('button', { name: 'Bearer auth' }));
+    fireEvent.click(await within(workspace).findByRole('button', { name: 'Bearer auth' }));
     fireEvent.change(within(workspace).getByLabelText('Metadata value 1'), {
       target: { value: 'Bearer metadata-secret' },
     });
@@ -2663,7 +2663,7 @@ describe('gRPC Health Check and Watch', () => {
     render(<App />);
     const workspace = await screen.findByRole('region', { name: 'Echo call workspace' });
     fireEvent.click(within(workspace).getByRole('tab', { name: /Metadata/ }));
-    fireEvent.click(within(workspace).getByRole('button', { name: 'Bearer auth' }));
+    fireEvent.click(await within(workspace).findByRole('button', { name: 'Bearer auth' }));
     fireEvent.change(within(workspace).getByLabelText('Metadata value 1'), {
       target: { value: 'Bearer health-secret' },
     });

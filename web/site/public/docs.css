@@ -1034,6 +1034,7 @@ a:hover {
 
 .pp-breadcrumb {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   min-height: 34px;
@@ -1081,6 +1082,63 @@ a:hover {
   color: var(--pp-muted);
   font-size: clamp(1rem, 1.4vw, 1.14rem);
   line-height: 1.7;
+}
+
+.pp-doc-hero.is-compact {
+  padding: clamp(22px, 3.5vw, 40px);
+}
+
+.pp-doc-hero.is-compact .pp-doc-hero-grid {
+  display: block;
+}
+
+.pp-doc-hero.is-compact h1 {
+  max-width: 32ch;
+  font-size: clamp(1.9rem, 4.2vw, 3.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.pp-doc-hero.is-compact p {
+  max-width: 72ch;
+  margin-top: 12px;
+}
+
+.pp-task-guides {
+  margin-bottom: 22px;
+  padding: 18px 22px;
+  border-left: 3px solid var(--pp-brand);
+  background: var(--pp-blue-soft);
+}
+
+.pp-download-main .pp-task-guides {
+  margin-bottom: 0;
+}
+
+.pp-task-guides h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.pp-task-guides ul,
+.pp-doc-prose .pp-tool-index ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pp-task-guides a,
+.pp-tool-index a {
+  display: inline-block;
+  padding: 6px 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .pp-page-status {
@@ -1225,12 +1283,14 @@ a:hover {
   border: 1px solid var(--pp-border);
   border-radius: 14px;
   background: #fff;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
 }
 
 .pp-feature-flow article {
   min-width: 0;
   padding: 22px;
+  overflow-wrap: anywhere;
 }
 
 .pp-feature-flow article + article {
@@ -1266,6 +1326,8 @@ a:hover {
 
 .pp-doc-article,
 .pp-doc-side-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
   border: 1px solid var(--pp-border);
   border-radius: 14px;
   background: #fff;
@@ -1315,6 +1377,7 @@ a:hover {
 
 .pp-doc-prose {
   gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .pp-doc-prose a,
@@ -1350,12 +1413,19 @@ a:hover {
   background: var(--pp-dark);
 }
 
+.pp-doc-code code {
+  padding: 0;
+  color: inherit;
+  background: transparent;
+}
+
 .pp-doc-prose table {
   display: block;
   overflow-x: auto;
   width: 100%;
   border-collapse: collapse;
   font-size: 0.86rem;
+  overflow-wrap: normal;
 }
 
 .pp-doc-code:focus-visible,
@@ -1395,10 +1465,41 @@ a:hover {
   text-transform: uppercase;
 }
 
+.pp-guide-group {
+  scroll-margin-top: 18px;
+}
+
 .pp-guide-group + .pp-guide-group {
   margin-top: 24px;
   padding-top: 24px;
   border-top: 1px solid var(--pp-border);
+}
+
+.pp-doc-toc a[href="#tools"] {
+  color: var(--pp-brand-strong);
+  background: var(--pp-blue-soft);
+  font-weight: 700;
+}
+
+.pp-tool-index > div {
+  display: grid;
+  align-items: baseline;
+  gap: 0 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--pp-border);
+  grid-template-columns: 7rem minmax(0, 1fr);
+}
+
+.pp-tool-index h3,
+.pp-tool-index h3 a {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+.pp-tool-index li {
+  padding: 0;
 }
 
 .pp-guide-group-heading h2 {
@@ -1416,13 +1517,14 @@ a:hover {
   border-top: 1px solid var(--pp-border);
 }
 
-.pp-guide-row {
+.pp-doc-prose .pp-guide-row {
   display: grid;
   align-items: center;
   gap: 14px;
   padding: 16px 4px;
   border-bottom: 1px solid var(--pp-border);
   color: var(--pp-ink);
+  text-decoration: none;
   grid-template-columns: 32px minmax(0, 1fr) auto 26px;
 }
 
@@ -1447,12 +1549,9 @@ a:hover {
 }
 
 .pp-guide-row-copy small {
-  overflow: hidden;
   color: var(--pp-muted);
   font-size: 0.81rem;
   line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .pp-guide-arrow {
@@ -1571,13 +1670,28 @@ a:hover {
 
 @media (max-width: 900px) {
   .pp-doc-hero-grid,
-  .pp-doc-main,
-  .pp-feature-flow {
+  .pp-doc-main {
     grid-template-columns: 1fr;
+  }
+
+  .pp-feature-flow {
+    grid-auto-flow: row;
   }
 
   .pp-doc-aside {
     position: static;
+  }
+
+  .pp-guide-hub .pp-doc-aside {
+    display: contents;
+  }
+
+  .pp-guide-hub .pp-doc-aside nav {
+    grid-row: 1;
+  }
+
+  .pp-guide-hub .pp-doc-toc {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .pp-feature-flow article + article {
@@ -1639,7 +1753,7 @@ a:hover {
     box-shadow: 7px 7px 0 var(--pp-blue-soft);
   }
 
-  .pp-guide-row {
+  .pp-doc-prose .pp-guide-row {
     align-items: start;
     grid-template-columns: 25px minmax(0, 1fr) 22px;
   }
@@ -1653,8 +1767,12 @@ a:hover {
     grid-column: 3;
   }
 
-  .pp-guide-row-copy small {
-    white-space: normal;
+  .pp-guide-hub .pp-doc-toc {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pp-tool-index > div {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .pp-related-navigation,

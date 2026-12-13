@@ -2,12 +2,18 @@ version: 2
 
 project_name: protopeek
 
+before:
+  hooks:
+    - bun scripts/pack-console.mjs
+
 builds:
   - id: protopeek
     binary: protopeek
     main: ./cmd/protopeek
+    flags: [-trimpath]
     tags:
       - protopeek_lite
+      - protopeek_packed
     env:
       - CGO_ENABLED=0
     goos:
@@ -26,8 +32,10 @@ builds:
   - id: pp
     binary: pp
     main: ./cmd/pp
+    flags: [-trimpath]
     tags:
       - protopeek_lite
+      - protopeek_packed
     env:
       - CGO_ENABLED=0
     goos:
@@ -81,7 +89,7 @@ archives:
 nfpms:
   - id: protopeek-deb
     package_name: protopeek
-    ids: [protopeek, pp]
+    ids: [protopeek]
     file_name_template: "{{ .ConventionalFileName }}"
     homepage: https://protopeek.shreyam1008.com.np/
     maintainer: Shreyam Adhikari <shreyam1008@gmail.com>
@@ -92,6 +100,9 @@ nfpms:
     section: net
     priority: optional
     contents:
+      - src: protopeek
+        dst: /usr/bin/pp
+        type: symlink
       - src: LICENSE
         dst: /usr/share/doc/protopeek/copyright
       - src: THIRD_PARTY_NOTICES.md

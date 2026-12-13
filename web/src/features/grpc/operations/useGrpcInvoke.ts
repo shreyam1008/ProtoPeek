@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { invokeMethod, invokeWorkspaceMethod } from '@/console/api';
-import { type ReceiptOutcome, recordOperationReceipt } from '@/console/app/operation-receipts';
+import type { GRPCTargetRef } from '@/console/app/handoff-types';
+import { beginProtocolRequest, type ReceiptOutcome } from '@/console/app/operation-receipts';
 import type { WorkbenchView } from '@/console/ServiceNavigator';
 import type {
   AssertionResult,
@@ -42,6 +43,7 @@ type UseGrpcInvokeOptions = {
   service: BootstrapService | null;
   method: BootstrapMethod | null;
   workspaceSessionId: string;
+  receiptTarget?: GRPCTargetRef;
   requestText: string;
   timeoutSeconds: number;
   metadata: MetadataEntry[];
@@ -57,6 +59,7 @@ export function useGrpcInvoke({
   service,
   method,
   workspaceSessionId,
+  receiptTarget,
   requestText,
   timeoutSeconds,
   metadata,
@@ -179,6 +182,7 @@ export function useGrpcInvoke({
       : undefined;
     let receiptOutcome: ReceiptOutcome = 'failed';
     let receiptGRPCCode: number | undefined;
+    const finishRequest = beginProtocolRequest('grpc');
     try {
       const result = workspaceSessionId
         ? await invokeWorkspaceMethod(
@@ -253,10 +257,9 @@ export function useGrpcInvoke({
         latencyMs: partial ? performance.now() - startedAt : 0,
       });
     } finally {
-      recordOperationReceipt({
-        operation: 'grpc',
+      finishRequest({
         outcome: receiptOutcome,
-        durationMs: performance.now() - startedAt,
+        target: receiptTarget,
         grpcCode: receiptGRPCCode,
         count: receiptCount,
       });

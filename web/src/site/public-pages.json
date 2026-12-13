@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastModified": "2026-10-23",
+  "lastModified": "2026-12-12",
   "groups": [
     {
       "id": "getting-started",
@@ -10,34 +10,70 @@
     {
       "id": "protocols",
       "title": "Inspect services",
-      "description": "Use protocol-native request and website evidence instead of flattening every service into the same JSON box."
+      "description": "Start with the service contract, import a request, or follow a live message from connection to response."
+    },
+    {
+      "id": "diagnostics",
+      "title": "Diagnose a connection",
+      "description": "Check name resolution, the selected address, certificate trust and protocol negotiation from the machine running ProtoPeek."
     },
     {
       "id": "network",
-      "title": "Inspect networks and traffic",
-      "description": "Connect endpoint checks, TCP ports, packet files, nearby devices and measured paths while preserving each observation’s source and limits."
+      "title": "Inspect devices and traffic",
+      "description": "Find a local listener, read a saved packet file, follow a route or compare observations on your own network."
     },
     {
       "id": "publish",
-      "title": "Optional services and tools",
-      "description": "Extensions groups optional native workbenches and guided setup. Inspect one tool on request, then open the appropriate workflow."
+      "title": "Connect and share services",
+      "description": "Review optional tools, check a private connection or choose who can reach a temporary demo."
     },
     {
       "id": "files",
-      "title": "Transfer artifacts",
-      "description": "Download artifacts, save selected media or webpages, and exchange encrypted files directly between ProtoPeek devices."
+      "title": "Download and send files",
+      "description": "Choose a download engine, save media or webpages, and verify files sent between devices."
     },
     {
       "id": "preferences",
-      "title": "Keep local control",
-      "description": "Tune this browser and review the few settings that belong to the local ProtoPeek host."
+      "title": "Settings and AI agents",
+      "description": "Pair a local agent, manage browser and host settings, or check for updates."
     },
     {
       "id": "direction",
-      "title": "Read the product decisions",
-      "description": "See what has shipped, what remains gated, and why transport and safety boundaries stay explicit."
+      "title": "Roadmap and design",
+      "description": "Compare published features with current source, planned work and design decisions."
     }
   ],
+  "toolGuides": {
+    "overview": "/open-a-service/",
+    "protocols": "/docs/#protocols",
+    "http": "/http-workbench/",
+    "grpc": "/grpc-workbench/",
+    "events": "/event-streams/",
+    "capnp": "/capnp-workbench/",
+    "security": "/security/",
+    "network": "/network-workbench/#choose-the-evidence-you-need",
+    "network-local": "/network-workbench/#start-with-nearby-devices",
+    "network-ports": "/network-workbench/#current-source-host-port-scanner",
+    "network-diagnostics": "/network-diagnostics/",
+    "network-route": "/route-evidence/#read-a-kernel-route",
+    "network-path": "/route-evidence/#read-a-trace-to-the-same-address",
+    "network-packets": "/pcap-reader/",
+    "network-map": "/network-snapshots/#annotate-the-evidence-map",
+    "network-history": "/network-snapshots/#interpret-the-comparison",
+    "this-pc": "/this-pc/",
+    "extensions": "/extensions/",
+    "tailnet": "/tailscale-headscale/",
+    "netbird": "/netbird-connection/",
+    "network-nmap": "/route-and-nmap-evidence/#optional-installed-nmap",
+    "publishing": "/share-local-service/",
+    "tunnels": "/cloudflare-tunnels/",
+    "downloader": "/downloader/",
+    "local-transfer": "/local-transfer/",
+    "settings": "/settings/",
+    "agents": "/ai-agents/",
+    "updates": "/settings/#updates",
+    "roadmap": "/feature-roadmap/"
+  },
   "pages": [
     {
       "id": "home",
@@ -52,7 +88,7 @@
         "changefreq": "weekly",
         "priority": "1.0"
       },
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-12"
     },
     {
       "id": "docs",
@@ -61,12 +97,10 @@
       "kind": "hub",
       "generator": "hub",
       "title": "Features and guides",
-      "documentTitle": "ProtoPeek Features & Guides | Local Systems Workbench",
-      "description": "Browse ProtoPeek guides for gRPC and HTTP, network and host evidence, optional tool setup, Cloudflare Tunnel, local downloads, security, and settings.",
+      "documentTitle": "ProtoPeek Guides | API Clients, Networking & File Sharing",
+      "description": "Find a ProtoPeek tool or task: import API requests, check DNS and TLS, read PCAP files, compare routes, share services or verify a file transfer.",
       "section": "Guides",
-      "lastModified": "2026-12-06",
-      "highlights": ["Choose a task", "See real evidence", "Know the limits"],
-      "visual": "hub",
+      "lastModified": "2026-12-12",
       "sitemap": {
         "changefreq": "weekly",
         "priority": "0.9"
@@ -116,6 +150,28 @@
       "lastModified": "2026-12-06"
     },
     {
+      "id": "open-a-service",
+      "path": "/open-a-service/",
+      "slug": "open-a-service",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "getting-started",
+      "taskFor": "workspace-ui",
+      "title": "Open a service from Home",
+      "documentTitle": "Start an HTTP or gRPC Draft from Home | ProtoPeek",
+      "description": "Open ProtoPeek locally, choose the right service address for HTTP or gRPC, and check the transport, port and path before sending a request.",
+      "question": "Which address goes in the browser, and which one goes in the workbench?",
+      "sourcePath": "guides/open-a-service.md",
+      "status": {
+        "label": "Stable + current source",
+        "tone": "mixed",
+        "detail": "Stable v0.8.0 opens unsent HTTP and gRPC drafts. Next hop and Network path drafts from Home are in current source for the v0.9 target."
+      },
+      "keywords": ["Home", "service address", "localhost", "8844", "first request", "plaintext"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
       "id": "http-workbench",
       "path": "/http-workbench/",
       "slug": "http-workbench",
@@ -129,9 +185,9 @@
       "section": "Stable feature",
       "sourcePath": "guides/http-workbench.md",
       "status": {
-        "label": "Stable · v0.8.0",
-        "tone": "stable",
-        "detail": "HTTP includes environment templates, request libraries and reviewed cURL import. Import prepares an unsent editor; credentials remain session-only."
+        "label": "Stable + current source",
+        "tone": "mixed",
+        "detail": "Stable v0.8.0 imports cURL and OpenAPI into unsent drafts. Restoring a replaced draft, searching responses and monitoring running requests use current source for v0.9."
       },
       "highlights": ["Explicit request", "TLS and redirects", "Timing and response evidence"],
       "visual": "http",
@@ -156,7 +212,7 @@
         "changefreq": "weekly",
         "priority": "0.9"
       },
-      "lastModified": "2026-10-23"
+      "lastModified": "2026-12-12"
     },
     {
       "id": "grpc-workbench",
@@ -172,9 +228,9 @@
       "section": "Stable feature",
       "sourcePath": "guides/grpc-workbench.md",
       "status": {
-        "label": "Stable · v0.8.0",
-        "tone": "stable",
-        "detail": "Start a gRPC draft from Home. The file catalog loads on demand and native RPC evidence streams incrementally. Local cancellation never invents final server status."
+        "label": "Stable + current source",
+        "tone": "mixed",
+        "detail": "Stable v0.8.0 streams messages, headers and final status. The new keyboard controls, JSON undo and response filters use current source for v0.9."
       },
       "highlights": [
         "Reflection or proto files",
@@ -203,7 +259,7 @@
         "changefreq": "weekly",
         "priority": "0.9"
       },
-      "lastModified": "2026-10-23"
+      "lastModified": "2026-12-12"
     },
     {
       "id": "event-streams",
@@ -219,9 +275,9 @@
       "section": "Stable protocol foundation",
       "sourcePath": "guides/event-streams.md",
       "status": {
-        "label": "Stable · v0.8.0",
-        "tone": "stable",
-        "detail": "WebSocket and SSE sessions start only with Connect and stop on Disconnect, navigation or their limits."
+        "label": "Stable + current source",
+        "tone": "mixed",
+        "detail": "Stable v0.8.0 supports finite WebSocket and SSE sessions. Filtering events and loading a WebSocket payload into the composer use current source for v0.9."
       },
       "highlights": [
         "WebSocket text and binary",
@@ -250,7 +306,7 @@
         "changefreq": "weekly",
         "priority": "0.7"
       },
-      "lastModified": "2026-10-23"
+      "lastModified": "2026-12-12"
     },
     {
       "id": "capnp-workbench",
@@ -267,9 +323,9 @@
       "sourcePath": "guides/capnp-workbench.md",
       "visual": "capnp",
       "status": {
-        "label": "Stable · v0.8.0",
-        "tone": "stable",
-        "detail": "Cap’n Proto supports bootstrap calls, generic bindings and bounded returned-capability plans. Source compilation uses the optional capnp tool."
+        "label": "Stable + current source",
+        "tone": "mixed",
+        "detail": "Stable v0.8.0 supports bootstrap calls, generic bindings and bounded capability plans. Keeping edited drafts across methods requires current source for v0.9."
       },
       "highlights": [
         "Source or compiled schema",
@@ -297,7 +353,7 @@
         "changefreq": "weekly",
         "priority": "0.7"
       },
-      "lastModified": "2026-10-23"
+      "lastModified": "2026-12-12"
     },
     {
       "id": "security",
@@ -343,6 +399,146 @@
       "lastModified": "2026-10-23"
     },
     {
+      "id": "curl-import",
+      "path": "/curl-import/",
+      "slug": "curl-import",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "protocols",
+      "taskFor": "http-workbench",
+      "title": "Import a cURL request",
+      "documentTitle": "Import cURL from Browser DevTools | ProtoPeek HTTP Client",
+      "description": "Preview a browser’s Copy as cURL command in a local HTTP editor. Check cookies, quoting, body, timeout and compression before sending the request.",
+      "question": "How do I replay a browser request without running a shell command?",
+      "sourcePath": "guides/curl-import.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "The importer parses one bash/POSIX cURL command. Preview and Load do not send it."
+      },
+      "keywords": ["Copy as cURL", "DevTools", "HTTP headers", "cookies", "bash"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "openapi-import",
+      "path": "/openapi-import/",
+      "slug": "openapi-import",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "protocols",
+      "taskFor": "http-workbench",
+      "title": "Import OpenAPI or Swagger JSON",
+      "documentTitle": "Import OpenAPI 3.x or Swagger 2.0 JSON | ProtoPeek",
+      "description": "Try a working OpenAPI JSON example, load a Swagger or Scalar definition, and review path parameters, server URLs and example values before sending.",
+      "question": "How do I turn an API definition into an editable HTTP request?",
+      "sourcePath": "guides/openapi-import.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "A URL import fetches the document. Selecting an operation prepares a request without calling that operation."
+      },
+      "keywords": ["OpenAPI import", "Swagger UI", "Scalar", "REST API", "JSON schema"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "session-activity",
+      "path": "/session-activity/",
+      "slug": "session-activity",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "protocols",
+      "taskFor": "http-workbench",
+      "title": "Monitor requests in Session activity",
+      "documentTitle": "Session Activity: Monitor Requests in One Tab | ProtoPeek",
+      "description": "Use the current-source Session activity drawer to monitor requests in one tab, filter errors and reopen an endpoint without replaying the request.",
+      "question": "Which requests are still running, and which returned an error?",
+      "sourcePath": "guides/session-activity.md",
+      "status": {
+        "label": "Current source · v0.9 target",
+        "tone": "current",
+        "detail": "The drawer provides read-only monitoring of explicit requests in this tab. It performs no passive capture and cannot stop running calls."
+      },
+      "keywords": [
+        "request monitoring",
+        "session history",
+        "running requests",
+        "HTTP 503",
+        "gRPC status",
+        "errors",
+        "partial results"
+      ],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "grpc-reflection",
+      "path": "/grpc-reflection/",
+      "slug": "grpc-reflection",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "protocols",
+      "taskFor": "grpc-workbench",
+      "title": "Use gRPC without reflection",
+      "documentTitle": "gRPC Without Reflection: Proto Files & Protosets | ProtoPeek",
+      "description": "Load a gRPC service contract from a browser folder, host proto paths or a compiled protoset. Resolve imports and distinguish schema errors from TLS failures.",
+      "question": "How can I load RPC methods when the server does not offer reflection?",
+      "sourcePath": "guides/grpc-reflection.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "A local descriptor provides the method list. The running server determines whether a call is implemented."
+      },
+      "keywords": ["gRPC server reflection", "protobuf", "protoc", "descriptor set", "import path"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "websocket-vs-sse",
+      "path": "/websocket-vs-sse/",
+      "slug": "websocket-vs-sse",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "protocols",
+      "taskFor": "event-streams",
+      "title": "WebSocket vs SSE",
+      "documentTitle": "WebSocket vs SSE: Test Live Messages Locally | ProtoPeek",
+      "description": "Choose a WebSocket or Server-Sent Events client. Compare an echo message with an SSE progress event, check replay IDs and troubleshoot a quiet stream.",
+      "question": "Which client should I use, and why is my stream silent?",
+      "sourcePath": "guides/websocket-vs-sse.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "WebSocket supports explicit sends. SSE is receive-only, with no automatic reconnection or replay."
+      },
+      "keywords": ["Server-Sent Events", "Last-Event-ID", "WebSocket echo", "event stream", "wss"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "offline-security-review",
+      "path": "/offline-security-review/",
+      "slug": "offline-security-review",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "protocols",
+      "taskFor": "security",
+      "title": "Review your own website offline",
+      "documentTitle": "Review HTTP Headers and package.json Offline | ProtoPeek",
+      "description": "Read a copy of your own HTTP response headers or package.json in the browser. Compare enforced and report-only policies and interpret declared dependencies.",
+      "question": "What can I learn from my own response headers or package.json without making a request?",
+      "sourcePath": "guides/security.md",
+      "status": {
+        "label": "Current source · v0.9 target",
+        "tone": "current",
+        "detail": "Offline review is not in v0.8.0. It reads pasted text in the browser, without contacting your site or a package registry."
+      },
+      "keywords": ["CSP", "HSTS", "Referrer-Policy", "response headers", "package.json"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.7" },
+      "lastModified": "2026-12-12"
+    },
+    {
       "id": "learn-grpc",
       "path": "/learn-grpc/",
       "slug": "learn-grpc",
@@ -382,9 +578,9 @@
       "section": "Released workbench",
       "sourcePath": "guides/network-workbench.md",
       "status": {
-        "label": "Stable · v0.8.0",
-        "tone": "stable",
-        "detail": "Read packet evidence, compare snapshots and review Nmap-to-map conversion. Live capture requires installed tools and host permissions."
+        "label": "Stable + current source",
+        "tone": "mixed",
+        "detail": "Stable v0.8.0 includes routes, paths, packet files and snapshots. The shortcuts between route, path and connection drafts are in current source for v0.9."
       },
       "highlights": [
         "TCP ports and capture files",
@@ -413,7 +609,7 @@
         "changefreq": "weekly",
         "priority": "0.9"
       },
-      "lastModified": "2026-10-23",
+      "lastModified": "2026-12-12",
       "keywords": ["wireshark", "dumpcap", "pcap", "pcapng"]
     },
     {
@@ -422,7 +618,7 @@
       "slug": "network-diagnostics",
       "kind": "guide",
       "generator": "markdown",
-      "group": "network",
+      "group": "diagnostics",
       "title": "Network diagnostics",
       "documentTitle": "ProtoPeek Network Diagnostics | DNS, TLS & Proxies",
       "description": "Run bounded DNS, TLS, TCP/UDP, proxy and HTTP/2 or HTTP/3 checks, plus offline subnet planning, with explicit evidence and private-input boundaries.",
@@ -430,9 +626,9 @@
       "section": "Released workbench",
       "sourcePath": "guides/network-diagnostics.md",
       "status": {
-        "label": "Stable · v0.8.0",
-        "tone": "stable",
-        "detail": "Choose from 13 bounded diagnostic modes. Connection and protocol observations do not establish application health."
+        "label": "Stable + current source",
+        "tone": "mixed",
+        "detail": "Stable v0.8.0 includes all 13 diagnostic modes. Preparing a next-hop or path draft from Diagnostics requires current source for v0.9."
       },
       "highlights": [
         "13 bounded diagnostic modes",
@@ -444,7 +640,227 @@
         "changefreq": "weekly",
         "priority": "0.8"
       },
-      "lastModified": "2026-10-23"
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "connection-check",
+      "path": "/connection-check/",
+      "slug": "connection-check",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "diagnostics",
+      "taskFor": "network-diagnostics",
+      "title": "Check IPv4 and IPv6 connectivity",
+      "documentTitle": "IPv4 vs IPv6: Check TCP Connection Failures | ProtoPeek",
+      "description": "Compare TCP reachability by address, reproduce a localhost IPv6 refusal, and interpret timeouts, median and p95 timings from a finite connection sample.",
+      "question": "Why does a service connect on one address but fail on another?",
+      "sourcePath": "guides/connection-check.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "Connection samples time successful TCP setup on one address. Failure counts and application health are separate."
+      },
+      "keywords": ["TCP connection refused", "localhost", "dual stack", "timeout", "p95"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "dns-lookup",
+      "path": "/dns-lookup/",
+      "slug": "dns-lookup",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "diagnostics",
+      "taskFor": "network-diagnostics",
+      "title": "Look up DNS records and compare resolvers",
+      "documentTitle": "DNS Lookup: Compare Resolvers, A, AAAA & TTL | ProtoPeek",
+      "description": "Compare your system DNS answers with a chosen resolver. Read A and AAAA differences, alias limits, TTLs and response codes for a service you operate.",
+      "question": "Why does the same hostname resolve to different addresses?",
+      "sourcePath": "guides/dns-lookup.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "Explicit queries send the name to the chosen DNS server. The system resolver does not expose raw TTLs or response codes."
+      },
+      "keywords": ["DNS lookup", "split DNS", "CNAME", "PTR", "SOA", "TTL", "A and AAAA"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "tls-certificate-check",
+      "path": "/tls-certificate-check/",
+      "slug": "tls-certificate-check",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "diagnostics",
+      "taskFor": "network-diagnostics",
+      "title": "Check a TLS certificate chain",
+      "documentTitle": "TLS Certificate Check: Trust, SNI & Expiry | ProtoPeek",
+      "description": "Check certificate names, issuer, expiry and SHA-256 fingerprint. Compare received and verified chains, test SNI by IP and use a private CA for one run.",
+      "question": "Why did TLS verification fail after the TCP connection succeeded?",
+      "sourcePath": "guides/tls-certificate-check.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "Verification stays enabled. The private CA input is held in memory and never installed or exported."
+      },
+      "keywords": ["SSL certificate", "SNI", "ALPN", "PEM", "private CA", "X.509"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "http3-check",
+      "path": "/http3-check/",
+      "slug": "http3-check",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "diagnostics",
+      "taskFor": "network-diagnostics",
+      "title": "Check HTTP/3 over QUIC",
+      "documentTitle": "HTTP/3 Test: Verify QUIC and Read HEAD Status | ProtoPeek",
+      "description": "Test HTTP/3 without TCP fallback. Read the QUIC handshake, TLS version, h3 negotiation and HEAD status separately, including redirects and 405 responses.",
+      "question": "Did the server actually respond over HTTP/3?",
+      "sourcePath": "guides/http3-check.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "The diagnostic sends HEAD /, even for a URL with another path. It does not follow redirects or fall back to TCP."
+      },
+      "keywords": ["HTTP3", "HTTP/3", "QUIC handshake", "h3", "UDP", "h2c"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "tcp-udp-exchange",
+      "path": "/tcp-udp-exchange/",
+      "slug": "tcp-udp-exchange",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "diagnostics",
+      "taskFor": "network-diagnostics",
+      "title": "Compare TCP and UDP replies",
+      "documentTitle": "TCP vs UDP: Check Text and Hex Replies | ProtoPeek",
+      "description": "Check a local echo service with a three-byte payload. Compare TCP streams and UDP datagrams, then interpret partial reads, missing replies and byte limits.",
+      "question": "Why did my echo service accept bytes but return a partial reply?",
+      "sourcePath": "guides/tcp-udp-exchange.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "Raw exchanges send up to 4 KiB. A UDP socket alone cannot confirm delivery. Raw payload and reply bytes are omitted from exports."
+      },
+      "keywords": ["TCP exchange", "UDP exchange", "echo", "UTF-8", "hex bytes", "datagram"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.7" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "proxy-check",
+      "path": "/proxy-check/",
+      "slug": "proxy-check",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "diagnostics",
+      "taskFor": "network-diagnostics",
+      "title": "Test HTTP CONNECT and SOCKS5 proxies",
+      "documentTitle": "HTTP CONNECT & SOCKS5 Proxy Checks | ProtoPeek",
+      "description": "Check your development proxy and distinguish a local DNS failure, a refused proxy connection, a handshake error and an accepted tunnel to your service.",
+      "question": "Did the proxy accept a tunnel to the intended destination?",
+      "sourcePath": "guides/proxy-check.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "ProtoPeek resolves the destination locally. Proxy handshakes use plaintext to the proxy and send no application data through the tunnel."
+      },
+      "keywords": ["HTTP proxy", "SOCKS5", "CONNECT tunnel", "407", "proxy DNS"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.7" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "subnet-calculator",
+      "path": "/subnet-calculator/",
+      "slug": "subnet-calculator",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "diagnostics",
+      "taskFor": "network-diagnostics",
+      "title": "Calculate an IPv4 or IPv6 subnet",
+      "documentTitle": "Offline Subnet Calculator: IPv4 & IPv6 CIDR | ProtoPeek",
+      "description": "Work through a /26 example in ProtoPeek’s offline subnet planner. Calculate the address range, usable hosts, /31 exceptions and exact IPv6 counts.",
+      "question": "Which addresses are in this CIDR block?",
+      "sourcePath": "guides/subnet-calculator.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "Address arithmetic is local. It cannot tell which addresses are already assigned or reachable."
+      },
+      "keywords": ["CIDR", "subnet calculator", "network prefix", "usable host range", "broadcast"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.7" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "route-evidence",
+      "path": "/route-evidence/",
+      "slug": "route-evidence",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "network",
+      "taskFor": "network-workbench",
+      "title": "Next hop vs network path",
+      "documentTitle": "Next Hop vs Traceroute: Read Route Evidence | ProtoPeek",
+      "description": "Check the source IP, interface and next hop selected by your kernel. Compare that decision with a bounded trace, silent hops and round-trip times.",
+      "question": "Which route did the kernel choose, and which hops actually answered?",
+      "sourcePath": "guides/route-evidence.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "Next hop reads the kernel. Network path sends active probes and measures round trips from the source, not per-link delays."
+      },
+      "keywords": ["traceroute", "route lookup", "gateway", "RTT", "VPN", "source address"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "pcap-reader",
+      "path": "/pcap-reader/",
+      "slug": "pcap-reader",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "network",
+      "taskFor": "network-workbench",
+      "title": "Read a PCAP or PCAPNG file",
+      "documentTitle": "PCAP & PCAPNG File Reader: Inspect Packets | ProtoPeek",
+      "description": "Open a packet capture locally without Wireshark. Filter retained rows, compare endpoint pairs, interpret TCP gaps and export metadata without payload.",
+      "question": "What does a saved packet capture show about one conversation?",
+      "sourcePath": "guides/pcap-reader.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "The built-in file reader contacts no captured endpoints. Payload reconstruction is opt-in and cannot decrypt traffic."
+      },
+      "keywords": ["PCAP reader", "PCAPNG", ".cap", "Wireshark file", "TCP reassembly"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "network-snapshots",
+      "path": "/network-snapshots/",
+      "slug": "network-snapshots",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "network",
+      "taskFor": "network-workbench",
+      "title": "Compare network snapshots",
+      "documentTitle": "Compare Network Maps and Saved Snapshots | ProtoPeek",
+      "description": "Compare two saved network observations, read added, missing or ambiguous records, and restore the editable map while preserving snapshot history.",
+      "question": "What changed in the map between two observations?",
+      "sourcePath": "guides/network-snapshots.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "Snapshots are browser-local. A missing observation does not prove an outage, and map lines do not establish physical links."
+      },
+      "keywords": ["network evidence map", "network history", "topology", "GraphML", "CSV"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.7" },
+      "lastModified": "2026-12-12"
     },
     {
       "id": "route-and-nmap-evidence",
@@ -486,7 +902,7 @@
       "question": "What is happening on this device?",
       "section": "Released workbench",
       "sourcePath": "guides/this-pc.md",
-      "lastModified": "2026-10-23",
+      "lastModified": "2026-12-12",
       "keywords": [
         "Windows socket ownership",
         "Windows TCP UDP ports",
@@ -495,9 +911,9 @@
         "public IP BGP origin"
       ],
       "status": {
-        "label": "Stable · v0.8.0",
-        "tone": "stable",
-        "detail": "macOS supports native aggregate counters and ICMP. Socket and process ownership are unavailable there."
+        "label": "Stable + current source",
+        "tone": "mixed",
+        "detail": "Stable v0.8.0 shows socket owners on Linux and Windows where permitted. The revised listener draft controls are in current source for v0.9."
       },
       "highlights": [
         "Linux and Windows sockets",
@@ -528,6 +944,28 @@
       }
     },
     {
+      "id": "local-listeners",
+      "path": "/local-listeners/",
+      "slug": "local-listeners",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "network",
+      "taskFor": "this-pc",
+      "title": "Find the process using a local port",
+      "documentTitle": "Which Process Uses This Port? Windows & Linux | ProtoPeek",
+      "description": "Diagnose an address already in use on Linux or Windows. Match local ports to PIDs, distinguish TCP listeners from UDP bindings and read wildcard addresses.",
+      "question": "Which local process is using port 8080?",
+      "sourcePath": "guides/local-listeners.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "Linux and Windows owner details depend on permissions. macOS socket ownership is unavailable in this release."
+      },
+      "keywords": ["port in use", "PID", "socket owner", "TCP listener", "UDP binding"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
       "id": "extensions",
       "path": "/extensions/",
       "slug": "extensions",
@@ -540,7 +978,7 @@
       "question": "Which optional tool does this task need?",
       "section": "Released workbench",
       "sourcePath": "guides/extensions.md",
-      "lastModified": "2026-12-06",
+      "lastModified": "2026-12-12",
       "status": {
         "label": "Stable · v0.8.0",
         "tone": "stable",
@@ -603,6 +1041,95 @@
         "Headscale",
         "WireGuard"
       ]
+    },
+    {
+      "id": "tailscale-headscale",
+      "path": "/tailscale-headscale/",
+      "slug": "tailscale-headscale",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "publish",
+      "taskFor": "extensions",
+      "title": "Add a Headscale account in Tailscale",
+      "documentTitle": "Tailscale: Add a Headscale Account & Switch Back | ProtoPeek",
+      "description": "Review a Headscale HTTPS control-server URL, complete sign-in with the installed Tailscale client and switch back to your previous saved account.",
+      "question": "How do I join a Headscale network without losing my existing Tailscale account?",
+      "sourcePath": "guides/tailscale-headscale.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "The installed Tailscale client handles login and account switching. ProtoPeek does not administer the Headscale server."
+      },
+      "keywords": [
+        "Tailscale",
+        "Headscale",
+        "tailnet",
+        "login-server",
+        "custom control server",
+        "switch account"
+      ],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "netbird-connection",
+      "path": "/netbird-connection/",
+      "slug": "netbird-connection",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "publish",
+      "taskFor": "extensions",
+      "title": "Check a NetBird peer connection",
+      "documentTitle": "NetBird: Direct or Relayed Peer Connection? | ProtoPeek",
+      "description": "Compare a NetBird peer’s connection type, ICE candidates and relay with Management and Signal status. Find out why reconnect may be unavailable.",
+      "question": "Is NetBird using a direct connection or a relay for this peer?",
+      "sourcePath": "guides/netbird-connection.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "Inspect the installed NetBird client on demand. Reconnect requires an eligible saved profile. Enrollment stays in the native client."
+      },
+      "keywords": [
+        "NetBird",
+        "P2P",
+        "relayed",
+        "ICE candidates",
+        "DNS groups",
+        "reconnect",
+        "daemon"
+      ],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "private-networks",
+      "path": "/private-networks/",
+      "slug": "private-networks",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "publish",
+      "taskFor": "extensions",
+      "title": "From a private peer to a service",
+      "documentTitle": "Tailscale & NetBird: From Peer to Service | ProtoPeek",
+      "description": "Read Tailscale and NetBird peer status, compare direct and relay evidence, and prepare an unsent service or route draft in a current-source build.",
+      "question": "Does an online VPN peer mean my service is reachable?",
+      "sourcePath": "guides/private-networks.md",
+      "status": {
+        "label": "Current source · v0.9 target",
+        "tone": "current",
+        "detail": "Installed-client inspection is in v0.8.0. The expanded peer filters and draft shortcuts require current source. Sign-in stays with the native client."
+      },
+      "keywords": [
+        "Tailscale",
+        "NetBird",
+        "Headscale",
+        "private network",
+        "VPN",
+        "Taildrop",
+        "DERP"
+      ],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
     },
     {
       "id": "cloudflare-tunnels",
@@ -669,6 +1196,28 @@
       }
     },
     {
+      "id": "share-local-service",
+      "path": "/share-local-service/",
+      "slug": "share-local-service",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "publish",
+      "taskFor": "cloudflare-tunnels",
+      "title": "Share a local service temporarily",
+      "documentTitle": "Tailscale Serve, Funnel or Quick Tunnel? | ProtoPeek",
+      "description": "Choose a private tailnet demo or a public endpoint, review a loopback origin, check HTTPS and stop a temporary sharing session on Windows or Linux.",
+      "question": "Who can reach my demo, and how do I end the session?",
+      "sourcePath": "guides/share-local-service.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "Foreground sharing needs a compatible native client on Windows or Linux. Leaving the page does not stop an accepted session."
+      },
+      "keywords": ["Tailscale Serve", "Funnel", "Cloudflare Quick Tunnel", "localhost", "publish"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
       "id": "downloader",
       "path": "/downloader/",
       "slug": "downloader",
@@ -708,8 +1257,52 @@
         "changefreq": "weekly",
         "priority": "0.9"
       },
-      "lastModified": "2026-12-06",
+      "lastModified": "2026-12-12",
       "keywords": ["aria2", "aria2c", "resumable"]
+    },
+    {
+      "id": "aria2-downloads",
+      "path": "/aria2-downloads/",
+      "slug": "aria2-downloads",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "files",
+      "taskFor": "downloader",
+      "title": "Choose aria2 or built-in downloads",
+      "documentTitle": "aria2 vs Built-In Downloads: Setup and Resume | ProtoPeek",
+      "description": "Choose a local HTTP download engine, configure aria2c without losing an existing queue and understand strong ETags, byte ranges and preserved partial files.",
+      "question": "When do I need aria2, and why won’t a partial download resume?",
+      "sourcePath": "guides/aria2-downloads.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "The built-in engine uses one connection per file. Existing queues are not silently converted between engines."
+      },
+      "keywords": ["aria2c", "resumable download", "ETag", "HTTP range", "download manager"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
+    },
+    {
+      "id": "download-and-share",
+      "path": "/download-and-share/",
+      "slug": "download-and-share",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "files",
+      "taskFor": "downloader",
+      "title": "Send a completed download to another device",
+      "documentTitle": "Recover a Download and Send It to a Device | ProtoPeek",
+      "description": "Recover a failed HTTP download, review the saved path and checksum, then use the current-source file picker to prepare a direct transfer to another device.",
+      "question": "How do I move a saved download from the queue to Local transfer?",
+      "sourcePath": "guides/downloader.md",
+      "status": {
+        "label": "Current source · v0.9 target",
+        "tone": "current",
+        "detail": "Stable v0.8.0 includes both workflows. The file picker that connects Downloader to Local transfer is in current source. Sending still requires a recipient and approval."
+      },
+      "keywords": ["file downloads", "saved queue", "retry", "transfer picker", "send a file"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
     },
     {
       "id": "media-downloads",
@@ -724,11 +1317,11 @@
       "question": "How can I save media, a gallery, or an original webpage?",
       "section": "Files",
       "sourcePath": "guides/media-downloads.md",
-      "lastModified": "2026-12-06",
+      "lastModified": "2026-12-12",
       "status": {
-        "label": "Stable · v0.8.0",
-        "tone": "stable",
-        "detail": "Save direct media and pages with native Go. Optional site engines are installed only on request, with support varying by site and platform."
+        "label": "Stable + current source",
+        "tone": "mixed",
+        "detail": "Stable v0.8.0 saves direct media and pages with native Go or optional site engines. The revised recovery and file-sharing steps use current source for v0.9."
       },
       "highlights": ["Native direct media", "Optional site engines", "Bounded local queue"],
       "visual": "downloader",
@@ -765,11 +1358,11 @@
       "question": "How can I send files to a nearby device or an existing VPN peer?",
       "section": "Files",
       "sourcePath": "guides/local-transfer.md",
-      "lastModified": "2026-10-23",
+      "lastModified": "2026-12-12",
       "status": {
-        "label": "Stable · v0.8.0",
-        "tone": "stable",
-        "detail": "Direct encrypted transfers require recipient approval. Reachability and throughput depend on the LAN or existing VPN route."
+        "label": "Stable + current source",
+        "tone": "mixed",
+        "detail": "Stable v0.8.0 supports encrypted transfers with recipient approval. The recipient view and shared Downloader file picker shown here are in current source for v0.9."
       },
       "highlights": [
         "Nearby device discovery",
@@ -781,6 +1374,28 @@
         "changefreq": "weekly",
         "priority": "0.8"
       }
+    },
+    {
+      "id": "file-checksums",
+      "path": "/file-checksums/",
+      "slug": "file-checksums",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "files",
+      "taskFor": "local-transfer",
+      "title": "Verify SHA-256 when sharing files",
+      "documentTitle": "Verify SHA-256 for Downloads and LAN Transfers | ProtoPeek",
+      "description": "Check an archive against its published SHA-256, send it over a LAN or existing VPN, then compare the receiver’s digest with the original checksum.",
+      "question": "Did the other device receive the exact file I intended to send?",
+      "sourcePath": "guides/file-checksums.md",
+      "status": {
+        "label": "Stable · v0.8.0",
+        "tone": "stable",
+        "detail": "The transfer receipt compares streamed bytes. Authenticating the original release requires a separately trusted digest."
+      },
+      "keywords": ["SHA256", "file integrity", "checksum", "LAN file sharing", "transfer receipt"],
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" },
+      "lastModified": "2026-12-12"
     },
     {
       "id": "ai-agents",
@@ -796,9 +1411,9 @@
       "section": "Agent connection",
       "sourcePath": "guides/ai-agents.md",
       "status": {
-        "label": "Stable · v0.8.0",
-        "tone": "stable",
-        "detail": "Search tools and inspect their schemas before pairing. Paired agents can inspect the managed-tool inventory and run bounded DNS, TLS and subnet diagnostics."
+        "label": "Stable + current source",
+        "tone": "mixed",
+        "detail": "Stable v0.8.0 supports local MCP and CLI tools. Read-only peer transfer status and revised download results are current-source changes for the v0.9 target."
       },
       "highlights": [
         "Local MCP and JSON CLI",
@@ -810,7 +1425,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-06",
+      "lastModified": "2026-12-12",
       "keywords": ["ChatGPT", "Codex", "Claude", "Gemini", "MCP", "CLI", "stdio", "pairing"]
     },
     {
@@ -869,17 +1484,17 @@
       "group": "direction",
       "title": "Feature roadmap",
       "documentTitle": "ProtoPeek Feature Roadmap: Shipped, Next & Gated",
-      "description": "See published ProtoPeek workflows, diagnostics and protocol evidence, with native, provider, package and publication gates kept explicit.",
-      "question": "What is shipped, next, exploring, or gated?",
+      "description": "Compare stable ProtoPeek v0.8.0 with the connected workflows in development for v0.9, proposed recovery features and the checks needed before release.",
+      "question": "What can I use today, and what is still in development?",
       "section": "Roadmap",
       "sourcePath": "guides/feature-roadmap.md",
-      "lastModified": "2026-12-06",
+      "lastModified": "2026-12-12",
       "status": {
-        "label": "Stable · v0.8.0",
-        "tone": "stable",
-        "detail": "Follow the current stable release and its verified distributions. Earlier release checkpoints remain available below."
+        "label": "Stable + current source",
+        "tone": "mixed",
+        "detail": "The published stable release is v0.8.0. The v0.9 workbench is in development. Later proposals do not have release dates."
       },
-      "highlights": ["gRPC and HTTP", "Safety boundaries", "Gated plans"],
+      "highlights": ["Published versions", "Current development", "Proposed workflows"],
       "visual": "roadmap",
       "sitemap": {
         "changefreq": "weekly",
@@ -936,7 +1551,7 @@
         "changefreq": "monthly",
         "priority": "0.6"
       },
-      "lastModified": "2026-09-07"
+      "lastModified": "2026-12-12"
     },
     {
       "id": "vscode-extension-spec",
@@ -958,6 +1573,7 @@
       },
       "highlights": ["Launch helper", "Small extension target", "No duplicate client"],
       "visual": "extension",
+      "lastModified": "2026-10-23",
       "sitemap": {
         "changefreq": "monthly",
         "priority": "0.5"

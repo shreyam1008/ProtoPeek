@@ -1,14 +1,14 @@
 import path from 'node:path';
 import { mergeConfig } from 'vite';
 
-import { sharedViteConfig } from './vite.shared';
+import { sharedViteConfig } from './vite.shared.ts';
 
 export default mergeConfig(sharedViteConfig(), {
   appType: 'spa',
   base: '/',
-  root: path.resolve(__dirname, 'site'),
+  root: path.resolve(import.meta.dirname, 'site'),
   build: {
     emptyOutDir: true,
-    outDir: path.resolve(__dirname, '..', 'docs'),
+    outDir: path.resolve(import.meta.dirname, '..', 'docs'),
   },
 });

@@ -33,7 +33,7 @@
     <meta name="twitter:description" content="Save direct media and original HTML with native Go, or choose verified optional site engines. Review formats, bounded queues and local storage behavior." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Media and webpages","description":"Save direct media and original HTML with native Go, or choose verified optional site engines. Review formats, bounded queues and local storage behavior.","url":"https://protopeek.shreyam1008.com.np/media-downloads/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/media-downloads/","dateModified":"2026-12-06","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/media-downloads.md","keywords":["gallery","gallery-dl","yt-dlp","ytdlp","ffmpeg","ffprobe","deno","playlist","video","audio","youtube","photos","album"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Media and webpages","item":"https://protopeek.shreyam1008.com.np/media-downloads/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Media and webpages","description":"Save direct media and original HTML with native Go, or choose verified optional site engines. Review formats, bounded queues and local storage behavior.","url":"https://protopeek.shreyam1008.com.np/media-downloads/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/media-downloads/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/media-downloads.md","keywords":["gallery","gallery-dl","yt-dlp","ytdlp","ffmpeg","ffprobe","deno","playlist","video","audio","youtube","photos","album"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Media and webpages","item":"https://protopeek.shreyam1008.com.np/media-downloads/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -59,9 +59,7 @@
         <main id="main-content">
 
     <nav class="pp-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
-      <a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Media and webpages</span>
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Media and webpages</span>
     </nav>
 
           <section class="pp-doc-hero" aria-labelledby="page-title">
@@ -70,13 +68,13 @@
               <h1 id="page-title">Media and webpages</h1>
               <p>How can I save media, a gallery, or an original webpage?</p>
 
-    <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.8.0
+    <span class="pp-page-status is-mixed is-full">
+      <i aria-hidden="true"></i>Stable + current source
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
-                <li>Native direct media</li><li>Optional site engines</li><li>Bounded local queue</li>
-              </ul>
+                    <li>Native direct media</li><li>Optional site engines</li><li>Bounded local queue</li>
+                  </ul>
             </div>
 
     <figure class="pp-doc-visual pp-visual-downloader">
@@ -116,10 +114,13 @@
 
 
 
+
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
                 <p>Open <strong>Files → Downloader → Media, galleries &amp; webpages</strong>. Ordinary file downloads use the separate file queue. With v0.8.0, that queue works with the built-in HTTP(S) engine when aria2 is unavailable. Direct exchange between ProtoPeek devices has its own <a href="/local-transfer/">Local transfer</a> workspace.</p>
+<h2 id="queue-retry-and-send-in-the-current-source-workbench">Queue, retry and send in the current source workbench</h2>
+<ol><li><div class="pp-doc-list-title">Choose the media type and check <strong>Engine setup</strong>. <strong>Direct &amp; page media</strong></div><p>uses the built-in media engine. Installing aria2 for <strong>File downloads</strong> does not install a site extractor. Switching between the two Downloader views retains drafts for this visit.</p></li><li><div class="pp-doc-list-title">Enter <strong>Link to save</strong>, choose the format and item range where supported,</div><p>and review <strong>Destination folder</strong>. For a page, <strong>Find media on this page</strong> previews direct links. <strong>Queue download</strong> starts a separate job.</p></li><li><div class="pp-doc-list-title">If the queue cannot be read, choose <strong>Refresh</strong>. If a failed job needs a</div><p>missing tool, choose <strong>Review … setup</strong>. Install or repair it if offered, or follow its platform instructions. Check availability, then choose <strong>Retry</strong> on the original job. Reviewing setup does not retry the download.</p></li><li><div class="pp-doc-list-title">For a completed job with saved files, use <strong>Choose files for local transfer…</strong></div><p>and select files from its output folder in the browser. Review them in <strong>Local transfer</strong>, check the receiver&#39;s fingerprint and choose <strong>Send</strong>. The receiver approves each file separately.</p></li></ol>
 <h2 id="what-each-option-saves">What each option saves</h2>
 <table tabindex="0" aria-labelledby="what-each-option-saves"><thead><tr><th>Option</th><th>Implementation</th><th>Capability</th></tr></thead><tbody><tr><td>Direct &amp; page media</td><td>Native Go, no installation</td><td>Direct HTTP(S) files; image, video, audio and Open Graph links in HTML; original HTML snapshots</td></tr><tr><td>Video &amp; audio</td><td>Optional yt-dlp</td><td>Supported video sites, YouTube URLs and bounded playlist ranges; original audio or video</td></tr><tr><td>Images &amp; galleries</td><td>Optional gallery-dl</td><td>Supported image sites, galleries and albums</td></tr><tr><td>Webpage archive</td><td>Separately installed ArchiveBox</td><td>A dedicated local collection with title, HTML, screenshot and PDF extractors, subject to installed dependencies</td></tr></tbody></table>
 <p>Go inspection reads at most 4 MiB of HTML and returns the first 100 unique media links. It does not execute JavaScript, unlock protected content, render a page or discover every image a browser could load. Original HTML snapshots leave linked assets external. They are not self-contained offline archives. Use ArchiveBox when a rendered webpage capture is needed.</p>
@@ -142,12 +143,12 @@
             </article>
 
             <aside class="pp-doc-aside">
-              <section class="pp-doc-side-card">
-                <div class="pp-doc-side-label">On this page</div>
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
                 <div class="pp-doc-toc">
-                  <a class="level-2" href="#what-each-option-saves">What each option saves</a><a class="level-2" href="#one-click-setup">One-click setup</a><a class="level-2" href="#architecture-and-size">Architecture and size</a>
+                  <a class="level-2" href="#queue-retry-and-send-in-the-current-source-workbench">Queue, retry and send in the current source workbench</a><a class="level-2" href="#what-each-option-saves">What each option saves</a><a class="level-2" href="#one-click-setup">One-click setup</a><a class="level-2" href="#architecture-and-size">Architecture and size</a>
                 </div>
-              </section>
+              </nav>
 
               <section class="pp-doc-side-card">
                 <div class="pp-doc-side-label">Source</div>
@@ -157,9 +158,9 @@
               </section>
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
-                <div class="pp-doc-side-label">Product boundary</div>
-                <p>Save direct media and pages with native Go. Optional site engines are installed only on request, with support varying by site and platform.</p>
-              </section>
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Stable v0.8.0 saves direct media and pages with native Go or optional site engines. The revised recovery and file-sharing steps use current source for v0.9.</p>
+                  </section>
             </aside>
           </div>
 

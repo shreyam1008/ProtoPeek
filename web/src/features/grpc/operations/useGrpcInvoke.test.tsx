@@ -1,6 +1,11 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { invokeMethod, invokeWorkspaceMethod } from '@/console/api';
+import {
+  clearOperationReceipts,
+  readOperationReceipts,
+  readRunningRequests,
+} from '@/console/app/operation-receipts';
 import type { InvokeResponse } from '@/shared/types';
 import { type InvokeState, useGrpcInvoke } from './useGrpcInvoke';
 
@@ -43,6 +48,7 @@ function options(requestText: string, requestStream = false) {
 }
 
 beforeEach(() => {
+  clearOperationReceipts();
   vi.mocked(invokeMethod).mockReset().mockResolvedValue(response);
   vi.mocked(invokeWorkspaceMethod).mockReset().mockResolvedValue(response);
 });
@@ -69,6 +75,25 @@ describe('incremental invocation lifecycle', () => {
     });
     expect(result.current.state.result?.error).toBeNull();
     expect(shared.setHistory).not.toHaveBeenCalled();
+    expect(readOperationReceipts()).toMatchObject([{ operation: 'grpc', outcome: 'partial' }]);
+    expect(readOperationReceipts()[0].grpcCode).toBeUndefined();
+    expect(readRunningRequests().grpc).toBe(0);
+  });
+
+  it('records the connected address and transport without request or response content', async () => {
+    const receiptTarget = { kind: 'grpc-target' as const, address: '[::1]:8443', plaintext: false };
+    const { result } = renderHook(() =>
+      useGrpcInvoke({
+        ...options('{"hidden":"secret"}'),
+        workspaceSessionId: 'session',
+        receiptTarget,
+      })
+    );
+    await act(() => result.current.run());
+    expect(readOperationReceipts()).toMatchObject([
+      { operation: 'grpc', outcome: 'success', target: receiptTarget, grpcCode: 0, count: 1 },
+    ]);
+    expect(JSON.stringify(readOperationReceipts())).not.toMatch(/secret|retained|session/);
   });
 
   it.each([

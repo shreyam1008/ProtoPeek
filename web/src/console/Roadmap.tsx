@@ -1,24 +1,87 @@
-import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { useRef, useState } from 'react';
 import { EmptyState } from '@/console/shell/EmptyState';
-
 import { PageHeader } from '@/console/shell/PageHeader';
+import type { FeatureRoute } from './app/feature-registry';
+import './roadmap.css';
 
-const roadmap = [
+type Milestone = {
+  state: string;
+  slug: string;
+  version: string;
+  items: [title: string, detail: string, route?: FeatureRoute][];
+};
+
+const roadmap: Milestone[] = [
+  {
+    state: 'New in this build',
+    slug: 'new',
+    version: 'v0.9.0 · Connected workbench',
+    items: [
+      [
+        'One address, several tools',
+        'Open HTTP, gRPC, next hop or network path from Home. Carry only the host into network tools and review the draft before running it.',
+        '/',
+      ],
+      [
+        'Request monitoring',
+        'Open Session activity from any tool. See active HTTP, gRPC, WebSocket, SSE and Cap’n Proto work, filter outcomes and reopen a stripped endpoint without sending.',
+        '/protocols',
+      ],
+      [
+        'Private peers',
+        'Choose a Tailscale, Headscale or NetBird peer address for Diagnostics, HTTP, gRPC, next hop or path. Check service access separately from peer status.',
+        '/network/tailnet',
+      ],
+      [
+        'Diagnose a route',
+        'Open a TCP listener in Diagnostics. Review the port and TLS setting, then compare a connection check with a local routing decision and measured hops.',
+        '/network/diagnostics',
+      ],
+      [
+        'Review website evidence offline',
+        'Interpret headers and package.json supplied by the owner. Separate declared dependencies and observed policy from assumptions about a live deployment.',
+        '/security',
+      ],
+      [
+        'Files and peer transfer',
+        'Choose built-in HTTP(S) or aria2, review queued work and send files over LAN or VPN with approval on the receiving device.',
+        '/files/local',
+      ],
+      [
+        'Read-only transfer status for agents',
+        'Inspect bounded transfer summaries from MCP or the JSON CLI. Keep local paths, pairing details and credentials out of agent receipts.',
+        '/agents',
+      ],
+      [
+        'Release checks',
+        'Exercise cold starts and upgrades on all three desktop systems. Check small screens, cancellation, redaction, package identity and memory use against v0.8.',
+      ],
+    ],
+  },
   {
     state: 'Available in this build',
     slug: 'available',
+    version: 'Through v0.8.0',
     items: [
+      [
+        'Consistent local address',
+        'Launch pp to prefer 127.0.0.1:8844. Review browser storage and host data separately in Settings → Workspace data.',
+        '/settings',
+      ],
       [
         'Workbench + themes',
         'Six destinations, paired themes, recent tools and step-by-step guides.',
       ],
       [
         'Local AI agents',
-        '25 local CLI/MCP tools with offline search, input schemas, read-only pairing, write permissions and cancellation.',
+        'Offline tool search and schemas, read-only pairing, write permissions and cancellation. Check the running catalog for available CLI/MCP tools.',
+        '/agents',
       ],
       [
         'Optional extension library',
         '20 managed companions on supported hosts. Review the package before installing, then open its workbench or run its standalone command.',
+        '/extensions',
       ],
       [
         'Host port scanner',
@@ -27,18 +90,22 @@ const roadmap = [
       [
         'WebSocket + SSE',
         'Connect with verified TLS, inspect WebSocket text or bytes and named SSE events, then disconnect.',
+        '/protocols/events',
       ],
       [
         'gRPC workbench',
         'Load reflection or schema files. Inspect messages, deadlines, metadata, headers, trailers and final status across all stream modes.',
+        '/protocols/grpc',
       ],
       [
         'Cap’n Proto RPC',
         'Load compiled schemas or use a source compiler. Inspect exact integers and typed capabilities, with verified TLS and plans up to eight steps.',
+        '/protocols/capnp',
       ],
       [
         'HTTP workbench',
         'Bounded HTTP(S), native timing/TLS/body evidence, a reviewed shell-free cURL import subset, and bounded credential-redacted cURL export.',
+        '/protocols/http',
       ],
       [
         'Saved HTTP requests',
@@ -55,6 +122,7 @@ const roadmap = [
       [
         'Network Path · native platforms',
         'Trace a pinned destination with Linux UDP or Windows/macOS ICMP. Inspect responder round trips and save path evidence.',
+        '/network/path',
       ],
       [
         'Authorized private discovery',
@@ -63,6 +131,7 @@ const roadmap = [
       [
         'Network map + history',
         'Arrange observed devices, annotate groups, compare saved snapshots and export JSON, GraphML or CSV.',
+        '/network/history',
       ],
       [
         'Offline Nmap XML import',
@@ -79,18 +148,21 @@ const roadmap = [
       [
         'Tailscale client workbench',
         'Inspect the installed client and peers. Review changes and use Tailscale or HTTPS Headscale sign-in in the native client.',
+        '/network/tailnet',
       ],
       [
         'NetBird client evidence',
         'Inspect peers, relay, DNS, ICE and management status. Review connection changes before applying.',
+        '/extensions/netbird',
       ],
       [
         'Network diagnostics',
         'Check DNS, TCP/TLS, IPv4/IPv6, proxies, h2c, HTTP/3 and raw TCP/UDP. Plan subnets offline.',
+        '/network/diagnostics',
       ],
       [
         'Session activity + typed handoffs',
-        'Review up to 40 sanitized receipts in memory. Reopen an endpoint as a draft with its original provenance.',
+        'Review up to 40 sanitized receipts in memory. Reopen a supported endpoint as an unsent manual draft.',
       ],
       [
         'Browser proto folders',
@@ -103,14 +175,17 @@ const roadmap = [
       [
         'Local transfer',
         'Send over an existing LAN or VPN route with TLS 1.3, receiver approval and SHA-256 receipts.',
+        '/files/local',
       ],
       [
         'Downloader',
-        'Queue files with aria2, pause and resume downloads, verify checksums, or transfer from the CLI. Save media with optional engines.',
+        'Queue HTTP(S) files with the built-in engine or aria2. Resume eligible downloads, verify checksums or transfer from the CLI.',
+        '/downloader',
       ],
       [
         'Security evidence',
         'Inspect website HEAD/TLS, five metadata paths and indexed names. Export a report or open a draft for one target.',
+        '/security',
       ],
       [
         'GoBarryGo bridge',
@@ -119,10 +194,12 @@ const roadmap = [
       [
         'Cloudflare canonical operations',
         'Inspect connector provenance, routes, logs and metrics. Config changes require a verified user-owned file and a reviewed plan.',
+        '/tunnels',
       ],
       [
         'Temporary publishing sessions',
         'Review audience and origin before starting Serve, Quick Tunnel or Funnel on Windows/Linux. Verify the endpoint and stop the owned session.',
+        '/extensions/publish',
       ],
       [
         'Owned package channels',
@@ -133,7 +210,20 @@ const roadmap = [
   {
     state: 'Next',
     slug: 'next',
+    version: 'v0.10 · Proposed',
     items: [
+      [
+        'Repeat a connection check',
+        'Compare DNS, TLS, routes and response timings from two explicit runs. Require the same target and label any changed resolver, interface or address family.',
+      ],
+      [
+        'Transfer recovery',
+        'Test interrupted transfers across two real devices. Require matching file identity, checksum and recipient approval before resuming a peer transfer.',
+      ],
+      [
+        'Portable request examples',
+        'Preview a redacted request set offline. Verify deterministic exports, missing-secret prompts and a dry run before adding agent execution.',
+      ],
       [
         'Native installed-tool acceptance',
         'Native CI checks macOS loopback and counters. Real routers, capture drivers, signed-in providers and services need separate acceptance.',
@@ -155,7 +245,12 @@ const roadmap = [
   {
     state: 'Exploring',
     slug: 'exploring',
+    version: 'v1.0 · Candidates',
     items: [
+      [
+        'Compatibility baseline',
+        'Document supported hosts and version the workspace, CLI and MCP contracts. Verify import, recovery and upgrades from earlier releases on clean machines.',
+      ],
       [
         'Persistent capability sessions',
         'Longer-lived Cap’n Proto capabilities need separate lifetime, revocation and recovery design. Current typed plans close their connection after at most eight steps.',
@@ -169,6 +264,7 @@ const roadmap = [
   {
     state: 'Gated',
     slug: 'gated',
+    version: 'No release assigned',
     items: [
       [
         'Bundled Nmap execution',
@@ -192,57 +288,65 @@ const roadmap = [
       ],
     ],
   },
-] as const;
+];
 
 export function Roadmap() {
   const [status, setStatus] = useState('all');
-
   const [query, setQuery] = useState('');
-
-  const needle = query.trim().toLocaleLowerCase();
+  const results = useRef<HTMLElement>(null);
+  const terms = query.trim().toLowerCase().split(/\s+/);
 
   const groups = roadmap.map((group) => ({
     ...group,
-    items: group.items.filter((item) => item.join(' ').toLocaleLowerCase().includes(needle)),
+    items: group.items.filter(([title, detail]) => {
+      const text = `${group.version} ${group.state} ${title} ${detail}`.toLowerCase();
+      return terms.every((term) => text.includes(term));
+    }),
   }));
 
   const visible = groups.filter(
     (group) => (status === 'all' || group.slug === status) && group.items.length
   );
+  function filter(next: string, search = query) {
+    setStatus(next);
+    setQuery(search);
+    if (results.current) results.current.scrollTop = 0;
+  }
 
   return (
     <div className="pp-evidence-workbench pp-roadmap-page">
       <PageHeader className="pp-evidence-hero">
         <div>
           <h1>Product roadmap</h1>
-          <p>Capabilities in this build and the work ahead.</p>
+          <p>Changes for v0.9.0, earlier releases and proposals for future versions.</p>
         </div>
         <input
           aria-label="Search roadmap"
-          placeholder="Find a capability…"
+          placeholder="Version, feature or tool"
+          maxLength={100}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => filter(status, event.target.value)}
         />
       </PageHeader>
       <div className="pp-roadmap-layout">
         <nav className="pp-roadmap-filters" aria-label="Roadmap status">
-          <button type="button" aria-pressed={status === 'all'} onClick={() => setStatus('all')}>
-            All capabilities{' '}
-            <span>{groups.reduce((total, group) => total + group.items.length, 0)}</span>
+          <button type="button" aria-pressed={status === 'all'} onClick={() => filter('all')}>
+            All <span>{groups.reduce((total, group) => total + group.items.length, 0)}</span>
           </button>
           {groups.map((group) => (
             <button
               type="button"
               key={group.slug}
               aria-pressed={status === group.slug}
-              onClick={() => setStatus(group.slug)}
+              onClick={() => filter(group.slug)}
             >
-              {group.state === 'Available in this build' ? 'Available' : group.state}
+              {group.slug === 'available' ? 'Available' : group.state}
               <span>{group.items.length}</span>
             </button>
           ))}
         </nav>
         <section
+          ref={results}
           className="pp-roadmap-grid"
           aria-label="Roadmap capabilities"
           // biome-ignore lint/a11y/noNoninteractiveTabindex: This bounded capability region needs keyboard scrolling (WCAG 2.1.1).
@@ -252,12 +356,20 @@ export function Roadmap() {
             <section key={group.slug} className={`pp-roadmap-group is-${group.slug}`}>
               <header>
                 <h2>{group.state}</h2>
-                <span>{group.items.length}</span>
+                <span>{group.version}</span>
               </header>
               <div>
-                {group.items.map(([title, detail]) => (
+                {group.items.map(([title, detail, route]) => (
                   <article key={title}>
-                    <h3>{title}</h3>
+                    <h3>
+                      {route ? (
+                        <Link to={route} preload={false}>
+                          {title} <span aria-hidden="true">→</span>
+                        </Link>
+                      ) : (
+                        title
+                      )}
+                    </h3>
                     <p>{detail}</p>
                   </article>
                 ))}
@@ -266,7 +378,9 @@ export function Roadmap() {
           ))}
           {!visible.length && (
             <EmptyState title="No matching capabilities">
-              Try another search or choose a different status.
+              <button type="button" onClick={() => filter('all', '')}>
+                Clear search and filters
+              </button>
             </EmptyState>
           )}
         </section>

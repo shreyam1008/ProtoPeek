@@ -1,6 +1,7 @@
-import { AlertTriangle, ArrowRight, LoaderCircle, Network, Route, Square } from 'lucide-react';
-import { type FormEvent, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { AlertTriangle, ArrowRight, Network, Route, Square } from 'lucide-react';
+import { type FormEvent, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { EmptyState } from '@/console/shell/EmptyState';
+import { OperationStatus } from '@/console/shell/OperationStatus';
 import { PageHeader } from '@/console/shell/PageHeader';
 
 import { classNames } from '@/shared/runtime';
@@ -8,8 +9,9 @@ import { classNames } from '@/shared/runtime';
 import { lookupRoute, type RouteLookupResponse, type RouteResult } from './api';
 import { handoffEvidence } from './app/handoff-display';
 import { type ConsumedHandoffFor, consumePendingHandoff } from './app/handoff-store';
-import { type ReceiptOutcome, recordOperationReceipt } from './app/operation-receipts';
 import { StatusFact } from './evidence/StatusFact';
+import { NetworkPathDrafts } from './NetworkPathDrafts';
+import { focusNetworkControl, useNetworkOperation } from './network-path-operation';
 import { OperationHistoryControl } from './OperationHistoryControl';
 import { protocolShellEvents } from './ProtocolShellContext';
 
@@ -17,105 +19,63 @@ export function RoutesWorkbench() {
   const [handoff, setHandoff] = useState<ConsumedHandoffFor<'next-hop-target-draft'> | null>(null);
   const [destination, setDestination] = useState('');
   const [family, setFamily] = useState<'auto' | 'ipv4' | 'ipv6'>('auto');
-  const [response, setResponse] = useState<RouteLookupResponse | null>(null);
+  const [response, setResponse] = useState<(RouteLookupResponse & { selected: number }) | null>(
+    null
+  );
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const { busy: loading, start, cancel } = useNetworkOperation('route');
   const destinationRef = useRef<HTMLInputElement | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  const requestGenerationRef = useRef(0);
-  const receiptRef = useRef<{ target: string; started: number } | null>(null);
 
-  const finishReceipt = useCallback((outcome: ReceiptOutcome, count?: number) => {
-    const previous = receiptRef.current;
-    if (!previous) return;
-    receiptRef.current = null;
-    recordOperationReceipt({
-      operation: 'route',
-      outcome,
-      target: { kind: 'next-hop-target', target: previous.target },
-      durationMs: performance.now() - previous.started,
-      count,
-    });
-  }, []);
-
-  function invalidateLookup(outcome: ReceiptOutcome = 'stale') {
-    finishReceipt(outcome);
-    requestGenerationRef.current++;
-    const active = abortRef.current;
-    abortRef.current = null;
-    active?.abort();
-    setLoading(false);
+  function invalidateLookup() {
+    cancel('stale');
+    setError('');
+    setResponse(null);
   }
 
   const applyPendingHandoff = useEffectEvent(() => {
     const pending = consumePendingHandoff('next-hop-target-draft');
     if (!pending) return;
     invalidateLookup();
-    setError('');
-    setResponse(null);
     setFamily('auto');
     setDestination(pending.draft.target.target);
     setHandoff(pending);
-    destinationRef.current?.focus();
   });
 
   useEffect(() => {
     applyPendingHandoff();
     window.addEventListener(protocolShellEvents.pendingHandoff, applyPendingHandoff);
-    return () => {
-      requestGenerationRef.current++;
-      finishReceipt('cancelled');
-      abortRef.current?.abort();
-      abortRef.current = null;
+    return () =>
       window.removeEventListener(protocolShellEvents.pendingHandoff, applyPendingHandoff);
-    };
-  }, [finishReceipt]);
+  }, []);
+
+  useEffect(() => {
+    if (handoff || error) destinationRef.current?.focus();
+  }, [handoff, error]);
 
   async function handleLookup(event: FormEvent) {
     event.preventDefault();
     if (loading) {
-      invalidateLookup('cancelled');
+      cancel('cancelled');
       setError('Route lookup cancelled.');
       return;
     }
     const target = destination.trim();
     if (!target) return;
-    const controller = new AbortController();
-    const generation = requestGenerationRef.current + 1;
-    requestGenerationRef.current = generation;
-    abortRef.current = controller;
-    receiptRef.current = { target, started: performance.now() };
-    setLoading(true);
-    setHandoff(null);
+    const request = start(target);
+    if (!request) return;
     setError('');
     setResponse(null);
     try {
-      const next = await lookupRoute(target, family, controller.signal);
-      if (requestGenerationRef.current !== generation || abortRef.current !== controller) return;
-      setResponse(next);
-      finishReceipt(
-        next.results.every((result) => result.status === 'ok')
-          ? 'success'
-          : next.results.some((result) => result.status === 'ok')
-            ? 'partial'
-            : 'failed',
-        next.results.length
-      );
+      const next = await lookupRoute(target, family, request.signal);
+      const count = next.results.length;
+      const selected = next.results.filter((result) => result.status === 'ok').length;
+      if (!request.finish(!selected ? 'failed' : selected === count ? 'success' : 'partial', count))
+        return;
+      if (count) setResponse({ ...next, selected });
+      else setError('No route evidence returned. Check the destination and address family.');
     } catch (reason) {
-      if (requestGenerationRef.current !== generation || abortRef.current !== controller) return;
-      finishReceipt(controller.signal.aborted ? 'cancelled' : 'failed');
-      setError(
-        controller.signal.aborted
-          ? 'Route lookup cancelled.'
-          : reason instanceof Error
-            ? reason.message.trim()
-            : 'Route lookup failed.'
-      );
-    } finally {
-      if (requestGenerationRef.current === generation && abortRef.current === controller) {
-        abortRef.current = null;
-        setLoading(false);
-      }
+      if (request.finish('failed'))
+        setError((reason instanceof Error && reason.message.trim()) || 'Route lookup failed.');
     }
   }
 
@@ -125,10 +85,16 @@ export function RoutesWorkbench() {
         <div>
           <span className="pp-kicker">Read-only kernel evidence</span>
           <h1>Next-hop route</h1>
-          <p>
-            Ask this process&apos;s kernel for one selected route per resolved destination address.
-          </p>
+          <p>See the route selected by the ProtoPeek host for each destination IP.</p>
         </div>
+        {!response && !loading && (
+          <NetworkPathDrafts
+            key={destination}
+            from="route"
+            target={destination}
+            provenance={handoff?.provenance}
+          />
+        )}
         <span className="pp-local-indicator">
           <Route aria-hidden="true" /> No route probes
         </span>
@@ -149,8 +115,6 @@ export function RoutesWorkbench() {
               invalidateLookup();
               setDestination(event.target.value);
               setHandoff(null);
-              setResponse(null);
-              setError('');
             }}
           />
         </label>
@@ -162,9 +126,6 @@ export function RoutesWorkbench() {
             onChange={(event) => {
               invalidateLookup();
               setFamily(event.target.value as typeof family);
-              setHandoff(null);
-              setResponse(null);
-              setError('');
             }}
           >
             <option value="auto">Auto</option>
@@ -173,6 +134,8 @@ export function RoutesWorkbench() {
           </select>
         </label>
         <button
+          ref={loading ? focusNetworkControl : undefined}
+          disabled={!destination.trim()}
           className={classNames('pp-button-primary', loading && 'pp-cancel-button')}
           type="submit"
         >
@@ -181,12 +144,12 @@ export function RoutesWorkbench() {
         </button>
       </form>
 
-      {handoff ? (
+      {handoff && !loading && !response && !error ? (
         <aside className="pp-route-uncertainty" role="status">
           <Route aria-hidden="true" />
           <p>
-            {handoffEvidence(handoff.provenance, handoff.storage === 'memory')}. The destination was
-            filled in; no DNS resolution or route lookup was started.
+            {handoffEvidence(handoff.provenance, handoff.storage === 'memory')}. This draft started
+            no DNS resolution or route lookup.
           </p>
         </aside>
       ) : null}
@@ -194,34 +157,36 @@ export function RoutesWorkbench() {
       <aside className="pp-route-uncertainty">
         <AlertTriangle aria-hidden="true" />
         <p>
-          This is process-perspective kernel evidence, not traceroute. Kernel lookups send no route
-          probes; a hostname can still require normal DNS resolution. VPNs, proxies, policy routing,
-          ECMP selection, and later route changes can alter an actual connection path.
+          Kernel lookup, not traceroute. A hostname may require DNS. VPNs, proxies and routing
+          policies can change the actual path. A route does not confirm service reachability.
         </p>
       </aside>
 
-      {loading ? (
-        <div className="pp-evidence-loading" role="status">
-          <LoaderCircle aria-hidden="true" /> Resolving and reading kernel route evidence…
-        </div>
-      ) : null}
+      <OperationStatus busy={loading} label="Looking up the kernel route" />
       {error ? (
         <p className="pp-evidence-error" role="alert">
           {error}
         </p>
       ) : null}
-      {!response && !loading && !error && (
-        <EmptyState title="See where your connection will go">
-          Enter a destination to inspect the selected source address, interface and next hop from
-          this machine.
+      {!response && !loading && !error && !handoff && (
+        <EmptyState title="Which interface would carry this connection?">
+          Enter one hostname or IP to check the source address, interface and next hop.
         </EmptyState>
       )}
       {response ? (
-        <section className="pp-route-results" aria-labelledby="route-results-heading">
+        <section
+          ref={focusNetworkControl}
+          tabIndex={-1}
+          className="pp-route-results"
+          aria-labelledby="route-results-heading"
+        >
           <header>
             <div>
               <span className="pp-kicker">{response.perspective}</span>
-              <h2 id="route-results-heading">Selected route evidence</h2>
+              <h2 id="route-results-heading">
+                {destination.trim()} · Routes selected: {response.selected} of{' '}
+                {response.results.length}
+              </h2>
             </div>
             <time dateTime={response.observedAt}>
               {new Date(response.observedAt).toLocaleString()}
@@ -229,7 +194,11 @@ export function RoutesWorkbench() {
           </header>
           <div>
             {response.results.map((result) => (
-              <RouteEvidenceCard key={`${result.family}-${result.destination}`} result={result} />
+              <RouteEvidenceCard
+                key={result.destination}
+                result={result}
+                observedAt={response.observedAt}
+              />
             ))}
           </div>
         </section>
@@ -238,21 +207,20 @@ export function RoutesWorkbench() {
   );
 }
 
-function RouteEvidenceCard({ result }: { result: RouteResult }) {
+function RouteEvidenceCard({ result, observedAt }: { result: RouteResult; observedAt: string }) {
   const interfaceLabel =
     result.interfaceName ||
     (result.interfaceIndex ? `index ${result.interfaceIndex}` : 'Unknown interface');
-  const hopLabel = result.local ? 'On-link · local' : result.onLink ? 'On-link' : result.nextHop;
+  const hopLabel = result.local ? 'Local' : result.onLink ? 'On-link' : result.nextHop;
   return (
     <article className={classNames('pp-route-result', result.status !== 'ok' && 'is-error')}>
       <header>
         <div>
           <span className="pp-route-family">{result.family}</span>
           <strong>{result.destination}</strong>
+          <span className={`pp-route-status is-${result.status}`}>{result.status}</span>
         </div>
-        <span className={classNames('pp-route-status', `is-${result.status}`)}>
-          {result.status}
-        </span>
+        <NetworkPathDrafts from="route" target={result.destination} observedAt={observedAt} />
       </header>
       {result.status === 'ok' ? (
         <>
@@ -273,19 +241,9 @@ function RouteEvidenceCard({ result }: { result: RouteResult }) {
             </span>
           </div>
           <dl className="pp-route-facts">
-            <StatusFact label="Destination" value={result.destination} />
-            <StatusFact label="Family" value={result.family} />
-            <StatusFact label="Source IP" value={result.sourceIp || 'Not reported'} />
-            <StatusFact
-              label="Interface"
-              value={
-                <>
-                  {interfaceLabel}
-                  {result.interfaceIndex ? ` · ${result.interfaceIndex}` : ''}
-                </>
-              }
-            />
-            <StatusFact label="Next hop" value={hopLabel || 'Not reported'} />
+            {result.interfaceIndex ? (
+              <StatusFact label="Interface index" value={result.interfaceIndex} />
+            ) : null}
             {result.prefix !== null ? (
               <StatusFact label="Prefix" value={`/${result.prefix}`} />
             ) : null}

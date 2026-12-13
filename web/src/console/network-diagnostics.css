@@ -112,15 +112,15 @@
   border-radius: 8px;
   padding: 12px;
 }
+.pp-diagnostics summary {
+  cursor: pointer;
+  font-size: 12px;
+}
 .pp-diag-advanced[open] > summary {
   margin-bottom: 12px;
 }
 .pp-diag-advanced > label {
   margin-top: 12px;
-}
-.pp-diagnostics summary {
-  cursor: pointer;
-  font-size: 12px;
 }
 .pp-diag-caution {
   border-left: 3px solid var(--pp-warning, #d99526);
@@ -138,6 +138,7 @@
   padding: 18px;
   background: var(--pp-panel);
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .pp-diag-empty {
   padding: 32px 24px;
@@ -158,9 +159,16 @@
   text-transform: uppercase;
 }
 .pp-diag-addresses {
-  font-family: monospace;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 6px;
   overflow-wrap: anywhere;
   font-size: 12px;
+}
+.pp-diag-addresses code {
+  flex: 1 1 160px;
 }
 .pp-diag-table {
   overflow: auto;
@@ -213,7 +221,8 @@
 .pp-diag-results nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 12px;
+  align-items: center;
   margin-top: 20px;
   padding-top: 14px;
   border-top: 1px solid var(--pp-border);
@@ -232,6 +241,14 @@
   }
   .pp-diag-facts dd {
     margin-bottom: 8px;
+  }
+  .pp-diag-table .pp-diag-facts {
+    grid-template-columns: 34% minmax(0, 1fr);
+    gap: 6px 10px;
+    margin: 0;
+  }
+  .pp-diag-table dd {
+    margin-bottom: 0;
   }
   .pp-diag-result-heading {
     align-items: start;

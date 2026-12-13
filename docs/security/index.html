@@ -59,9 +59,7 @@
         <main id="main-content">
 
     <nav class="pp-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
-      <a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Website security evidence</span>
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Website security evidence</span>
     </nav>
 
           <section class="pp-doc-hero" aria-labelledby="page-title">
@@ -75,8 +73,8 @@
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
-                <li>Historical certificate names</li><li>One consented HEAD</li><li>No security score</li>
-              </ul>
+                    <li>Historical certificate names</li><li>One consented HEAD</li><li>No security score</li>
+                  </ul>
             </div>
 
     <figure class="pp-doc-visual pp-visual-security">
@@ -114,8 +112,12 @@
           </div>
           </section>
 
+          <nav class="pp-task-guides" aria-label="Task guides">
+    <h2>Task guides</h2>
+    <ul><li><a href="/offline-security-review/">Review your own website offline</a> · Current source · v0.9 target</li></ul>
+  </nav>
 
-    <section class="pp-feature-flow" aria-label="Three-step feature path">
+    <section class="pp-feature-flow" aria-label="Workflow steps">
 
             <article>
               <span>01 · Choose</span>
@@ -188,12 +190,12 @@
             </article>
 
             <aside class="pp-doc-aside">
-              <section class="pp-doc-side-card">
-                <div class="pp-doc-side-label">On this page</div>
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
                 <div class="pp-doc-toc">
                   <a class="level-2" href="#current-build">Current build</a><a class="level-3" href="#follow-one-website-through-the-workbench">Follow one website through the workbench</a><a class="level-3" href="#historical-indexed-names">Historical indexed names</a><a class="level-3" href="#current-source-standard-path-plan-and-failed-certificates">Current source: standard path plan and failed certificates</a><a class="level-3" href="#one-public-website-response">One public website response</a><a class="level-3" href="#v0-6-1-local-head-evidence-report">v0.6.1 local HEAD evidence report</a><a class="level-3" href="#shared-destination-guard">Shared destination guard</a><a class="level-3" href="#current-source-failure-and-response-interpretation">Current-source failure and response interpretation</a><a class="level-2" href="#planned-not-shipped">Planned, not shipped</a><a class="level-2" href="#authorization-tiers-for-future-work">Authorization tiers for future work</a><a class="level-2" href="#excluded-behavior">Excluded behavior</a><a class="level-2" href="#evidence-and-test-contract">Evidence and test contract</a>
                 </div>
-              </section>
+              </nav>
 
               <section class="pp-doc-side-card">
                 <div class="pp-doc-side-label">Source</div>
@@ -203,9 +205,9 @@
               </section>
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
-                <div class="pp-doc-side-label">Product boundary</div>
-                <p>Inspect website, TLS and header evidence, fixed HEAD path checks and historical names as separate observations; no security score.</p>
-              </section>
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Inspect website, TLS and header evidence, fixed HEAD path checks and historical names as separate observations; no security score.</p>
+                  </section>
             </aside>
           </div>
 

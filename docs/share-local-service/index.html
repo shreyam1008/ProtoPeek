@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tailscale Serve, Funnel or Quick Tunnel? | ProtoPeek</title>
+    <meta name="description" content="Choose a private tailnet demo or a public endpoint, review a loopback origin, check HTTPS and stop a temporary sharing session on Windows or Linux." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/share-local-service/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/share-local-service.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="Tailscale Serve, Funnel or Quick Tunnel? | ProtoPeek" />
+    <meta property="og:description" content="Choose a private tailnet demo or a public endpoint, review a loopback origin, check HTTPS and stop a temporary sharing session on Windows or Linux." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/share-local-service/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tailscale Serve, Funnel or Quick Tunnel? | ProtoPeek" />
+    <meta name="twitter:description" content="Choose a private tailnet demo or a public endpoint, review a loopback origin, check HTTPS and stop a temporary sharing session on Windows or Linux." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Share a local service temporarily","description":"Choose a private tailnet demo or a public endpoint, review a loopback origin, check HTTPS and stop a temporary sharing session on Windows or Linux.","url":"https://protopeek.shreyam1008.com.np/share-local-service/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/share-local-service/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/share-local-service.md","keywords":["Tailscale Serve","Funnel","Cloudflare Quick Tunnel","localhost","publish"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Manage Cloudflare Tunnel locally","item":"https://protopeek.shreyam1008.com.np/cloudflare-tunnels/"},{"@type":"ListItem","position":4,"name":"Share a local service temporarily","item":"https://protopeek.shreyam1008.com.np/share-local-service/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/cloudflare-tunnels/">Manage Cloudflare Tunnel locally</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Share a local service temporarily</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Share a local service temporarily</h1>
+              <p>Who can reach my demo, and how do I end the session?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>For a short review of your own development app, decide who should be able to reach it before choosing a connector. In <strong>Extensions → Share a local service</strong>, Tailscale Serve is private to your tailnet under its access policy. Tailscale Funnel and Cloudflare Quick Tunnel create public endpoints.</p>
+<h2 id="choose-an-audience">Choose an audience</h2>
+<table tabindex="0" aria-labelledby="choose-an-audience"><thead><tr><th>Goal</th><th>Option</th><th>Prerequisite</th></tr></thead><tbody><tr><td>Let a teammate on your existing tailnet review a test page</td><td>Tailscale Serve</td><td>A signed-in Tailscale client and policy allowing the intended access</td></tr><tr><td>Share a deliberately public demo through Tailscale</td><td>Tailscale Funnel</td><td>A supported client and a tailnet configured to allow Funnel</td></tr><tr><td>Give a disposable public demo a temporary URL</td><td>Cloudflare Quick Tunnel</td><td>A compatible <code>cloudflared</code> executable and access to the provider</td></tr></tbody></table>
+<p>Use a dedicated demo origin without private data or administrative controls. A temporary URL does not add authentication. For a private review, check the existing tailnet policy rather than switching to a public mode when a teammate cannot connect. The <a href="/private-networks/">private peer guide</a> explains how to read client state and which draft shortcuts require a current-source build.</p>
+<h2 id="review-a-five-minute-private-session">Review a five-minute private session</h2>
+<ol><li><div class="pp-doc-list-title">Verify the demo locally in <a href="/http-workbench/">Inspect → HTTP</a>. For example, check</div><p><code>http://127.0.0.1:8080/</code> on the machine running ProtoPeek. Review the whole origin, not just the page you plan to show.</p></li><li><div class="pp-doc-list-title">Choose <strong>Private · Tailscale Serve</strong>, enter the loopback origin with an explicit port,</div><p>and set the duration to five minutes. The supported range is 1–60 minutes. The published HTTPS port is separate from the app&#39;s local port.</p></li><li><div class="pp-doc-list-title">Choose <strong>Review session</strong>. Check the audience, command, duration and origin TCP result.</div><p>A TCP connection does not verify the app content. If the preview is correct, choose <strong>Share with my tailnet</strong> for the displayed duration.</p></li></ol>
+<h2 id="verify-and-stop">Verify and stop</h2>
+<p>Use <strong>Check session</strong> to observe startup. Once the session is running, <strong>Check endpoint HTTPS</strong> makes a separate verified HEAD request without following redirects. A response confirms an HTTPS exchange from this host. Check the intended view from the reviewer&#39;s authorized device as well; its access policy can differ.</p>
+<p>Leaving the page or cancelling a browser wait can leave an accepted session running. Choose <strong>Stop owned session</strong>, then check cleanup. If cleanup is unconfirmed, verify the remaining state with your native client before starting another session. ProtoPeek does not own rules another process created.</p>
+<h2 id="check-platform-support">Check platform support</h2>
+<p>Stable v0.8.0 supports these foreground sessions on Windows and Linux with compatible native tools. Linux requires the direct vendor Go executable; wrapper scripts are not supported. macOS foreground sharing is unavailable. Provider sign-in and policy changes stay with the provider. See <a href="/cloudflare-tunnels/#temporary-sharing-with-an-explicit-audience">native lifecycle requirements</a> and <a href="/extensions/#tailscale-and-cloudflare-tunnel">local connector setup</a>.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#choose-an-audience">Choose an audience</a><a class="level-2" href="#review-a-five-minute-private-session">Review a five-minute private session</a><a class="level-2" href="#verify-and-stop">Verify and stop</a><a class="level-2" href="#check-platform-support">Check platform support</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/share-local-service.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/share-local-service.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/share-local-service.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Foreground sharing needs a compatible native client on Windows or Linux. Leaving the page does not stop an accepted session.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/cloudflare-tunnels/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Manage Cloudflare Tunnel locally</strong>
+      </a>
+      <a href="/docs/#publish">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Connect and share services</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

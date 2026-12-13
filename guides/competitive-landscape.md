@@ -1,6 +1,6 @@
 # Competitive landscape and product decisions
 
-**Last reviewed:** 20 August 2026
+**Last workflow review:** 12 December 2026
 
 **Evidence policy:** current first-party product documentation and official project repositories only.
 
@@ -11,6 +11,20 @@ roadmap commitment. Revalidate the linked source before using a row in a product
 other products can change independently of this repository.
 
 ## Decision matrix
+
+### Connected workflows reviewed 12 December 2026
+
+| Reference | Useful interaction | Decision in v0.9 development |
+| --- | --- | --- |
+| [Chrome DevTools Network](https://developer.chrome.com/docs/devtools/network/reference) | Filter a request list and inspect one result in detail | Session activity filters by tool, host and status. It counts explicit ProtoPeek work in the current tab. Full response evidence stays in the protocol editor. |
+| [Insomnia requests](https://developer.konghq.com/insomnia/requests/) | Import a cURL command directly into an editable request | Make cURL and OpenAPI searchable. Keep the reviewed, unsent draft and show which field needs attention before Send. |
+| [TailScout](https://github.com/shreyam1008/tailScout/blob/main/shared/README.md) and the [Tailscale CLI](https://tailscale.com/docs/reference/tailscale-cli) | Select a device, distinguish its connection from presence and act on that device | Put peer search, address choice, native diagnostics and unsent service drafts together. Preserve the separate NetBird model and account-specific controls. |
+| [LocalSend](https://localsend.org/) | Direct local sharing with a recognizable recipient | Make Send or receive a Home action. Show the selected files, recipient decision and verification result separately. The transport is ProtoPeek-to-ProtoPeek. |
+| [aria2 manual](https://aria2.github.io/manual/en/html/aria2c.html) | Distinguish job status, safe resume and checksum verification | Explain engine choice beside the queue. Let agents inspect a bounded job result without passing through the engine's raw response. |
+
+The acceptance question is practical: can someone open a private peer, prepare a request,
+explain a failed result and get back to the editor without retyping an address or replaying a
+write? A browser check must count actual requests and exercise both keyboard and touch controls.
 
 ### Workflow sources checked 18 October 2026
 
@@ -51,7 +65,7 @@ These decisions refine existing workflows without introducing accounts or a scri
 
 ## Official sources reviewed
 
-All sources were checked on 20 August 2026.
+The original protocol comparison below was checked on 20 August 2026.
 
 - Postman: [gRPC client interface](https://learning.postman.com/latest-v-12/docs/use/send-requests/protocols/grpc/grpc-request-interface),
   [service definitions](https://learning.postman.com/latest-v-12/docs/use/send-requests/protocols/grpc/using-service-definition),

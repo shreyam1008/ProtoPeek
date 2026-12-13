@@ -624,6 +624,10 @@
   .pp-workbench-shell .pp-rail-actions .pp-rail-quick-actions {
     display: flex;
   }
+  .pp-workbench-shell .pp-rail-actions .pp-app-icon-action svg {
+    width: 17px;
+    height: 17px;
+  }
   .pp-workbench-shell .pp-quick-inspect {
     display: none;
   }
@@ -779,7 +783,7 @@
   max-width: calc(100% - 2 * var(--pp-workspace-gutter));
 }
 .pp-workbench-shell .pp-settings-content {
-  padding: 16px;
+  padding: clamp(0px, 4vw - 24px, 16px);
 }
 .pp-workbench-shell .pp-settings-section .pp-settings-panel {
   padding: 16px;
@@ -791,7 +795,7 @@
 }
 .pp-workbench-shell .pp-settings-section .pp-settings-choice-group {
   margin-top: 18px;
-  padding-top: 8px;
+  padding: 8px 0 0;
   gap: 10px;
 }
 .pp-workbench-shell .pp-settings-choice-group button {
@@ -850,96 +854,6 @@
 }
 .pp-workbench-shell .pp-agent-activity {
   background: var(--pp-color-canvas);
-}
-
-.pp-workbench-shell .pp-roadmap-page {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-}
-.pp-workbench-shell .pp-roadmap-layout {
-  display: grid;
-  grid-template-columns: 156px minmax(0, 1fr);
-  gap: 20px;
-  padding: 20px var(--pp-workspace-gutter);
-  min-height: 0;
-  flex: 1;
-}
-.pp-workbench-shell .pp-roadmap-filters {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.pp-workbench-shell .pp-roadmap-filters button {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 6px;
-  color: var(--pp-color-text-muted);
-  font-size: 12px;
-  text-align: left;
-}
-.pp-workbench-shell .pp-roadmap-filters button[aria-pressed="true"] {
-  background: var(--pp-color-accent-soft);
-  color: var(--pp-color-accent-strong);
-}
-.pp-workbench-shell .pp-roadmap-filters button span {
-  color: var(--pp-color-text-faint);
-  font-size: 11px;
-}
-.pp-workbench-shell .pp-roadmap-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  overflow: auto;
-  min-height: 0;
-  padding-right: 4px;
-}
-.pp-workbench-shell .pp-roadmap-group {
-  flex: none;
-}
-.pp-workbench-shell .pp-roadmap-group > header {
-  padding: 14px 18px;
-}
-.pp-workbench-shell .pp-roadmap-group > div {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.pp-workbench-shell .pp-roadmap-group article {
-  padding: 16px 18px;
-}
-.pp-workbench-shell .pp-roadmap-group h3 {
-  font-size: 13px;
-  font-weight: 600;
-}
-.pp-workbench-shell .pp-roadmap-group p {
-  margin-top: 6px;
-  font-size: 12px;
-  line-height: 1.65;
-}
-@media (max-width: 1000px) {
-  .pp-workbench-shell .pp-roadmap-group > div {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (max-width: 760px) {
-  .pp-workbench-shell .pp-roadmap-layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: 10px;
-    padding: 12px;
-  }
-  .pp-workbench-shell .pp-roadmap-filters {
-    flex-direction: row;
-    overflow-x: auto;
-  }
-  .pp-workbench-shell .pp-roadmap-filters button {
-    flex: none;
-    font-size: 12px;
-    padding: 8px 10px;
-  }
 }
 
 .pp-workbench-shell .pp-tool-navigation {
@@ -1380,6 +1294,15 @@
   }
 }
 /* End sidebar collapse and recent-tool navigation. */
+
+@media (max-width: 375px) {
+  .pp-workbench-shell .pp-app-brand {
+    display: none;
+  }
+  .pp-destination-rail {
+    gap: 4px;
+  }
+}
 
 /* A short browser window needs one scroll surface for the tabs and task. */
 @media (max-width: 760px) and (max-height: 500px) {

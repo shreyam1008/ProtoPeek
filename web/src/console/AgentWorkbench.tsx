@@ -12,6 +12,19 @@ import './agent-workbench.css';
 const example =
   'Use ProtoPeek to inspect my local listeners. Check the HTTP service I select, explain its response and timing, and show the results in ProtoPeek. Do not change services or download files.';
 
+const fileChecks = [
+  [
+    'download_queue',
+    'download',
+    'Use only ProtoPeek download_queue once. Summarize progress and verification status. Distinguish saved history from current jobs.',
+  ],
+  [
+    'local_transfer_status',
+    'peer transfer',
+    'Use only ProtoPeek local_transfer_status once. Report pending offers and completed transfers with a SHA-256 receipt. Leave approvals to me.',
+  ],
+] as const;
+
 const AgentClientSetup = lazy(() =>
   import('./AgentClientSetup').then((module) => ({ default: module.AgentClientSetup }))
 );
@@ -108,6 +121,9 @@ export function AgentWorkbench({
     }
   }, [record?.tool, result]);
   const destination = record ? featureForPath(record.route) : undefined;
+  const checks = fileChecks.filter(([name]) =>
+    snapshot?.tools.some((tool) => tool.name === name && tool.writes === false)
+  );
   useEffect(() => {
     setResult(null);
     setResultError('');
@@ -224,6 +240,24 @@ export function AgentWorkbench({
             )}
             {snapshot?.enabled ? 'Disable and cancel active calls' : 'Enable agent connection'}
           </button>
+          {checks.length ? (
+            <details>
+              <summary>Read-only file checks</summary>
+              <p>
+                After pairing, copy a prompt into your agent or run its command in PowerShell or a
+                POSIX shell. Leave write actions off.
+              </p>
+              {checks.map(([name, label, prompt]) => (
+                <div key={name}>
+                  <p>{prompt}</p>
+                  <button type="button" onClick={() => void copy(name, prompt)}>
+                    {copied === name ? 'Copied' : `Copy ${label} prompt`}
+                  </button>
+                  <pre>{`echo '{}' | pp agent call ${name}`}</pre>
+                </div>
+              ))}
+            </details>
+          ) : null}
           {snapshot ? (
             <Suspense fallback={<p role="status">Loading client configuration…</p>}>
               <AgentClientSetup
@@ -262,13 +296,15 @@ export function AgentWorkbench({
           </details>
           <details>
             <summary>CLI and agent instructions</summary>
-            <p>Agents that use a shell can discover the same tools and JSON schemas:</p>
+            <p>Discover tools and JSON schemas before pairing:</p>
             <pre>
-              protopeek agent tools{'\n'}protopeek agent guide{'\n'}protopeek agent --help
+              pp agent search download{'\n'}pp agent search peer transfer{'\n'}pp agent schema
+              workbench_info{'\n'}pp agent guide
             </pre>
             <p>
-              Pass a JSON object on stdin to <code>protopeek agent call NAME</code>. The MCP guide
-              is also available as <code>protopeek://agent-guide</code>.
+              Pass JSON on stdin to <code>pp agent call NAME</code>. Use <code>workbench_info</code>{' '}
+              to check the paired version and write permission. MCP guide:{' '}
+              <code>protopeek://agent-guide</code>.
             </p>
           </details>
           <details>
@@ -407,7 +443,9 @@ export function AgentWorkbench({
                 <div className="pp-agent-result-title">
                   <h3>{record?.tool ?? 'Select a call'}</h3>
                   {destination ? (
-                    <Link to={destination.route}>Open {destination.label}</Link>
+                    <Link to={destination.route} preload={false}>
+                      Open {destination.label}
+                    </Link>
                   ) : null}
                 </div>
                 {record ? (
@@ -426,7 +464,17 @@ export function AgentWorkbench({
                 {resultError ? <p role="alert">{resultError}</p> : null}
                 {result?.truncated ? (
                   <p role="status">
-                    Truncated preview. This activity view retains at most 64 KiB per result.
+                    Response exceeded a limit. Activity retains at most 64 KiB per result.
+                  </p>
+                ) : null}
+                {record?.tool === 'download_queue' || record?.tool === 'download_add' ? (
+                  <p className="pp-agent-caption">
+                    This receipt tracks the call. Check the job ID in download_queue for completion
+                    and verification.
+                  </p>
+                ) : record?.tool === 'local_transfer_status' ? (
+                  <p className="pp-agent-caption">
+                    Review pending offers in Local transfer. Only the receiver can accept them.
                   </p>
                 ) : null}
                 {httpResponse ? (

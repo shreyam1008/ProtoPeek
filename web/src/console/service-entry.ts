@@ -1,6 +1,6 @@
 import type { PendingHandoffInput } from './app/handoff-types';
 
-export type ServiceWorkbench = 'http' | 'grpc-tls' | 'grpc-plaintext';
+export type ServiceWorkbench = 'http' | 'grpc-tls' | 'grpc-plaintext' | 'path' | 'route';
 type ServiceEntry = { ok: true; handoff: PendingHandoffInput } | { ok: false; error: string };
 
 /** Prepare a manual draft. This parser never probes or guesses a remote HTTP transport. */
@@ -20,7 +20,12 @@ export function prepareServiceEntry(value: string, workbench: ServiceWorkbench):
     };
   try {
     const absolute = /^[a-z][a-z\d+.-]*:\/\//i.test(input);
-    const parsed = new URL(absolute ? input : `http://${input}`);
+    const isHost = workbench === 'path' || workbench === 'route';
+    const host =
+      isHost && !absolute && !input.includes('[') && input.split(':').length > 2
+        ? `[${input}]`
+        : input;
+    const parsed = new URL(absolute ? input : `http://${host}`);
     if (parsed.username || parsed.password)
       return {
         ok: false,
@@ -34,6 +39,20 @@ export function prepareServiceEntry(value: string, workbench: ServiceWorkbench):
       observedAt: new Date().toISOString(),
       path: '/',
     };
+    if (isHost) {
+      if (input.startsWith('/') || (!absolute && /[/?#]/.test(input)))
+        return { ok: false, error: 'Enter a hostname, IP address or complete HTTP(S) URL.' };
+      return {
+        ok: true,
+        handoff: {
+          provenance,
+          draft: {
+            kind: workbench === 'path' ? 'path-target-draft' : 'next-hop-target-draft',
+            target: { kind: 'next-hop-target', target: parsed.hostname.replace(/^\[|]$/g, '') },
+          },
+        },
+      };
+    }
     if (workbench === 'http') {
       if (input.startsWith('//') || parsed.href.length > maximum)
         return { ok: false, error: 'Use a complete HTTP(S) URL of at most 2048 characters.' };

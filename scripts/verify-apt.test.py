@@ -17,6 +17,78 @@ apt = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(apt)
 
 
+@unittest.skipUnless(os.name == "posix", "Debian executable links use POSIX paths")
+class InstalledCommandTests(unittest.TestCase):
+    def setUp(self):
+        scratch = ROOT / ".local"
+        scratch.mkdir(exist_ok=True)
+        temp = tempfile.TemporaryDirectory(prefix="apt-commands-", dir=scratch)
+        self.addCleanup(temp.cleanup)
+        self.output = Path(temp.name).resolve()
+        bindir = self.output / "bin"
+        bindir.mkdir()
+        self.primary, self.alias = bindir / "protopeek", bindir / "pp"
+        self.primary.write_bytes(b"primary")
+        self.reference = {"tag": "v0.8.0", "hashes": {
+            "protopeek": apt.release.digest(b"primary"), "pp": apt.release.digest(b"legacy")}}
+        paths = patch.object(apt, "BINDIR", bindir)
+        paths.start()
+        self.addCleanup(paths.stop)
+        runner = patch.object(apt, "run", return_value="ProtoPeek v0.8.0\n")
+        self.command = runner.start()
+        self.addCleanup(runner.stop)
+
+    def test_relative_alias_uses_the_verified_primary_and_executes_both_names(self):
+        self.alias.symlink_to("protopeek")
+        receipt = apt.installed_commands(self.reference, self.output, "upgrade")
+        self.assertEqual(receipt["ppSymlinkTarget"], "protopeek")
+        self.assertEqual(receipt["verifiedInstalledHashes"]["pp"], self.reference["hashes"]["protopeek"])
+        self.assertEqual([call.args[0] for call in self.command.call_args_list],
+                         [[str(self.primary), "-version"], [str(self.alias), "-version"]])
+
+    def test_regular_pp_requires_its_own_archive_hash(self):
+        self.alias.write_bytes(b"primary")
+        with self.assertRaisesRegex(ValueError, "Installed pp differs"):
+            apt.installed_commands(self.reference, self.output, "baseline")
+        self.command.assert_not_called()
+        self.alias.write_bytes(b"legacy")
+        receipt = apt.installed_commands(self.reference, self.output, "baseline")
+        self.assertIsNone(receipt["ppSymlinkTarget"])
+        self.assertEqual(receipt["verifiedInstalledHashes"], self.reference["hashes"])
+
+    def test_alias_requires_literal_target_before_execution(self):
+        for target in ("./protopeek", "protopeek/", "../bin/protopeek", str(self.primary), "../outside", "pp"):
+            with self.subTest(target=target):
+                self.alias.symlink_to(target)
+                with self.assertRaisesRegex(ValueError, "symlink target"):
+                    apt.installed_commands(self.reference, self.output, "fresh")
+                self.alias.unlink()
+        self.command.assert_not_called()
+
+    def test_even_an_exact_alias_cannot_chain_outside_or_hide_a_bad_primary(self):
+        self.alias.symlink_to("protopeek")
+        self.primary.rename(self.output / "outside")
+        self.primary.symlink_to("../outside")
+        with self.assertRaisesRegex(ValueError, "regular installed protopeek"):
+            apt.installed_commands(self.reference, self.output, "fresh")
+        self.primary.unlink()
+        self.primary.write_bytes(b"legacy")
+        with self.assertRaisesRegex(ValueError, "Installed protopeek differs"):
+            apt.installed_commands(self.reference, self.output, "fresh")
+        self.command.assert_not_called()
+
+    def test_dangling_alias_fails_removal_and_cleanup(self):
+        self.primary.unlink()
+        self.alias.symlink_to("protopeek")
+        self.assertFalse(apt.commands_absent())
+        report = {}
+        with patch.object(apt, "remove_owned_file"), self.assertRaisesRegex(RuntimeError, "cleanup failed"):
+            apt.cleanup_owned(self.output, [], True, b"source", b"key", report)
+        self.assertEqual(report["cleanup"]["package"]["state"], "fail")
+        self.alias.unlink()
+        self.assertTrue(apt.commands_absent())
+
+
 class AptVerificationTests(unittest.TestCase):
     def test_download_uses_scoped_update_options_and_failure_records_cleanup(self):
         with tempfile.TemporaryDirectory(prefix="apt-guard-test-", dir=ROOT / ".local") as directory:

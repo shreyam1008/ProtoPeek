@@ -1,0 +1,25 @@
+.pp-pick-to-send,
+.pp-share-drop {
+  position: relative;
+  cursor: pointer;
+  color: var(--pp-color-accent-strong);
+  font-weight: 600;
+  align-self: center;
+}
+.pp-pick-to-send {
+  display: inline-block;
+  padding: 8px 0;
+  font-size: 12px;
+}
+.pp-pick-to-send input,
+.pp-share-drop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+:is(.pp-pick-to-send, .pp-share-drop):focus-within {
+  outline: 2px solid var(--pp-accent);
+}

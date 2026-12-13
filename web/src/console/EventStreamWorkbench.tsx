@@ -1,22 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { EmptyState } from '@/console/shell/EmptyState';
 import { PageHeader } from '@/console/shell/PageHeader';
-import {
-  connectEventStream,
-  type EventProtocol,
-  type EventStreamRequest,
-  parseStreamHeaders,
-  type StreamEvent,
-  sendStreamMessage,
-} from './event-stream-api';
+import { modifierKeyLabel } from '@/shared/runtime';
+import { beginProtocolRequest, type ReceiptOutcome } from './app/operation-receipts';
+import type { MessageDraft, TimelineEvent } from './EventStreamTimeline';
+import type { EventProtocol } from './event-stream-api';
 import { ProtocolInfo } from './ProtocolInfo';
 import { shouldHandleWorkbenchShortcut } from './workbench-shortcut';
 import './event-stream.css';
 
-type TimelineEvent = Omit<StreamEvent, 'kind'> & {
-  kind: StreamEvent['kind'] | 'sent';
-  key: number;
-};
+const EventStreamTimeline = lazy(() => import('./EventStreamTimeline'));
 const timelineLimit = 200;
 
 export function EventStreamWorkbench() {
@@ -30,9 +23,12 @@ export function EventStreamWorkbench() {
   const [busy, setBusy] = useState(false);
   const [sessionId, setSessionId] = useState('');
   const [events, setEvents] = useState<TimelineEvent[]>([]);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [observed, setObserved] = useState({ protocol, url, first: 0 });
   const [message, setMessage] = useState('');
   const [encoding, setEncoding] = useState<'text' | 'base64'>('text');
+  const [previous, setPrevious] = useState<MessageDraft | null>(null);
+  const [sendError, setSendError] = useState<{ text: string; invalid: boolean } | null>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
   const [sending, setSending] = useState(false);
   const connection = useRef<AbortController | null>(null);
   const sendController = useRef<AbortController | null>(null);
@@ -40,6 +36,10 @@ export function EventStreamWorkbench() {
   const started = useRef(0);
   const pendingEvents = useRef<TimelineEvent[]>([]);
   const frame = useRef<number | null>(null);
+  useEffect(() => {
+    if (sendError) composer.current?.form?.scrollIntoView?.({ block: 'nearest' });
+  }, [sendError]);
+
   useEffect(
     () => () => {
       connection.current?.abort();
@@ -53,7 +53,7 @@ export function EventStreamWorkbench() {
     []
   );
 
-  function append(event: StreamEvent | Omit<TimelineEvent, 'key'>) {
+  function append(event: Omit<TimelineEvent, 'key'>) {
     const batch = pendingEvents.current;
     if (batch.length === timelineLimit) batch.shift();
     batch.push({ ...event, key: ++sequence.current });
@@ -72,71 +72,64 @@ export function EventStreamWorkbench() {
     pendingEvents.current = [];
     flushTimeline();
     setEvents([]);
-    setSelected(null);
   }
 
   async function connect() {
     if (connection.current) return;
-    setError('');
-    let request: EventStreamRequest;
-    try {
-      const target = new URL(url.trim());
-      const schemes = protocol === 'websocket' ? ['ws:', 'wss:'] : ['http:', 'https:'];
-      if (!schemes.includes(target.protocol) || target.username || target.password || target.hash) {
-        throw new Error(`Use ${schemes.join(' or ')} without embedded credentials or a fragment.`);
-      }
-      const seconds = Number(duration);
-      if (!Number.isFinite(seconds) || seconds < 0.1 || seconds > 120)
-        throw new Error('Session duration must be 0.1–120 seconds.');
-      request = {
-        protocol,
-        url: target.href,
-        headers: parseStreamHeaders(headers),
-        subprotocols:
-          protocol === 'websocket'
-            ? subprotocols
-                .split(',')
-                .map((value) => value.trim())
-                .filter(Boolean)
-            : [],
-        timeoutMs: Math.round(seconds * 1000),
-      };
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Enter a valid endpoint.');
-      return;
-    }
     const controller = new AbortController();
     connection.current = controller;
-    started.current = performance.now();
-    clearTimeline();
-    setSessionId('');
+    setError('');
+    setSendError(null);
     setBusy(true);
-    setStatus('Connecting…');
+    let finishRequest: ReturnType<typeof beginProtocolRequest> | undefined;
+    let outcome: ReceiptOutcome = 'failed';
+    let count = 0;
+    let ended = false;
     try {
-      await connectEventStream(request, controller.signal, (event) => {
-        if (controller.signal.aborted) return;
+      const api = await import('./event-stream-api');
+      if (controller.signal.aborted) return;
+      const request = api.prepareStreamRequest(protocol, url, duration, headers, subprotocols);
+      clearTimeline();
+      setObserved({ protocol, url, first: sequence.current + 1 });
+      setStatus('Connecting…');
+      started.current = performance.now();
+      finishRequest = beginProtocolRequest(protocol);
+      await api.connectEventStream(request, controller.signal, ({ sessionId, ...event }) => {
+        if (controller.signal.aborted || ended) return;
         append({ ...event, elapsedMs: Math.round(performance.now() - started.current) });
         if (event.kind === 'open') {
-          setSessionId(event.sessionId ?? '');
+          outcome = 'partial';
+          setSessionId(sessionId ?? '');
           setStatus('Connected');
+        } else if (event.kind === 'message') {
+          count++;
+          outcome = 'partial';
+        } else {
+          ended = true;
+          outcome = api.streamEndOutcome(protocol, event, count);
+          sendController.current?.abort();
+          setSessionId('');
+          setStatus(
+            `${event.detail || 'Connection closed'}${event.status ? ` · ${event.status}` : ''}`
+          );
         }
-        if (event.kind === 'closed' || event.kind === 'limit')
-          setStatus(event.detail || 'Connection closed');
       });
-      if (!controller.signal.aborted)
-        setStatus((current) =>
-          current === 'Connected' || current === 'Connecting…' ? 'Connection ended' : current
-        );
+      if (!controller.signal.aborted && !ended) setStatus('Stream ended without a close event');
     } catch (cause) {
       if (!controller.signal.aborted) {
+        outcome = count ? 'partial' : 'failed';
         setError(cause instanceof Error ? cause.message : 'Connection failed.');
-        setStatus('Connection failed');
+        setStatus(
+          !finishRequest ? 'Not connected' : count ? 'Stream interrupted' : 'Connection failed'
+        );
       }
     } finally {
+      finishRequest?.({ outcome: controller.signal.aborted ? 'cancelled' : outcome, count });
       if (connection.current === controller) {
         flushTimeline();
         connection.current = null;
         sendController.current?.abort();
+        sendController.current = null;
         setBusy(false);
         setSending(false);
         setSessionId('');
@@ -151,13 +144,27 @@ export function EventStreamWorkbench() {
   }
 
   async function send() {
-    if (!sessionId || sendController.current) return;
-    setError('');
+    if (
+      !sessionId ||
+      !connection.current ||
+      connection.current.signal.aborted ||
+      sendController.current
+    )
+      return;
+    setSendError(null);
     const controller = new AbortController();
     sendController.current = controller;
     setSending(true);
+    let validating = false;
     try {
-      await sendStreamMessage(sessionId, message, encoding, controller.signal);
+      const api = await import('./event-stream-api');
+      if (controller.signal.aborted) return;
+      validating = true;
+      const bytes = api.messageBytes(message, encoding);
+      if (bytes > 65536)
+        throw new Error(`Message is ${bytes.toLocaleString()} bytes. Reduce it to 64 KiB.`);
+      validating = false;
+      await api.sendStreamMessage(sessionId, message, encoding, controller.signal);
       if (!controller.signal.aborted)
         append({
           kind: 'sent',
@@ -167,7 +174,10 @@ export function EventStreamWorkbench() {
         });
     } catch (cause) {
       if (!controller.signal.aborted)
-        setError(cause instanceof Error ? cause.message : 'Message failed.');
+        setSendError({
+          text: cause instanceof Error ? cause.message : 'Message failed.',
+          invalid: validating,
+        });
     } finally {
       if (sendController.current === controller) {
         sendController.current = null;
@@ -175,7 +185,16 @@ export function EventStreamWorkbench() {
       }
     }
   }
-  const detail = events.find((event) => event.key === selected);
+
+  function loadMessage(draft: MessageDraft, restore = false) {
+    if (restore) setPrevious(null);
+    else if (message !== draft.message || encoding !== draft.encoding)
+      setPrevious({ message, encoding });
+    setMessage(draft.message);
+    setEncoding(draft.encoding);
+    setSendError(null);
+    composer.current?.focus();
+  }
 
   return (
     <section className="pp-events" aria-label="Event stream workbench">
@@ -186,10 +205,10 @@ export function EventStreamWorkbench() {
       <form
         className="pp-events-connect"
         onKeyDown={(event) => {
-          if (!busy && shouldHandleWorkbenchShortcut(event.nativeEvent, event.currentTarget)) {
-            event.preventDefault();
-            void connect();
-          }
+          if (event.key !== 'Enter' || (!event.ctrlKey && !event.metaKey)) return;
+          const run = shouldHandleWorkbenchShortcut(event.nativeEvent, event.currentTarget);
+          event.preventDefault();
+          if (!busy && run) void connect();
         }}
         onSubmit={(event) => {
           event.preventDefault();
@@ -220,6 +239,7 @@ export function EventStreamWorkbench() {
           <input
             type="url"
             required
+            autoComplete="off"
             maxLength={8192}
             value={url}
             disabled={busy}
@@ -256,8 +276,13 @@ export function EventStreamWorkbench() {
             Disconnect
           </button>
         ) : (
-          <button key="connect" type="submit">
-            Connect
+          <button
+            key="connect"
+            type="submit"
+            aria-label="Connect"
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+          >
+            Connect <kbd>{modifierKeyLabel()}↵</kbd>
           </button>
         )}
       </form>
@@ -267,6 +292,7 @@ export function EventStreamWorkbench() {
           Headers
           <textarea
             value={headers}
+            autoComplete="off"
             disabled={busy}
             onChange={(event) => setHeaders(event.target.value)}
             maxLength={270000}
@@ -306,83 +332,61 @@ export function EventStreamWorkbench() {
           {error}
         </p>
       )}
-      <div className="pp-events-results">
-        <section className="pp-events-timeline" aria-label="Stream events">
-          {!events.length ? (
-            <EmptyState title="Follow a live stream">
-              Connect to receive events. Nothing is sent until you connect.
-            </EmptyState>
-          ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th title="Browser observation time since Connect">Observed</th>
-                  <th>Direction / event</th>
-                  <th>Data</th>
-                </tr>
-              </thead>
-              <tbody>
-                {events.map((event) => (
-                  <tr key={event.key} aria-selected={event.key === selected}>
-                    <td>{(event.elapsedMs / 1000).toFixed(3)}s</td>
-                    <td>
-                      {event.kind === 'message'
-                        ? `↓ ${event.event || 'received'}`
-                        : event.kind === 'sent'
-                          ? '↑ sent'
-                          : event.kind}
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        onClick={() => setSelected(event.key)}
-                        aria-label={`Inspect event ${event.key}`}
-                      >
-                        {(
-                          event.data ??
-                          event.detail ??
-                          (event.status ? `Status ${event.status}` : event.kind)
-                        ).slice(0, 180) || '(empty message)'}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+      {events.length ? (
+        <Suspense fallback={<p>Loading events…</p>}>
+          <EventStreamTimeline
+            key={observed.first}
+            events={events}
+            protocol={observed.protocol}
+            endpointChanged={observed.url !== url || observed.protocol !== protocol}
+            onLoad={
+              observed.protocol === 'websocket' && protocol === 'websocket'
+                ? loadMessage
+                : undefined
+            }
+          />
+        </Suspense>
+      ) : (
+        <section className="pp-events-results" aria-label="Stream events">
+          <EmptyState title={busy ? 'Waiting for stream events' : 'Follow a live stream'}>
+            {busy
+              ? 'New events will appear here.'
+              : 'Connect to receive events. Nothing is sent until you connect.'}
+          </EmptyState>
         </section>
-        {detail && (
-          <aside aria-label="Selected event">
-            <header>
-              <strong>
-                Event {detail.key} · {detail.encoding || detail.kind}
-              </strong>
-              <button type="button" onClick={() => setSelected(null)}>
-                Close detail
-              </button>
-            </header>
-            {detail.event && <p>Event type: {detail.event}</p>}
-            {detail.id && <p>Last event ID: {detail.id}</p>}
-            {detail.subprotocol && <p>Subprotocol: {detail.subprotocol}</p>}
-            {detail.status !== undefined && <p>Status: {detail.status}</p>}
-            <pre>{detail.data ?? detail.detail ?? 'Connection opened'}</pre>
-          </aside>
-        )}
-      </div>
+      )}
       {protocol === 'websocket' && (
         <form
           className="pp-events-send"
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter' || (!event.ctrlKey && !event.metaKey)) return;
+            const run = shouldHandleWorkbenchShortcut(event.nativeEvent, composer.current);
+            event.preventDefault();
+            if (run) void send();
+          }}
           onSubmit={(event) => {
             event.preventDefault();
             void send();
           }}
         >
+          {sendError && (
+            <p id="ws-send-error" role="alert" className="pp-events-error">
+              {sendError.text}
+            </p>
+          )}
           <label>
             Message
             <textarea
+              ref={composer}
+              aria-invalid={sendError?.invalid}
+              aria-describedby={sendError ? 'ws-send-error' : undefined}
               value={message}
               maxLength={90000}
-              onChange={(event) => setMessage(event.target.value)}
+              autoComplete="off"
+              onChange={(event) => {
+                setMessage(event.target.value);
+                setSendError(null);
+              }}
               rows={3}
               spellCheck={false}
               placeholder="Type a text message or JSON"
@@ -392,15 +396,28 @@ export function EventStreamWorkbench() {
             Message format
             <select
               value={encoding}
-              onChange={(event) => setEncoding(event.target.value as 'text' | 'base64')}
+              onChange={(event) => {
+                setEncoding(event.target.value as 'text' | 'base64');
+                setSendError(null);
+              }}
             >
               <option value="text">Text / JSON</option>
               <option value="base64">Binary (base64)</option>
             </select>
           </label>
-          <button type="submit" disabled={!sessionId || sending}>
-            {sending ? 'Sending…' : 'Send message'}
+          <button
+            type="submit"
+            disabled={!sessionId || sending}
+            aria-label={sending ? 'Sending…' : 'Send message'}
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+          >
+            {sending ? 'Sending…' : 'Send message'} <kbd>{modifierKeyLabel()}↵</kbd>
           </button>
+          {previous && (
+            <button type="button" onClick={() => loadMessage(previous, true)}>
+              Restore message
+            </button>
+          )}
         </form>
       )}
       <small className="pp-events-limits">

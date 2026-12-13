@@ -33,7 +33,7 @@
     <meta name="twitter:description" content="Load Cap’n Proto schemas and call concrete bootstrap methods with exact 64-bit values, verified TLS, deadlines, cancellation and JSON export." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cap’n Proto workbench","description":"Load Cap’n Proto schemas and call concrete bootstrap methods with exact 64-bit values, verified TLS, deadlines, cancellation and JSON export.","url":"https://protopeek.shreyam1008.com.np/capnp-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/capnp-workbench/","dateModified":"2026-10-23","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/capnp-workbench.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Cap’n Proto workbench","item":"https://protopeek.shreyam1008.com.np/capnp-workbench/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cap’n Proto workbench","description":"Load Cap’n Proto schemas and call concrete bootstrap methods with exact 64-bit values, verified TLS, deadlines, cancellation and JSON export.","url":"https://protopeek.shreyam1008.com.np/capnp-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/capnp-workbench/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/capnp-workbench.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Cap’n Proto workbench","item":"https://protopeek.shreyam1008.com.np/capnp-workbench/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -59,9 +59,7 @@
         <main id="main-content">
 
     <nav class="pp-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
-      <a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Cap’n Proto workbench</span>
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Cap’n Proto workbench</span>
     </nav>
 
           <section class="pp-doc-hero" aria-labelledby="page-title">
@@ -70,13 +68,13 @@
               <h1 id="page-title">Cap’n Proto workbench</h1>
               <p>How do I inspect a Cap’n Proto service?</p>
 
-    <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.8.0
+    <span class="pp-page-status is-mixed is-full">
+      <i aria-hidden="true"></i>Stable + current source
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
-                <li>Source or compiled schema</li><li>Exact integer values</li><li>Verified TLS and cancellation</li>
-              </ul>
+                    <li>Source or compiled schema</li><li>Exact integer values</li><li>Verified TLS and cancellation</li>
+                  </ul>
             </div>
 
     <figure class="pp-doc-visual pp-visual-capnp">
@@ -115,7 +113,8 @@
           </section>
 
 
-    <section class="pp-feature-flow" aria-label="Three-step feature path">
+
+    <section class="pp-feature-flow" aria-label="Workflow steps">
 
             <article>
               <span>01 · Load</span>
@@ -148,6 +147,10 @@
 <p>Windows PowerShell 5 redirection converts native stdout to text: use <code>cmd.exe</code> or PowerShell 7.4+ for this binary output, as described in <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_redirection" rel="noreferrer" target="_blank">Microsoft&#39;s redirection guide</a>. Compiling before upload also handles nested imports conveniently.</p>
 <ol><li><div class="pp-doc-list-title">Select a method in the left list. Loading a schema does not connect to a peer.</div></li><li><div class="pp-doc-list-title">Enter <code>host:port</code> (or <code>[IPv6]:port</code>), choose TCP or verified TLS, and enter request JSON.</div><p>Omitted fields use schema defaults. Expand <strong>Parameter fields</strong> to see names and types.</p></li><li><div class="pp-doc-list-title">Click <strong>Call method</strong>. Inspect JSON, elapsed time, the connected address and TLS version.</div><p>Copy the response or save a JSON report. Cancel stops waiting and closes the connection; a request already delivered to the service may still have taken effect.</p></li></ol>
 <p>TLS verifies both the certificate chain and server identity. Advanced controls accept a server name override and additional CA certificates. Verification cannot be disabled. Each call opens one connection and has a configurable 0.1–30 second deadline; calls are never automatically retried.</p>
+<h3 id="iterate-on-a-schema-current-source">Iterate on a schema · current source</h3>
+<p>Filter <strong>Find a method</strong> to one match and press <strong>Enter</strong> to edit its request. Switching methods keeps up to eight other edited drafts in memory for this schema, including bindings and plan rows. Closing the advanced panel keeps the rows; reopen it and review the plan again before running. Changing the target or inputs also requires a new review, even if you change them back. Selecting new schema files, reloading the schema or leaving clears the drafts.</p>
+<p><strong>Format JSON</strong> changes only whitespace. The editor shows UTF-8 bytes against the 64 KiB limit. <strong>Ctrl+Enter</strong> (<strong>Cmd+Enter</strong> on macOS) in Request JSON or the endpoint form calls the selected method only. A capability plan requires <strong>Run reviewed plan</strong>.</p>
+<p>The response shows the requested and connected addresses. An editor-changed notice identifies earlier evidence after edits. For a stopped plan, inspect the failed step alongside any earlier results. Activity counts successful results, not sent steps: one for a successful single call, or the completed steps before a plan stops. A failed first step counts zero. Schema loading and review do not create Activity entries. The call entry excludes the target, schema, parameters and response content.</p>
 <h2 id="json-representation">JSON representation</h2>
 <table tabindex="0" aria-labelledby="json-representation"><thead><tr><th>Schema value</th><th>Request and response representation</th></tr></thead><tbody><tr><td>Struct or group</td><td>Object using schema field names; unknown names are errors</td></tr><tr><td>Int64 / UInt64</td><td>Exact decimal strings recommended; unquoted request integers also preserve all digits; responses always use strings</td></tr><tr><td>Other integers</td><td>JSON numbers within the schema type&#39;s range</td></tr><tr><td>Float</td><td>JSON number, or strings <code>NaN</code>, <code>Infinity</code>, <code>-Infinity</code></td></tr><tr><td>Enum</td><td>Enumerant name or numeric value</td></tr><tr><td>Text / Data</td><td>UTF-8 string / base64 string</td></tr><tr><td>List</td><td>JSON array, including nested lists and structs</td></tr><tr><td>Union</td><td>At most one member in the request object</td></tr><tr><td>Capability / AnyPointer</td><td>Null JSON input; non-null JSON results remain opaque. Typed returned interface capabilities can be used by the separate call-plan editor below</td></tr></tbody></table>
 <p>Schemas, TLS CA input, requests and responses stay in memory for the open page. They are not saved as profiles. Reloading clears them. The local server receives schema and request bytes; only an explicit call sends the encoded request to the chosen endpoint.</p>
@@ -165,12 +168,12 @@
             </article>
 
             <aside class="pp-doc-aside">
-              <section class="pp-doc-side-card">
-                <div class="pp-doc-side-label">On this page</div>
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
                 <div class="pp-doc-toc">
-                  <a class="level-2" href="#load-a-schema-then-make-a-call">Load a schema, then make a call</a><a class="level-2" href="#json-representation">JSON representation</a><a class="level-2" href="#bounds-and-compatibility">Bounds and compatibility</a><a class="level-2" href="#generic-bindings-and-capability-plans-current-source">Generic bindings and capability plans · current source</a>
+                  <a class="level-2" href="#load-a-schema-then-make-a-call">Load a schema, then make a call</a><a class="level-3" href="#iterate-on-a-schema-current-source">Iterate on a schema · current source</a><a class="level-2" href="#json-representation">JSON representation</a><a class="level-2" href="#bounds-and-compatibility">Bounds and compatibility</a><a class="level-2" href="#generic-bindings-and-capability-plans-current-source">Generic bindings and capability plans · current source</a>
                 </div>
-              </section>
+              </nav>
 
               <section class="pp-doc-side-card">
                 <div class="pp-doc-side-label">Source</div>
@@ -180,9 +183,9 @@
               </section>
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
-                <div class="pp-doc-side-label">Product boundary</div>
-                <p>Cap’n Proto supports bootstrap calls, generic bindings and bounded returned-capability plans. Source compilation uses the optional capnp tool.</p>
-              </section>
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Stable v0.8.0 supports bootstrap calls, generic bindings and bounded capability plans. Keeping edited drafts across methods requires current source for v0.9.</p>
+                  </section>
             </aside>
           </div>
 

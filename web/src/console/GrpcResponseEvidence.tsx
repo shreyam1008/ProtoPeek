@@ -2,6 +2,7 @@ import { Copy } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { InvokeResponse, MetadataEntry } from '@/shared/types';
 import { classNames, durationLabel, prettyJson } from '@/shared/utils';
+import { navigateEvidenceRows } from './protocol-list-keys';
 
 type ResponseTab = 'messages' | 'headers' | 'trailers' | 'status';
 function timingLabel(value: number | null | undefined) {
@@ -74,7 +75,11 @@ function ResponseMessages({
 
   return (
     <div className="pp-response-messages">
-      <section className="pp-message-timeline" aria-label="Response message timeline">
+      <section
+        className="pp-message-timeline"
+        aria-label="Response message timeline"
+        onKeyDown={navigateEvidenceRows}
+      >
         <div className="pp-message-row pp-message-heading">
           <span>#</span>
           <span>Message</span>
@@ -96,6 +101,9 @@ function ResponseMessages({
             <button
               key={`${item.sequence}-${index}`}
               type="button"
+              data-evidence-row
+              aria-pressed={index === selectedIndex}
+              tabIndex={index === selectedIndex ? 0 : -1}
               className={classNames('pp-message-row', index === selectedIndex && 'is-active')}
               onClick={() => onSelect(index)}
             >
@@ -180,7 +188,9 @@ function StatusGrid({ response, latencyMs }: { response: InvokeResponse; latency
         'The call has no observed final server status.'
       : response.localLimit
         ? response.localLimit.message
-        : response.error?.message || 'RPC completed successfully.';
+        : response.error
+          ? response.error.message || 'No status message.'
+          : 'RPC completed successfully.';
   return (
     <div className="pp-status-evidence">
       <div className="pp-status-grid">
@@ -209,6 +219,14 @@ function StatusGrid({ response, latencyMs }: { response: InvokeResponse; latency
           </strong>
         </div>
       </div>
+      {response.finalStatusObserved !== false &&
+      !response.localLimit &&
+      response.error?.details.length ? (
+        <section className="pp-rpc-error-details" aria-label="gRPC error details">
+          <h3>Error details · {response.error.details.length}</h3>
+          <pre>{prettyJson(response.error.details.map((detail) => detail.message))}</pre>
+        </section>
+      ) : null}
       <section className="pp-grpc-timing-grid" aria-label="gRPC timing evidence">
         {timings.map(([label, value]) => (
           <div key={label}>

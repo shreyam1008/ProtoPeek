@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchJSON } from './api';
 import { DirectoryPicker } from './DirectoryPicker';
 import { safeDownloadMessage, safeSourceLabel } from './download-source';
+import { PickForTransfer } from './FilesToSend';
 import { OperationStatus } from './shell/OperationStatus';
 import { PageHeader } from './shell/PageHeader';
+import { useTransferProgress } from './use-transfer-progress';
 import './media-downloader.css';
 
 type Tool = {
@@ -40,17 +42,17 @@ const choices = [
   {
     id: 'native-go',
     title: 'Direct & page media',
-    description: 'Built-in Go · files, page images and HTML snapshots',
+    description: 'Built-in · files, page images and HTML snapshots',
   },
   {
     id: 'yt-dlp',
     title: 'Video & audio',
-    description: 'YouTube, playlists and supported social video',
+    description: 'yt-dlp · YouTube, playlists and social video',
   },
   {
     id: 'gallery-dl',
     title: 'Images & galleries',
-    description: 'Albums, collections and supported image sites',
+    description: 'gallery-dl · albums, collections and image sites',
   },
   {
     id: 'archivebox',
@@ -85,8 +87,10 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
   const inspection = useRef<AbortController | null>(null);
   const snapshotRevision = useRef(0);
   const setupSection = useRef<HTMLElement>(null);
+  const appliedTool = useRef<MediaTool>(undefined);
   useEffect(() => {
-    if (initialTool) {
+    if (initialTool && appliedTool.current !== initialTool) {
+      appliedTool.current = initialTool;
       setEngine(initialTool === 'gallery-dl' ? 'gallery-dl' : 'yt-dlp');
       setSetupName(initialTool);
       setupSection.current?.focus({ preventScroll: true });
@@ -116,32 +120,7 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
     void refresh(controller.signal);
     return () => controller.abort();
   }, [refresh]);
-  useEffect(() => {
-    if (!moving) return;
-    const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let refreshing = false;
-    function schedule() {
-      clearTimeout(timer);
-      if (!document.hidden && !controller.signal.aborted && !refreshing) {
-        timer = setTimeout(update, 1500);
-      }
-    }
-    async function update() {
-      if (document.hidden || controller.signal.aborted) return;
-      refreshing = true;
-      await refresh(controller.signal);
-      refreshing = false;
-      schedule();
-    }
-    schedule();
-    document.addEventListener('visibilitychange', schedule);
-    return () => {
-      controller.abort();
-      clearTimeout(timer);
-      document.removeEventListener('visibilitychange', schedule);
-    };
-  }, [refresh, moving]);
+  useTransferProgress(moving && !busy, refresh);
   useEffect(() => () => operation.current?.abort(), []);
   function clearInspection() {
     const pending = inspection.current;
@@ -155,6 +134,14 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
     }
     setPreview(null);
     setError('');
+    setNotice('');
+  }
+  function choose(id: string) {
+    clearInspection();
+    setEngine(id);
+    setSetupName(id);
+    setConfirmRemove('');
+    setFormat(id === 'native-go' ? 'auto' : 'video');
   }
   async function mutate(path: string, body: unknown, label: string) {
     const controller = new AbortController();
@@ -194,6 +181,14 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
           <h1>Media downloader</h1>
           <p>Save videos, albums and webpages to your device.</p>
         </div>
+        <button
+          type="button"
+          aria-label="Refresh media queue"
+          disabled={Boolean(busy)}
+          onClick={() => void refresh()}
+        >
+          Refresh
+        </button>
       </PageHeader>
       <div className="pp-media-types">
         {choices.map((choice) => (
@@ -201,13 +196,7 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
             key={choice.id}
             type="button"
             aria-pressed={engine === choice.id}
-            onClick={() => {
-              clearInspection();
-              setEngine(choice.id);
-              setSetupName(choice.id);
-              setConfirmRemove('');
-              setFormat(choice.id === 'native-go' ? 'auto' : 'video');
-            }}
+            onClick={() => choose(choice.id)}
           >
             <strong>{choice.title}</strong>
             <span>{choice.description}</span>
@@ -233,21 +222,23 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
       >
         <div>
           <strong>
-            {setupName}{' '}
+            {setupName === 'native-go' ? 'Built-in media engine' : setupName}{' '}
             {setupTool
               ? setupTool.invalid
                 ? '· Needs attention'
                 : setupTool.path
-                  ? '· Found on this host'
+                  ? '· Available'
                   : '· Setup needed'
-              : '· Not observed'}
+              : snapshot || snapshotError
+                ? '· Not observed'
+                : '· Checking…'}
           </strong>
           <p>
             {setupTool?.invalid
               ? 'Review unexpected or changed files in the managed tool directory.'
               : setupTool?.incomplete
                 ? 'A previous setup stopped. Repair verifies the remaining files before reinstalling.'
-                : (setupTool?.help ?? 'Reading local capabilities…')}
+                : (setupTool?.help ?? 'Refresh to check local capabilities.')}
           </p>
           {(setupName === 'deno' || setupName === 'ffmpeg') && (
             <p>
@@ -285,7 +276,7 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
             Remove managed {setupName}
           </button>
         )}
-        {setupName === 'archivebox' && !setupTool?.path && (
+        {setupName === 'archivebox' && setupTool && !setupTool.path && (
           <a
             href="https://github.com/ArchiveBox/ArchiveBox#quickstart"
             target="_blank"
@@ -364,6 +355,7 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
         className="pp-media-composer"
         onSubmit={(event) => {
           event.preventDefault();
+          if (busy || !tool?.path || tool.invalid || snapshotError) return;
           void mutate('add', { url, engine, format, directory, start, end }, 'Adding to queue');
         }}
       >
@@ -371,6 +363,8 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
         <input
           id="media-url"
           type="url"
+          autoComplete="off"
+          spellCheck={false}
           required
           value={url}
           maxLength={8192}
@@ -513,7 +507,7 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
           />
           <DirectoryPicker initialPath={directory} onChoose={setDirectory} />
         </div>
-        {engine === 'yt-dlp' && !ffmpeg?.path && (
+        {engine === 'yt-dlp' && ffmpeg && !ffmpeg.path && (
           <small>
             FFmpeg is missing: video is limited to formats that already contain audio. One-click
             setup includes FFmpeg where a managed build is available.
@@ -524,7 +518,10 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
             Each job gets its own folder. Support and speed depend on the site; private and
             DRM-protected media may be unavailable.
           </small>
-          <button type="submit" disabled={Boolean(busy) || !tool?.path}>
+          <button
+            type="submit"
+            disabled={Boolean(busy || snapshotError || tool?.invalid) || !tool?.path}
+          >
             Queue download
           </button>
         </div>
@@ -534,14 +531,6 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
           <h2>
             Downloads <small>{snapshot?.jobs.length ?? 0}</small>
           </h2>
-          <button
-            type="button"
-            aria-label="Refresh media queue"
-            disabled={Boolean(busy)}
-            onClick={() => void refresh()}
-          >
-            Refresh
-          </button>
         </div>
         <p>
           Full source links stay in local queue history for retries. Displayed links omit
@@ -552,7 +541,7 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
         )}
         {snapshot?.jobs.map((job) => {
           const engineAvailable = snapshot.tools.some(
-            (item) => item.name === job.request.engine && item.path
+            (item) => item.name === job.request.engine && item.path && !item.invalid
           );
           return (
             <article className="pp-media-job" key={job.id}>
@@ -580,7 +569,7 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
                     : active(job)
                       ? 'Extracting or transferring; total size is not available yet.'
                       : ''}
-                {job.files > 0 ? ` · ${job.files} files saved` : ''}
+                {job.files > 0 ? ` · ${job.files} ${job.files === 1 ? 'file' : 'files'} saved` : ''}
               </small>
               {job.message && <p>{safeDownloadMessage(job.message)}</p>}
               {job.warning && <p>{safeDownloadMessage(job.warning)}</p>}
@@ -598,10 +587,11 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
                   </button>
                 ) : (
                   <>
+                    {job.status === 'completed' && job.files > 0 && <PickForTransfer multiple />}
                     {job.status !== 'completed' && (
                       <button
                         type="button"
-                        disabled={Boolean(busy) || !engineAvailable}
+                        disabled={Boolean(busy || snapshotError) || !engineAvailable}
                         onClick={() =>
                           void mutate(
                             'action',
@@ -626,7 +616,19 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
                 )}
               </div>
               {!active(job) && job.status !== 'completed' && !engineAvailable && (
-                <p>Install {job.request.engine} before retrying this download.</p>
+                <>
+                  <p>Install {job.request.engine} before retrying this download.</p>
+                  <button
+                    type="button"
+                    disabled={!!busy}
+                    onClick={() => {
+                      choose(job.request.engine);
+                      setupSection.current?.focus();
+                    }}
+                  >
+                    Review {job.request.engine} setup
+                  </button>
+                </>
               )}
             </article>
           );

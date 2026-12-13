@@ -109,13 +109,13 @@ func TestCancelNativeTransferAndRetry(t *testing.T) {
 func TestRequestRejectsBadInput(t *testing.T) {
 	r := Request{URL: "https://example.org/media", Engine: "native-go", Format: "auto", Directory: t.TempDir(), Start: 1, End: 1}
 	for _, raw := range []string{"file:///etc/passwd", "https://user:pass@example.org/a", "--exec=bad", "http://example.org/\n"} {
-		copy := r
-		copy.URL = raw
+		req := r
+		req.URL = raw
 		// Whitespace surrounding a URL is intentionally accepted.
 		if strings.HasSuffix(raw, "\n") {
-			copy.URL = "http://example.org/a\nb"
+			req.URL = "http://example.org/a\nb"
 		}
-		if validateRequest(&copy) == nil {
+		if validateRequest(&req) == nil {
 			t.Errorf("accepted %q", raw)
 		}
 	}

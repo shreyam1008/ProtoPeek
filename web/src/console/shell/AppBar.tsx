@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import {
+  Activity,
   ChevronDown,
   CircleHelp,
   Download,
@@ -56,6 +57,7 @@ export type AppBarProps = {
   onCloseNavigation: () => void;
   onInspect: () => void;
   onOpenCommand: () => void;
+  onOpenActivity: () => void;
   onOpenHelp: () => void;
   onOpenTour: () => void;
   onToggleTheme: () => void;
@@ -140,6 +142,15 @@ export function AppBar(props: AppBarProps) {
                 >
                   <Search aria-hidden="true" />
                 </button>
+                <button
+                  type="button"
+                  className="pp-app-icon-action"
+                  aria-label="View session activity"
+                  title="View session activity"
+                  onClick={props.onOpenActivity}
+                >
+                  <Activity aria-hidden="true" />
+                </button>
                 {props.sidebarCollapsed ? (
                   <button
                     type="button"
@@ -209,6 +220,10 @@ export function AppBar(props: AppBarProps) {
             ) : null}
           </div>
           <div className="pp-app-actions">
+            <button type="button" className="pp-app-inspect" onClick={props.onOpenActivity}>
+              <Activity aria-hidden="true" />
+              <span>Session activity</span>
+            </button>
             <button type="button" className="pp-app-inspect" onClick={props.onInspect}>
               <Radar aria-hidden="true" />
               <span>Inspect target</span>

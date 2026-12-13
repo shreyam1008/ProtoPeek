@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DNS Lookup: Compare Resolvers, A, AAAA &amp; TTL | ProtoPeek</title>
+    <meta name="description" content="Compare your system DNS answers with a chosen resolver. Read A and AAAA differences, alias limits, TTLs and response codes for a service you operate." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/dns-lookup/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/dns-lookup.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="DNS Lookup: Compare Resolvers, A, AAAA &amp; TTL | ProtoPeek" />
+    <meta property="og:description" content="Compare your system DNS answers with a chosen resolver. Read A and AAAA differences, alias limits, TTLs and response codes for a service you operate." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/dns-lookup/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DNS Lookup: Compare Resolvers, A, AAAA &amp; TTL | ProtoPeek" />
+    <meta name="twitter:description" content="Compare your system DNS answers with a chosen resolver. Read A and AAAA differences, alias limits, TTLs and response codes for a service you operate." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Look up DNS records and compare resolvers","description":"Compare your system DNS answers with a chosen resolver. Read A and AAAA differences, alias limits, TTLs and response codes for a service you operate.","url":"https://protopeek.shreyam1008.com.np/dns-lookup/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/dns-lookup/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/dns-lookup.md","keywords":["DNS lookup","split DNS","CNAME","PTR","SOA","TTL","A and AAAA"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Network diagnostics","item":"https://protopeek.shreyam1008.com.np/network-diagnostics/"},{"@type":"ListItem","position":4,"name":"Look up DNS records and compare resolvers","item":"https://protopeek.shreyam1008.com.np/dns-lookup/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/network-diagnostics/">Network diagnostics</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Look up DNS records and compare resolvers</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Look up DNS records and compare resolvers</h1>
+              <p>Why does the same hostname resolve to different addresses?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>When a service works on one development machine but another connects to the old deployment, compare the answers <strong>for the same name and record type</strong>. Start on the machine running ProtoPeek. Its system resolver can differ from the browser&#39;s, especially with a VPN or container.</p>
+<h2 id="check-the-system-answer-first">Check the system answer first</h2>
+<ol><li><div class="pp-doc-list-title">Open <strong>Network → Diagnostics → DNS records</strong>.</div><p>Enter the full DNS name of your service, without a scheme, port or path. For example, use <code>jobs.lab.test</code> for a name configured in your own test zone.</p></li><li><div class="pp-doc-list-title">Select <strong>A</strong>, leave <strong>DNS server</strong> blank and choose <strong>Run diagnostic</strong>.</div><p>Record the observation time and IPv4 addresses. Use <strong>Export evidence</strong> before changing modes if you need the result later. Exports can contain internal names and addresses.</p></li><li><div class="pp-doc-list-title">Repeat for <strong>AAAA</strong> if the service has IPv6.</div><p>A correct IPv4 answer says nothing about the IPv6 target. For a reverse lookup, choose <strong>PTR</strong> and enter an IP address instead of a name.</p></li></ol>
+<p>The OS/Go path can return addresses without exposing a TTL, response code or upstream resolver. An unavailable TTL does not mean zero. A system <code>not-found</code> result alone cannot distinguish a missing name from a name with no records of the requested type.</p>
+<h2 id="compare-with-your-dns-server">Compare with your DNS server</h2>
+<p>Select <strong>Compare resolvers</strong>. Keep the name and record type fixed. Enter an approved resolver&#39;s numeric IP, optionally with a port, such as <code>10.20.0.53:53</code> in this example lab. This sends the question to that server as well as the system path, so keep private names within your own DNS infrastructure. The explicit query uses UDP with TCP fallback for a truncated response.</p>
+<table tabindex="0" aria-labelledby="compare-with-your-dns-server"><thead><tr><th>Example A answers</th><th>Interpretation</th></tr></thead><tbody><tr><td>System <code>.21, .22</code>; server <code>.22, .21</code> in the same subnet</td><td>Same observed answer set. Order and TTL differences do not change that comparison.</td></tr><tr><td>System <code>10.20.0.21</code>; server <code>10.20.0.42</code></td><td>Different observed answer sets. Compare the intended split-DNS views and recent record changes before blaming a cache.</td></tr><tr><td>System <code>10.20.0.21</code>; server times out</td><td>Inconclusive. A missing response is not an empty answer set.</td></tr></tbody></table>
+<h2 id="interpret-aliases-and-ttls">Interpret aliases and TTLs</h2>
+<p>For <strong>CNAME</strong>, the system API supplies a canonical name rather than the actual alias records. ProtoPeek marks the comparison inconclusive. Use <strong>DNS records</strong> with an explicit server to inspect an alias, <strong>SOA</strong> or a returned TTL. The TTL is what that server reported at that time; it is not a countdown to agreement across all caches.</p>
+<p>If both resolvers agree, <a href="/connection-check/">compare IPv4 and IPv6 connections</a> to the service&#39;s actual port. If they disagree, <a href="/route-evidence/">look up the route</a> for the intended address before comparing application responses.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#check-the-system-answer-first">Check the system answer first</a><a class="level-2" href="#compare-with-your-dns-server">Compare with your DNS server</a><a class="level-2" href="#interpret-aliases-and-ttls">Interpret aliases and TTLs</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/dns-lookup.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/dns-lookup.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/dns-lookup.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Explicit queries send the name to the chosen DNS server. The system resolver does not expose raw TTLs or response codes.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/network-diagnostics/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Network diagnostics</strong>
+      </a>
+      <a href="/docs/#diagnostics">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Diagnose a connection</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

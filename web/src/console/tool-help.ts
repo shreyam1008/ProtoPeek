@@ -19,7 +19,7 @@ export const toolHelp: Record<FeatureId, ToolHelp> = {
   overview: {
     steps: [
       'Choose a task or enter a service address.',
-      'Open a workbench to review the draft before sending or scanning.',
+      'Open a draft, then send from the workbench. Use Session activity to find the result.',
     ],
     boundary: 'Opening a draft sends nothing.',
   },
@@ -39,7 +39,7 @@ export const toolHelp: Record<FeatureId, ToolHelp> = {
     steps: [
       'Choose a method and enter a request URL.',
       'Add headers, authentication or a body as needed, then send.',
-      'Read status, headers, body and timing.',
+      'Read status, headers, body and timing. Filter Session activity by host or status.',
     ],
     boundary: 'Redirects are off and certificate verification is on by default.',
   },
@@ -77,16 +77,16 @@ export const toolHelp: Record<FeatureId, ToolHelp> = {
   },
   'network-diagnostics': {
     steps: [
-      'Select a diagnostic mode and provide its target.',
-      'Review inputs and run the check.',
-      'Read the result and mode limitations.',
+      'Enter a target or open a draft from a TCP listener or private peer.',
+      'Review the mode, port and TLS choice before running a connection check.',
+      'Compare the result with a next-hop lookup or measured path.',
     ],
     boundary: 'Active modes contact the chosen destination; subnet planning is offline.',
   },
   netbird: {
     steps: [
       'Check the installed client and its local status.',
-      'Review and confirm an action before changing connection state.',
+      'Filter peers by connection. Choose an IP for Diagnostics, HTTP, gRPC, next hop or path.',
     ],
     boundary: 'NetBird needs its client and an account.',
   },
@@ -147,7 +147,7 @@ export const toolHelp: Record<FeatureId, ToolHelp> = {
     steps: [
       'Refresh the local device view.',
       'Inspect interfaces, sockets, processes and available counters.',
-      'Open a related tool for an active check.',
+      'On a TCP listener, choose Open draft → Diagnostics to prepare a connection check.',
     ],
     boundary:
       'Observations describe the host or container running ProtoPeek, not Internet reachability.',
@@ -155,7 +155,7 @@ export const toolHelp: Record<FeatureId, ToolHelp> = {
   tailnet: {
     steps: [
       'Check the installed Tailscale client and its local status.',
-      'Inspect peers or diagnostics. Review changes before applying them.',
+      'Filter Devices. Choose an IP for Diagnostics, HTTP, gRPC, next hop or path.',
     ],
     boundary: 'Use your Tailscale or compatible coordination account.',
   },
@@ -183,16 +183,16 @@ export const toolHelp: Record<FeatureId, ToolHelp> = {
   },
   downloader: {
     steps: [
-      'Enter a download URL and choose the destination and options.',
-      'Start the job; inspect progress, pause or resume.',
+      'Enter a download URL, destination and optional SHA-256. Use Set up aria2 for extra connections.',
+      'Start the download. Check the engine at the top, then select the job to see progress and integrity.',
     ],
     boundary: 'The built-in downloader uses one connection per transfer; aria2 is optional.',
   },
   'local-transfer': {
     steps: [
-      'Start sharing and connect the other device using the shown details.',
-      'Select files, review on the receiver and approve.',
-      'Check the result and stop sharing.',
+      'Enable sharing on both devices. Compare the recipient fingerprint with Connection details.',
+      'Choose or drop files, review the list and send. Accept each offer on the receiver.',
+      'Compare SHA-256 receipts, then stop sharing.',
     ],
     boundary:
       'Receiver approval is required. Network reachability and firewall rules depend on your devices.',
@@ -202,7 +202,8 @@ export const toolHelp: Record<FeatureId, ToolHelp> = {
       'Enter a public website and choose the evidence to collect.',
       'Run the selected checks and inspect DNS, TLS and HTTP observations.',
     ],
-    boundary: 'Responses are target evidence, not a certification of overall security.',
+    boundary:
+      'Offline review reads pasted headers or package.json locally. Neither review certifies security.',
   },
   settings: {
     steps: [

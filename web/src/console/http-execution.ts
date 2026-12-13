@@ -18,11 +18,11 @@ export function prepareHTTPExecution(
   try {
     const { draft: resolved, resolve, secretHeaders } = resolveHTTPTemplate(draft, environment);
     const normalized = normalizeHTTPDraftURL(resolved.url);
-    if (!normalized.ok) return normalized;
+    if (!normalized.ok) return { ...normalized, field: 'url' as const };
     const url = new URL(normalized.url);
     for (const param of resolved.params)
       if (param.name.trim()) url.searchParams.append(param.name.trim(), param.value);
-    const headers = filterMetadataForInvoke(resolved.headers).map((header) => ({ ...header }));
+    const headers = filterMetadataForInvoke(resolved.headers);
     const secret = auth.mode === 'none' ? '' : resolve(auth.secret, true).text;
     const user = auth.mode === 'basic' ? resolve(auth.user, true).text : '';
     const authPlaceholderOmitted = auth.mode !== 'none' && isRedactedValue(secret);
@@ -60,7 +60,14 @@ export function prepareHTTPExecution(
       timeoutMs: Math.round(resolved.timeoutSeconds * 1000),
       followRedirects: resolved.followRedirects,
     });
-    if (!prepared.ok) return prepared;
+    if (!prepared.ok) {
+      if (prepared.headerIndex === undefined) return prepared;
+      // Validation sees only sendable headers, plus any derived auth header.
+      const headerIndex = resolved.headers.indexOf(headers[prepared.headerIndex]);
+      return headerIndex === -1
+        ? { ok: false as const, error: prepared.error, field: 'auth' as const }
+        : { ...prepared, headerIndex };
+    }
     if (authHeaderName) secretHeaders.add(authHeaderName.toLowerCase());
     const exportHeaders = prepared.input.headers.filter(
       (header) => !secretHeaders.has(header.name.toLowerCase())
@@ -85,6 +92,7 @@ export function prepareHTTPExecution(
   } catch (cause) {
     return {
       ok: false as const,
+      field: 'environment' as const,
       error: cause instanceof Error ? cause.message : 'The request template could not be resolved.',
     };
   }

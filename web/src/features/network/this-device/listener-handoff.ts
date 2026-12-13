@@ -4,7 +4,11 @@ import type { ThisPCSocket } from '@/console/this-pc-api';
 
 export type ListenerHandoffKind = Extract<
   HandoffKind,
-  'http-url-draft' | 'grpc-target-draft' | 'next-hop-target-draft' | 'publish-origin-draft'
+  | 'http-url-draft'
+  | 'grpc-target-draft'
+  | 'next-hop-target-draft'
+  | 'diagnostic-target-draft'
+  | 'publish-origin-draft'
 >;
 
 export type ListenerHandoffResult =
@@ -66,6 +70,8 @@ export function createListenerHandoff(
     };
   } else if (kind === 'next-hop-target-draft') {
     draft = { kind, target: { kind: 'next-hop-target', target: host } };
+  } else if (kind === 'diagnostic-target-draft') {
+    draft = { kind, target: { kind: 'connection-target', address: endpoint, tls: likelyTLS } };
   } else {
     draft = {
       kind,

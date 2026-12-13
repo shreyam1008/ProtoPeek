@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/this-pc/)
 
-**Stable · v0.8.0.** macOS supports native aggregate counters and ICMP. Socket and process ownership are unavailable there.
+**Stable + current source.** Stable v0.8.0 shows socket owners on Linux and Windows where permitted. The revised listener draft controls are in current source for v0.9.
 
 Status: **available under Network in v0.6.1**.
 
@@ -66,9 +66,10 @@ Unsigned 64-bit counters are encoded as decimal strings so JavaScript cannot sil
 
 ## Local listeners and current connections
 
-The user must choose **Inspect local activity** and acknowledge the local inspection before
-`POST /api/this-pc/activity` runs. It sends no network packet. The result separates listeners from
-current connections and labels each bind as:
+In current source, choose **Listeners → Inspect local listeners** or **Activity → Inspect current
+connections** to request one snapshot. `POST /api/this-pc/activity` reads the local socket table
+without sending packets to the displayed services. The result separates listeners from current
+connections and labels each bind as:
 
 - `loopback-only`;
 - `interface-bound`;
@@ -109,6 +110,24 @@ not guess the missing scope.
 Creating, navigating to, or consuming any draft performs no DNS resolution, probe, connection,
 request, service control, config write, or publishing action; the destination action remains
 explicit.
+
+### Follow a local listener · current source
+
+Filter by port or process. In the TCP listener row, expand **Open draft**. Choose **HTTP** or
+**gRPC** to keep the port, or **Route** for the address alone. A wildcard such as `0.0.0.0:8080`
+produces `127.0.0.1` for Route; `[::]:8443` produces `::1`. Those are inferred loopback targets,
+not evidence of reachability from a different machine. A scoped IPv6 listener offers **Open
+gRPC / Route draft** when its zone is known.
+
+In v0.9.0 development, **Diagnostics** opens a [connection check](https://protopeek.shreyam1008.com.np/connection-check/) for the
+unscoped TCP address and port. This one-time handoff stays in memory. Port 443, 8443 or 9443
+suggests TLS; change that setting if your listener uses another transport. Choose **Run diagnostic**
+to test the connection from the machine running ProtoPeek.
+
+Next hop focuses the destination and identifies the source of the draft. Choose **Look up route**
+to read the kernel selection or **Prepare path** to review a [path draft](https://protopeek.shreyam1008.com.np/network-workbench/#network-path).
+If the snapshot is stale, choose **Inspect again**. No observed listeners means none were returned
+in this snapshot; check filters, platform support and any partial-observation notes first.
 
 ## One-shot interface load
 
@@ -304,3 +323,7 @@ process name and PID, and combines with the TCP/UDP filter. Summary counts cover
 the entire observed snapshot; the result count reflects the filters. Wildcard binds
 are local binding evidence, not proof of Internet reachability. Results are shown
 in batches of 50. Use Clear filters to recover from an empty search.
+
+## Task guides
+
+- [Find the process using a local port](https://protopeek.shreyam1008.com.np/local-listeners/) — Stable · v0.8.0

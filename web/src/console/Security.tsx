@@ -34,10 +34,12 @@ import { readWebsiteTargets, rememberWebsiteTarget } from './website-draft';
 type SearchPhase = 'idle' | 'loading' | 'success' | 'error' | 'cancelled';
 
 const WebsiteEvidenceReport = lazy(() => import('./WebsiteEvidenceReport'));
+const SecurityOfflineReview = lazy(() => import('./SecurityOfflineReview'));
 const WebsitePathsPanel = lazy(() => import('./WebsitePathsPanel'));
-type SecuritySection = 'website' | 'paths' | 'names' | 'related';
+type SecuritySection = 'website' | 'offline' | 'paths' | 'names' | 'related';
 const securitySections: Array<{ value: SecuritySection; label: string }> = [
   { value: 'website', label: 'Response & TLS' },
+  { value: 'offline', label: 'Offline review' },
   { value: 'paths', label: 'Standard paths' },
   { value: 'names', label: 'Subdomains' },
   { value: 'related', label: 'Related tools' },
@@ -185,7 +187,9 @@ export function Security() {
       <PageHeader className="pp-security-heading">
         <div>
           <h1>Security</h1>
-          <p>Website responses, certificates, paths, and historical subdomains.</p>
+          <p>
+            Inspect website responses and certificates, or review headers and package.json offline.
+          </p>
         </div>
         <ProtocolInfo protocol="website" />
       </PageHeader>
@@ -211,6 +215,13 @@ export function Security() {
               onTargetChange={changeWebsiteTarget}
               onExplore={(next) => setSection(next)}
             />
+          </TabPanel>
+          <TabPanel id="security-sections" tab="offline" active={section === 'offline'}>
+            {section === 'offline' ? (
+              <Suspense fallback={<p role="status">Loading offline review…</p>}>
+                <SecurityOfflineReview />
+              </Suspense>
+            ) : null}
           </TabPanel>
           <TabPanel id="security-sections" tab="paths" active={section === 'paths'}>
             <Suspense fallback={<p role="status">Loading path checks…</p>}>
@@ -620,7 +631,9 @@ function WebsiteObservationPanel({
               <span>
                 {message}
                 <small className="pp-security-recovery">
-                  Review the website and your connection, then choose Observe website to retry.
+                  {tlsFailure
+                    ? 'For your site, check the hostname and validity dates, then confirm your server sends the intermediate certificates and the issuer is trusted.'
+                    : 'Review the website and your connection, then choose Observe website to retry.'}
                 </small>
                 <Link to="/network/diagnostics" search={{ mode: 'diagnose' }}>
                   Use Diagnostics for a private endpoint or TLS trust check

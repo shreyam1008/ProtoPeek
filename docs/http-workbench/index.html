@@ -33,7 +33,7 @@
     <meta name="twitter:description" content="Send bounded HTTP and REST requests locally with methods, headers, auth, bodies, TLS verification, redirect control, timing, response evidence, and cURL export." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"HTTP workbench","description":"Send bounded HTTP and REST requests locally with methods, headers, auth, bodies, TLS verification, redirect control, timing, response evidence, and cURL export.","url":"https://protopeek.shreyam1008.com.np/http-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/http-workbench/","dateModified":"2026-10-23","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/http-workbench.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"HTTP workbench","item":"https://protopeek.shreyam1008.com.np/http-workbench/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"HTTP workbench","description":"Send bounded HTTP and REST requests locally with methods, headers, auth, bodies, TLS verification, redirect control, timing, response evidence, and cURL export.","url":"https://protopeek.shreyam1008.com.np/http-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/http-workbench/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/http-workbench.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"HTTP workbench","item":"https://protopeek.shreyam1008.com.np/http-workbench/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -59,9 +59,7 @@
         <main id="main-content">
 
     <nav class="pp-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
-      <a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">HTTP workbench</span>
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">HTTP workbench</span>
     </nav>
 
           <section class="pp-doc-hero" aria-labelledby="page-title">
@@ -70,13 +68,13 @@
               <h1 id="page-title">HTTP workbench</h1>
               <p>What did this HTTP service actually return?</p>
 
-    <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.8.0
+    <span class="pp-page-status is-mixed is-full">
+      <i aria-hidden="true"></i>Stable + current source
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
-                <li>Explicit request</li><li>TLS and redirects</li><li>Timing and response evidence</li>
-              </ul>
+                    <li>Explicit request</li><li>TLS and redirects</li><li>Timing and response evidence</li>
+                  </ul>
             </div>
 
     <figure class="pp-doc-visual pp-visual-http">
@@ -114,8 +112,12 @@
           </div>
           </section>
 
+          <nav class="pp-task-guides" aria-label="Task guides">
+    <h2>Task guides</h2>
+    <ul><li><a href="/curl-import/">Import a cURL request</a></li><li><a href="/openapi-import/">Import OpenAPI or Swagger JSON</a></li><li><a href="/session-activity/">Monitor requests in Session activity</a> · Current source · v0.9 target</li></ul>
+  </nav>
 
-    <section class="pp-feature-flow" aria-label="Three-step feature path">
+    <section class="pp-feature-flow" aria-label="Workflow steps">
 
             <article>
               <span>01 · Start</span>
@@ -157,11 +159,15 @@
 <p>TLS verification is on by default. Redirect following is off by default. If redirects are enabled, ProtoPeek retains the bounded redirect chain and refuses unsafe policy changes such as an HTTPS downgrade.</p>
 <p>The local relay applies explicit limits to URLs, headers, bodies, timeouts, redirects, response size, and concurrent HTTP work. Cancellation ends the local operation instead of leaving a hidden request running in the browser.</p>
 <p>Request run shortcuts apply only inside the request controls. Repeated key events, input composition, and shortcuts in import panels or dialogs do not send or cancel requests. Leaving the HTTP tool cancels an active request.</p>
+<h3 id="iterate-from-the-keyboard-current-source">Iterate from the keyboard · current source</h3>
+<ul><li>In <strong>Params</strong> or <strong>Headers</strong>, press <strong>Enter</strong> to move from a name to its value, then to the next row. Enter on the last value adds a row if the name is filled in.</li><li><strong>Ctrl+Enter</strong> (<strong>Cmd+Enter</strong> on macOS) sends from the request controls, or cancels an in-flight request. <strong>Format JSON</strong> changes whitespace only, preserving large integer IDs, repeated keys and escape sequences. Invalid JSON can still be sent verbatim.</li><li><strong>Request not sent</strong> means local validation stopped the request. Choose <strong>Edit request</strong> to return to the relevant control. After a transport failure, <strong>Diagnose this connection</strong> can prepare the sent origin for a separate check, without the path or query.</li></ul>
+<p>Activity shows a running request, then the outcome, duration, HTTP status when received and an eligible origin only. An HTTP 404 or 500 is an observed response. Validation, loading a draft and copying cURL do not create request entries.</p>
 <h2 id="read-the-response-as-http">Read the response as HTTP</h2>
 <p>v0.7.0 labels each result with the method and sanitized URL that actually ran. Editing the draft keeps that label attached to the result and shows an editor-changed notice. Credentials remain in memory for execution; the result label uses the same redaction as automatic history.</p>
 <p>The response inspector keeps HTTP vocabulary intact:</p>
 <ul><li>status code and status text;</li><li>negotiated HTTP protocol and remote address;</li><li>response headers;</li><li>text or base64 body with byte count and truncation state;</li><li>redirect hops;</li><li>verified TLS summary when HTTPS applies; and</li><li>DNS, connect, TLS, first-byte, and total timing phases when observed.</li></ul>
 <p>One phase can be absent when the transport reused a connection or did not expose that boundary. ProtoPeek reports the available evidence instead of manufacturing a complete waterfall.</p>
+<p>In current source the selected evidence tab stays open between sends. <strong>Find in body</strong> searches the displayed text literally, ignoring case. Use <strong>Enter</strong> and <strong>Shift+Enter</strong> to move through the first 1,000 matches; <strong>Escape</strong> clears the search. Copy still uses the raw body. <strong>Filter headers</strong> checks names and values and keeps repeated fields in order.</p>
 <h2 id="reuse-without-hiding-secrets">Reuse without hiding secrets</h2>
 <h3 id="current-source-saved-requests">Current-source saved requests</h3>
 <p><strong>Saved requests</strong> opens a left-side library for reusable HTTP requests. Name the current request and choose <strong>Save new</strong>, or <strong>Update selected</strong> to replace the selected recipe. The library keeps the method, URL, query fields, non-sensitive headers, body mode, timeout and redirect choice. Credential-like values are removed, while empty parameter names remain available for re-entry. Auth fields are never saved. <strong>Include this request body</strong> is an explicit option; included body text is saved verbatim and should not contain secrets you want kept only in memory.</p>
@@ -178,6 +184,7 @@
 <h2 id="deliberate-limits">Deliberate limits</h2>
 <h3 id="current-source-draft-recovery">Current-source draft recovery</h3>
 <p>Unsent HTTP drafts recover in the same browser after navigation or restart. Credential-like query values and headers are redacted; auth must be entered again. Bodies stay in memory unless “Remember body in this browser” is enabled. Draft storage is bounded to 256 KiB, and storage failures are shown in the workbench. JSON responses offer a pretty/raw toggle without changing copied bytes.</p>
+<p>When a handoff, saved request, history entry, cURL import or OpenAPI operation replaces an edited request, <strong>Restore previous draft</strong> brings back one prior draft, including live auth and unsaved body text. This undo slot exists only in the open workbench. Restoring it does not resend anything. Sending, dismissing the notice, choosing <strong>New request</strong>, replacing the draft again or leaving the tool discards that slot.</p>
 <p>For a live WebSocket or SSE connection, use the separate <a href="/event-streams/">Event streams workbench</a>. Its finite sessions, negotiated subprotocols, event IDs and send/disconnect controls retain their protocol-specific evidence. The WebSocket/SSE foundation is available in stable v0.6.1.</p>
 <p>ProtoPeek does not currently provide automatic OpenAPI endpoint discovery, OpenAPI YAML import, a cookie jar, OAuth application marketplace, mock server, cloud sync, script runner, or team workspace. Those are separate product and security decisions, not implied features.</p>
 <h2 id="go-deeper">Go deeper</h2>
@@ -186,12 +193,12 @@
             </article>
 
             <aside class="pp-doc-aside">
-              <section class="pp-doc-side-card">
-                <div class="pp-doc-side-label">On this page</div>
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
                 <div class="pp-doc-toc">
-                  <a class="level-2" href="#make-your-first-request">Make your first request</a><a class="level-2" href="#build-one-explicit-request">Build one explicit request</a><a class="level-2" href="#start-from-an-api-definition">Start from an API definition</a><a class="level-2" href="#keep-transport-choices-visible">Keep transport choices visible</a><a class="level-2" href="#read-the-response-as-http">Read the response as HTTP</a><a class="level-2" href="#reuse-without-hiding-secrets">Reuse without hiding secrets</a><a class="level-3" href="#current-source-saved-requests">Current-source saved requests</a><a class="level-3" href="#current-source-additions-22-october-2026">Current-source additions · 22 October 2026</a><a class="level-2" href="#deliberate-limits">Deliberate limits</a><a class="level-3" href="#current-source-draft-recovery">Current-source draft recovery</a><a class="level-2" href="#go-deeper">Go deeper</a>
+                  <a class="level-2" href="#make-your-first-request">Make your first request</a><a class="level-2" href="#build-one-explicit-request">Build one explicit request</a><a class="level-2" href="#start-from-an-api-definition">Start from an API definition</a><a class="level-2" href="#keep-transport-choices-visible">Keep transport choices visible</a><a class="level-3" href="#iterate-from-the-keyboard-current-source">Iterate from the keyboard · current source</a><a class="level-2" href="#read-the-response-as-http">Read the response as HTTP</a><a class="level-2" href="#reuse-without-hiding-secrets">Reuse without hiding secrets</a><a class="level-3" href="#current-source-saved-requests">Current-source saved requests</a><a class="level-3" href="#current-source-additions-22-october-2026">Current-source additions · 22 October 2026</a><a class="level-2" href="#deliberate-limits">Deliberate limits</a><a class="level-3" href="#current-source-draft-recovery">Current-source draft recovery</a><a class="level-2" href="#go-deeper">Go deeper</a>
                 </div>
-              </section>
+              </nav>
 
               <section class="pp-doc-side-card">
                 <div class="pp-doc-side-label">Source</div>
@@ -201,9 +208,9 @@
               </section>
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
-                <div class="pp-doc-side-label">Product boundary</div>
-                <p>HTTP includes environment templates, request libraries and reviewed cURL import. Import prepares an unsent editor; credentials remain session-only.</p>
-              </section>
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Stable v0.8.0 imports cURL and OpenAPI into unsent drafts. Restoring a replaced draft, searching responses and monitoring running requests use current source for v0.9.</p>
+                  </section>
             </aside>
           </div>
 

@@ -1,3 +1,13 @@
+export function validFileSource(source: string) {
+  if (!/^https?:\/\/[^/]/i.test(source)) return false;
+  try {
+    const url = new URL(source);
+    return !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 export function safeSourceLabel(source: string) {
   if (!source) return 'Source hidden until the engine reports it.';
   try {

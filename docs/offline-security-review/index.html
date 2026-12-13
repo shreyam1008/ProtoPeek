@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Review HTTP Headers and package.json Offline | ProtoPeek</title>
+    <meta name="description" content="Read a copy of your own HTTP response headers or package.json in the browser. Compare enforced and report-only policies and interpret declared dependencies." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/offline-security-review/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/offline-security-review.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="Review HTTP Headers and package.json Offline | ProtoPeek" />
+    <meta property="og:description" content="Read a copy of your own HTTP response headers or package.json in the browser. Compare enforced and report-only policies and interpret declared dependencies." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/offline-security-review/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Review HTTP Headers and package.json Offline | ProtoPeek" />
+    <meta name="twitter:description" content="Read a copy of your own HTTP response headers or package.json in the browser. Compare enforced and report-only policies and interpret declared dependencies." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Review your own website offline","description":"Read a copy of your own HTTP response headers or package.json in the browser. Compare enforced and report-only policies and interpret declared dependencies.","url":"https://protopeek.shreyam1008.com.np/offline-security-review/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/offline-security-review/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/security.md","keywords":["CSP","HSTS","Referrer-Policy","response headers","package.json"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Website security evidence","item":"https://protopeek.shreyam1008.com.np/security/"},{"@type":"ListItem","position":4,"name":"Review your own website offline","item":"https://protopeek.shreyam1008.com.np/offline-security-review/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/security/">Website security evidence</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Review your own website offline</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Review your own website offline</h1>
+              <p>What can I learn from my own response headers or package.json without making a request?</p>
+
+    <span class="pp-page-status is-current is-full">
+      <i aria-hidden="true"></i>Current source · v0.9 target
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>In the current source, open <strong>Inspect → Security → Offline review</strong>. Choose <strong>Response headers</strong> or <strong>package.json</strong>. You can start with a sanitized copy from your own project; no website URL is required. This review is separate from the <a href="/security/">website observation tools</a> in v0.7.0.</p>
+<p>ProtoPeek processes up to 32 KiB in the browser when you choose <strong>Review</strong>. It does not send, save or export the paste, or put it in a website draft or HEAD report. Editing the text dismisses the result. <strong>Clear</strong>, switching sources or leaving Offline review removes the text and result.</p>
+<h2 id="read-one-response">Read one response</h2>
+<p>In your browser&#39;s Network panel, select the document response you want to understand. Copy only the response headers. Remove cookies, credentials, tokens, private URLs and any body. Paste one <code>Name: value</code> per line, up to 128 lines. An initial HTTP status line is optional.</p>
+<pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="read-one-response"><code data-lang="http">HTTP/2 200
+Content-Type: text/html
+Content-Security-Policy-Report-Only: default-src &#39;self&#39;
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin</code></pre>
+<p>Choose <strong>Review headers</strong>. In this example, MIME sniffing protection and Referrer-Policy are <strong>Observed</strong>. Enforced CSP is <strong>Not observed</strong>: the report-only header does not block resources. <strong>Attention</strong> calls out values to interpret, such as conflicting <code>nosniff</code> values or an HSTS <code>max-age=0</code> that requests removal of the policy.</p>
+<table tabindex="0" aria-labelledby="read-one-response"><thead><tr><th>Browser policy</th><th>What to check on your site</th></tr></thead><tbody><tr><td>Strict-Transport-Security (HSTS)</td><td>Once HTTPS is reliable, start with a short <code>max-age</code> on HTTPS responses. Increase it gradually. Check all subdomains before adding <code>includeSubDomains</code>.</td></tr><tr><td>Content-Security-Policy (CSP)</td><td>Decide which sources the page needs. Test changes in report-only mode before enforcing them on HTML responses.</td></tr><tr><td>Frame embedding</td><td>Use CSP <code>frame-ancestors &#39;none&#39;</code> for pages that must never be embedded, or list trusted parents. <code>default-src</code> does not cover <code>frame-ancestors</code>.</td></tr><tr><td>X-Content-Type-Options</td><td>Check script and stylesheet MIME types before sending <code>nosniff</code>.</td></tr><tr><td>Referrer-Policy</td><td>To omit paths from cross-origin referrers, consider <code>strict-origin-when-cross-origin</code>.</td></tr><tr><td>Permissions-Policy</td><td>If unused, disable camera and microphone access with <code>camera=(), microphone=()</code>.</td></tr></tbody></table>
+<p>The labels describe only the supplied fields. They do not validate complete policy syntax, browser enforcement or TLS. A missing field can also mean it was left out of the copy. Compare your app and reverse proxy settings with the final document response for the relevant route. Redirects, error pages and API responses may have different needs.</p>
+<p>If you already have a <strong>Response &amp; TLS</strong> result, expand <strong>Response policies</strong> in its HEAD evidence report. It uses the same six checks plus the retained TLS, server and redirect evidence. Reading the report makes no additional request. A certificate rejected during the handshake is unverified peer evidence; check the hostname, dates, issuer and intermediate chain on your server.</p>
+<h2 id="understand-a-project-s-declared-stack">Understand a project&#39;s declared stack</h2>
+<p>Choose <strong>package.json</strong>. Paste just the dependency sections of your project&#39;s JSON, omitting scripts, private packages and credentials. Choose <strong>Review package.json</strong>.</p>
+<pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="understand-a-project-s-declared-stack"><code data-lang="json">{
+  &quot;dependencies&quot;: { &quot;react&quot;: &quot;^19.0.0&quot; },
+  &quot;devDependencies&quot;: { &quot;vite&quot;: &quot;^8.0.0&quot; }
+}</code></pre>
+<p>Here React is a declared UI library and Vite a development build tool. The review counts up to 512 direct entries across <code>dependencies</code>, <code>devDependencies</code>, <code>optionalDependencies</code> and <code>peerDependencies</code>. It shows typical roles for a small set of exact package names. Unknown names count toward the total but are omitted from the list. It shows simple version requests and hides other specifiers, including paths, URLs and aliases.</p>
+<p>No script runs and no registry or file is consulted. A declared range is not an installed version. Compare the lockfile, build output and deployment records to see what actually ships. Headers in a HEAD report may identify an intermediary rather than the application. Neither view produces a vulnerability verdict or score.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#read-one-response">Read one response</a><a class="level-2" href="#understand-a-project-s-declared-stack">Understand a project&#39;s declared stack</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/security.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/security.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/offline-security-review.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Offline review is not in v0.8.0. It reads pasted text in the browser, without contacting your site or a package registry.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/security/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Website security evidence</strong>
+      </a>
+      <a href="/docs/#protocols">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Inspect services</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

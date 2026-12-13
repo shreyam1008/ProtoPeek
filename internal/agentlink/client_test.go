@@ -40,6 +40,18 @@ func TestConnectionValidationAndRoundTrip(t *testing.T) {
 	if _, err := LoadConnection(); err == nil {
 		t.Fatal("oversize connection accepted")
 	}
+	for _, invalid := range []Connection{
+		{"http://127.0.0.1:8844", strings.Repeat("x", 64)},
+		{"http://example.test:8844", strings.Repeat("a", 64)},
+	} {
+		raw, _ := json.Marshal(invalid)
+		if err := os.WriteFile(path, raw, 0600); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := LoadConnection(); err == nil || got != (Connection{}) || strings.Contains(err.Error(), invalid.Token) {
+			t.Fatal("invalid profile accepted or pairing credentials returned")
+		}
+	}
 }
 func TestClientDoesNotFollowRedirectsOrEnvironmentProxy(t *testing.T) {
 	contacted := false

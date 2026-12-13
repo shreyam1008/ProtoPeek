@@ -33,7 +33,7 @@
     <meta name="twitter:description" content="Inspect bounded Linux and Windows sockets, process owners and interface traffic, plus explicit public-IP/BGP and Cloudflare quality checks in ProtoPeek." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"This Device evidence","description":"Inspect bounded Linux and Windows sockets, process owners and interface traffic, plus explicit public-IP/BGP and Cloudflare quality checks in ProtoPeek.","url":"https://protopeek.shreyam1008.com.np/this-pc/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/this-pc/","dateModified":"2026-10-23","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/this-pc.md","keywords":["Windows socket ownership","Windows TCP UDP ports","Linux socket inspection","local interface counters","public IP BGP origin"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"This Device evidence","item":"https://protopeek.shreyam1008.com.np/this-pc/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"This Device evidence","description":"Inspect bounded Linux and Windows sockets, process owners and interface traffic, plus explicit public-IP/BGP and Cloudflare quality checks in ProtoPeek.","url":"https://protopeek.shreyam1008.com.np/this-pc/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/this-pc/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/this-pc.md","keywords":["Windows socket ownership","Windows TCP UDP ports","Linux socket inspection","local interface counters","public IP BGP origin"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"This Device evidence","item":"https://protopeek.shreyam1008.com.np/this-pc/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -59,9 +59,7 @@
         <main id="main-content">
 
     <nav class="pp-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
-      <a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">This Device evidence</span>
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">This Device evidence</span>
     </nav>
 
           <section class="pp-doc-hero" aria-labelledby="page-title">
@@ -70,13 +68,13 @@
               <h1 id="page-title">This Device evidence</h1>
               <p>What is happening on this device?</p>
 
-    <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.8.0
+    <span class="pp-page-status is-mixed is-full">
+      <i aria-hidden="true"></i>Stable + current source
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
-                <li>Linux and Windows sockets</li><li>Public IPv4 and IPv6</li><li>Bounded connection quality</li>
-              </ul>
+                    <li>Linux and Windows sockets</li><li>Public IPv4 and IPv6</li><li>Bounded connection quality</li>
+                  </ul>
             </div>
 
     <figure class="pp-doc-visual pp-visual-this-pc">
@@ -114,8 +112,12 @@
           </div>
           </section>
 
+          <nav class="pp-task-guides" aria-label="Task guides">
+    <h2>Task guides</h2>
+    <ul><li><a href="/local-listeners/">Find the process using a local port</a></li></ul>
+  </nav>
 
-    <section class="pp-feature-flow" aria-label="Three-step feature path">
+    <section class="pp-feature-flow" aria-label="Workflow steps">
 
             <article>
               <span>01 · Start</span>
@@ -157,13 +159,17 @@
 <ul><li>hostname, operating system, architecture, and logical CPU count;</li><li>interface index, name, MTU, flags, and normalized IPv4/IPv6 addresses;</li><li>address scope such as loopback, link-local, private, public, or unspecified;</li><li>interface counters only where the platform backend has a reviewed implementation.</li></ul>
 <p>MAC addresses, usernames, home paths, serial numbers, Wi-Fi SSIDs, DNS search domains, command lines, executable paths, working directories, and environments are not part of the v1 schema. Unsigned 64-bit counters are encoded as decimal strings so JavaScript cannot silently round them.</p>
 <h2 id="local-listeners-and-current-connections">Local listeners and current connections</h2>
-<p>The user must choose <strong>Inspect local activity</strong> and acknowledge the local inspection before <code>POST /api/this-pc/activity</code> runs. It sends no network packet. The result separates listeners from current connections and labels each bind as:</p>
+<p>In current source, choose <strong>Listeners → Inspect local listeners</strong> or <strong>Activity → Inspect current connections</strong> to request one snapshot. <code>POST /api/this-pc/activity</code> reads the local socket table without sending packets to the displayed services. The result separates listeners from current connections and labels each bind as:</p>
 <ul><li><code>loopback-only</code>;</li><li><code>interface-bound</code>;</li><li><code>all-interfaces</code>; or</li><li><code>unknown</code>.</li></ul>
 <p><code>0.0.0.0</code> and <code>::</code> mean that a socket accepts connections on applicable local interfaces. They do not mean that a firewall, router, carrier-grade NAT, or public route allows an Internet connection. ProtoPeek therefore says <strong>local listener</strong>, never <strong>Internet-open port</strong>. A local listener is not proof that the port is reachable from the Internet.</p>
 <p>The Linux v1 backend reads the running process namespace&#39;s TCP/UDP socket tables and performs best-effort same-effective-user attribution through socket inode references. It reads only PID and the bounded process <code>comm</code> name. Access restrictions remain visible as partial evidence rather than becoming an empty success.</p>
 <p>The native Windows v1 backend reads the IP Helper owner-PID tables for TCP4, TCP6, UDP4, and UDP6. It uses limited process-query rights to resolve at most a bounded executable basename; executable paths are not returned. A protected process can remain access-restricted and a process that exits during observation can remain unattributed. Windows UDP rows report bound local endpoints only: a socket can be send-only, so a row is not proof that an application receives datagrams.</p>
 <p>One activity operation retains at most 4,096 sockets and resolves at most 512 owner PIDs; Linux inode attribution also examines at most 16,384 file descriptors. The reported 2,000 ms limit is a cooperative processing budget on Windows, not a hard interruption boundary around synchronous IP Helper or process-query calls; cancellation and expiry are checked between native calls and partial evidence remains labelled. Neither backend requests elevation. macOS reports activity as unsupported, and ProtoPeek never falls back to <code>lsof</code>, <code>netstat</code>, PowerShell, WMI, or another executable.</p>
 <p>In v0.6.1, an eligible TCP listener whose evidence is no more than five minutes old and whose selected host is unscoped can create typed HTTP, gRPC, next-hop, and Publish drafts. A wildcard bind derives a same-family loopback host as an explicitly inferred draft. UDP rows never become service drafts. A scoped IPv6 listener remains visible evidence and may produce gRPC or next-hop drafts, but the current contract rejects browser HTTP URL and Publish-origin forms. Link-local IPv6 evidence with no observed interface zone produces no draft because ProtoPeek will not guess the missing scope. Creating, navigating to, or consuming any draft performs no DNS resolution, probe, connection, request, service control, config write, or publishing action; the destination action remains explicit.</p>
+<h3 id="follow-a-local-listener-current-source">Follow a local listener · current source</h3>
+<p>Filter by port or process. In the TCP listener row, expand <strong>Open draft</strong>. Choose <strong>HTTP</strong> or <strong>gRPC</strong> to keep the port, or <strong>Route</strong> for the address alone. A wildcard such as <code>0.0.0.0:8080</code> produces <code>127.0.0.1</code> for Route; <code>[::]:8443</code> produces <code>::1</code>. Those are inferred loopback targets, not evidence of reachability from a different machine. A scoped IPv6 listener offers <strong>Open gRPC / Route draft</strong> when its zone is known.</p>
+<p>In v0.9.0 development, <strong>Diagnostics</strong> opens a <a href="/connection-check/">connection check</a> for the unscoped TCP address and port. This one-time handoff stays in memory. Port 443, 8443 or 9443 suggests TLS; change that setting if your listener uses another transport. Choose <strong>Run diagnostic</strong> to test the connection from the machine running ProtoPeek.</p>
+<p>Next hop focuses the destination and identifies the source of the draft. Choose <strong>Look up route</strong> to read the kernel selection or <strong>Prepare path</strong> to review a <a href="/network-workbench/#network-path">path draft</a>. If the snapshot is stale, choose <strong>Inspect again</strong>. No observed listeners means none were returned in this snapshot; check filters, platform support and any partial-observation notes first.</p>
 <h2 id="one-shot-interface-load">One-shot interface load</h2>
 <p><code>POST /api/this-pc/traffic/sample</code> accepts exactly a 500, 1,000, or 2,000 ms wait between two local interface-counter reads. Linux uses <code>/proc/net/dev</code>; Windows reads each enumerated interface through native <code>GetIfEntry2</code>. Stable v0.6.1 reports macOS sampling as unsupported; v0.7.0 reads native <code>NET_RT_IFLIST2</code> counters for each selected interface through bounded sysctl queries, without shell commands or process attribution. The result timestamps the midpoint of each counter read and reports the measured interval between those representative observations, which can differ from the selected wait. Displayed rates use that measured interval. No monitor is left running.</p>
 <p>Complete reads preserve interface-appeared, interface-disappeared, and counter-reset states. If a platform read returns usable counters plus an error, ProtoPeek compares only interface names present in both reads, omits lifecycle-only rows that partial evidence cannot classify safely, and returns bounded notes. If either read has no usable counters, or two partial reads have no interface in common, the operation fails rather than inventing deltas. Counter rollback and unavailable values never become negative or fabricated rates.</p>
@@ -203,12 +209,12 @@
             </article>
 
             <aside class="pp-doc-aside">
-              <section class="pp-doc-side-card">
-                <div class="pp-doc-side-label">On this page</div>
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
                 <div class="pp-doc-toc">
-                  <a class="level-2" href="#read-the-evidence-spine">Read the evidence spine</a><a class="level-2" href="#local-overview">Local overview</a><a class="level-2" href="#local-listeners-and-current-connections">Local listeners and current connections</a><a class="level-2" href="#one-shot-interface-load">One-shot interface load</a><a class="level-2" href="#public-identity">Public identity</a><a class="level-2" href="#bounded-cloudflare-connection-quality-run">Bounded Cloudflare connection-quality run</a><a class="level-2" href="#platform-capability-matrix-current-source-22-october-2026">Platform capability matrix · current source, 22 October 2026</a><a class="level-2" href="#deliberate-next-slices">Deliberate next slices</a><a class="level-2" href="#permanent-non-goals-for-this-slice">Permanent non-goals for this slice</a><a class="level-2" href="#verification-contract">Verification contract</a><a class="level-2" href="#primary-references">Primary references</a><a class="level-3" href="#local-socket-table-current-source">Local socket table (current source)</a>
+                  <a class="level-2" href="#read-the-evidence-spine">Read the evidence spine</a><a class="level-2" href="#local-overview">Local overview</a><a class="level-2" href="#local-listeners-and-current-connections">Local listeners and current connections</a><a class="level-3" href="#follow-a-local-listener-current-source">Follow a local listener · current source</a><a class="level-2" href="#one-shot-interface-load">One-shot interface load</a><a class="level-2" href="#public-identity">Public identity</a><a class="level-2" href="#bounded-cloudflare-connection-quality-run">Bounded Cloudflare connection-quality run</a><a class="level-2" href="#platform-capability-matrix-current-source-22-october-2026">Platform capability matrix · current source, 22 October 2026</a><a class="level-2" href="#deliberate-next-slices">Deliberate next slices</a><a class="level-2" href="#permanent-non-goals-for-this-slice">Permanent non-goals for this slice</a><a class="level-2" href="#verification-contract">Verification contract</a><a class="level-2" href="#primary-references">Primary references</a><a class="level-3" href="#local-socket-table-current-source">Local socket table (current source)</a>
                 </div>
-              </section>
+              </nav>
 
               <section class="pp-doc-side-card">
                 <div class="pp-doc-side-label">Source</div>
@@ -218,9 +224,9 @@
               </section>
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
-                <div class="pp-doc-side-label">Product boundary</div>
-                <p>macOS supports native aggregate counters and ICMP. Socket and process ownership are unavailable there.</p>
-              </section>
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Stable v0.8.0 shows socket owners on Linux and Windows where permitted. The revised listener draft controls are in current source for v0.9.</p>
+                  </section>
             </aside>
           </div>
 

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { type AnchorHTMLAttributes, type ReactNode, StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearPendingHandoff } from './app/handoff-store';
@@ -6,6 +6,7 @@ import { clearOperationReceipts, readOperationReceipts } from './app/operation-r
 import { NetworkPathPanel } from './NetworkPathPanel';
 import { normalizePathTrace } from './network-path';
 import { preparePathTarget, takePathTarget } from './network-path-draft';
+import { protocolShellEvents } from './ProtocolShellContext';
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
@@ -157,16 +158,20 @@ it('uses a website handoff once without tracing until the user runs it, includin
   );
   await screen.findByText('Built in · no elevation');
   expect(screen.getByLabelText('Hostname or IP')).toHaveValue('example.com');
+  expect(screen.getByLabelText('Hostname or IP')).toHaveFocus();
   expect(takePathTarget()).toBe('');
   expect(fetchMock.mock.calls.every(([input]) => String(input).endsWith('/capabilities'))).toBe(
     true
   );
   expect(readOperationReceipts()).toEqual([]);
   fireEvent.change(screen.getByLabelText('Hostname or IP'), {
-    target: { value: 'https://example.com/health' },
+    target: { value: `https://example.com:8443/health?token=secret${'x'.repeat(1024)}#private` },
   });
   fireEvent.keyDown(screen.getByLabelText('Hostname or IP'), { key: 'Enter' });
   await screen.findByRole('region', { name: 'Measured hop map' });
+  const check = screen.getByRole('link', { name: 'Prepare connection check' }) as HTMLAnchorElement;
+  expect(new URL(check.href).searchParams.get('target')).toBe('https://example.com:8443');
+  expect(check.href).not.toMatch(/secret|private|33434/);
   const request = fetchMock.mock.calls.find(([input]) => String(input).endsWith('/trace'));
   expect(request).toBeDefined();
   expect(readOperationReceipts()).toMatchObject([
@@ -232,6 +237,93 @@ it('retains bounded, source-labelled attribution when saving a measured trace', 
 });
 
 describe('NetworkPathPanel', () => {
+  it('retires a pending trace before focusing a replacement draft and ignores a late failure', async () => {
+    let fail!: (reason: Error) => void;
+    const pending = new Promise<Response>((_, reject) => {
+      fail = reject;
+    });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json(capabilities))
+      .mockReturnValueOnce(pending);
+    vi.stubGlobal('fetch', fetchMock);
+    render(<NetworkPathPanel />);
+    await screen.findByText('Built in · no elevation');
+    fireEvent.change(screen.getByLabelText('Address family'), { target: { value: 'ipv4' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Trace path' }));
+    expect(screen.getByRole('button', { name: 'Cancel trace' })).toHaveFocus();
+    preparePathTarget('2001:db8::5');
+    fireEvent(window, new Event(protocolShellEvents.pendingHandoff));
+    expect(fetchMock.mock.calls[1][1].signal.aborted).toBe(true);
+    expect(screen.getByLabelText('Hostname or IP')).toHaveValue('2001:db8::5');
+    expect(screen.getByLabelText('Hostname or IP')).toHaveFocus();
+    expect(screen.getByLabelText('Address family')).toHaveValue('auto');
+    await act(async () => fail(new Error('Old request failed')));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText(/No trace was started/)).toBeVisible();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(readOperationReceipts()).toMatchObject([{ operation: 'path', outcome: 'stale' }]);
+  });
+
+  it('distinguishes a deadline without samples from a silent hop and from a timed unreachable reply', async () => {
+    const partial = {
+      ...trace,
+      status: 'partial',
+      reached: false,
+      route: { ...trace.route, status: 'unsupported', error: 'Route backend unavailable' },
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json(capabilities))
+      .mockResolvedValueOnce(Response.json({ ...partial, termination: 'deadline', hops: [] }))
+      .mockResolvedValueOnce(
+        Response.json({ ...partial, termination: 'max-hops', hops: [trace.hops[1]] })
+      )
+      .mockResolvedValueOnce(
+        Response.json({
+          ...partial,
+          termination: 'unreachable',
+          hops: [
+            {
+              ttl: 1,
+              responders: ['192.168.1.1'],
+              samples: [
+                { sequence: 1, status: 'unreachable', responder: '192.168.1.1', rttMs: 1.2 },
+              ],
+            },
+          ],
+        })
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    render(<NetworkPathPanel />);
+    await screen.findByText('Built in · no elevation');
+    const run = screen.getByRole('button', { name: 'Trace path' });
+    fireEvent.click(run);
+    expect(await screen.findByRole('region', { name: /Time limit reached/ })).toHaveFocus();
+    expect(screen.getByText(/No hop samples returned/)).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Measured hop map' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('Resolution and route details'));
+    const details = screen.getByRole('region', { name: 'Network evidence spine' });
+    expect(within(details).getByText(/Route backend unavailable/)).toBeVisible();
+    expect(screen.queryByText(/wlan0 · 192.168.1.1/)).not.toBeInTheDocument();
+    fireEvent.click(run);
+    expect(await screen.findByRole('heading', { name: /Hop limit reached/ })).toBeVisible();
+    const map = await screen.findByRole('region', { name: 'Measured hop map' });
+    expect(within(map).getByText('Source address unavailable')).toBeVisible();
+    expect(within(map).queryByText(trace.route.interfaceName)).not.toBeInTheDocument();
+    expect(screen.getByText(/0\/1 responding hop slots · 3 samples/)).toBeVisible();
+    expect(screen.getByText(/Missing replies do not prove an outage/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Look up hop labels' })).not.toBeInTheDocument();
+    fireEvent.click(run);
+    expect(await screen.findByRole('heading', { name: /Unreachable response/ })).toBeVisible();
+    expect(screen.getByText(/#1 unreachable 1.20 ms/)).toBeVisible();
+    expect(readOperationReceipts().map(({ outcome }) => outcome)).toEqual([
+      'failed',
+      'partial',
+      'partial',
+    ]);
+  });
+
   it('does not show late results after the user cancels a trace', async () => {
     let finish!: (response: Response) => void;
     vi.stubGlobal(
@@ -248,9 +340,14 @@ describe('NetworkPathPanel', () => {
     await screen.findByText('Built in · no elevation');
     fireEvent.click(screen.getByRole('button', { name: 'Trace path' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel trace' }));
-    finish(Response.json(trace));
-    await screen.findByText('Path trace cancelled.');
+    expect(screen.getByText('Path trace cancelled.')).toBeVisible();
+    expect(screen.getByLabelText('Hostname or IP')).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Trace path' })).toBeEnabled();
+    expect(screen.queryByText('No active trace yet')).not.toBeInTheDocument();
+    expect(readOperationReceipts()).toMatchObject([{ operation: 'path', outcome: 'cancelled' }]);
+    await act(async () => finish(Response.json(trace)));
     expect(screen.queryByRole('region', { name: 'Measured hop map' })).not.toBeInTheDocument();
+    expect(readOperationReceipts()).toHaveLength(1);
   });
   it('recovers from an unreadable local API without sending a trace', async () => {
     const fetchMock = vi
@@ -291,9 +388,30 @@ describe('NetworkPathPanel', () => {
     await screen.findByRole('button', { name: 'Trace path' });
     expect(screen.getByRole('button', { name: 'Trace path' })).toBeEnabled();
     expect(screen.getByRole('option', { name: 'UDP · unavailable' })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Hostname or IP'), { target: { value: '2001:db8::9' } });
+    expect(screen.getByRole('button', { name: 'Trace path' })).toBeDisabled();
+    expect(screen.getByText(/No native path tracer is available for IPV6/i)).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Hostname or IP'), { target: { value: 'owned.test' } });
     fireEvent.change(screen.getByLabelText('Address family'), { target: { value: 'ipv6' } });
     expect(screen.getByRole('button', { name: 'Trace path' })).toBeDisabled();
     expect(screen.getByText(/No native path tracer is available for IPV6/i)).toBeVisible();
+  });
+  it('rejects a mismatched literal family before submitting and treats mapped IPv4 as IPv4', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(Response.json(capabilities));
+    vi.stubGlobal('fetch', fetchMock);
+    render(<NetworkPathPanel />);
+    await screen.findByText('Built in · no elevation');
+    const destination = screen.getByLabelText('Hostname or IP');
+    const run = screen.getByRole('button', { name: 'Trace path' });
+    fireEvent.change(screen.getByLabelText('Address family'), { target: { value: 'ipv4' } });
+    fireEvent.change(destination, { target: { value: 'https://[2001:db8::1]:443/' } });
+    expect(screen.getByRole('alert')).toHaveTextContent(/does not match the selected family/);
+    expect(run).toBeDisabled();
+    fireEvent.keyDown(destination, { key: 'Enter' });
+    fireEvent.change(destination, { target: { value: '::ffff:192.0.2.1' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(run).toBeEnabled();
+    expect(fetchMock).toHaveBeenCalledOnce();
   });
   it('requires explicit probe consent, sends the exact bounded plan, and renders truthful hop evidence', async () => {
     // biome-ignore lint/suspicious/noDocumentCookie: jsdom does not implement the Cookie Store API
@@ -331,7 +449,7 @@ describe('NetworkPathPanel', () => {
 
     fireEvent.click(await screen.findByText('Resolution and route details'));
     const spine = await screen.findByRole('region', { name: 'Network evidence spine' });
-    expect(within(spine).getByText('DNS resolution')).toBeVisible();
+    expect(within(spine).getByText('Literal address')).toBeVisible();
     expect(within(spine).getByText('Kernel route')).toBeVisible();
     expect(within(spine).getByText('Active hop trace')).toBeVisible();
     expect(within(spine).getByText('Destination reached')).toBeVisible();
@@ -379,6 +497,10 @@ describe('NetworkPathPanel', () => {
 
     expect(await screen.findByText(/No native path tracer is available/i)).toBeVisible();
     expect(
+      screen.getByText('No proven unprivileged native backend is available on this build.')
+    ).toBeVisible();
+    expect(screen.queryByText('No active trace yet')).not.toBeInTheDocument();
+    expect(
       screen.getByText(/ProtoPeek never runs a package manager or asks for root\/admin/i)
     ).toBeVisible();
     expect(screen.getByRole('button', { name: 'Trace path' })).toBeDisabled();
@@ -420,6 +542,54 @@ describe('NetworkPathPanel', () => {
 
     expect(screen.getByText(/128-probe plan exceeds the 96-probe backend limit/i)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Trace path' })).toBeDisabled();
+  });
+
+  it('explains invalid plan fields and keeps the actual wall limit in milliseconds', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json(capabilities))
+      .mockResolvedValueOnce(Response.json(trace));
+    vi.stubGlobal('fetch', fetchMock);
+    render(<NetworkPathPanel />);
+    await screen.findByText('Built in · no elevation');
+    fireEvent.click(screen.getByText('Probe plan and limits'));
+    const wall = screen.getByLabelText(/Wall limit/);
+    fireEvent.change(wall, { target: { value: '31' } });
+    expect(screen.getByRole('alert')).toHaveTextContent(/Wall limit.*1 to 30s/);
+    expect(screen.getByRole('button', { name: 'Trace path' })).toBeDisabled();
+    expect(fetchMock).toHaveBeenCalledOnce();
+    fireEvent.change(wall, { target: { value: '12' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Trace path' }));
+    await screen.findByText('Hop evidence from this machine');
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).wallTimeoutMs).toBe(12000);
+  });
+
+  it('keeps a late save completion attached to its own observation', async () => {
+    let finish!: () => void;
+    const save = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        })
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(Response.json(capabilities))
+        .mockResolvedValueOnce(Response.json(trace))
+        .mockResolvedValueOnce(Response.json({ ...trace, observedAt: new Date().toISOString() }))
+    );
+    render(<NetworkPathPanel onSaveTrace={save} />);
+    await screen.findByText('Built in · no elevation');
+    const run = screen.getByRole('button', { name: 'Trace path' });
+    fireEvent.click(run);
+    fireEvent.click(await screen.findByRole('button', { name: 'Save trace' }));
+    expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
+    fireEvent.click(run);
+    await screen.findByRole('button', { name: 'Save trace' });
+    await act(async () => finish());
+    expect(screen.getByRole('button', { name: 'Save trace' })).toBeEnabled();
   });
 
   it('binds displayed evidence to one exact editable probe plan', async () => {

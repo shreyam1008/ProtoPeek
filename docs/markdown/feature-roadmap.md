@@ -1,10 +1,62 @@
 # Feature roadmap
 
-> See published ProtoPeek workflows, diagnostics and protocol evidence, with native, provider, package and publication gates kept explicit.
+> Compare stable ProtoPeek v0.8.0 with the connected workflows in development for v0.9, proposed recovery features and the checks needed before release.
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/feature-roadmap/)
 
-**Stable · v0.8.0.** Follow the current stable release and its verified distributions. Earlier release checkpoints remain available below.
+**Stable + current source.** The published stable release is v0.8.0. The v0.9 workbench is in development. Later proposals do not have release dates.
+
+**Updated 12 December 2026.** The default installers deliver **v0.8.0**. Use the running
+version and the [distribution log](https://github.com/shreyam1008/ProtoPeek/blob/master/guides/distribution-log.md) to check what a particular channel
+actually supplies. The versions below describe the order of work, not release dates.
+
+| Version | Stage | Main outcome |
+| --- | --- | --- |
+| v0.6.1 | Published history | Six destinations, typed protocol editors, network and host observations |
+| v0.7.0 | Published history | Local transfer, private clients, expanded diagnostics and agent workflows |
+| v0.8.0 | Published stable | Consistent local address, guided tools, built-in downloads and optional companions |
+| v0.9.0 | In development | Carry a target between tools, see the outcome and recover the next draft |
+| v0.10 | Proposed | Repeat a diagnosis and recover work across interruptions |
+| v1.0 | Candidates | Documented compatibility, tested upgrades and support boundaries |
+
+## v0.9.0 · Connected workbench · in development
+
+The following journeys are implemented in current source. An item is ready for release only
+after its checks pass on the release candidate. Native provider acceptance is tracked separately.
+
+| Journey | Current source | What must pass |
+| --- | --- | --- |
+| Start from one address | Home prepares HTTP, gRPC, next-hop and network-path drafts. Search finds commands by tasks and tool names. | Test bare hosts, bracketed IPv6, invalid ports, pasted URLs and expired observations. Verify that opening a draft makes no request. |
+| Monitor a request | [Session activity](https://protopeek.shreyam1008.com.np/session-activity/) shows active protocol counts and searchable results. The original workbench owns the full response. | Distinguish a returned 503 from transport failure, cancellation and a partial stream. Check redaction, clear, reload and focus return on phones. |
+| Find a private service | Use [private peers](https://protopeek.shreyam1008.com.np/private-networks/) to carry a Tailscale, Headscale or NetBird address into Diagnostics, HTTP, gRPC, route or path drafts. | Check missing clients, stale peers, two address families and provider-specific status. Verify real sign-in, consent and routes independently. |
+| Diagnose a path | Move from a [local listener](https://protopeek.shreyam1008.com.np/local-listeners/) to a [connection check](https://protopeek.shreyam1008.com.np/connection-check/), [the selected route and a trace](https://protopeek.shreyam1008.com.np/route-evidence/) without retyping the host. | Preserve the chosen address and observation source. Distinguish timeouts, local routes and measured replies on each supported OS. |
+| Review a website offline | [Offline review](https://protopeek.shreyam1008.com.np/offline-security-review/) explains owner-supplied response headers and declared package dependencies. | Check malformed, oversized and sensitive input. Verify that local review causes no requests and clears pasted material when leaving. |
+| Move a file | Choose [built-in HTTP(S) or aria2](https://protopeek.shreyam1008.com.np/aria2-downloads/), review the queue or open [direct transfer](https://protopeek.shreyam1008.com.np/local-transfer/). | Test missing engines, interrupted downloads, incorrect hashes, refusal, cancellation and receiver approval. Verify transfers between real devices separately. |
+| Check work from an agent | [CLI and MCP](https://protopeek.shreyam1008.com.np/ai-agents/) expose 26 tools in source, including bounded peer-transfer status and individual job lookup. | Confirm parity for a paired client, read-only access, response limits and redaction of paths, file names, URLs, peer identity and raw provider errors. |
+| Keep startup small | Home asks only for a launch target. Protocol styles load with their tools. The public homepage is prerendered. | Compare the binary, cold start, idle memory, first-view bytes and full lazy bundle with the published build. Exercise direct links and browser navigation. |
+
+## v0.10 · Proposed recovery and comparison work
+
+- **Repeat a diagnosis.** Save two explicit runs against the same endpoint. Identify changes
+  in address family, resolver, selected interface and TLS identity before comparing elapsed time.
+  Acceptance requires a useful result when DNS changes, one run times out or data is missing.
+- **Recover an interrupted transfer.** Identify matching partial files and recheck the
+  destination before continuing. Require renewed peer approval, safe conflict handling and
+  matching final checksums across a real LAN and an existing VPN route.
+- **Share a request example.** Preview a deterministic, redacted export offline. Show unresolved
+  variables before opening it. Require round-trip tests and a no-network dry run before allowing
+  an agent to apply a multi-step workflow.
+- **Expand package availability.** Verify each engine on its OS and architecture, including
+  uninstall, notices, source availability and recovery without network access. Package managers
+  and stores promote separately.
+
+## v1.0 · Compatibility candidates
+
+Define the supported desktop matrix and version the workspace, CLI JSON and MCP contracts.
+Require upgrade and rollback exercises with older browser profiles, host queues and saved
+schemas. Publish reproducible size and memory comparisons, offline setup and recovery
+instructions. Longer-lived Cap’n Proto sessions and deeper QUIC evidence need independent
+design and acceptance before inclusion. None is a prerequisite for using today's stable build.
 
 ## Stable v0.8.0 · 6 December 2026
 
@@ -174,3 +226,31 @@ both Windows PowerShell 5.1 and PowerShell 7.
 Keep the runtime local-first, route-lazy and quiet when idle. Measure binary and initial/aggregate web
 size, avoid unnecessary polling and bound every operation’s time, concurrency and retained evidence.
 The detailed architectural contracts remain linked from the [documentation index](https://github.com/shreyam1008/ProtoPeek/blob/master/README.md).
+
+### Size and delivery in v0.9.0 source
+
+On 12 December 2026, a Linux amd64 development build was compared with the published v0.8.0
+executable. Chromium opened the console on loopback in a fresh profile. Home loaded 11 resources
+instead of 17, about 136 KB instead of 531 KB of encoded resource bodies, including the bootstrap
+response. A return visit at the same origin transferred no JS or CSS. The stripped executable
+was about 42.7 MB, down from 43.9 MB. These measurements describe a local run, not a startup
+guarantee on other machines.
+
+- **First view:** Home loads a small launch-target response. Protocol editors and their styles load
+  on demand. `bun run check:bundle-budget` follows static imports and counts Home separately from
+  the entry point. It also counts every lazy chunk: the additional peer, transfer, protocol,
+  activity and offline review workflows bring the full console to about 1.50 MB of JavaScript
+  and 405 KB of CSS before compression.
+- **Packaged builds:** `bun run build:app` refreshes the checked-in `internal/resources/app/dist`.
+  `bun scripts/pack-console.mjs` generates a disposable `.packed` tree. The `protopeek_packed`
+  build tag embeds that tree instead of `dist`. Gzip-capable browsers receive precompressed bytes;
+  other clients can receive the original content. Only fingerprinted JS and CSS use long-lived,
+  private caching. HTML and API responses have separate policies.
+- **Install size:** Debian and Docker use a relative `pp` link to `protopeek`. Archives still carry
+  two executable files for the installer and updater. In matched Linux packaging trials the link
+  nearly halved Debian package size. Precompression can slightly increase the outer archive size.
+- **Compatibility:** Go 1.26.12 keeps the macOS 12 baseline. Go 1.27.5 moved the minimum to 13.
+  Removing gRPC xDS reduced binary size at the cost of resolver support. React 19.3.1 added about
+  29 KB to initial JavaScript, above the startup budget. Bun's experimental native AOT output
+  was a standalone process and could not run the DOM-based console. The standard build keeps
+  xDS, React 19.2.9 and browser-targeted modules.

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Which Process Uses This Port? Windows &amp; Linux | ProtoPeek</title>
+    <meta name="description" content="Diagnose an address already in use on Linux or Windows. Match local ports to PIDs, distinguish TCP listeners from UDP bindings and read wildcard addresses." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/local-listeners/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/local-listeners.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="Which Process Uses This Port? Windows &amp; Linux | ProtoPeek" />
+    <meta property="og:description" content="Diagnose an address already in use on Linux or Windows. Match local ports to PIDs, distinguish TCP listeners from UDP bindings and read wildcard addresses." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/local-listeners/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Which Process Uses This Port? Windows &amp; Linux | ProtoPeek" />
+    <meta name="twitter:description" content="Diagnose an address already in use on Linux or Windows. Match local ports to PIDs, distinguish TCP listeners from UDP bindings and read wildcard addresses." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Find the process using a local port","description":"Diagnose an address already in use on Linux or Windows. Match local ports to PIDs, distinguish TCP listeners from UDP bindings and read wildcard addresses.","url":"https://protopeek.shreyam1008.com.np/local-listeners/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/local-listeners/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/local-listeners.md","keywords":["port in use","PID","socket owner","TCP listener","UDP binding"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"This Device evidence","item":"https://protopeek.shreyam1008.com.np/this-pc/"},{"@type":"ListItem","position":4,"name":"Find the process using a local port","item":"https://protopeek.shreyam1008.com.np/local-listeners/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/this-pc/">This Device evidence</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Find the process using a local port</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Find the process using a local port</h1>
+              <p>Which local process is using port 8080?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>If your development server reports &quot;address already in use&quot;, check the local socket table on the machine where it tried to start. A TCP connection from another device cannot identify the process that owns a socket.</p>
+<h2 id="match-a-port-to-a-process">Match a port to a process</h2>
+<p>On Linux or Windows, open <strong>Network → This Device → Listeners</strong> and choose <strong>Inspect local listeners</strong>. This reads a local snapshot without sending packets. Search by port, process name, PID or address. For a conflict on <code>8080</code>, confirm the exact local port, transport and address on the matching row before acting.</p>
+<table tabindex="0" aria-labelledby="match-a-port-to-a-process"><thead><tr><th>Example row</th><th>What it tells you</th></tr></thead><tbody><tr><td>TCP <code>127.0.0.1:8080</code></td><td>A listener on IPv4 loopback. It does not establish an IPv6 listener on <code>[::1]</code>.</td></tr><tr><td>TCP <code>0.0.0.0:8080</code></td><td>A wildcard IPv4 bind. It can overlap a more specific bind, but does not prove Internet reachability.</td></tr><tr><td>TCP <code>10.20.0.42:8080</code></td><td>A listener bound to that local address. A loopback connection may reach a different service or none.</td></tr><tr><td>UDP <code>127.0.0.1:8080</code></td><td>A bound UDP endpoint. Sharing the same number does not by itself explain a TCP conflict.</td></tr></tbody></table>
+<p>Use <strong>Activity</strong> for current connections. An outgoing connection with remote port <code>8080</code> is different from a local listener on <code>8080</code>. Choose <strong>Inspect again</strong> after restarting your own development service. The table is a snapshot and PIDs can be reused.</p>
+<h2 id="if-the-owner-is-missing">If the owner is missing</h2>
+<p>Linux reports from the process&#39;s network namespace, with best-effort ownership for the same effective user. In a container the host process that publishes a port can be outside that view. Windows can report a PID without permission to read the process name. Check the observation notes for restricted, partial or truncated results.</p>
+<p>Stable v0.8.0 does not offer socket or process ownership on macOS. Interface counters measure aggregate traffic and cannot fill that gap. See the <a href="/this-pc/#local-listeners-and-current-connections">This Device platform details</a>.</p>
+<h2 id="verify-the-service-separately">Verify the service separately</h2>
+<p>In v0.9.0 development, select <strong>Open draft → Diagnostics</strong> on a recent, unscoped TCP listener. For <code>0.0.0.0:8080</code>, this suggests <code>127.0.0.1:8080</code>. Check the address and TLS choice, then select <strong>Run diagnostic</strong>. A successful TCP connection confirms a listener accepted a connection locally. Use the protocol workbench to check what that service returns.</p>
+<p>An eligible recent TCP row can prefill an <a href="/http-workbench/">HTTP request</a> or <a href="/grpc-workbench/">gRPC target</a>. A wildcard listener can suggest loopback as a local destination. Confirm the host, protocol and TLS choice before sending or connecting. To check whether two clients are choosing different address families, <a href="/connection-check/">compare IPv4 and IPv6</a>.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#match-a-port-to-a-process">Match a port to a process</a><a class="level-2" href="#if-the-owner-is-missing">If the owner is missing</a><a class="level-2" href="#verify-the-service-separately">Verify the service separately</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/local-listeners.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/local-listeners.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/local-listeners.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Linux and Windows owner details depend on permissions. macOS socket ownership is unavailable in this release.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/this-pc/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>This Device evidence</strong>
+      </a>
+      <a href="/docs/#network">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Inspect devices and traffic</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

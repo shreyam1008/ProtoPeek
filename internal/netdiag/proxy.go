@@ -50,12 +50,11 @@ func (engine Engine) proxy(ctx context.Context, input Request, destination endpo
 		return nil
 	}
 	if input.Mode == "http-proxy" {
-		evidence.Status, err = connectHTTP(conn, evidence.Destination, input.ProxyUsername, input.ProxyPassword)
+		evidence.Status, evidence.Detail = connectHTTP(conn, evidence.Destination, input.ProxyUsername, input.ProxyPassword)
 	} else {
-		evidence.Status, err = connectSOCKS(conn, address, destination.port, input.ProxyUsername, input.ProxyPassword)
+		evidence.Status, evidence.Detail = connectSOCKS(conn, address, destination.port, input.ProxyUsername, input.ProxyPassword)
 	}
-	if err != nil {
-		evidence.Detail = err.Error()
+	if evidence.Detail != "" {
 		result.Outcome, result.Summary = "failed", "The proxy did not accept the requested tunnel."
 	} else {
 		evidence.Outcome = "accepted"
@@ -65,64 +64,66 @@ func (engine Engine) proxy(ctx context.Context, input Request, destination endpo
 	return nil
 }
 
-func connectHTTP(conn net.Conn, destination, username, password string) (int, error) {
+// Handshake failures become user-facing diagnostic evidence. Return only
+// local explanations and numeric status codes, never remote response text.
+func connectHTTP(conn net.Conn, destination, username, password string) (status int, failure string) {
 	request := "CONNECT " + destination + " HTTP/1.1\r\nHost: " + destination + "\r\n"
 	if username != "" {
 		request += "Proxy-Authorization: Basic " + base64.StdEncoding.EncodeToString([]byte(username+":"+password)) + "\r\n"
 	}
 	if _, err := io.WriteString(conn, request+"\r\n"); err != nil {
-		return 0, fmt.Errorf("Could not send the proxy handshake.")
+		return 0, "Could not send the proxy handshake."
 	}
 	// Do not reflect proxy-controlled status text or headers: they can echo credentials.
 	reader := bufio.NewReader(io.LimitReader(conn, 16<<10))
 	line, err := reader.ReadString('\n')
 	if err != nil {
-		return 0, fmt.Errorf("Incomplete or oversized proxy response.")
+		return 0, "Incomplete or oversized proxy response."
 	}
 	parts := strings.SplitN(strings.TrimSpace(line), " ", 3)
 	if len(parts) < 2 || (parts[0] != "HTTP/1.1" && parts[0] != "HTTP/1.0") || len(parts[1]) != 3 {
-		return 0, fmt.Errorf("Invalid HTTP proxy status line.")
+		return 0, "Invalid HTTP proxy status line."
 	}
-	status, err := strconv.Atoi(parts[1])
+	status, err = strconv.Atoi(parts[1])
 	if err != nil || status < 100 || status > 599 {
-		return 0, fmt.Errorf("Invalid HTTP proxy status code.")
+		return 0, "Invalid HTTP proxy status code."
 	}
 	for count := 0; count < 128; count++ {
 		line, err = reader.ReadString('\n')
 		if err != nil {
-			return status, fmt.Errorf("Incomplete or oversized proxy headers.")
+			return status, "Incomplete or oversized proxy headers."
 		}
 		if line == "\r\n" {
 			if status >= 200 && status < 300 {
-				return status, nil
+				return status, ""
 			}
-			return status, fmt.Errorf("Proxy returned HTTP status %d.", status)
+			return status, fmt.Sprintf("Proxy returned HTTP status %d.", status)
 		}
 	}
-	return status, fmt.Errorf("Proxy returned too many headers.")
+	return status, "Proxy returned too many headers."
 }
 
-func connectSOCKS(conn net.Conn, address netip.Addr, port, username, password string) (int, error) {
+func connectSOCKS(conn net.Conn, address netip.Addr, port, username, password string) (status int, failure string) {
 	method := byte(0)
 	if username != "" {
 		method = 2
 	}
 	if _, err := conn.Write([]byte{5, 1, method}); err != nil {
-		return 0, fmt.Errorf("Could not send SOCKS greeting.")
+		return 0, "Could not send SOCKS greeting."
 	}
 	var reply [2]byte
 	if _, err := io.ReadFull(conn, reply[:]); err != nil || reply[0] != 5 || reply[1] != method {
-		return 0, fmt.Errorf("SOCKS proxy rejected the requested authentication method.")
+		return 0, "SOCKS proxy rejected the requested authentication method."
 	}
 	if method == 2 {
 		packet := append([]byte{1, byte(len(username))}, []byte(username)...)
 		packet = append(packet, byte(len(password)))
 		packet = append(packet, []byte(password)...)
 		if _, err := conn.Write(packet); err != nil {
-			return 0, fmt.Errorf("Could not send SOCKS authentication.")
+			return 0, "Could not send SOCKS authentication."
 		}
 		if _, err := io.ReadFull(conn, reply[:]); err != nil || reply[0] != 1 || reply[1] != 0 {
-			return 0, fmt.Errorf("SOCKS authentication was not accepted.")
+			return 0, "SOCKS authentication was not accepted."
 		}
 	}
 	packet := []byte{5, 1, 0, 1}
@@ -133,14 +134,14 @@ func connectSOCKS(conn net.Conn, address netip.Addr, port, username, password st
 	portValue, _ := strconv.Atoi(port)
 	packet = binary.BigEndian.AppendUint16(packet, uint16(portValue))
 	if _, err := conn.Write(packet); err != nil {
-		return 0, fmt.Errorf("Could not send SOCKS connect request.")
+		return 0, "Could not send SOCKS connect request."
 	}
 	var header [4]byte
 	if _, err := io.ReadFull(conn, header[:]); err != nil || header[0] != 5 || header[2] != 0 {
-		return 0, fmt.Errorf("Invalid SOCKS connect response.")
+		return 0, "Invalid SOCKS connect response."
 	}
 	if header[1] != 0 {
-		return int(header[1]), fmt.Errorf("SOCKS proxy returned connect status %d.", header[1])
+		return int(header[1]), fmt.Sprintf("SOCKS proxy returned connect status %d.", header[1])
 	}
 	length := 0
 	switch header[3] {
@@ -151,14 +152,14 @@ func connectSOCKS(conn net.Conn, address netip.Addr, port, username, password st
 	case 3:
 		var size [1]byte
 		if _, err := io.ReadFull(conn, size[:]); err != nil {
-			return 0, fmt.Errorf("Incomplete SOCKS bound address.")
+			return 0, "Incomplete SOCKS bound address."
 		}
 		length = int(size[0])
 	default:
-		return 0, fmt.Errorf("Invalid SOCKS address type.")
+		return 0, "Invalid SOCKS address type."
 	}
 	if _, err := io.CopyN(io.Discard, conn, int64(length+2)); err != nil {
-		return 0, fmt.Errorf("Incomplete SOCKS bound address.")
+		return 0, "Incomplete SOCKS bound address."
 	}
-	return 0, nil
+	return 0, ""
 }

@@ -1,10 +1,12 @@
 import { CircleAlert, Copy, LoaderCircle } from 'lucide-react';
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { HTTPResponse, HTTPTimings, MetadataEntry } from '@/shared/types';
 import { classNames, durationLabel } from '@/shared/utils';
 
 import { AccessibleTabs, TabPanel } from './AccessibleTabs';
+import { indentProtocolJSON } from './protocol-json';
+import './http-surface.css';
 import './http-request-evidence.css';
 
 type HTTPResponseTab = 'body' | 'headers' | 'timing' | 'redirects' | 'status';
@@ -24,6 +26,7 @@ export const HTTPResponsePanel = memo(function HTTPResponsePanel({
   cancelled = false,
   sentRequest = null,
   draftChanged = false,
+  recovery,
 }: {
   response: HTTPResponse | null;
   loading: boolean;
@@ -31,6 +34,7 @@ export const HTTPResponsePanel = memo(function HTTPResponsePanel({
   cancelled?: boolean;
   sentRequest?: { method: string; url: string } | null;
   draftChanged?: boolean;
+  recovery?: ReactNode;
 }) {
   const [tab, setTab] = useState<HTTPResponseTab>('body');
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
@@ -38,14 +42,13 @@ export const HTTPResponsePanel = memo(function HTTPResponsePanel({
   const [pretty, setPretty] = useState(true);
   const prettyBody = useMemo(() => {
     if (
-      !response ||
-      response.bodyEncoding !== 'text' ||
+      response?.bodyEncoding !== 'text' ||
       response.truncated ||
       response.body.length > 1024 * 1024
     )
       return null;
     try {
-      return JSON.stringify(JSON.parse(response.body), null, 2);
+      return indentProtocolJSON(response.body, 4 * 1024 * 1024);
     } catch {
       return null;
     }
@@ -53,14 +56,14 @@ export const HTTPResponsePanel = memo(function HTTPResponsePanel({
 
   useEffect(() => {
     copyGenerationRef.current++;
-    if (response) {
-      setTab('body');
-      setCopyState('idle');
-    }
+    if (response) setCopyState('idle');
     return () => {
       copyGenerationRef.current++;
     };
   }, [response]);
+  useEffect(() => {
+    if (!response && !loading && !sentRequest && !error) setTab('body');
+  }, [response, loading, sentRequest, error]);
 
   async function copyResponseBody() {
     const copyGeneration = copyGenerationRef.current + 1;
@@ -79,7 +82,15 @@ export const HTTPResponsePanel = memo(function HTTPResponsePanel({
 
   function renderResponseTab(value: HTTPResponseTab) {
     if (!response)
-      return <HTTPResponseState loading={loading} error={error} cancelled={cancelled} />;
+      return (
+        <HTTPResponseState
+          loading={loading}
+          error={error}
+          cancelled={cancelled}
+          localIssue={Boolean(recovery && !sentRequest)}
+          recovery={recovery}
+        />
+      );
     switch (value) {
       case 'body':
         return (
@@ -111,9 +122,11 @@ export const HTTPResponsePanel = memo(function HTTPResponsePanel({
                 <span role="status">Response body copied.</span>
               ) : null}
             </div>
-            <pre>
-              {(pretty && prettyBody !== null ? prettyBody : response.body) || '(empty body)'}
-            </pre>
+            {response.body ? (
+              <HTTPBodyText text={pretty && prettyBody !== null ? prettyBody : response.body} />
+            ) : (
+              <pre>(empty body)</pre>
+            )}
           </>
         );
       case 'headers':
@@ -251,10 +264,14 @@ function HTTPResponseState({
   loading,
   error,
   cancelled,
+  localIssue,
+  recovery,
 }: {
   loading: boolean;
   error: string | null;
   cancelled: boolean;
+  localIssue: boolean;
+  recovery?: ReactNode;
 }) {
   if (loading) {
     return (
@@ -276,8 +293,9 @@ function HTTPResponseState({
       <div className="pp-response-error" role="alert">
         <CircleAlert aria-hidden="true" />
         <div>
-          <strong>Request failed</strong>
+          <strong>{localIssue ? 'Request not sent' : 'Request failed'}</strong>
           <p>{error}</p>
+          {recovery}
         </div>
       </div>
     );
@@ -289,18 +307,136 @@ function HTTPResponseState({
   );
 }
 
-function HeaderTable({ headers }: { headers: MetadataEntry[] }) {
-  if (!headers.length) return <div className="pp-response-placeholder">No response headers.</div>;
+// Keep one highlight in the DOM, even for a repeated character in a large payload.
+const HTTPBodyText = memo(function HTTPBodyText({ text }: { text: string }) {
+  const [query, setQuery] = useState('');
+  const [index, setIndex] = useState(0);
+  const highlight = useRef<HTMLElement>(null);
+  const matches = useMemo(() => {
+    const positions: number[] = [];
+    if (query) {
+      const literal = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      for (const match of text.matchAll(literal)) {
+        positions.push(match.index);
+        if (positions.length > 1000) break;
+      }
+    }
+    return positions;
+  }, [text, query]);
+  const total = Math.min(1000, matches.length);
+  const current = index < total ? index : 0;
+  const start = matches[current];
+  function move(step: number) {
+    if (total) setIndex((current + step + total) % total);
+  }
+  useEffect(() => {
+    if (start !== undefined) highlight.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [start]);
   return (
-    <dl className="pp-http-header-table">
-      {headers.map((header, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: repeated response headers are immutable evidence in wire order
-        <div key={`${header.name}-${index}`}>
-          <dt>{header.name}</dt>
-          <dd>{header.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <>
+      <div className="pp-http-find">
+        <input
+          type="search"
+          autoComplete="off"
+          aria-label="Find in response body"
+          placeholder="Find in body"
+          spellCheck={false}
+          value={query}
+          maxLength={128}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setIndex(0);
+          }}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey)
+              return;
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              move(event.shiftKey ? -1 : 1);
+            } else if (event.key === 'Escape' && query) {
+              event.preventDefault();
+              event.stopPropagation();
+              setQuery('');
+              setIndex(0);
+            }
+          }}
+        />
+        {query && (
+          <>
+            <span role="status">
+              {total ? `${current + 1}/${total}${matches.length > total ? '+' : ''}` : 'No matches'}
+            </span>
+            <button
+              type="button"
+              aria-label="Previous match"
+              disabled={total < 2}
+              onClick={() => move(-1)}
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              aria-label="Next match"
+              disabled={total < 2}
+              onClick={() => move(1)}
+            >
+              ↓
+            </button>
+          </>
+        )}
+      </div>
+      <pre>
+        {start === undefined ? (
+          text
+        ) : (
+          <>
+            {text.slice(0, start)}
+            <mark ref={highlight}>{text.slice(start, start + query.length)}</mark>
+            {text.slice(start + query.length)}
+          </>
+        )}
+      </pre>
+    </>
+  );
+});
+
+function HeaderTable({ headers }: { headers: MetadataEntry[] }) {
+  const [query, setQuery] = useState('');
+  if (!headers.length) return <div className="pp-response-placeholder">No response headers.</div>;
+  const search = query.trim().toLowerCase();
+  const visible = search
+    ? headers.filter(
+        ({ name, value }) =>
+          name.toLowerCase().includes(search) || value.toLowerCase().includes(search)
+      )
+    : headers;
+  return (
+    <>
+      <div className="pp-http-find">
+        <input
+          type="search"
+          autoComplete="off"
+          aria-label="Filter response headers"
+          placeholder="Filter headers"
+          value={query}
+          maxLength={128}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        <span>
+          {visible.length}/{headers.length}
+        </span>
+      </div>
+      {!visible.length ? <p className="pp-filter-empty">No matching headers.</p> : null}
+      <dl className="pp-http-header-table">
+        {visible.map((header, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: repeated response headers are immutable evidence in wire order
+          <div key={`${header.name}-${index}`}>
+            <dt>{header.name}</dt>
+            <dd>{header.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
   );
 }
 

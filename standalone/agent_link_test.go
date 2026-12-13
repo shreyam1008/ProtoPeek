@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/shreyam1008/ProtoPeek/internal/agentlink"
+	"github.com/shreyam1008/ProtoPeek/internal/transfer"
 )
 
 func agentHarness(t *testing.T) (*http.ServeMux, *agentManager) {
@@ -279,7 +280,7 @@ func TestAgentBoundedOutputAndDownloadTranslation(t *testing.T) {
 		if len(args.Sources) != 1 || args.Sources[0] != "http://127.0.0.1/file" || args.OutputName != "demo.bin" || len(args.SHA) != 64 {
 			t.Errorf("incorrect download adapter: %+v", args)
 		}
-		_, _ = w.Write([]byte(`{"queued":true}`))
+		writeTransferJSON(w, http.StatusCreated, transfer.AddResult{ID: "0123456789abcdef", Verification: "pending", ExpectedSHA256: args.SHA})
 	})
 	token := agentEnable(t, mux, m, true)
 	r := agentRequest(mux, "/api/agent/call", `{"name":"device_snapshot","arguments":{}}`, token, false)
@@ -289,7 +290,7 @@ func TestAgentBoundedOutputAndDownloadTranslation(t *testing.T) {
 		t.Fatal("unbounded output")
 	}
 	r = agentRequest(mux, "/api/agent/call", `{"name":"download_add","arguments":{"url":"http://127.0.0.1/file","outputName":"demo.bin","expectedSHA256":"`+strings.Repeat("a", 64)+`"}}`, token, false)
-	if !strings.Contains(r.Body.String(), `"queued":true`) {
+	if !strings.Contains(r.Body.String(), `"id":"0123456789abcdef"`) || strings.Contains(r.Body.String(), strings.Repeat("a", 64)) {
 		t.Fatal(r.Body.String())
 	}
 }
@@ -315,7 +316,7 @@ func TestAgentRevisionWaitIsCancelledByClient(t *testing.T) {
 
 func TestAgentEmptyBodyOperationsUseExistingHandlers(t *testing.T) {
 	mux, m := agentHarness(t)
-	registerTransferHandlers(mux, &fakeTransferService{})
+	registerTransferHandlers(mux, &fakeTransferService{startHealth: transfer.Health{Ready: true, Status: "running", Engine: "native"}})
 	mux.HandleFunc("/api/tailnet/inspect", func(w http.ResponseWriter, r *http.Request) {
 		if !requireEmptyTransferBody(w, r) {
 			return

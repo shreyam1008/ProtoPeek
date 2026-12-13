@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline Subnet Calculator: IPv4 &amp; IPv6 CIDR | ProtoPeek</title>
+    <meta name="description" content="Work through a /26 example in ProtoPeek’s offline subnet planner. Calculate the address range, usable hosts, /31 exceptions and exact IPv6 counts." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/subnet-calculator/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/subnet-calculator.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="Offline Subnet Calculator: IPv4 &amp; IPv6 CIDR | ProtoPeek" />
+    <meta property="og:description" content="Work through a /26 example in ProtoPeek’s offline subnet planner. Calculate the address range, usable hosts, /31 exceptions and exact IPv6 counts." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/subnet-calculator/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Offline Subnet Calculator: IPv4 &amp; IPv6 CIDR | ProtoPeek" />
+    <meta name="twitter:description" content="Work through a /26 example in ProtoPeek’s offline subnet planner. Calculate the address range, usable hosts, /31 exceptions and exact IPv6 counts." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Calculate an IPv4 or IPv6 subnet","description":"Work through a /26 example in ProtoPeek’s offline subnet planner. Calculate the address range, usable hosts, /31 exceptions and exact IPv6 counts.","url":"https://protopeek.shreyam1008.com.np/subnet-calculator/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/subnet-calculator/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/subnet-calculator.md","keywords":["CIDR","subnet calculator","network prefix","usable host range","broadcast"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Network diagnostics","item":"https://protopeek.shreyam1008.com.np/network-diagnostics/"},{"@type":"ListItem","position":4,"name":"Calculate an IPv4 or IPv6 subnet","item":"https://protopeek.shreyam1008.com.np/subnet-calculator/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/network-diagnostics/">Network diagnostics</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Calculate an IPv4 or IPv6 subnet</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Calculate an IPv4 or IPv6 subnet</h1>
+              <p>Which addresses are in this CIDR block?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>Use <strong>Network → Diagnostics → Subnet planner</strong> to check a CIDR boundary before assigning addresses in a lab. Enter an address with its prefix length and choose <strong>Calculate</strong>. ProtoPeek computes the range locally without contacting or enumerating the addresses.</p>
+<h2 id="find-the-network-that-contains-an-address">Find the network that contains an address</h2>
+<p>Enter <code>10.20.0.77/26</code>. An IPv4 address has 32 bits. A <code>/26</code> leaves six bits for addresses, so each block contains <code>2^6 = 64</code> values. Blocks in this last octet start at 0, 64, 128 and 192. The address ending in 77 belongs to the block starting at 64.</p>
+<table tabindex="0" aria-labelledby="find-the-network-that-contains-an-address"><thead><tr><th>Result</th><th>Expected value</th></tr></thead><tbody><tr><td>Network prefix</td><td><code>10.20.0.64/26</code></td></tr><tr><td>Address range</td><td><code>10.20.0.64</code> through <code>10.20.0.127</code></td></tr><tr><td>Usable range</td><td><code>10.20.0.65</code> through <code>10.20.0.126</code></td></tr><tr><td>Total / usable</td><td>64 / 62</td></tr></tbody></table>
+<p>If you planned to assign <code>.128</code> to another host in that block, it is already in the next subnet. A gateway, DHCP pool or other reservation can further reduce the addresses available to you. This calculation does not read those assignments.</p>
+<h2 id="know-when-subtracting-two-is-wrong">Know when subtracting two is wrong</h2>
+<p>For IPv4 through <code>/30</code>, the planner excludes the network and broadcast addresses from the usable count. Try <code>10.20.0.76/31</code> for a point-to-point link: both <code>.76</code> and <code>.77</code> count. A <code>/32</code> contains one address.</p>
+<p>IPv6 has 128 bits. <code>2001:db8:1::7/64</code> normalizes to <code>2001:db8:1::/64</code> and contains <code>18446744073709551616</code> addresses, including both ends of the range. That exact count describes address space, not capacity, ownership or active devices.</p>
+<h2 id="compare-a-plan-with-the-host">Compare a plan with the host</h2>
+<p>Check the address and prefix in <a href="/this-pc/#local-overview">This Device</a> for the actual interface. An address inside your calculated range can still use a different interface because of a more specific <a href="/route-evidence/">kernel route</a>. The planner does not change routes, reserve addresses or establish reachability.</p>
+<p>Only an RFC 1918 IPv4 block of <code>/24</code> or narrower can prepare a <a href="/network-workbench/#start-with-nearby-devices">Nearby devices</a> plan. That optional handoff is separate from the calculation and sends no discovery probes by itself.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#find-the-network-that-contains-an-address">Find the network that contains an address</a><a class="level-2" href="#know-when-subtracting-two-is-wrong">Know when subtracting two is wrong</a><a class="level-2" href="#compare-a-plan-with-the-host">Compare a plan with the host</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/subnet-calculator.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/subnet-calculator.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/subnet-calculator.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Address arithmetic is local. It cannot tell which addresses are already assigned or reachable.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/network-diagnostics/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Network diagnostics</strong>
+      </a>
+      <a href="/docs/#diagnostics">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Diagnose a connection</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

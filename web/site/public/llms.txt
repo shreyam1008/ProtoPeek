@@ -11,6 +11,7 @@ Repository: https://github.com/shreyam1008/ProtoPeek
 - Downloader product page: https://protopeek.shreyam1008.com.np/downloader/
 
 - v0.8.0 is the current stable release with Home, Inspect, Network, Extensions, Files and Settings. Release notes: https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0
+- v0.9 is a development target, not a published release. See https://protopeek.shreyam1008.com.np/feature-roadmap/ for current-source work.
 - Nightly is the opt-in rolling preview built from main/master, not a stable promotion. Read its release page for the source in the current archive: https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly. Source guides can describe changes that have not reached a published archive.
 - Stable builds since v0.7.0 and compatible Nightly builds include pp update and protopeek update for verified direct installs on Windows, macOS and Linux. Settings > Updates provides manual checks, confirmation, cancellation and restart guidance. Managed installs show their package-manager commands. Older binaries, including v0.6.1, need one installer upgrade first.
 - Legacy Edge (v0.0.0-edge) is an older manual prerelease retained with dated browser evidence. It is not the rolling preview channel; stable installers do not select it. Historical acceptance: https://protopeek.shreyam1008.com.np/workspace-ui/.
@@ -45,32 +46,57 @@ Native macOS socket/process ownership and foreground publishing remain unavailab
 
 ## Public features and guides
 
-[Browse all guides in Markdown](https://protopeek.shreyam1008.com.np/markdown/docs.md), or send `Accept: text/markdown`
+[Find a guide by workbench](https://protopeek.shreyam1008.com.np/docs/#tools), [browse all guides in Markdown](https://protopeek.shreyam1008.com.np/markdown/docs.md), or send `Accept: text/markdown`
 to a guide’s canonical URL to read its Markdown version.
 
 - Install ProtoPeek: https://protopeek.shreyam1008.com.np/install/ — Stable · v0.8.0
-- HTTP workbench: https://protopeek.shreyam1008.com.np/http-workbench/ — Stable · v0.8.0
-- gRPC workbench: https://protopeek.shreyam1008.com.np/grpc-workbench/ — Stable · v0.8.0
-- WebSocket and SSE workbench: https://protopeek.shreyam1008.com.np/event-streams/ — Stable · v0.8.0
-- Cap’n Proto workbench: https://protopeek.shreyam1008.com.np/capnp-workbench/ — Stable · v0.8.0
+- Open a service from Home: https://protopeek.shreyam1008.com.np/open-a-service/ — Stable + current source
+- Workspace navigation and design: https://protopeek.shreyam1008.com.np/workspace-ui/ — Stable · v0.8.0
+- HTTP workbench: https://protopeek.shreyam1008.com.np/http-workbench/ — Stable + current source
+- gRPC workbench: https://protopeek.shreyam1008.com.np/grpc-workbench/ — Stable + current source
+- WebSocket and SSE workbench: https://protopeek.shreyam1008.com.np/event-streams/ — Stable + current source
+- Cap’n Proto workbench: https://protopeek.shreyam1008.com.np/capnp-workbench/ — Stable + current source
 - Website security evidence: https://protopeek.shreyam1008.com.np/security/ — Stable · v0.8.0
+- Import a cURL request: https://protopeek.shreyam1008.com.np/curl-import/ — Stable · v0.8.0
+- Import OpenAPI or Swagger JSON: https://protopeek.shreyam1008.com.np/openapi-import/ — Stable · v0.8.0
+- Monitor requests in Session activity: https://protopeek.shreyam1008.com.np/session-activity/ — Current source · v0.9 target
+- Use gRPC without reflection: https://protopeek.shreyam1008.com.np/grpc-reflection/ — Stable · v0.8.0
+- WebSocket vs SSE: https://protopeek.shreyam1008.com.np/websocket-vs-sse/ — Stable · v0.8.0
+- Review your own website offline: https://protopeek.shreyam1008.com.np/offline-security-review/ — Current source · v0.9 target
 - Learn gRPC: https://protopeek.shreyam1008.com.np/learn-grpc/ — Stable · v0.8.0
-- Network workbench: https://protopeek.shreyam1008.com.np/network-workbench/ — Stable · v0.8.0
-- Network diagnostics: https://protopeek.shreyam1008.com.np/network-diagnostics/ — Stable · v0.8.0
+- Network diagnostics: https://protopeek.shreyam1008.com.np/network-diagnostics/ — Stable + current source
+- Check IPv4 and IPv6 connectivity: https://protopeek.shreyam1008.com.np/connection-check/ — Stable · v0.8.0
+- Look up DNS records and compare resolvers: https://protopeek.shreyam1008.com.np/dns-lookup/ — Stable · v0.8.0
+- Check a TLS certificate chain: https://protopeek.shreyam1008.com.np/tls-certificate-check/ — Stable · v0.8.0
+- Check HTTP/3 over QUIC: https://protopeek.shreyam1008.com.np/http3-check/ — Stable · v0.8.0
+- Compare TCP and UDP replies: https://protopeek.shreyam1008.com.np/tcp-udp-exchange/ — Stable · v0.8.0
+- Test HTTP CONNECT and SOCKS5 proxies: https://protopeek.shreyam1008.com.np/proxy-check/ — Stable · v0.8.0
+- Calculate an IPv4 or IPv6 subnet: https://protopeek.shreyam1008.com.np/subnet-calculator/ — Stable · v0.8.0
+- Network workbench: https://protopeek.shreyam1008.com.np/network-workbench/ — Stable + current source
+- Next hop vs network path: https://protopeek.shreyam1008.com.np/route-evidence/ — Stable · v0.8.0
+- Read a PCAP or PCAPNG file: https://protopeek.shreyam1008.com.np/pcap-reader/ — Stable · v0.8.0
+- Compare network snapshots: https://protopeek.shreyam1008.com.np/network-snapshots/ — Stable · v0.8.0
 - Network evidence boundaries: https://protopeek.shreyam1008.com.np/route-and-nmap-evidence/ — Stable · v0.8.0
-- This Device evidence: https://protopeek.shreyam1008.com.np/this-pc/ — Stable · v0.8.0
+- This Device evidence: https://protopeek.shreyam1008.com.np/this-pc/ — Stable + current source
+- Find the process using a local port: https://protopeek.shreyam1008.com.np/local-listeners/ — Stable · v0.8.0
 - Extensions and setup: https://protopeek.shreyam1008.com.np/extensions/ — Stable · v0.8.0
+- Add a Headscale account in Tailscale: https://protopeek.shreyam1008.com.np/tailscale-headscale/ — Stable · v0.8.0
+- Check a NetBird peer connection: https://protopeek.shreyam1008.com.np/netbird-connection/ — Stable · v0.8.0
+- From a private peer to a service: https://protopeek.shreyam1008.com.np/private-networks/ — Current source · v0.9 target
 - Manage Cloudflare Tunnel locally: https://protopeek.shreyam1008.com.np/cloudflare-tunnels/ — Stable · v0.8.0
+- Share a local service temporarily: https://protopeek.shreyam1008.com.np/share-local-service/ — Stable · v0.8.0
 - Downloader: https://protopeek.shreyam1008.com.np/downloader/ — Stable · v0.8.0
-- Media and webpages: https://protopeek.shreyam1008.com.np/media-downloads/ — Stable · v0.8.0
-- Local transfer: https://protopeek.shreyam1008.com.np/local-transfer/ — Stable · v0.8.0
-- Local AI agents: https://protopeek.shreyam1008.com.np/ai-agents/ — Stable · v0.8.0
+- Choose aria2 or built-in downloads: https://protopeek.shreyam1008.com.np/aria2-downloads/ — Stable · v0.8.0
+- Send a completed download to another device: https://protopeek.shreyam1008.com.np/download-and-share/ — Current source · v0.9 target
+- Media and webpages: https://protopeek.shreyam1008.com.np/media-downloads/ — Stable + current source
+- Local transfer: https://protopeek.shreyam1008.com.np/local-transfer/ — Stable + current source
+- Verify SHA-256 when sharing files: https://protopeek.shreyam1008.com.np/file-checksums/ — Stable · v0.8.0
+- Local AI agents: https://protopeek.shreyam1008.com.np/ai-agents/ — Stable + current source
 - Settings: https://protopeek.shreyam1008.com.np/settings/ — Stable · v0.8.0
-- Feature roadmap: https://protopeek.shreyam1008.com.np/feature-roadmap/ — Stable · v0.8.0
+- Feature roadmap: https://protopeek.shreyam1008.com.np/feature-roadmap/ — Stable + current source
 - Transport boundaries: https://protopeek.shreyam1008.com.np/transport-boundaries/ — Architecture guide
 - Competitive workflow decisions: https://protopeek.shreyam1008.com.np/competitive-landscape/ — Research record
 - VS Code and Open VSX spec: https://protopeek.shreyam1008.com.np/vscode-extension-spec/ — Planned · not shipped
-- Workspace navigation and design: https://protopeek.shreyam1008.com.np/workspace-ui/ — Stable · v0.8.0
 
 ## Stable install
 

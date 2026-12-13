@@ -174,23 +174,28 @@ func (engine *operations) execute(parent context.Context, request OperationReque
 	return result, nil
 }
 
+// configGuidance is shown directly when the reviewed binding is unavailable or stale.
+type configGuidance string
+
+func (e configGuidance) Error() string { return string(e) }
+
 func canonicalConfig(observed Observation, path, revision string) (ConfigCandidate, error) {
 	if !observed.Service.Present || !observed.Service.argumentsObserved || !observed.Cloudflared.Found || !filepath.IsAbs(observed.Service.ExecutablePath) || !samePath(observed.Service.ExecutablePath, observed.Cloudflared.Path) || serviceUsesRemoteToken(observed.Service) {
-		return ConfigCandidate{}, errors.New("A locally managed canonical service, executable and config binding must be observed first.")
+		return ConfigCandidate{}, configGuidance("A locally managed canonical service, executable and config binding must be observed first.")
 	}
 	for _, config := range observed.Configs {
 		if samePath(config.Path, path) && config.BoundToCanonicalService && config.Exists && config.Readable && config.Regular && !config.Symlink {
 			if config.Revision != revision {
-				return ConfigCandidate{}, errors.New("The config changed after observation. Refresh and review again.")
+				return ConfigCandidate{}, configGuidance("The config changed after observation. Refresh and review again.")
 			}
 			data, _, readErr := readRegularConfig(config.Path)
 			if readErr != nil || digest(data) != revision {
-				return ConfigCandidate{}, errors.New("Canonical config content or file identity changed. Refresh before retrying.")
+				return ConfigCandidate{}, configGuidance("Canonical config content or file identity changed. Refresh before retrying.")
 			}
 			return config, nil
 		}
 	}
-	return ConfigCandidate{}, errors.New("This path is not the observed canonical service config. User copies and remote-managed configs are not substituted.")
+	return ConfigCandidate{}, configGuidance("This path is not the observed canonical service config. User copies and remote-managed configs are not substituted.")
 }
 func serviceIdentity(observed Observation) string {
 	encoded, _ := json.Marshal([]any{observed.Service.Manager, observed.Service.Label, observed.Service.ExecutablePath, observed.Service.ConfigPath, observed.Service.CredentialSource, observed.Service.LogFile, observed.Service.Metrics, observed.Cloudflared.Path})
@@ -205,7 +210,7 @@ func (engine *operations) unchanged(ctx context.Context, expected Observation, c
 		return err
 	}
 	if serviceIdentity(expected) != serviceIdentity(current) {
-		return errors.New("Canonical service authority changed. Refresh and review again.")
+		return configGuidance("Canonical service authority changed. Refresh and review again.")
 	}
 	return nil
 }

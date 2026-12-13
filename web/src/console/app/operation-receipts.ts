@@ -4,6 +4,9 @@ import type { HandoffDraft, PendingHandoffInput, TargetRef } from './handoff-typ
 export const receiptOperations = {
   http: 'HTTP request',
   grpc: 'gRPC call',
+  websocket: 'WebSocket connection',
+  sse: 'SSE connection',
+  capnp: 'Cap’n Proto call',
   path: 'Network path',
   route: 'Next-hop lookup',
   discovery: 'Service discovery',
@@ -36,6 +39,32 @@ let receipts = empty;
 const listeners = new Set<() => void>();
 let sequence = 0;
 
+type ProtocolRequest = 'http' | 'grpc' | 'websocket' | 'sse' | 'capnp';
+// Live state retains only five counters, never an input, connection or request handle.
+let running: Readonly<Record<ProtocolRequest, number>> = Object.freeze({
+  http: 0,
+  grpc: 0,
+  websocket: 0,
+  sse: 0,
+  capnp: 0,
+});
+export function readRunningRequests() {
+  return running;
+}
+
+export function beginProtocolRequest(operation: ProtocolRequest) {
+  const started = performance.now();
+  let finished = false;
+  running = Object.freeze({ ...running, [operation]: running[operation] + 1 });
+  for (const listener of listeners) listener();
+  return (result: Omit<OperationReceiptInput, 'operation' | 'durationMs'>) => {
+    if (finished) return;
+    finished = true;
+    running = Object.freeze({ ...running, [operation]: running[operation] - 1 });
+    recordOperationReceipt({ ...result, operation, durationMs: performance.now() - started });
+  };
+}
+
 function safeTarget(target: TargetRef | undefined, now: number): TargetRef | undefined {
   if (!target) return;
   try {
@@ -43,6 +72,7 @@ function safeTarget(target: TargetRef | undefined, now: number): TargetRef | und
     if (target.kind === 'http-url') {
       if (target.url.length > 2048) return;
       const url = new URL(target.url);
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
       // Origins are enough to resume an endpoint. Paths, parameters, fragments and
       // user information can contain credentials even when their names look harmless.
       draft = { kind: 'http-url-draft', target: { kind: 'http-url', url: `${url.origin}/` } };
@@ -60,7 +90,11 @@ function safeTarget(target: TargetRef | undefined, now: number): TargetRef | und
       },
       { now }
     );
-    if (validated.ok && 'target' in validated.value.draft)
+    if (
+      validated.ok &&
+      'target' in validated.value.draft &&
+      validated.value.draft.kind !== 'diagnostic-target-draft'
+    )
       return Object.freeze({ ...validated.value.draft.target });
   } catch {
     /* Invalid or templated identities are omitted; raw execution inputs never become labels. */

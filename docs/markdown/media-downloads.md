@@ -4,11 +4,29 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/media-downloads/)
 
-**Stable · v0.8.0.** Save direct media and pages with native Go. Optional site engines are installed only on request, with support varying by site and platform.
+**Stable + current source.** Stable v0.8.0 saves direct media and pages with native Go or optional site engines. The revised recovery and file-sharing steps use current source for v0.9.
 
 Open **Files → Downloader → Media, galleries & webpages**. Ordinary file downloads use the separate
 file queue. With v0.8.0, that queue works with the built-in HTTP(S) engine when aria2 is unavailable.
 Direct exchange between ProtoPeek devices has its own [Local transfer](https://protopeek.shreyam1008.com.np/local-transfer/) workspace.
+
+## Queue, retry and send in the current source workbench
+
+1. Choose the media type and check **Engine setup**. **Direct & page media**
+   uses the built-in media engine. Installing aria2 for **File downloads** does
+   not install a site extractor. Switching between the two Downloader views
+   retains drafts for this visit.
+2. Enter **Link to save**, choose the format and item range where supported,
+   and review **Destination folder**. For a page, **Find media on this page**
+   previews direct links. **Queue download** starts a separate job.
+3. If the queue cannot be read, choose **Refresh**. If a failed job needs a
+   missing tool, choose **Review … setup**. Install or repair it if offered,
+   or follow its platform instructions. Check availability, then choose **Retry**
+   on the original job. Reviewing setup does not retry the download.
+4. For a completed job with saved files, use **Choose files for local transfer…**
+   and select files from its output folder in the browser. Review them in
+   **Local transfer**, check the receiver's fingerprint and choose **Send**.
+   The receiver approves each file separately.
 
 ## What each option saves
 

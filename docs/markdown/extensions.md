@@ -212,3 +212,9 @@ require Wireshark, dumpcap or Npcap.
 Headscale administration and integrated sign-in/elevation remain outside these adapters. Managed
 companions are installed only when requested. Existing [AI agent setup](https://protopeek.shreyam1008.com.np/ai-agents/) remains under Settings; a setup
 entry does not require a new ProtoPeek plugin or background service.
+
+## Task guides
+
+- [Add a Headscale account in Tailscale](https://protopeek.shreyam1008.com.np/tailscale-headscale/) — Stable · v0.8.0
+- [Check a NetBird peer connection](https://protopeek.shreyam1008.com.np/netbird-connection/) — Stable · v0.8.0
+- [From a private peer to a service](https://protopeek.shreyam1008.com.np/private-networks/) — Current source · v0.9 target

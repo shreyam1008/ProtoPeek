@@ -101,11 +101,14 @@ class PublishedReleaseVerification(unittest.TestCase):
             self.assertIn("if: inputs.mode == '" + mode + "'", jobs[mode])
             self.assertIn("permissions:\n      contents: " + permission, jobs[mode])
             self.assertIn("uses: ./.github/workflows/release-native-acceptance.yml", jobs[mode])
+            self.assertIn("defer_macos: ${{ inputs.defer_macos }}", jobs[mode])
             self.assertNotIn("steps:", jobs[mode])
         native = (workflows / "release-native-acceptance.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_call:", native)
         self.assertNotRegex(native, r"(?m)^\s*permissions:")
-        self.assertIn("os: [ubuntu-latest, macos-latest, windows-latest]", native)
+        for workflow in (dispatch, native):
+            self.assertRegex(workflow, r"defer_macos:\n(?: +description: [^\n]+\n)? +default: false\n +type: boolean")
+        self.assertIn("""inputs.defer_macos && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]'""", native)
         self.assertRegex(native, r"(?s)uses: actions/setup-go@[^\n]+\n\s+with:\n\s+go-version-file: go.mod\n\s+token: ''")
         self.assertEqual(native.count("GH_TOKEN:"), 1)
         self.assertRegex(native, r"(?s)if: inputs.mode == 'draft'\n\s+shell: pwsh\n\s+env:\n\s+GH_TOKEN:")
@@ -281,6 +284,35 @@ class PublishedReleaseVerification(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, patch.object(verify.subprocess, "run", return_value=wrong) as run, self.assertRaisesRegex(ValueError, "linker version differs"):
             verify.inspect_archive(stream.getvalue(), "release.zip", {"tag": "v1.2.3", "sha": SHA}, Path(directory), "windows", "amd64", False)
         self.assertEqual(run.call_args.args[0][:3], ["go", "version", "-m"])
+
+    def test_trimmed_release_requires_exact_tagged_module_and_command(self):
+        info = (
+            "\tpath\tgithub.com/shreyam1008/ProtoPeek/cmd/pp\n"
+            "\tmod\tgithub.com/shreyam1008/ProtoPeek\tv1.2.3\t\n"
+            "\tbuild\t-trimpath=true\n"
+            "\tbuild\tGOOS=windows\n\tbuild\tGOARCH=amd64\n"
+            f"\tbuild\tvcs.revision={SHA}\n\tbuild\tvcs.modified=false\n"
+        )
+
+        def check(build):
+            verify.verify_build_info(build, "pp.exe", {"tag": "v1.2.3", "sha": SHA}, "windows", "amd64", True)
+
+        check(info)
+        legacy = info.replace("-trimpath=true", '-ldflags="-s -w -X main.version=v1.2.3"')
+        check(legacy)
+        for invalid in (
+            info.replace("v1.2.3", "v1.2.30"),
+            info.replace("ProtoPeek", "Other"),
+            info.replace("/cmd/pp", "/cmd/protopeek"),
+            info.replace("-trimpath=true", "-trimpath=false"),
+            info.replace(SHA, SHA + "a"),
+            info.replace("amd64", "amd64extra"),
+            info.replace("modified=false", "modified=true"),
+            info + '\tbuild\t-ldflags="-X main.version=v2.0.0"\n',
+            legacy.replace("main.version=v1.2.3", "main.version=v1.2.3 -X main.version=v2.0.0"),
+        ):
+            with self.subTest(build=invalid), self.assertRaises(ValueError):
+                check(invalid)
 
     def test_child_environment_drops_release_overrides_and_tokens(self):
         values = {"PROTOPEEK_DOWNLOAD_URL": "file:///untrusted", "protopeek_repo": "untrusted", "PROTOPEEK_VERSION": "v9.9.9", "GH_TOKEN": "test-sentinel", "GITHUB_TOKEN": "test-sentinel"}

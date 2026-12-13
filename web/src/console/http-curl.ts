@@ -55,7 +55,7 @@ export function buildCurlCommand(
     timeoutMs: input.timeoutMs,
     followRedirects: input.followRedirects,
   });
-  if (!prepared.ok) return prepared;
+  if (!prepared.ok) return { ok: false, error: prepared.error };
   if (input.followRedirects) {
     return {
       ok: false,

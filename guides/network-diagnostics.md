@@ -32,6 +32,33 @@ The unsafe remote CLI mode does not enable them.
 Search commands with Ctrl/Cmd+K or link to a mode using, for example,
 `#/network/diagnostics?mode=dns-compare&target=example.com`. Opening a link only prepares a draft.
 
+## Follow one service · current source
+
+Enter an internal service such as `orders.internal:8443` or an external service URL you own.
+**Connection check** uses port 443 for a bare host. An explicit `http://` or `https://` sets
+the transport; for a bare authority, review **Verify TLS after connecting** before running.
+
+- In v0.9.0 development, **Open draft → Diagnostics** on a [local TCP listener](local-listeners.md)
+  and **Diagnostics draft** on a [private peer](private-networks.md) carry an address, port and
+  editable TLS choice. The handoff stays in memory and runs no check. A listener's TLS choice is
+  inferred from the port; a peer's comes from your transport selection.
+- **Prepare next hop** and **Prepare path** copy only the host or IP. You can do this before
+  running a diagnostic. A URL's path, query, fragment and port are left out. URLs with credentials
+  are rejected. Use brackets for IPv6 with a port, for example `[2001:db8::10]:8443`.
+- After **Run diagnostic**, choose the specific pinned address you want to follow. The pinned
+  set contains resolution candidates. Read the connection rows to see which ones were tried:
+  Connection check stops after the first successful TCP connection, while **IPv4 / IPv6
+  reachability** compares the admitted addresses within the time limit. Editing **Target** makes
+  the header actions available for the new draft. The address rows still refer to the previous run.
+- For a service request, **Prepare HTTP request** or **Prepare gRPC target** uses the submitted
+  service authority and transport intent, even if you have since edited the Target field. These
+  drafts do not copy trust inputs, proxy credentials or payloads. Review the protocol before sending.
+
+The [network views](network-workbench.md#follow-one-destination-in-current-source) open for review.
+Cancel releases the form immediately. A late response cannot replace a retry or turn a cancelled
+run into a success. A partial result can still contain useful checks; missing DNS records or
+unfinished samples do not establish that the service is down.
+
 ## Bounds and interpretation
 
 An operation lasts at most 15 seconds; each probe uses 0.1–3 seconds. Connection sampling

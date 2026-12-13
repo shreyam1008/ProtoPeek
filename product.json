@@ -14,6 +14,10 @@
     "status": "published",
     "url": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0"
   },
+  "releaseCandidate": {
+    "version": "0.9.0",
+    "status": "prepared"
+  },
   "versionSource": "Git tag consumed by .goreleaser.yml",
   "verifyCommand": "make ci",
   "changelog": "CHANGELOG.md",

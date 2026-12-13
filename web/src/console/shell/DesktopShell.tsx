@@ -20,6 +20,7 @@ export type DesktopShellProps = {
   onOpenNavigation: () => void;
   onCloseNavigation: () => void;
   onOpenCommand: () => void;
+  onOpenActivity: () => void;
   onOpenHelp: () => void;
   onOpenTour: () => void;
   onToggleTheme: () => void;
@@ -35,6 +36,7 @@ export function DesktopShell({
   onOpenNavigation,
   onCloseNavigation,
   onOpenCommand,
+  onOpenActivity,
   onOpenHelp,
   onOpenTour,
   onToggleTheme,
@@ -119,6 +121,7 @@ export function DesktopShell({
         onCloseNavigation={onCloseNavigation}
         onInspect={onInspect}
         onOpenCommand={onOpenCommand}
+        onOpenActivity={onOpenActivity}
         onOpenHelp={onOpenHelp}
         onOpenTour={onOpenTour}
         onToggleTheme={onToggleTheme}

@@ -71,6 +71,9 @@ it('invalidates review after a row or any private execution identity changes', (
   expect(screen.getByRole('button', { name: 'Run reviewed plan' })).toBeEnabled();
   view.rerender(<CapnpAdvancedPanel {...props} executionIdentity="private-CA-or-SNI-change" />);
   expect(screen.queryByRole('button', { name: 'Run reviewed plan' })).not.toBeInTheDocument();
+  view.rerender(<CapnpAdvancedPanel {...props} />);
+  expect(screen.queryByRole('button', { name: 'Run reviewed plan' })).not.toBeInTheDocument();
+  view.rerender(<CapnpAdvancedPanel {...props} executionIdentity="private-CA-or-SNI-change" />);
   fireEvent.click(screen.getByRole('button', { name: 'Review plan' }));
   view.rerender(
     <CapnpAdvancedPanel {...props} params="{}" executionIdentity="private-CA-or-SNI-change" />

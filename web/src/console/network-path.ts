@@ -444,18 +444,17 @@ export function buildHopRows(trace: PathTrace): PathHopRow[] {
             },
           ];
     });
-    const timeoutCount = hop.samples.filter((sample) => sample.status === 'timeout').length;
+    const missing = hop.samples.some((sample) => !sample.responder);
     return {
       ...hop,
-      state: responderRTTs.length === 0 ? 'silent' : timeoutCount > 0 ? 'mixed' : 'responded',
+      state: !hop.responders.length ? 'silent' : missing ? 'mixed' : 'responded',
       rtt: responderRTTs.length === 1 ? (responderRTTs[0]?.rtt ?? null) : null,
       responderRTTs,
     };
   });
 }
 
-export function summarizePathTrace(trace: PathTrace) {
-  const rows = buildHopRows(trace);
+export function summarizePathTrace(trace: PathTrace, rows = buildHopRows(trace)) {
   const destinationRTTs = trace.reached
     ? (rows
         .at(-1)

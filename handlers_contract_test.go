@@ -11,7 +11,45 @@ import (
 	oldproto "github.com/golang/protobuf/proto"
 	"github.com/golang/protobuf/protoc-gen-go/descriptor"
 	"github.com/jhump/protoreflect/desc"
+	statuspb "google.golang.org/genproto/googleapis/rpc/status"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/anypb"
 )
+
+func TestRPCErrorDetailsWithoutSchemaImports(t *testing.T) {
+	t.Parallel()
+	_, source := timingUnaryMethod(t)
+	// Use wire bytes: importing errdetails in this test would itself register
+	// the fallback types and hide a missing registration in the executable.
+	const errorInfo = "type.googleapis.com/google.rpc.ErrorInfo"
+	const custom = "type.googleapis.com/example.Unlisted"
+	stat := status.FromProto(&statuspb.Status{
+		Code: int32(codes.NotFound), Message: "service not registered",
+		Details: []*anypb.Any{
+			{TypeUrl: errorInfo, Value: []byte("\x0a\x07MISSING\x12\x05local")},
+			{TypeUrl: custom, Value: []byte{8, 1}},
+		},
+	})
+	got := toRpcError(source, stat, false)
+	if got == nil || got.Code != uint32(codes.NotFound) || len(got.Details) != 2 {
+		t.Fatalf("unexpected RPC error: %+v", got)
+	}
+	for i, want := range []map[string]string{
+		{"@type": errorInfo, "reason": "MISSING", "domain": "local"},
+		{"@type": custom, "@value": "CAE="},
+	} {
+		var fields map[string]string
+		if err := json.Unmarshal(got.Details[i].Data, &fields); err != nil {
+			t.Fatalf("detail %d: %v", i, err)
+		}
+		for key, value := range want {
+			if fields[key] != value {
+				t.Errorf("detail %d: want %s=%q, got %s", i, key, value, got.Details[i].Data)
+			}
+		}
+	}
+}
 
 func TestNewRPCResultMarshalsCollectionsAsArrays(t *testing.T) {
 	t.Parallel()

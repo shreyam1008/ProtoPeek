@@ -4,19 +4,33 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/local-transfer/)
 
-**Stable · v0.8.0.** Direct encrypted transfers require recipient approval. Reachability and throughput depend on the LAN or existing VPN route.
+**Stable + current source.** Stable v0.8.0 supports encrypted transfers with recipient approval. The recipient view and shared Downloader file picker shown here are in current source for v0.9.
+
+Direct device-to-device transfer shipped in v0.7.0. The steps here use the current
+source workbench, including the file picker shared with Downloader.
 
 Open **Files → Local transfer** on both devices. Give each device a recognizable
 name, choose its receive folder, and select **Enable local transfer**. The session
 lasts one hour; **Stop sharing** ends it immediately and cancels unfinished jobs.
 The workbench controls require a direct loopback browser connection.
 
-1. Select the receiving device under **Choose a device**.
-2. Compare its full fingerprint with the receiver's **Connection details**. Names
+1. On the receiver, check **Receive on …** and the folder shown there. Leave
+   this view open to answer incoming offers.
+2. On the sender, use **Find nearby** under **Choose a recipient** or connect
+   using the receiver's address and fingerprint as described below.
+3. Compare its full fingerprint with the receiver's **Connection details**. Names
    and discovery announcements are self-reported, not authenticated identities.
-3. Choose up to 32 files, then send. The receiver accepts or declines each file.
-4. Watch progress and average speed. Completed sends include a SHA-256 match
+4. Choose or drop up to 32 files. Review the names, sizes and recipient, remove
+   any unwanted files, then select **Send**. Keep the sending view open.
+5. The receiver checks the sender, file name, size and destination before choosing
+   **Accept file** or **Decline** for each offer. An offer expires after two minutes.
+6. Watch progress and average speed. Completed sends include a SHA-256 match
    against the receiver's streamed digest. Incoming files show their saved path.
+
+You can also start from a completed file or [media download](https://protopeek.shreyam1008.com.np/media-downloads/).
+Choose the local-transfer picker beside the saved path or folder and select the
+actual files in your browser. The selection stays in that tab for review. Navigating
+to Local transfer does not start sharing, choose a peer or send any bytes.
 
 Files stream directly over TLS 1.3 without staging the whole file in memory or
 using the Downloader/aria2 engine. There is no bandwidth throttle. The network,
@@ -31,8 +45,11 @@ them. Guest Wi-Fi isolation and multicast filtering can prevent discovery.
 ProtoPeek discovers participating transfer devices, not people or every LAN host.
 
 For a VPN or discovery failure, open the receiver's **Connection details** and
-copy a reachable `IP:port#fingerprint` connection. Paste it into **Connect by
-address / VPN** on the sender. IPv6 uses `[address]:53318#fingerprint`.
+copy a reachable `IP:port#fingerprint` connection. Paste it into **Receiver
+connection** on the sender and choose **Connect device**. IPv6 uses
+`[address]:53318#fingerprint`. If the recipient disappears, find it again or
+copy its latest connection and recheck the fingerprint. **Sharing on** with
+a discovery warning does not mean nearby devices can discover you.
 Installed Tailscale devices are available under **Extensions → Tailscale** in the
 v0.7.0 layout. Earlier releases placed that workbench under Network.
 
@@ -56,10 +73,12 @@ On filesystems without hard-link support, the file goes into a newly reserved
 `ProtoPeek-…` subfolder. Paths are confined to the receive directory. Incomplete
 and cancelled files are removed; already completed files remain. Interrupted
 transfers restart from the beginning; resuming partial files is not implemented.
+After an interrupted batch, confirmed files leave the sender's selection.
+Review what remains before sending again. If delivery was unconfirmed, check
+the receiver's saved files before retrying to avoid a duplicate.
 Closing the sending view cancels its sends. A receiving session remains enabled
 until stopped or expired; keep its view open to answer incoming offers.
 
-This functionality is included in published v0.7.0.
 Real two-device LAN discovery and VPN throughput still depend on the actual
 interfaces, firewalls, and route and should be tested on each deployment.
 
@@ -80,3 +99,7 @@ BenchmarkStreamingTransfer -benchtime=1x` to measure your machine.
 The frontend remains route-lazy, without new package dependencies or an increased
 startup ceiling. Dedicated feature caps and a measured aggregate allowance keep
 growth visible; the current production build reports the actual chunk sizes.
+
+## Task guides
+
+- [Verify SHA-256 when sharing files](https://protopeek.shreyam1008.com.np/file-checksums/) — Stable · v0.8.0

@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/http-workbench/)
 
-**Stable · v0.8.0.** HTTP includes environment templates, request libraries and reviewed cURL import. Import prepares an unsent editor; credentials remain session-only.
+**Stable + current source.** Stable v0.8.0 imports cURL and OpenAPI into unsent drafts. Restoring a replaced draft, searching responses and monitoring running requests use current source for v0.9.
 
 v0.7.0 places request settings and response evidence in vertical tabs beside the editors.
 Request and response remain visible together at desktop widths; narrow screens expose a pane
@@ -47,6 +47,21 @@ Request run shortcuts apply only inside the request controls. Repeated key event
 input composition, and shortcuts in import panels or dialogs do not send or cancel requests.
 Leaving the HTTP tool cancels an active request.
 
+### Iterate from the keyboard · current source
+
+- In **Params** or **Headers**, press **Enter** to move from a name to its value, then to
+  the next row. Enter on the last value adds a row if the name is filled in.
+- **Ctrl+Enter** (**Cmd+Enter** on macOS) sends from the request controls, or cancels an
+  in-flight request. **Format JSON** changes whitespace only, preserving large integer IDs,
+  repeated keys and escape sequences. Invalid JSON can still be sent verbatim.
+- **Request not sent** means local validation stopped the request. Choose **Edit request** to
+  return to the relevant control. After a transport failure, **Diagnose this connection** can
+  prepare the sent origin for a separate check, without the path or query.
+
+Activity shows a running request, then the outcome, duration, HTTP status when received and
+an eligible origin only. An HTTP 404 or 500 is an observed response. Validation, loading a
+draft and copying cURL do not create request entries.
+
 ## Read the response as HTTP
 
 v0.7.0 labels each result with the method and sanitized URL that actually ran. Editing
@@ -64,6 +79,11 @@ The response inspector keeps HTTP vocabulary intact:
 - DNS, connect, TLS, first-byte, and total timing phases when observed.
 
 One phase can be absent when the transport reused a connection or did not expose that boundary. ProtoPeek reports the available evidence instead of manufacturing a complete waterfall.
+
+In current source the selected evidence tab stays open between sends. **Find in body**
+searches the displayed text literally, ignoring case. Use **Enter** and **Shift+Enter** to
+move through the first 1,000 matches; **Escape** clears the search. Copy still uses the raw
+body. **Filter headers** checks names and values and keeps repeated fields in order.
 
 ## Reuse without hiding secrets
 
@@ -127,6 +147,12 @@ values and headers are redacted; auth must be entered again. Bodies stay in memo
 “Remember body in this browser” is enabled. Draft storage is bounded to 256 KiB, and storage failures
 are shown in the workbench. JSON responses offer a pretty/raw toggle without changing copied bytes.
 
+When a handoff, saved request, history entry, cURL import or OpenAPI operation replaces an
+edited request, **Restore previous draft** brings back one prior draft, including live auth
+and unsaved body text. This undo slot exists only in the open workbench. Restoring it does
+not resend anything. Sending, dismissing the notice, choosing **New request**, replacing the
+draft again or leaving the tool discards that slot.
+
 For a live WebSocket or SSE connection, use the separate [Event streams workbench](https://protopeek.shreyam1008.com.np/event-streams/).
 Its finite sessions, negotiated subprotocols, event IDs and send/disconnect controls retain their
 protocol-specific evidence. The WebSocket/SSE foundation is available in stable v0.6.1.
@@ -138,3 +164,9 @@ ProtoPeek does not currently provide automatic OpenAPI endpoint discovery, OpenA
 - [See how network path evidence stays separate](https://protopeek.shreyam1008.com.np/network-workbench/).
 - [Read the transport and workspace boundary](https://protopeek.shreyam1008.com.np/transport-boundaries/).
 - [Install stable ProtoPeek](https://protopeek.shreyam1008.com.np/install/).
+
+## Task guides
+
+- [Import a cURL request](https://protopeek.shreyam1008.com.np/curl-import/) — Stable · v0.8.0
+- [Import OpenAPI or Swagger JSON](https://protopeek.shreyam1008.com.np/openapi-import/) — Stable · v0.8.0
+- [Monitor requests in Session activity](https://protopeek.shreyam1008.com.np/session-activity/) — Current source · v0.9 target

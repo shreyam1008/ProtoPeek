@@ -113,3 +113,7 @@ The final UI suite passes 776 tests in 88 files. Full Go tests, typechecking, fo
 production app/site generation and bundle limits passed before publication. Lint retains
 non-blocking CSS specificity warnings from the shared and legacy route styles.
 Stable v0.6.1 remains separate from the current-source edge build.
+
+## Task guides
+
+- [Open a service from Home](https://protopeek.shreyam1008.com.np/open-a-service/) — Stable + current source

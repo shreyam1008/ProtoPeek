@@ -1,7 +1,9 @@
 import { Link, useSearch } from '@tanstack/react-router';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { Fragment, type ReactNode, useContext, useEffect, useState } from 'react';
 import { fetchJSON } from './api';
-import { type ReceiptOutcome, recordOperationReceipt } from './app/operation-receipts';
+import { handoffEvidence } from './app/handoff-display';
+import { consumePendingHandoff } from './app/handoff-store';
+import { NetworkPathDrafts } from './NetworkPathDrafts';
 import {
   type DiagnosticCertificate,
   type DiagnosticCheck,
@@ -12,9 +14,11 @@ import {
   diagnosticModes,
   diagnosticTargetScheme,
 } from './network-diagnostics';
+import { focusNetworkControl, useNetworkOperation } from './network-path-operation';
 import { ProtocolShellContext } from './ProtocolShellContext';
 import { OperationStatus } from './shell/OperationStatus';
 import { PageHeader } from './shell/PageHeader';
+import { useNarrowViewport } from './use-narrow-viewport';
 import './network-diagnostics.css';
 
 export function NetworkDiagnostics() {
@@ -37,17 +41,21 @@ export function NetworkDiagnostics() {
   const [proxyUsername, setProxyUsername] = useState('');
   const [proxyPassword, setProxyPassword] = useState('');
   const [result, setResult] = useState<DiagnosticResult | null>(null);
+  const [targetEdited, setTargetEdited] = useState(false);
   const [resultTLSRequested, setResultTLSRequested] = useState(false);
   const [resultScheme, setResultScheme] = useState<DiagnosticTargetScheme>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, start, cancel } = useNetworkOperation('diagnostics');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const controller = useRef<AbortController | null>(null);
-  const resultRegion = useRef<HTMLElement | null>(null);
-  useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => {
-    if (result) resultRegion.current?.focus();
-  }, [result]);
+    const pending = consumePendingHandoff('diagnostic-target-draft');
+    if (!pending || incoming.mode || incoming.target) return;
+    setTarget(pending.draft.target.address);
+    setTestTls(pending.draft.target.tls);
+    setNotice(
+      `${handoffEvidence(pending.provenance, pending.storage === 'memory')}. Check the address and TLS setting before running.`
+    );
+  }, [incoming.mode, incoming.target]);
   const dns = mode === 'dns' || mode === 'dns-compare';
   const targetScheme = diagnosticTargetScheme(target);
   const effectiveTestTLS = targetScheme ? targetScheme === 'https' : testTls;
@@ -56,21 +64,16 @@ export function NetworkDiagnostics() {
   const proxyMode = mode === 'http-proxy' || mode === 'socks5-proxy';
   const description = diagnosticModes.find(([id]) => id === mode)?.[2];
   async function run() {
-    if (controller.current) return;
-    const submittedScheme = targetScheme;
-    const submittedTLSRequested = tls;
-    const abort = new AbortController();
-    controller.current = abort;
-    setBusy(true);
+    if (!target.trim()) return;
+    const request = start();
+    if (!request) return;
     setError('');
     setNotice('');
     setResult(null);
-    const started = performance.now();
-    let receiptOutcome: ReceiptOutcome = 'failed';
     try {
       const data = await fetchJSON<DiagnosticResult>('api/network/diagnostics', {
         method: 'POST',
-        signal: abort.signal,
+        signal: request.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           mode,
@@ -96,33 +99,24 @@ export function NetworkDiagnostics() {
           proxyPassword: proxyMode ? proxyPassword : '',
         }),
       });
-      receiptOutcome = abort.signal.aborted
-        ? 'cancelled'
-        : !data.complete || data.outcome === 'partial'
+      const accepted = request.finish(
+        !data.complete || data.outcome === 'partial'
           ? 'partial'
           : ['success', 'received'].includes(data.outcome)
             ? 'success'
-            : 'failed';
-      if (!abort.signal.aborted) {
-        setResultTLSRequested(submittedTLSRequested);
-        setResultScheme(submittedScheme);
+            : 'failed'
+      );
+      if (accepted) {
+        setTargetEdited(false);
+        setResultTLSRequested(tls);
+        setResultScheme(targetScheme);
         setResult(data);
       }
     } catch (cause) {
-      receiptOutcome = abort.signal.aborted ? 'cancelled' : 'failed';
-      if (abort.signal.aborted) setNotice('Cancelled. No completed result was received.');
-      else setError(cause instanceof Error ? cause.message : 'The diagnostic could not complete.');
-    } finally {
-      if (abort.signal.aborted) setNotice('Cancelled. No completed result was received.');
-      recordOperationReceipt({
-        operation: 'diagnostics',
-        outcome: receiptOutcome,
-        durationMs: performance.now() - started,
-      });
-      if (controller.current === abort) {
-        controller.current = null;
-        setBusy(false);
-      }
+      if (request.finish('failed'))
+        setError(
+          (cause instanceof Error && cause.message.trim()) || 'The diagnostic could not complete.'
+        );
     }
   }
   function prepareRequest(protocol: 'http' | 'grpc') {
@@ -160,8 +154,11 @@ export function NetworkDiagnostics() {
     <div className="pp-diagnostics">
       <PageHeader>
         <h1>Diagnostics</h1>
-        <Link to="/network/path">Trace a path</Link>
+        {!busy && (!result?.addresses.length || targetEdited) && mode !== 'subnet' && (
+          <NetworkPathDrafts key={target} from="diagnostics" target={target} />
+        )}
       </PageHeader>
+      {notice && !result && <small role="status">{notice}</small>}
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -198,8 +195,18 @@ export function NetworkDiagnostics() {
                   : 'Target'}
               <input
                 required
+                ref={
+                  !busy && !result && (incoming.target || notice || error)
+                    ? focusNetworkControl
+                    : undefined
+                }
                 value={target}
-                onChange={(event) => setTarget(event.target.value)}
+                onChange={(event) => {
+                  setTarget(event.target.value);
+                  if (result) setTargetEdited(true);
+                  setNotice('');
+                  setError('');
+                }}
                 maxLength={1024}
                 placeholder={
                   mode === 'subnet'
@@ -213,11 +220,13 @@ export function NetworkDiagnostics() {
                 spellCheck={false}
               />
             </label>
-            <button className="pp-diag-run" type="submit">
+            <button className="pp-diag-run" type="submit" disabled={!target.trim()}>
               {mode === 'subnet' ? 'Calculate' : 'Run diagnostic'}
             </button>
           </div>
-          <p className="pp-diag-description">{description}</p>
+          <p className="pp-diag-description">
+            {description} {mode === 'diagnose' && 'A host without a port or scheme uses port 443.'}
+          </p>
           <div className="pp-diag-options">
             {mode !== 'subnet' && (
               <label>
@@ -407,7 +416,14 @@ export function NetworkDiagnostics() {
           )}
         </fieldset>
         {busy && (
-          <button type="button" onClick={() => controller.current?.abort()}>
+          <button
+            type="button"
+            ref={focusNetworkControl}
+            onClick={() => {
+              cancel('cancelled');
+              setNotice('Cancelled. No completed result was received.');
+            }}
+          >
             Cancel diagnostic
           </button>
         )}
@@ -418,10 +434,9 @@ export function NetworkDiagnostics() {
           {error}
         </p>
       )}
-      {notice && <p role="status">{notice}</p>}
       {result ? (
         <section
-          ref={resultRegion}
+          ref={focusNetworkControl}
           tabIndex={-1}
           className="pp-diag-results"
           aria-label="Diagnostic result"
@@ -438,7 +453,9 @@ export function NetworkDiagnostics() {
           <p>{result.summary}</p>
           <small>
             {new Date(result.observedAt).toLocaleString()} · {result.durationMs.toFixed(1)} ms ·{' '}
-            {result.complete ? 'Operation complete' : 'Partial evidence'}
+            {result.complete && result.outcome !== 'partial'
+              ? 'Operation complete'
+              : 'Partial evidence'}
           </small>
           {result.warnings.map((warning) => (
             <p className="pp-diag-caution" key={warning}>
@@ -446,7 +463,22 @@ export function NetworkDiagnostics() {
             </p>
           ))}
           {result.addresses.length > 0 && (
-            <p className="pp-diag-addresses">Pinned addresses: {result.addresses.join(', ')}</p>
+            <>
+              <h3>Pinned addresses</h3>
+              {result.addresses.length > 1 && (
+                <small>Resolution alone does not mean every address was contacted.</small>
+              )}
+              {result.addresses.map((address) => (
+                <div key={address} className="pp-diag-addresses">
+                  <code>{address}</code>
+                  <NetworkPathDrafts
+                    from="diagnostics"
+                    target={address}
+                    observedAt={result.observedAt}
+                  />
+                </div>
+              ))}
+            </>
           )}
           {result.checks.length > 0 && <CheckTable checks={result.checks} />}
           {result.comparison && <h3>Resolver comparison: {result.comparison}</h3>}
@@ -465,35 +497,20 @@ export function NetworkDiagnostics() {
               {observation.limited && (
                 <p className="pp-diag-caution">Limited response. Comparison may be incomplete.</p>
               )}
-              <section
-                className="pp-diag-table"
-                // biome-ignore lint/a11y/noNoninteractiveTabindex: Horizontal evidence needs keyboard scrolling (WCAG 2.1.1).
-                tabIndex={0}
-                aria-label={`${observation.resolver} DNS records`}
-              >
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Name</th>
-                      <th>Type</th>
-                      <th>Value</th>
-                      <th>TTL (s)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {evidenceRows(observation.records, (record) => JSON.stringify(record)).map(
-                      ({ key, value: record }) => (
-                        <tr key={key}>
-                          <td>{record.name}</td>
-                          <td>{record.type}</td>
-                          <td>{record.value}</td>
-                          <td>{record.ttlSeconds ?? 'Unavailable'}</td>
-                        </tr>
-                      )
-                    )}
-                  </tbody>
-                </table>
-              </section>
+              {observation.records.length ? (
+                <EvidenceTable
+                  label={`${observation.resolver} DNS records`}
+                  rows={observation.records}
+                  fields={(record) => ({
+                    Name: record.name,
+                    Type: record.type,
+                    Value: record.value,
+                    'TTL (s)': record.ttlSeconds ?? 'Unavailable',
+                  })}
+                />
+              ) : (
+                <p>No records returned for this question.</p>
+              )}
             </section>
           ))}
           {result.tls && (
@@ -524,25 +541,22 @@ export function NetworkDiagnostics() {
           {result.statistics && (
             <section>
               <h3>Connection samples</h3>
-              <dl className="pp-diag-facts">
-                <dt>Connected / requested</dt>
-                <dd>
-                  {result.statistics.connected} / {result.statistics.requested}
-                </dd>
-                <dt>Refused / timeout</dt>
-                <dd>
-                  {result.statistics.refused} / {result.statistics.timeouts}
-                </dd>
-                <dt>Successful min / median / p95</dt>
-                <dd>
-                  {[result.statistics.minMs, result.statistics.medianMs, result.statistics.p95Ms]
+              <Facts
+                values={{
+                  'Connected / completed / requested': `${result.statistics.connected} / ${result.statistics.completed} / ${result.statistics.requested}`,
+                  'Refused / timeout': `${result.statistics.refused} / ${result.statistics.timeouts}`,
+                  'Successful min / median / p95': [
+                    result.statistics.minMs,
+                    result.statistics.medianMs,
+                    result.statistics.p95Ms,
+                  ]
                     .map((value) =>
                       value === undefined ? 'Unavailable' : `${value.toFixed(1)} ms`
                     )
-                    .join(' / ')}
-                </dd>
-              </dl>
-              <CheckTable checks={result.samples} />
+                    .join(' / '),
+                }}
+              />
+              {result.samples.length > 0 && <CheckTable checks={result.samples} />}
             </section>
           )}
           {result.exchange && (
@@ -602,21 +616,14 @@ export function NetworkDiagnostics() {
           {result.http3 && (
             <section>
               <h3>HTTP/3 over QUIC</h3>
-              <dl className="pp-diag-facts">
-                <dt>Remote / socket bind</dt>
-                <dd>
-                  {result.http3.address} / {result.http3.local || 'Unavailable'}
-                </dd>
-                <dt>QUIC / TLS / ALPN</dt>
-                <dd>
-                  {result.http3.quicVersion || 'Not negotiated'} /{' '}
-                  {result.http3.tlsVersion || 'Not negotiated'} / {result.http3.alpn || 'None'}
-                </dd>
-                <dt>Handshake</dt>
-                <dd>{result.http3.handshakeMs.toFixed(1)} ms</dd>
-                <dt>HTTP status</dt>
-                <dd>{result.http3.status || 'No response'}</dd>
-              </dl>
+              <Facts
+                values={{
+                  'Remote / socket bind': `${result.http3.address} / ${result.http3.local || 'Unavailable'}`,
+                  'QUIC / TLS / ALPN': `${result.http3.quicVersion || 'Not negotiated'} / ${result.http3.tlsVersion || 'Not negotiated'} / ${result.http3.alpn || 'None'}`,
+                  Handshake: `${result.http3.handshakeMs.toFixed(1)} ms`,
+                  'HTTP status': result.http3.status || 'No response',
+                }}
+              />
               <p>{result.http3.detail}</p>
               <small>
                 The socket bind can be unspecified; it does not identify the route's source address.
@@ -626,22 +633,15 @@ export function NetworkDiagnostics() {
           {result.subnet && (
             <section>
               <h3>{result.subnet.family} range</h3>
-              <dl className="pp-diag-facts">
-                <dt>Network</dt>
-                <dd>{result.subnet.network}</dd>
-                <dt>Address range</dt>
-                <dd>
-                  {result.subnet.first} – {result.subnet.last}
-                </dd>
-                <dt>Total addresses</dt>
-                <dd>{result.subnet.totalAddresses}</dd>
-                <dt>Usable host count</dt>
-                <dd>{result.subnet.usableHosts}</dd>
-                <dt>Usable range</dt>
-                <dd>
-                  {result.subnet.firstUsable} – {result.subnet.lastUsable}
-                </dd>
-              </dl>
+              <Facts
+                values={{
+                  Network: result.subnet.network,
+                  'Address range': `${result.subnet.first} – ${result.subnet.last}`,
+                  'Total addresses': result.subnet.totalAddresses,
+                  'Usable host count': result.subnet.usableHosts,
+                  'Usable range': `${result.subnet.firstUsable} – ${result.subnet.lastUsable}`,
+                }}
+              />
               <p>{result.subnet.detail}</p>
               {result.subnet.discoveryEligible && (
                 <Link to="/network/local" search={{ draftSubnet: result.subnet.prefix }}>
@@ -664,9 +664,9 @@ export function NetworkDiagnostics() {
                     Prepare gRPC target
                   </button>
                   <small>
-                    Protocol is your choice. Review the unsent target and transport before
-                    connecting.
+                    Review the protocol and transport for {result.target}. Nothing is sent.
                   </small>
+                  {notice && <p role="alert">{notice}</p>}
                 </>
               )}
             </nav>
@@ -674,16 +674,16 @@ export function NetworkDiagnostics() {
         </section>
       ) : (
         !busy &&
-        !error && (
+        !error &&
+        !notice && (
           <section className="pp-diag-empty">
-            <h2>Start with the question you need to answer</h2>
+            <h2>{target.trim() ? 'Draft ready for review' : 'Start with one destination'}</h2>
             <p>
-              Choose a diagnostic and enter a target. Results stay in memory until you export or
-              leave this screen.
+              {mode === 'subnet'
+                ? 'Subnet planning makes no network requests.'
+                : 'Only Run diagnostic starts a check from the ProtoPeek host. Network operations stop after 15 seconds.'}
             </p>
-            <p>
-              Network operations stop after 15 seconds. Subnet planning makes no network requests.
-            </p>
+            <p>Results stay here until you run again, change modes or leave this screen.</p>
           </section>
         )
       )}
@@ -691,33 +691,86 @@ export function NetworkDiagnostics() {
   );
 }
 
+function Facts({ values }: { values: Record<string, ReactNode> }) {
+  return (
+    <dl className="pp-diag-facts">
+      {Object.entries(values).map(([label, value]) => (
+        <Fragment key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
+
 function CheckTable({ checks }: { checks: DiagnosticCheck[] }) {
   return (
+    <EvidenceTable
+      label="Connection evidence"
+      rows={checks}
+      fields={(check) => ({
+        Stage: check.stage,
+        Outcome: check.outcome,
+        Time: `${check.durationMs.toFixed(1)} ms`,
+        'Remote address': (
+          <>
+            {check.address || '—'}
+            {check.local && <small>From {check.local}</small>}
+          </>
+        ),
+        Evidence: check.detail || '—',
+      })}
+    />
+  );
+}
+
+function EvidenceTable<T>({
+  label,
+  rows,
+  fields,
+}: {
+  label: string;
+  rows: T[];
+  fields: (value: T) => Record<string, ReactNode>;
+}) {
+  const narrow = useNarrowViewport();
+  if (!rows.length) return null;
+  const records = evidenceRows(rows, (row) => JSON.stringify(row));
+  if (narrow) {
+    return (
+      <section className="pp-diag-table" aria-label={label}>
+        {records.map(({ key, value }) => (
+          <Facts key={key} values={fields(value)} />
+        ))}
+      </section>
+    );
+  }
+  const columns = Object.keys(fields(rows[0]));
+  return (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users must be able to scroll this bounded horizontal table (WCAG 2.1.1).
-    <section className="pp-diag-table" tabIndex={0} aria-label="Connection evidence table">
+    <section className="pp-diag-table" tabIndex={0} aria-label={label}>
       <table>
         <thead>
           <tr>
-            <th>Stage</th>
-            <th>Remote address</th>
-            <th>Outcome</th>
-            <th>Time</th>
-            <th>Evidence</th>
+            {columns.map((column) => (
+              <th scope="col" key={column}>
+                {column}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {evidenceRows(checks, (check) => JSON.stringify(check)).map(({ key, value: check }) => (
-            <tr key={key}>
-              <td>{check.stage}</td>
-              <td>
-                {check.address}
-                {check.local && <small>From {check.local}</small>}
-              </td>
-              <td>{check.outcome}</td>
-              <td>{check.durationMs.toFixed(1)} ms</td>
-              <td>{check.detail || '—'}</td>
-            </tr>
-          ))}
+          {records.map(({ key, value }) => {
+            const cells = fields(value);
+            return (
+              <tr key={key}>
+                {columns.map((column) => (
+                  <td key={column}>{cells[column]}</td>
+                ))}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </section>
@@ -738,26 +791,18 @@ function CertificateList({
       {certificates.length === 0 && <p>No certificate chain available.</p>}
       {evidenceRows(certificates, (certificate) => certificate.sha256).map(
         ({ key, value: certificate }) => (
-          <dl className="pp-diag-facts" key={key}>
-            <dt>Subject</dt>
-            <dd>{certificate.subject}</dd>
-            <dt>Issuer</dt>
-            <dd>{certificate.issuer}</dd>
-            <dt>Names</dt>
-            <dd>
-              {[...(certificate.dnsNames ?? []), ...certificate.ipAddresses].join(', ') || 'None'}
-            </dd>
-            <dt>Validity</dt>
-            <dd>
-              {certificate.notBefore} – {certificate.notAfter}
-            </dd>
-            <dt>SHA-256</dt>
-            <dd>
-              <code>{certificate.sha256}</code>
-            </dd>
-            <dt>Serial</dt>
-            <dd>{certificate.serial}</dd>
-          </dl>
+          <Facts
+            key={key}
+            values={{
+              Subject: certificate.subject,
+              Issuer: certificate.issuer,
+              Names:
+                [...(certificate.dnsNames ?? []), ...certificate.ipAddresses].join(', ') || 'None',
+              Validity: `${certificate.notBefore} – ${certificate.notAfter}`,
+              'SHA-256': <code>{certificate.sha256}</code>,
+              Serial: certificate.serial,
+            }}
+          />
         )
       )}
     </details>

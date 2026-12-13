@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NetBird: Direct or Relayed Peer Connection? | ProtoPeek</title>
+    <meta name="description" content="Compare a NetBird peer’s connection type, ICE candidates and relay with Management and Signal status. Find out why reconnect may be unavailable." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/netbird-connection/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/netbird-connection.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="NetBird: Direct or Relayed Peer Connection? | ProtoPeek" />
+    <meta property="og:description" content="Compare a NetBird peer’s connection type, ICE candidates and relay with Management and Signal status. Find out why reconnect may be unavailable." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/netbird-connection/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NetBird: Direct or Relayed Peer Connection? | ProtoPeek" />
+    <meta name="twitter:description" content="Compare a NetBird peer’s connection type, ICE candidates and relay with Management and Signal status. Find out why reconnect may be unavailable." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Check a NetBird peer connection","description":"Compare a NetBird peer’s connection type, ICE candidates and relay with Management and Signal status. Find out why reconnect may be unavailable.","url":"https://protopeek.shreyam1008.com.np/netbird-connection/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/netbird-connection/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/netbird-connection.md","keywords":["NetBird","P2P","relayed","ICE candidates","DNS groups","reconnect","daemon"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Extensions and setup","item":"https://protopeek.shreyam1008.com.np/extensions/"},{"@type":"ListItem","position":4,"name":"Check a NetBird peer connection","item":"https://protopeek.shreyam1008.com.np/netbird-connection/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/extensions/">Extensions and setup</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Check a NetBird peer connection</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Check a NetBird peer connection</h1>
+              <p>Is NetBird using a direct connection or a relay for this peer?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.8.0
+    </span>
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p>The NetBird client can report a working connection to Management while a particular peer is disconnected. It can also list an available relay while your traffic goes directly to that peer. Check the peer&#39;s own <strong>Connection</strong> value to tell these cases apart.</p>
+<h2 id="read-one-client-snapshot">Read one client snapshot</h2>
+<ol><li><div class="pp-doc-list-title">Open <strong>Extensions → NetBird</strong> and choose <strong>Inspect NetBird</strong>.</div><p>Use a direct loopback browser connection. Stable v0.8.0 reads the installed client on the computer running ProtoPeek. Use the <a href="https://docs.netbird.io/get-started/install" rel="noreferrer" target="_blank">official client</a> for installation and sign-in.</p></li><li><div class="pp-doc-list-title">Check the daemon state, profile, assigned address and observation time.</div><p><strong>Management</strong> describes the client&#39;s connection to the service that distributes network configuration. <strong>Signal</strong> helps peers establish connections. Neither reports the result of a request to your application.</p></li><li><div class="pp-doc-list-title">Under <strong>Peers</strong>, find your device by name or assigned IP and select its row.</div><p>Compare <strong>State</strong> and <strong>Connection</strong> with the selected peer&#39;s ICE candidates, endpoints, relay and latency. Choose <strong>Refresh NetBird</strong> after a change; inspection does not poll.</p></li></ol>
+<h2 id="tell-a-direct-path-from-a-relayed-path">Tell a direct path from a relayed path</h2>
+<p>Suppose <code>build.lab.test</code> has an assigned NetBird address of <code>100.64.0.2</code>. Here are three possible observations of that same peer:</p>
+<table tabindex="0" aria-labelledby="tell-a-direct-path-from-a-relayed-path"><thead><tr><th>Peer evidence</th><th>What it tells you</th></tr></thead><tbody><tr><td>Connected, <code>P2P</code>, ICE <code>host</code> / <code>srflx</code></td><td>The client reports a direct path. One candidate is a local interface address and the other is an address observed by a server during connection setup. A relay marked Available elsewhere is not evidence of relay use.</td></tr><tr><td>Connected, relayed, a relay endpoint reported</td><td>The client reports a path through a relay. Compare the native latency before and after a network change. This value is not HTTP response time.</td></tr><tr><td>Disconnected or connection type not reported</td><td>Leave the current path unknown. A previous byte count or an available relay cannot fill in the missing observation.</td></tr></tbody></table>
+<p>Use the peer&#39;s assigned IP or service name for application checks. ICE endpoints describe how the clients communicate and can include unrelated ports. If an IP works but the name does not, check <strong>DNS groups</strong> for the expected domain and enabled servers, then <a href="/dns-lookup/">compare DNS answers</a> using resolvers intended for that private name.</p>
+<h2 id="why-is-reconnect-unavailable">Why is reconnect unavailable?</h2>
+<p><strong>Review reconnect</strong> is for an <strong>Idle</strong> daemon with a reported saved profile and stable NetBird CLI and daemon versions of at least <code>0.81.3</code>. For example, a <code>0.81.3</code> CLI paired with a <code>0.81.2</code> daemon does not qualify. If the daemon is already <strong>Connected</strong> or <strong>Connecting</strong>, the available action is <strong>Review disconnect</strong>. Disconnecting interrupts this computer&#39;s private connections.</p>
+<p>If ProtoPeek lists excluded <code>NB_*</code> or <code>WT_*</code> environment variables, it read the default local daemon without those overrides and disabled both controls. Verify the intended profile in the native client. For the default daemon, restart ProtoPeek without the overrides and inspect again.</p>
+<p>For an eligible profile, confirm <strong>Reconnect saved profile</strong>, then refresh and check that specific peer again. If you cancel while waiting, inspect before retrying: the daemon may already have accepted the operation.</p>
+<p>To check your own application, use its known address in the <a href="/http-workbench/">HTTP workbench</a>. Current source for the v0.9 target also supports <a href="/private-networks/">unsent drafts from a peer</a>.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#read-one-client-snapshot">Read one client snapshot</a><a class="level-2" href="#tell-a-direct-path-from-a-relayed-path">Tell a direct path from a relayed path</a><a class="level-2" href="#why-is-reconnect-unavailable">Why is reconnect unavailable?</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/netbird-connection.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/netbird-connection.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/netbird-connection.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Inspect the installed NetBird client on demand. Reconnect requires an eligible saved profile. Enrollment stays in the native client.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/extensions/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Extensions and setup</strong>
+      </a>
+      <a href="/docs/#publish">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Connect and share services</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,17 +1,17 @@
 # ProtoPeek
 
-Inspect HTTP, gRPC, WebSocket, SSE and Cap’n Proto from one local workbench. Follow the network
-path, inspect this device, and work with service evidence without a ProtoPeek account or database.
-A Go app runs on your machine; your browser provides the interface.
+**A local API client, network workbench and file transfer queue in one Go app.**
+Send HTTP requests, call gRPC, watch WebSocket or SSE messages and inspect Cap’n Proto.
+When a service fails, check DNS, TLS, the selected route and the process listening on your device.
+Your browser is the interface. No ProtoPeek account or database is required.
 
 [Website](https://protopeek.shreyam1008.com.np/) · [Guides](https://protopeek.shreyam1008.com.np/docs/) · [Releases](https://github.com/shreyam1008/ProtoPeek/releases) · [Issues](https://github.com/shreyam1008/ProtoPeek/issues)
 
-> **[Stable v0.8.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0)** adds a
-> consistent workspace address, guided tools and built-in HTTP(S) downloads. The installers below select the
-> [latest published stable release](https://github.com/shreyam1008/ProtoPeek/releases/latest)
-> and verify its SHA-256 archive.
-> [Nightly](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly) is a separate,
-> rolling preview. Package channels promote their own pinned manifests.
+> **[Stable v0.8.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0)** includes guided tools,
+> built-in HTTP(S) downloads and an optional aria2 engine. The installers select the latest
+> published stable archive and verify its SHA-256 checksum.
+> **[v0.9.0 in development](guides/feature-roadmap.md)** adds global request activity, private
+> peer shortcuts, offline website review and read-only agent transfer status.
 
 <a id="install"></a>
 
@@ -35,20 +35,42 @@ Then open a new terminal and run:
 pp
 ```
 
-1. Open **Inspect → HTTP** and paste your service’s full `http://` or `https://` URL.
-2. Choose a method and add headers or a body only if needed.
+1. On Home, paste your service URL, for example `http://localhost:8080/health` if your app serves it.
+2. Choose **Open HTTP**. Review the unsent request, or [import cURL](guides/curl-import.md) or
+   [OpenAPI](guides/openapi-import.md) from the HTTP workbench.
 3. Choose **Send**. Read the status, body, headers and timing beside the request.
 
-From Home, choose **HTTP request**, paste the URL, and
-choose **Open HTTP**, then **Send**. Opening a workbench does not send a request or run
-discovery. For gRPC, select **gRPC · TLS** or **gRPC · plaintext** deliberately, then connect
-with reflection or your schema. **Find a service instead** is available when you need protocol discovery.
+For gRPC, select **gRPC · TLS** or **gRPC · plaintext** and enter `host:port`. Connect with
+reflection or [load your schema](guides/grpc-reflection.md). Use **Find a service instead**
+when you want to run discovery.
 
 Plain launches prefer `http://127.0.0.1:8844/`, so restarting the app reuses the same browser
 workspace when that address is available. **Settings → Workspace data** links to existing export
 and management tools.
 
 [Homebrew, Scoop, APT, pinned installs and uninstall](guides/INSTALLING.md) · [HTTP guide](guides/http-workbench.md) · [gRPC guide](guides/grpc-workbench.md)
+
+![ProtoPeek v0.8.0 HTTP workbench showing a 200 response from a local example service](web/site/public/assets/protopeek-v0.8.0-http-20261212.webp)
+
+*Published Linux v0.8.0, calling a loopback example service. [Screenshot record](guides/screenshots.json).*
+
+## Start with a question
+
+- **Why does a name work on one computer but not another?** [Compare DNS answers](guides/dns-lookup.md),
+  [check IPv4 and IPv6](guides/connection-check.md) and compare the [next hop with the measured path](guides/route-evidence.md).
+- **Is the private service reachable?** In **Extensions**, inspect the installed Tailscale or
+  NetBird client. Check the account and peer before sending a request. In development,
+  [open the selected peer in Diagnostics, HTTP or gRPC](guides/private-networks.md) and
+  [filter session activity](guides/session-activity.md) for errors.
+- **Which process is using my port?** [Find a local listener](guides/local-listeners.md) under
+  **Network → This Device**. In v0.9 development, **Open draft → Diagnostics** carries the
+  address and port into a connection check. Review the TLS choice before running it.
+- **How do I get a file to another machine?** [Choose built-in HTTP(S) or aria2](guides/aria2-downloads.md)
+  to download it, then use [Local transfer](guides/local-transfer.md) over a LAN or existing VPN.
+  The recipient reviews the offer. [Verify the checksum](guides/file-checksums.md) after transfer.
+- **Can an agent check my queue?** Run `pp agent search downloads` to discover the local tools.
+  [Pair a read-only CLI or MCP client](guides/ai-agents.md) to ask for status. The current
+  source adds `local_transfer_status` and a single-job lookup for `download_queue`.
 
 ## Choose the evidence you need
 
@@ -58,12 +80,13 @@ and management tools.
 | Call a gRPC method | [gRPC](guides/grpc-workbench.md) | Schema, stream mode, messages, metadata, headers, trailers and final status |
 | Follow a live event stream | [WebSocket / SSE](guides/event-streams.md) | Bounded sessions, WebSocket text/binary messages, SSE names and IDs |
 | Inspect a Cap’n Proto service | [Cap’n Proto](guides/capnp-workbench.md) | Source/compiled schema, exact integers, transport and native RPC results |
-| Find a connection problem | [Network diagnostics](guides/network-diagnostics.md) | v0.7.0: 13 bounded diagnostics for DNS, TCP/TLS, proxies, protocol checks and offline subnet planning; explicit Run/Cancel |
+| Find a connection problem | [Network diagnostics](guides/network-diagnostics.md) | 13 diagnostics for DNS, TCP/TLS, proxies, protocol checks and offline subnet planning |
+| Understand a website | [Website evidence](guides/website-analysis-security.md), [offline review](guides/security.md) | DNS, certificate and response headers; current source also explains owner-supplied headers and package manifests |
 | Understand the host or path | [This Device](guides/this-pc.md), [Network](guides/network-workbench.md) | Local listeners, selected routes, measured hops, packet evidence and saved maps |
 | Set up an optional tool | [Extensions](guides/extensions.md) | 37 entries with clearly labelled integration levels; install supported companions when needed |
-| Send a local file | [Local transfer](guides/local-transfer.md) | v0.7.0: encrypted direct ProtoPeek-to-ProtoPeek transfer over LAN or existing VPN routes; receiver approval and SHA-256 receipts |
+| Send a local file | [Local transfer](guides/local-transfer.md) | Encrypted direct ProtoPeek-to-ProtoPeek transfer over LAN or existing VPN routes; receiver approval and SHA-256 receipts |
 | Download an artifact | [Downloader](https://protopeek.shreyam1008.com.np/downloader/) | Resumable local queue and SHA-256 evidence |
-| Save media or a page | [Media downloads](guides/media-downloads.md) | v0.7.0: native direct files and HTML media; optional verified site engines and webpage archives |
+| Save media or a page | [Media downloads](guides/media-downloads.md) | Native direct files and HTML media; optional verified site engines and webpage archives |
 
 TCP port scans and bounded private-network discovery are built in. Nmap, live capture through
 dumpcap, and provider access/publishing integrations use separately installed tools.
@@ -82,8 +105,6 @@ It uses one connection per download, supports bounded concurrent jobs and safe r
 server provides a strong ETag, and preserves partial files when safe resume is unavailable.
 Configured or installed aria2 remains available for its advanced connection and allocation options.
 
-![November 2026 Windows preview showing the original six managed tools in Extensions](web/site/public/assets/protopeek-managed-tools-20261106.png)
-
 ## Stable, Nightly and source
 
 | Channel | What it means |
@@ -92,6 +113,7 @@ Configured or installed aria2 remains available for its advanced connection and 
 | **Package channels** | Homebrew, Scoop and APT pin independently promoted versions. Check the installed version and the channel's current manifest. |
 | **Nightly** | Manually refreshed opt-in preview from main/master; read the [release page](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly) for the archive’s source. Stable/package promotion is separate. |
 | **v0.8.0 build** | The published build includes 37 extension entries, a built-in HTTP(S) engine and workspace data links. See the [release notes](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0). |
+| **v0.9.0 target** | Unreleased work in the [versioned roadmap](guides/feature-roadmap.md). Check the running version and agent catalog before relying on a source-only workflow. |
 | **Legacy Edge** | Older manual preview archives and dated screenshots, retained as historical evidence. It is not the recommended rolling channel. |
 
 Stable uses **Home, Inspect, Network, Extensions, Files and Settings**. Existing deep
@@ -99,13 +121,15 @@ links remain valid. **This Device** under Network retains `/this-pc`; optional t
 Extensions. The [roadmap](guides/feature-roadmap.md) separates shipped features, current source
 and external acceptance. The [workspace guide](guides/ui-overhaul-2026-09.md) explains navigation.
 
-![ProtoPeek v0.7.0 Home with direct unsent HTTP or gRPC entry](web/site/public/assets/protopeek-v0.7.0-home-20261023.png)
+<details>
+<summary>Home and Extensions · published Linux v0.8.0</summary>
 
-![ProtoPeek v0.7.0 Extensions library with 20 optional entries](web/site/public/assets/protopeek-v0.7.0-extensions-20261023.png)
+![ProtoPeek v0.8.0 Home with HTTP or gRPC draft entry](web/site/public/assets/protopeek-v0.8.0-home-20261212.webp)
 
-Actual v0.7.0 Windows package captures, taken on 23 October 2026 before publication. The public
-package bytes were later verified unchanged. They show a clean browser with no fixture data or
-host checks; they do not establish provider or Store-signed installation acceptance.
+![ProtoPeek v0.8.0 Extensions with 37 entries](web/site/public/assets/protopeek-v0.8.0-extensions-20261212.webp)
+
+Captured on 12 December 2026 with isolated storage. No account or host checks were requested.
+</details>
 
 <details>
 <summary>Historical legacy Edge capture · 7 September 2026</summary>
@@ -706,9 +730,8 @@ Questions and workflow feedback belong in [GitHub Discussions](https://github.co
 
 ## Development
 
-
 Use [Bun](https://bun.sh/) as pinned in `package.json`, [Go](https://go.dev/) as pinned in
-`go.mod`, and Node.js as pinned in `.node-version` for the browser tests.
+`go.mod`, and Node.js as pinned in `.node-version` for Vite and the browser tests.
 
 ```sh
 bun install --frozen-lockfile     # install frontend deps
@@ -718,6 +741,11 @@ go test ./...                     # Go test suite
 make install                      # install protopeek and pp locally
 make docker-smoke                 # build/probe the guarded scratch image
 ```
+
+Plain Go builds use the checked-in console. Release packaging runs `bun scripts/pack-console.mjs`
+after the web build and uses `-tags protopeek_lite,protopeek_packed` for both archive commands.
+After changing the console, rebuild it before packing. See the
+[performance checks and build tradeoffs](guides/feature-roadmap.md#size-and-delivery-in-v090-source).
 
 ## Docker
 

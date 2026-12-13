@@ -5,13 +5,13 @@ import {
   consolePreloadDependencies,
   isConsoleCoreModule,
   isSharedLucideIconModule,
-} from './vite.console-chunks';
-import { sharedViteConfig } from './vite.shared';
+} from './vite.console-chunks.ts';
+import { sharedViteConfig } from './vite.shared.ts';
 
 export default mergeConfig(sharedViteConfig(), {
   appType: 'spa',
   base: './',
-  root: path.resolve(__dirname, 'console'),
+  root: path.resolve(import.meta.dirname, 'console'),
   build: {
     emptyOutDir: true,
     // Supported desktop browsers preload modules natively. Keep the preload hints, but do not
@@ -20,8 +20,10 @@ export default mergeConfig(sharedViteConfig(), {
       polyfill: false,
       resolveDependencies: consolePreloadDependencies,
     },
-    outDir: path.resolve(__dirname, '..', 'internal', 'resources', 'app', 'dist'),
-    rollupOptions: {
+    outDir: path.resolve(import.meta.dirname, '..', 'internal', 'resources', 'app', 'dist'),
+    rolldownOptions: {
+      // Keep independently loaded setup packs, plans and inventories in their named chunks.
+      experimental: { chunkOptimization: { avoidRedundantChunkLoads: false } },
       output: {
         codeSplitting: {
           groups: [

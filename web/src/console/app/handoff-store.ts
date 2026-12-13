@@ -271,6 +271,15 @@ function draft(value: unknown): HandoffDraft | null {
     const target = grpcRef(value.target);
     return target ? { kind: value.kind, target } : null;
   }
+  if (value.kind === 'diagnostic-target-draft') {
+    const ref = value.target;
+    if (!record(ref, 3) || ref.kind !== 'connection-target' || typeof ref.tls !== 'boolean')
+      return null;
+    const address = hostPort(ref.address);
+    // Resolver URIs and interface zones are not connection-check authorities.
+    if (!address || /[/%]/.test(address)) return null;
+    return { kind: value.kind, target: { kind: ref.kind, address, tls: ref.tls } };
+  }
   if (value.kind === 'next-hop-target-draft' || value.kind === 'path-target-draft') {
     const target = nextHopRef(value.target);
     return target ? { kind: value.kind, target } : null;
@@ -496,7 +505,10 @@ function read(options: HandoffTimeOptions): HandoffEnvelope | null {
     return null;
   }
   const normalized = normalizeHandoffEnvelope(parsed, options);
-  if (!normalized.ok) {
+  if (
+    !normalized.ok ||
+    (!memoryOnly && normalized.value.draft.kind === 'diagnostic-target-draft')
+  ) {
     discard();
     return null;
   }
@@ -515,7 +527,7 @@ export function storePendingHandoff(
   memoryRaw = serialized;
   memoryLoaded = true;
   scheduleExpiry(created.value, options.now ?? Date.now());
-  if (options.memoryOnly) {
+  if (options.memoryOnly || created.value.draft.kind === 'diagnostic-target-draft') {
     removePersisted();
     memoryOnly = true;
     return { ok: true, value: created.value, storage: 'memory' };

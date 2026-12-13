@@ -59,9 +59,7 @@
         <main id="main-content">
 
     <nav class="pp-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
-      <a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Workspace navigation and design</span>
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Workspace navigation and design</span>
     </nav>
 
           <section class="pp-doc-hero" aria-labelledby="page-title">
@@ -75,8 +73,8 @@
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
-                <li>Persistent tool navigation</li><li>Shared workspace layouts</li><li>Browser-tested workflows</li>
-              </ul>
+                    <li>Persistent tool navigation</li><li>Shared workspace layouts</li><li>Browser-tested workflows</li>
+                  </ul>
             </div>
 
     <figure class="pp-doc-visual pp-visual-hub">
@@ -120,8 +118,12 @@
           </div>
           </section>
 
+          <nav class="pp-task-guides" aria-label="Task guides">
+    <h2>Task guides</h2>
+    <ul><li><a href="/open-a-service/">Open a service from Home</a> · Stable + current source</li></ul>
+  </nav>
 
-    <section class="pp-feature-flow" aria-label="Three-step feature path">
+    <section class="pp-feature-flow" aria-label="Workflow steps">
 
             <article>
               <span>01 · Choose</span>
@@ -173,12 +175,12 @@
             </article>
 
             <aside class="pp-doc-aside">
-              <section class="pp-doc-side-card">
-                <div class="pp-doc-side-label">On this page</div>
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
                 <div class="pp-doc-toc">
                   <a class="level-2" href="#design-contract">Design contract</a><a class="level-3" href="#current-source-direct-entry-23-october-2026">Current-source direct entry — 23 October 2026</a><a class="level-3" href="#earlier-refinement-record-18-october-2026">Earlier refinement record — 18 October 2026</a><a class="level-3" href="#shared-layout">Shared layout</a><a class="level-2" href="#feature-placement-and-review-checklist">Feature placement and review checklist</a><a class="level-2" href="#execution">Execution</a><a class="level-2" href="#browser-acceptance-7-september-2026">Browser acceptance — 7 September 2026</a><a class="level-2" href="#implementation-and-size">Implementation and size</a>
                 </div>
-              </section>
+              </nav>
 
               <section class="pp-doc-side-card">
                 <div class="pp-doc-side-label">Source</div>
@@ -188,9 +190,9 @@
               </section>
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
-                <div class="pp-doc-side-label">Product boundary</div>
-                <p>The six destinations include Extensions. Dated legacy Edge and source preview captures document the builds they were taken from.</p>
-              </section>
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>The six destinations include Extensions. Dated legacy Edge and source preview captures document the builds they were taken from.</p>
+                  </section>
             </aside>
           </div>
 

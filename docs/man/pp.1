@@ -1,4 +1,4 @@
-.TH PP 1 "December 2026" "ProtoPeek 0.8.0" "User Commands"
+.TH PP 1 "December 2026" "ProtoPeek 0.9.0" "User Commands"
 .SH NAME
 pp \- short executable name for ProtoPeek
 .SH SYNOPSIS
@@ -34,10 +34,19 @@ pp \- short executable name for ProtoPeek
 .B pp mcp
 .SH DESCRIPTION
 .B pp
-is an identical executable entrypoint for
+is the short command for
 .BR protopeek .
+Debian packages and the Docker image use a relative symlink. Release archives
+include both command names as executables.
 Use the canonical name if another installed program already owns
 .BR pp .
+.SH LOCAL AI AGENTS
+Use
+.B pp agent search downloads
+or
+.B pp agent schema local_transfer_status
+to inspect the installed catalog offline. Pair in Settings > AI agents before
+making calls. Only the receiving device can approve a peer transfer.
 .SH DOWNLOADER COMMAND
 ProtoPeek provides
 .BR "pp download" .

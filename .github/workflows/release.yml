@@ -153,6 +153,8 @@ jobs:
             test -f "$package" || continue
             deb_count=$((deb_count + 1))
             contents="$(dpkg-deb --contents "$package")"
+            grep -Eq '^-..x..x..x .* (\./|/)?usr/bin/protopeek$' <<<"$contents"
+            grep -Eq '^l.* (\./|/)?usr/bin/pp -> protopeek$' <<<"$contents"
             grep -Eq '[[:space:]](\./|/)?usr/share/doc/protopeek/licenses/quic-go-MIT\.txt$' <<<"$contents"
             grep -Eq '[[:space:]](\./|/)?usr/share/doc/protopeek/licenses/qpack-MIT\.txt$' <<<"$contents"
             grep -Fq "$(basename "$package")" dist/checksums.txt

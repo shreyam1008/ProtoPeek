@@ -24,12 +24,14 @@ if [ "$configured_user" != "protopeek" ]; then
 	exit 1
 fi
 
-version_output=$(docker run --rm --entrypoint /bin/protopeek "$image" -version 2>&1)
-expected_version_output="/bin/protopeek $expected_version"
-if [ "$version_output" != "$expected_version_output" ]; then
-	echo "container version output is '$version_output', want '$expected_version_output'" >&2
-	exit 1
-fi
+for command in protopeek pp; do
+	version_output=$(docker run --rm --entrypoint "/bin/$command" "$image" -version 2>&1)
+	expected_version_output="/bin/$command $expected_version"
+	if [ "$version_output" != "$expected_version_output" ]; then
+		echo "container version output is '$version_output', want '$expected_version_output'" >&2
+		exit 1
+	fi
+done
 
 container_id=$(docker run --detach --publish 127.0.0.1::8080 "$image")
 host_port=$(docker port "$container_id" 8080/tcp | sed -n '1s/.*://p')

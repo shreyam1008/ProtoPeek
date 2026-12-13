@@ -81,6 +81,13 @@ describe('website HEAD evidence analyzer', () => {
     ]);
     expect(report.checks.every((check) => check.status === 'observed')).toBe(true);
     expect(report.checks.some((check) => /score|verdict/i.test(check.label))).toBe(false);
+    expect(report.checks.find((check) => check.id === 'frame-embedding')?.sourceFields).toEqual([
+      'observation.http.headers.content-security-policy',
+      'observation.http.headers.x-frame-options',
+    ]);
+    expect(report.checks.find((check) => check.id === 'csp')?.summary).toContain(
+      "default-src 'none'; frame-ancestors 'none'"
+    );
   });
 
   it('normalizes header names and duplicate values deterministically before analysis and export', () => {
@@ -246,5 +253,14 @@ describe('website HEAD evidence analyzer', () => {
     expect(relativeHTTPS?.summary).toContain('https://example.com/signed-out');
     expect(relativeHTTP).toMatchObject({ status: 'attention' });
     expect(relativeHTTP?.summary).toContain('http://example.com/landing');
+  });
+
+  it('uses the retained transport to explain HSTS on HTTP', () => {
+    const checks = checkMap({ ...completeHTTPSObservation, url: 'http://example.com/', tls: null });
+    expect(checks.get('hsts')).toMatchObject({
+      status: 'attention',
+      summary: expect.stringContaining('on HTTP'),
+      sourceFields: ['observation.http.headers.strict-transport-security', 'observation.url'],
+    });
   });
 });
