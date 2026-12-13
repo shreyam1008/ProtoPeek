@@ -1,7 +1,7 @@
 # Monitor requests in this tab
 
-**Current source · v0.9.0 in development.** Stable v0.8.0 has a session history on Home.
-The global drawer, running counts, search and error filter described here are in development.
+In **v0.9.0**, open **Session activity** from any workbench. Check whether a request
+is still running, filter recent failures or return to an endpoint without resending data.
 
 ## See what is running
 

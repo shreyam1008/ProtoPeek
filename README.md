@@ -7,11 +7,10 @@ Your browser is the interface. No ProtoPeek account or database is required.
 
 [Website](https://protopeek.shreyam1008.com.np/) · [Guides](https://protopeek.shreyam1008.com.np/docs/) · [Releases](https://github.com/shreyam1008/ProtoPeek/releases) · [Issues](https://github.com/shreyam1008/ProtoPeek/issues)
 
-> **[Stable v0.8.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0)** includes guided tools,
-> built-in HTTP(S) downloads and an optional aria2 engine. The installers select the latest
-> published stable archive and verify its SHA-256 checksum.
-> **[v0.9.0 in development](guides/feature-roadmap.md)** adds global request activity, private
-> peer shortcuts, offline website review and read-only agent transfer status.
+> **[New in v0.9.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0):**
+> [Monitor running requests](guides/session-activity.md), [open a service from a private peer](guides/private-networks.md)
+> or [send a verified download to another device](guides/downloader.md).
+> The installers select the latest stable archive and verify its SHA-256 checksum.
 
 <a id="install"></a>
 
@@ -50,27 +49,27 @@ and management tools.
 
 [Homebrew, Scoop, APT, pinned installs and uninstall](guides/INSTALLING.md) · [HTTP guide](guides/http-workbench.md) · [gRPC guide](guides/grpc-workbench.md)
 
-![ProtoPeek v0.8.0 HTTP workbench showing a 200 response from a local example service](web/site/public/assets/protopeek-v0.8.0-http-20261212.webp)
+![ProtoPeek v0.9.0 HTTP workbench showing a 200 response from a local example service](web/site/public/assets/protopeek-v0.9.0-http-20261213.webp)
 
-*Published Linux v0.8.0, calling a loopback example service. [Screenshot record](guides/screenshots.json).*
+*Published Linux v0.9.0, calling a loopback example service. [Screenshot record](guides/screenshots.json).*
 
 ## Start with a question
 
 - **Why does a name work on one computer but not another?** [Compare DNS answers](guides/dns-lookup.md),
   [check IPv4 and IPv6](guides/connection-check.md) and compare the [next hop with the measured path](guides/route-evidence.md).
 - **Is the private service reachable?** In **Extensions**, inspect the installed Tailscale or
-  NetBird client. Check the account and peer before sending a request. In development,
-  [open the selected peer in Diagnostics, HTTP or gRPC](guides/private-networks.md) and
+  NetBird client. Check the account and peer before sending a request.
+  [Open the selected peer in Diagnostics, HTTP or gRPC](guides/private-networks.md) and
   [filter session activity](guides/session-activity.md) for errors.
 - **Which process is using my port?** [Find a local listener](guides/local-listeners.md) under
-  **Network → This Device**. In v0.9 development, **Open draft → Diagnostics** carries the
+  **Network → This Device**. **Open draft → Diagnostics** carries the
   address and port into a connection check. Review the TLS choice before running it.
 - **How do I get a file to another machine?** [Choose built-in HTTP(S) or aria2](guides/aria2-downloads.md)
   to download it, then use [Local transfer](guides/local-transfer.md) over a LAN or existing VPN.
   The recipient reviews the offer. [Verify the checksum](guides/file-checksums.md) after transfer.
 - **Can an agent check my queue?** Run `pp agent search downloads` to discover the local tools.
-  [Pair a read-only CLI or MCP client](guides/ai-agents.md) to ask for status. The current
-  source adds `local_transfer_status` and a single-job lookup for `download_queue`.
+  [Pair a read-only CLI or MCP client](guides/ai-agents.md) to inspect one job with
+  `download_queue` or check receiver decisions with `local_transfer_status`.
 
 ## Choose the evidence you need
 
@@ -81,7 +80,7 @@ and management tools.
 | Follow a live event stream | [WebSocket / SSE](guides/event-streams.md) | Bounded sessions, WebSocket text/binary messages, SSE names and IDs |
 | Inspect a Cap’n Proto service | [Cap’n Proto](guides/capnp-workbench.md) | Source/compiled schema, exact integers, transport and native RPC results |
 | Find a connection problem | [Network diagnostics](guides/network-diagnostics.md) | 13 diagnostics for DNS, TCP/TLS, proxies, protocol checks and offline subnet planning |
-| Understand a website | [Website evidence](guides/website-analysis-security.md), [offline review](guides/security.md) | DNS, certificate and response headers; current source also explains owner-supplied headers and package manifests |
+| Understand a website | [Website evidence](guides/website-analysis-security.md), [offline review](guides/security.md) | DNS, certificate and response headers; offline review of owner-supplied headers and package manifests |
 | Understand the host or path | [This Device](guides/this-pc.md), [Network](guides/network-workbench.md) | Local listeners, selected routes, measured hops, packet evidence and saved maps |
 | Set up an optional tool | [Extensions](guides/extensions.md) | 37 entries with clearly labelled integration levels; install supported companions when needed |
 | Send a local file | [Local transfer](guides/local-transfer.md) | Encrypted direct ProtoPeek-to-ProtoPeek transfer over LAN or existing VPN routes; receiver approval and SHA-256 receipts |
@@ -92,7 +91,7 @@ TCP port scans and bounded private-network discovery are built in. Nmap, live ca
 dumpcap, and provider access/publishing integrations use separately installed tools.
 They remain optional: opening the workbench does not download them or start their work.
 
-Choose **Guide** for an interactive tour of the active workbench. Stable v0.8.0 offers 20 managed
+Choose **Guide** for an interactive tour of the active workbench. ProtoPeek offers 20 managed
 companions in **Extensions**, including standalone networking and diagnostics tools. Availability
 depends on the host platform.
 Run `pp extensions status --json` to inspect versions or `pp agent search subnet` to discover an agent workflow.
@@ -112,8 +111,8 @@ Configured or installed aria2 remains available for its advanced connection and 
 | **Stable** | Default installers select the [latest published stable archive](https://github.com/shreyam1008/ProtoPeek/releases/latest), never a draft or prerelease. |
 | **Package channels** | Homebrew, Scoop and APT pin independently promoted versions. Check the installed version and the channel's current manifest. |
 | **Nightly** | Manually refreshed opt-in preview from main/master; read the [release page](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly) for the archive’s source. Stable/package promotion is separate. |
-| **v0.8.0 build** | The published build includes 37 extension entries, a built-in HTTP(S) engine and workspace data links. See the [release notes](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0). |
-| **v0.9.0 target** | Unreleased work in the [versioned roadmap](guides/feature-roadmap.md). Check the running version and agent catalog before relying on a source-only workflow. |
+| **v0.9.0 build** | 29 workbenches, 37 extension entries and 26 local CLI/MCP tools. Run `pp -version` and `pp agent tools` to check your installation. |
+| **Source** | Check the [versioned roadmap](guides/feature-roadmap.md) for proposals and the checks required before they ship. |
 | **Legacy Edge** | Older manual preview archives and dated screenshots, retained as historical evidence. It is not the recommended rolling channel. |
 
 Stable uses **Home, Inspect, Network, Extensions, Files and Settings**. Existing deep
@@ -122,13 +121,16 @@ Extensions. The [roadmap](guides/feature-roadmap.md) separates shipped features,
 and external acceptance. The [workspace guide](guides/ui-overhaul-2026-09.md) explains navigation.
 
 <details>
-<summary>Home and Extensions · published Linux v0.8.0</summary>
+<summary>Home, Session activity and Extensions · published Linux v0.9.0</summary>
 
-![ProtoPeek v0.8.0 Home with HTTP or gRPC draft entry](web/site/public/assets/protopeek-v0.8.0-home-20261212.webp)
+![ProtoPeek v0.9.0 Home with HTTP or gRPC draft entry](web/site/public/assets/protopeek-v0.9.0-home-20261213.webp)
 
-![ProtoPeek v0.8.0 Extensions with 37 entries](web/site/public/assets/protopeek-v0.8.0-extensions-20261212.webp)
+![ProtoPeek v0.9.0 Session activity comparing a 200 and a 503 response](web/site/public/assets/protopeek-v0.9.0-activity-20261213.webp)
 
-Captured on 12 December 2026 with isolated storage. No account or host checks were requested.
+![ProtoPeek v0.9.0 Extensions with 37 entries](web/site/public/assets/protopeek-v0.9.0-extensions-20261213.webp)
+
+Captured on 13 December 2026 with isolated storage. The two HTTP responses came from a local
+example service. Opening Extensions did not install any tools.
 </details>
 
 <details>
@@ -222,23 +224,15 @@ go install github.com/shreyam1008/ProtoPeek/cmd/pp@latest
 
 ## Distribution status
 
-GitHub Releases, signed APT, Homebrew and Scoop provide **v0.8.0**. Public installers
-passed fresh installation and real v0.7.0 upgrades on Windows, Linux and macOS.
-The checksummed v0.8.0 Snap candidate passed hosted install and removal checks.
-Microsoft Store’s last verified version is v0.7.0; a v0.8.0.0 MSIX was built for submission.
-See the [distribution log](guides/distribution-log.md) for channel-specific evidence.
-See the [shared publication status](https://shreyam1008.com.np/projects/#distribution-protopeek).
+GitHub Releases, signed APT, Homebrew and Scoop provide **v0.9.0**. The public installers
+passed fresh installs and upgrades from v0.8.0 on Linux x64 and Windows x64. Homebrew passed
+on macOS and Linux. The separate macOS direct installer and upgrade checks are pending.
 
-Official downloads and package links: [ProtoPeek distribution tracker](https://shreyam1008.com.np/projects/#distribution-protopeek). Stable release, Homebrew and Scoop links are kept separate from planned distribution channels.
-
-Microsoft Store: the [public ProtoPeek listing](https://apps.microsoft.com/detail/9MXQ75XW900Q)
-was verified on 23 October 2026. The v0.7.0.0 MSIX update was submitted the same day and
-later passed certification; Partner Center showed Publishing. An official WinGet Store
-installation then delivered the Store-signed 0.7.0.0 package. Both registered aliases,
-public-release binary hashes, local HTTP/assets, the bundled aria2 transfer and removal
-passed on this Windows host. Store v0.6.1→v0.7.0 upgrade and Start-menu/browser opening
-remain unverified. Use the official listing to install or update. See the
-[MSIX and publication record](guides/microsoft-store.md).
+The GitHub Snap passed installation and removal on hosted Ubuntu. Snap Store publication is
+pending. The [Microsoft Store](https://apps.microsoft.com/detail/9MXQ75XW900Q) last delivered
+v0.7.0.0 in our checks; [v0.9.0.0 is a package candidate](guides/microsoft-store.md).
+See the [distribution log](guides/distribution-log.md) for the checks behind each channel and
+the [distribution tracker](https://shreyam1008.com.np/projects/#distribution-protopeek) for links.
 
 Stable GitHub releases also include `protopeek_<version>_amd64.snap`. The
 candidate uses classic confinement so ProtoPeek can inspect local sockets and
@@ -286,8 +280,8 @@ acceptance. This release does not automatically promote package channels or a ne
   boundary](guides/cloudflare-tunnels.md#temporary-sharing-with-an-explicit-audience).
 
 [Local AI agents](guides/ai-agents.md) attach through `protopeek mcp` or the JSON CLI, using your
-own model. The 23-tool catalog includes bounded gRPC/Cap’n Proto, receive-only events and caller-shared
-packet metadata alongside HTTP and host tools. Pair from **Settings → AI agents**; RPC mutations,
+own model. The 26-tool catalog includes bounded gRPC/Cap’n Proto, receive-only events, caller-shared
+packet metadata and read-only file status. Pair from **Settings → AI agents**; RPC mutations,
 connections, capture and downloads require write actions. Sanitized session activity keeps at most
 40 receipts in this tab’s memory and resumes endpoints as unsent manual drafts.
 

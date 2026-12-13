@@ -1,8 +1,8 @@
 # ProtoPeek network workbench
 
-The v0.7.0 workbench connects service requests, connection checks, port observations and
-recorded traffic without treating them as the same evidence. These capabilities ship in v0.7.0;
-older binaries can have earlier limits. Check the running build and the boundaries below.
+Follow one service from a local listener or private peer to a connection check, route and
+response. Each tool answers a different question. For example, a selected route tells you
+where the host would send traffic; it cannot tell you whether a service is healthy.
 
 ## Choose the evidence you need
 
@@ -46,7 +46,8 @@ start a recording by themselves. Review the new tool's target and explicit actio
 Save a discovery snapshot or a trace to continue in **Network evidence map**, annotate it, and
 export it. Map lines describe evidence relationships, not physical cables.
 
-## Current-source packet inspection
+<a id="current-source-packet-inspection"></a>
+## Packet inspection
 
 This originally source-labelled checkpoint is included in published v0.7.0. Its heading is
 retained for existing guide links; optional capture/native prerequisites still apply.
@@ -76,7 +77,8 @@ HTTP request targets and headers are omitted; DNS question names remain visible.
 also decodes bounded DHCP and QUIC-like version-header metadata; a QUIC/TLS signature does not establish
 the application inside encryption. Files, decoded rows and capture settings are session-only.
 
-### Optional TCP payload evidence · current source
+<a id="optional-tcp-payload-evidence-current-source"></a>
+### Optional TCP payload evidence
 
 Before **Inspect file**, select **Reconstruct TCP payload evidence** to retain captured TCP bytes.
 This opt-in is off by default and does not apply to live capture. **View TCP payload evidence**
@@ -112,7 +114,8 @@ on the current Windows host confirmed the real missing-tool state and a clearly 
 packet fixture; native live capture with installed OS capture support remains a platform acceptance
 gap. It is not a claim that this machine's real traffic has been captured successfully.
 
-## Current-source host port scanner
+<a id="current-source-host-port-scanner"></a>
+## Host port scanner
 
 Included in published v0.7.0; the heading remains compatible with existing deep links.
 
@@ -137,7 +140,8 @@ results remain in this tab only. Restored results retain their observation time 
 automatically refreshed. Clear results removes the retained scan. These built-in batches do not
 change the separate Nmap or nearby-device scope limits.
 
-## Windows path probes in current source
+<a id="windows-path-probes-in-current-source"></a>
+## Windows path probes
 
 Windows now uses the built-in IP Helper ICMP echo APIs for IPv4 and IPv6 hop tracing. Auto selects ICMP on
 Windows and UDP on Linux. No traceroute executable, packet-capture driver, or elevation is requested.
@@ -199,7 +203,8 @@ Open **Nearby devices** to see an automatically selected local network and cache
 Switch available networks by name. To gather fresh service evidence, review the selected scope
 and choose **Scan network**; advanced settings expose the profile and optional custom CIDR.
 
-## Follow one destination in current source
+<a id="follow-one-destination-in-current-source"></a>
+## Follow one destination
 
 Start with [Diagnostics](network-diagnostics.md) for a service you own. Use the same workflow for
 an internal host or a public endpoint. For a local listener, start with **This Device → Listeners →
@@ -274,7 +279,8 @@ The backend keeps one stable UDP five-tuple where possible so load balancing is 
 probe-port changes into an artificial route change. The default destination port is `33434`.
 ICMP-only and TCP path methods are not implemented in this slice.
 
-### macOS native evidence · current source, 22 October 2026
+<a id="macos-native-evidence-current-source-22-october-2026"></a>
+### macOS native evidence
 
 v0.7.0 adds unprivileged native ICMP echo probing for IPv4/IPv6 on Darwin. Auto chooses
 this backend on macOS; no traceroute executable, capture driver or elevation is requested. Reply
@@ -440,7 +446,8 @@ Restoring history is deliberately two-step: **Use as current map** first arms a 
 **Confirm restore** replaces the editable current map. The immutable snapshot timeline remains
 available. Dirty edits must be saved or deliberately discarded before restore.
 
-### Compare observations · current source
+<a id="compare-observations-current-source"></a>
+### Compare observations
 
 In History, use **Compare observations** to choose **Observation A** and **Observation B**.
 The immutable snapshots stay unchanged. The comparison labels added, changed, ambiguous and
@@ -499,7 +506,8 @@ offline import. v0.7.0 also includes the explicit installed-tool workflow below.
 Imported Nmap service and device labels are untrusted hints. A literal open TCP endpoint must be
 verified through ProtoPeek's bounded scanner before opening gRPC or HTTP.
 
-### Review XML as a saved map · current source
+<a id="review-xml-as-a-saved-map-current-source"></a>
+### Review XML as a saved map
 
 In the Network workspace, choose **Import Nmap XML** for a file of at most 8 MiB. **Review imported
 map** shows retained hosts/ports, exact omitted host/identity/port/service counts, unsupported state
@@ -510,7 +518,8 @@ Saving creates a new workspace and immutable snapshot with imported provenance a
 links. It does not overwrite another map, run Nmap, verify services or contact captured hosts.
 The existing Scan-dialog XML inventory import remains available separately.
 
-### Installed Nmap in current source
+<a id="installed-nmap-in-current-source"></a>
+### Installed Nmap
 
 Included in published v0.7.0; the heading remains compatible with existing deep links.
 
@@ -568,7 +577,8 @@ See [Route, path, discovery, and Nmap evidence boundaries](/route-and-nmap-evide
 level API and trust contracts, and [the feature roadmap](/feature-roadmap/) for the wider protocol
 direction.
 
-### Scan a device or IP (current source)
+<a id="scan-a-device-or-ip-current-source"></a>
+### Scan a device or IP
 
 The port scanner offers entry points for loopback, a private network, and one IP
 or hostname. “What can I scan?” explains built-in TCP checks, local discovery,
@@ -582,13 +592,15 @@ host supports them. Remote TCP scans cannot identify PIDs or establish UDP state
 Subnet discovery still requires an explicit plan and start; selecting a target does
 not generate network probes. All existing scan bounds remain in force.
 
-### All TCP ports (current source)
+<a id="all-tcp-ports-current-source"></a>
+### All TCP ports
 
 The [host port scanner](#current-source-host-port-scanner) documents the complete range,
 sequential batch limits, pinned address, cancellation and large-result storage behavior.
 Its **All ports (1–65535)** selection is separate from Nmap and nearby-device discovery.
 
-### Starting and cancelling work (current source)
+<a id="starting-and-cancelling-work-current-source"></a>
+### Starting and cancelling work
 
 Routine scanning, path tracing, packet capture and website inspection use the
 explicit action button as the acknowledgement. The plan and external-request

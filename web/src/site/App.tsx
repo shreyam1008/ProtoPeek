@@ -145,27 +145,34 @@ const networkJourneys = [
 ] as const;
 
 const requestScreenshot = {
-  src: '/assets/protopeek-v0.8.0-http-20261212.webp',
-  alt: 'ProtoPeek v0.8.0 HTTP workbench showing a 200 response from a local example service',
+  src: '/assets/protopeek-v0.9.0-http-20261213.webp',
+  alt: 'ProtoPeek v0.9.0 HTTP workbench showing a 200 response from a local example service',
   width: 1440,
   height: 900,
-  label: 'v0.8.0 Linux · HTTP request and response',
+  label: 'v0.9.0 Linux · HTTP request and response',
 } as const;
 
 const verifiedScreenshots = [
   {
-    src: '/assets/protopeek-v0.8.0-home-20261212.webp',
-    alt: 'ProtoPeek v0.8.0 Home with unsent HTTP and gRPC drafts and quick starts',
+    src: '/assets/protopeek-v0.9.0-home-20261213.webp',
+    alt: 'ProtoPeek v0.9.0 Home with unsent HTTP and gRPC drafts and quick starts',
     width: 1440,
     height: 900,
-    label: 'Home · Start with an address or choose a tool',
+    label: 'Home · Start with an address',
   },
   {
-    src: '/assets/protopeek-v0.8.0-extensions-20261212.webp',
-    alt: 'ProtoPeek v0.8.0 Extensions showing Tailscale, NetBird, Cloudflare Tunnel and aria2 among 37 entries',
+    src: '/assets/protopeek-v0.9.0-activity-20261213.webp',
+    alt: 'ProtoPeek v0.9.0 Session activity showing a successful HTTP request and a 503 response',
     width: 1440,
     height: 900,
-    label: 'Extensions · Check what each tool needs',
+    label: 'Session activity · Compare outcomes',
+  },
+  {
+    src: '/assets/protopeek-v0.9.0-extensions-20261213.webp',
+    alt: 'ProtoPeek v0.9.0 Extensions showing Tailscale, NetBird, Cloudflare Tunnel and aria2 among 37 entries',
+    width: 1440,
+    height: 900,
+    label: 'Extensions · Check requirements',
   },
 ] as const;
 
@@ -342,7 +349,7 @@ function Hero() {
                 <span className="size-1.5 shrink-0 rounded-full bg-ok" />
                 <span className="truncate">Inspect · HTTP</span>
               </span>
-              <span className="shrink-0">v0.8.0 · Linux</span>
+              <span className="shrink-0">v0.9.0 · Linux</span>
             </p>
             <a
               href={requestScreenshot.src}
@@ -692,12 +699,12 @@ function Evidence() {
             </h2>
           </div>
           <p className="max-w-xl text-base leading-relaxed text-neutral-400 lg:justify-self-end">
-            Start with a service address. When a task needs a companion, see what’s built in and
-            what to install. Captured from the published v0.8.0 Linux package on 12 December 2026.
+            Open a draft, compare two responses or check which tools need setup. Captured from the
+            published v0.9.0 Linux package on 13 December 2026.
           </p>
         </div>
 
-        <div className="mt-10 grid items-start gap-8 lg:grid-cols-2">
+        <div className="mt-10 grid items-start gap-8 lg:grid-cols-3">
           {verifiedScreenshots.map((screenshot) => (
             <figure key={screenshot.src} className="min-w-0">
               <a
@@ -804,8 +811,8 @@ function Install() {
                   add aria2 on demand.
                 </span>
                 <span data-note="unix">
-                  Downloads the stable GitHub release. Built-in HTTP(S) downloads work without
-                  aria2.
+                  Tested on Linux x64. Homebrew passed on macOS. The macOS direct installer and
+                  upgrade checks for v0.9.0 are pending.
                 </span>
               </p>
               <noscript>

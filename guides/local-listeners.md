@@ -29,12 +29,12 @@ effective user. In a container the host process that publishes a port can be out
 view. Windows can report a PID without permission to read the process name. Check the
 observation notes for restricted, partial or truncated results.
 
-Stable v0.8.0 does not offer socket or process ownership on macOS. Interface counters measure
+ProtoPeek does not offer socket or process ownership on macOS. Interface counters measure
 aggregate traffic and cannot fill that gap. See the [This Device platform details](this-pc.md#local-listeners-and-current-connections).
 
 ## Verify the service separately
 
-In v0.9.0 development, select **Open draft → Diagnostics** on a recent, unscoped TCP listener.
+Select **Open draft → Diagnostics** on a recent, unscoped TCP listener.
 For `0.0.0.0:8080`, this suggests `127.0.0.1:8080`. Check the address and TLS choice, then select
 **Run diagnostic**. A successful TCP connection confirms a listener accepted a connection locally.
 Use the protocol workbench to check what that service returns.

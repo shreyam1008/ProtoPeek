@@ -16,8 +16,8 @@ create public endpoints.
 Use a dedicated demo origin without private data or administrative controls. A temporary
 URL does not add authentication. For a private review, check the existing tailnet policy
 rather than switching to a public mode when a teammate cannot connect. The
-[private peer guide](private-networks.md) explains how to read client state and which
-draft shortcuts require a current-source build.
+[private peer guide](private-networks.md) explains how to read client state and try a
+connection from another device.
 
 ## Review a five-minute private session
 
@@ -45,7 +45,7 @@ not own rules another process created.
 
 ## Check platform support
 
-Stable v0.8.0 supports these foreground sessions on Windows and Linux with compatible native
+ProtoPeek supports these foreground sessions on Windows and Linux with compatible native
 tools. Linux requires the direct vendor Go executable; wrapper scripts are not supported.
 macOS foreground sharing is unavailable. Provider sign-in and policy changes stay with the
 provider. See [native lifecycle requirements](cloudflare-tunnels.md#temporary-sharing-with-an-explicit-audience)

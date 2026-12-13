@@ -10,13 +10,9 @@
   "canonicalUrl": "https://protopeek.shreyam1008.com.np/",
   "creatorUrl": "https://shreyam1008.com.np/",
   "latestRelease": {
-    "version": "0.8.0",
-    "status": "published",
-    "url": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0"
-  },
-  "releaseCandidate": {
     "version": "0.9.0",
-    "status": "prepared"
+    "status": "published",
+    "url": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0"
   },
   "versionSource": "Git tag consumed by .goreleaser.yml",
   "verifyCommand": "make ci",
@@ -30,42 +26,42 @@
       "channel": "Product website",
       "status": "live",
       "url": "https://protopeek.shreyam1008.com.np/",
-      "verifiedAt": "2026-12-06"
+      "verifiedAt": "2026-12-13"
     },
     {
       "channel": "GitHub Releases",
       "status": "live",
-      "url": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0",
-      "version": "0.8.0",
-      "verifiedAt": "2026-12-06"
+      "url": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0",
+      "version": "0.9.0",
+      "verifiedAt": "2026-12-13"
     },
     {
       "channel": "Homebrew Tap",
       "status": "live",
       "url": "https://github.com/shreyam1008/homebrew-tap/blob/main/Formula/protopeek.rb",
-      "version": "0.8.0",
-      "verifiedAt": "2026-12-06"
+      "version": "0.9.0",
+      "verifiedAt": "2026-12-13"
     },
     {
       "channel": "Scoop Bucket",
       "status": "live",
       "url": "https://github.com/shreyam1008/scoop-bucket/blob/main/bucket/protopeek.json",
-      "version": "0.8.0",
-      "verifiedAt": "2026-12-06"
+      "version": "0.9.0",
+      "verifiedAt": "2026-12-13"
     },
     {
       "channel": "Snap candidate",
       "status": "prepared",
-      "url": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0",
-      "version": "0.8.0",
-      "verifiedAt": "2026-12-06"
+      "url": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0",
+      "version": "0.9.0",
+      "verifiedAt": "2026-12-13"
     },
     {
       "channel": "Signed APT",
       "status": "live",
       "url": "https://github.com/shreyam1008/ProtoPeek/blob/master/guides/apt.md",
-      "version": "0.8.0",
-      "verifiedAt": "2026-12-06"
+      "version": "0.9.0",
+      "verifiedAt": "2026-12-13"
     },
     {
       "channel": "Microsoft Store",

@@ -216,8 +216,11 @@ describe('public site', () => {
       expect(page.querySelector(`main a[href="${path}"]`)).not.toBeNull();
     }
     const images = Array.from(page.querySelectorAll('img'), (image) => image.getAttribute('src'));
-    expect(images).toHaveLength(3);
-    for (const src of images) expect(src).toMatch(/^\/assets\/protopeek-v0\.8\.0-.*\.webp$/);
+    expect(images).toEqual(
+      ['http', 'home', 'activity', 'extensions'].map(
+        (name) => `/assets/protopeek-v${publishedVersion}-${name}-20261213.webp`
+      )
+    );
     expect(page.querySelectorAll('script, iframe, video, audio, object, embed')).toHaveLength(0);
     expect(
       page.querySelectorAll('link:not([rel="preload"][as="image"][href^="/assets/"])')
@@ -288,19 +291,12 @@ describe('public site', () => {
     }
   });
 
-  it('shows actual v0.8.0 package captures with honest stage and intrinsic dimensions', () => {
+  it('shows public package captures with their release, date and intrinsic dimensions', () => {
     render(<App />);
 
     const evidence = screen.getByRole('region', { name: 'One workbench. Real evidence.' });
-    expect(
-      within(evidence)
-        .getAllByRole('img')
-        .map((image) => image.getAttribute('src'))
-    ).toEqual([
-      '/assets/protopeek-v0.8.0-home-20261212.webp',
-      '/assets/protopeek-v0.8.0-extensions-20261212.webp',
-    ]);
-    expect(evidence).toHaveTextContent('published v0.8.0 Linux package on 12 December 2026');
+    expect(within(evidence).getAllByRole('img')).toHaveLength(3);
+    expect(evidence).toHaveTextContent('published v0.9.0 Linux package on 13 December 2026');
     for (const image of within(evidence).getAllByRole('img')) {
       expect(image).toHaveAttribute('width', '1440');
       expect(image).toHaveAttribute('height', '900');

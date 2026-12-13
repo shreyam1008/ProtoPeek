@@ -5,7 +5,7 @@ version source of truth.
 
 ## Unreleased
 
-## v0.9.0 — 2026-12-12
+## v0.9.0 — 2026-12-13
 
 - Start from one address on Home. Find a tool by task, open an unsent draft, and follow a connection from a local TCP listener or private peer to Diagnostics, Next hop and Network path.
 - Open **Session activity** from any tool to see active protocol requests, search recent outcomes, filter errors and partial results, or reopen a successful endpoint. The tab keeps at most 40 receipts, excluding credentials, HTTP paths, parameters and payloads.

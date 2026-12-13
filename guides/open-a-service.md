@@ -6,8 +6,8 @@ This is useful when you want to check a path, port or transport before the first
 
 ## Tell the two addresses apart
 
-After [installing ProtoPeek](INSTALLING.md), run `protopeek` or `pp`. A plain launch in
-v0.8.0 prefers `http://127.0.0.1:8844/`. Use the address printed by the launcher to open
+After [installing ProtoPeek](INSTALLING.md), run `protopeek` or `pp`. A plain launch
+prefers `http://127.0.0.1:8844/`. Use the address printed by the launcher to open
 the **workbench** in your browser. Leave the process running.
 
 The **Service address** on Home is different. For example, if your local app serves jobs
@@ -46,9 +46,10 @@ walkthrough of its controls. If saved data seems to disappear after restarting, 
 the browser profile and exact workbench address, including its port. If port `8844` was
 busy, a temporary address has its own browser storage. See [where settings live](settings.md#know-where-each-value-lives).
 
-## Current source only: open a route draft
+<a id="current-source-only-open-a-route-draft"></a>
+## Open a route draft
 
-The unreleased v0.9 target also offers **Next hop** and **Network path** on Home.
+Home also offers **Next hop** and **Network path**.
 For `https://jobs.lab.test:8443/jobs/42`, both prepare only `jobs.lab.test`. The port,
 path and query do not describe a route. Review the destination before choosing
-[Look up route or Trace path](route-evidence.md). In v0.8.0, open those tools from **Network**.
+[Look up route or Trace path](route-evidence.md).

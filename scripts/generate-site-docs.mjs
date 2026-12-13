@@ -218,7 +218,8 @@ Repository: ${repoRootURL}
 - Downloader product page: ${siteRoot}/downloader/
 
 - ${stableTag} is the current stable release with Home, Inspect, Network, Extensions, Files and Settings. Release notes: ${latestRelease.url}
-- v0.9 is a development target, not a published release. See ${siteRoot}/feature-roadmap/ for current-source work.
+- v0.9.0 direct installs and upgrades from v0.8.0 passed on Linux x64 and Windows x64. Homebrew passed on Linux and macOS. Native macOS direct installer and upgrade checks are pending. See ${siteRoot}/install/.
+- See ${siteRoot}/feature-roadmap/ for the release history, proposed changes and remaining platform checks.
 - Nightly is the opt-in rolling preview built from main/master, not a stable promotion. Read its release page for the source in the current archive: ${repoRootURL}/releases/tag/v0.0.0-nightly. Source guides can describe changes that have not reached a published archive.
 - Stable builds since v0.7.0 and compatible Nightly builds include pp update and protopeek update for verified direct installs on Windows, macOS and Linux. Settings > Updates provides manual checks, confirmation, cancellation and restart guidance. Managed installs show their package-manager commands. Older binaries, including v0.6.1, need one installer upgrade first.
 - Legacy Edge (v0.0.0-edge) is an older manual prerelease retained with dated browser evidence. It is not the rolling preview channel; stable installers do not select it. Historical acceptance: ${siteRoot}/workspace-ui/.
@@ -233,7 +234,7 @@ Repository: ${repoRootURL}
 
 ## Published capabilities
 
-Home prepares unsent HTTP or explicit TLS/plaintext gRPC drafts; discovery is a separate action. Choose Guide for a tour of the current workbench, or Search tools to open the command palette. Published software does not establish native-client, provider-account or independently promoted package acceptance.
+Home prepares unsent HTTP, gRPC, Next hop and Network path drafts. Discovery is a separate action. Choose Guide for a tour of the current workbench, or Search tools to open the command palette. Check native-client availability, provider access and package versions on the user's machine.
 
 ${currentCapabilities}
 
@@ -430,7 +431,7 @@ async function writeDownloaderPage() {
             </div>
             <ol class="pp-download-steps">
               <li><strong>Enter the URL.</strong><span>Use one URL to set an output name and expected SHA-256, or paste up to 32 independent URLs, one per line. The destination, bounded headers, and User-Agent apply to every URL in a batch.</span></li>
-              <li><strong>Check the engine.</strong><span>Look below the queue in v0.8.0 or at the top in v0.9 development. Pause or resume one job or the whole queue.</span></li>
+              <li><strong>Check the engine.</strong><span>Look at the top of File downloads for the running engine. Pause or resume one job or the whole queue.</span></li>
               <li><strong>Verify the file.</strong><span>Select the job and compare its destination and integrity result with your expected file. A completed job may have no checksum requested.</span></li>
             </ol>
           </section>
@@ -529,7 +530,7 @@ One URL per line creates independent jobs, not mirrors. File naming and expected
 
 The built-in engine uses one connection per download. Safe resume requires a strong ETag. A configured or installed aria2 enables advanced connection settings. Review [host settings](${siteRoot}/settings/#configure-downloader-on-the-host) before changing engines.
 
-Check the active engine below the queue in v0.8.0 or at the top in v0.9 development. Select a job to review its destination and integrity result before [sending the file to another device](${siteRoot}/file-checksums/).
+Check the active engine at the top of File downloads. Select a job to review its destination and integrity result before [sending the file to another device](${siteRoot}/file-checksums/).
 
 ## One-shot CLI
 
@@ -669,7 +670,7 @@ async function writeDocsHubPage() {
       })
       .join('')}
   </nav>`;
-  const intro = `Browse by task or find a tool by its name in the app. Stable guides cover ${stableTag}. Current source describes work toward v0.9.`;
+  const intro = `Browse by task or find a tool by its name in the app. Stable guides cover ${stableTag}. The roadmap lists proposals and platform checks.`;
   await fs.writeFile(
     destination,
     renderPageTemplate({
@@ -762,15 +763,20 @@ function renderMarkdownPage(markdown, page) {
       continue;
     }
 
-    const heading = line.match(/^(#{2,6})\s+(.*)$/);
+    // An explicit old fragment directly above a renamed guide heading keeps
+    // bookmarks working on GitHub and the site. Never pass through raw HTML.
+    const alias = /^<a id="([a-z][a-z0-9-]*)"><\/a>$/.exec(trimmed)?.[1];
+    const heading = (alias ? lines[index + 1] : line)?.match(/^(#{2,6})\s+(.*)$/);
     if (heading) {
       flushParagraph();
       const level = heading[1].length;
       const text = heading[2].trim();
       const id = uniqueSlug(slugify(text), slugCounts);
       toc.push({ id, text, level });
-      html.push(`<h${level} id="${id}">${renderInline(text)}</h${level}>`);
-      index += 1;
+      const label = renderInline(text);
+      const content = alias ? `<span id="${alias}">${label}</span>` : label;
+      html.push(`<h${level} id="${id}">${content}</h${level}>`);
+      index += alias ? 2 : 1;
       continue;
     }
 

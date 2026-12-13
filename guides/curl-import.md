@@ -27,7 +27,7 @@ curl 'http://localhost:8080/jobs?state=ready&state=waiting' \
    Compare the returned status, protocol and body with your browser's result. The request runs
    from the ProtoPeek host, which may have different DNS, proxies or trust roots.
 
-In current source for v0.9, [Session activity](session-activity.md) can help you distinguish
+[Session activity](session-activity.md) can help you distinguish
 an HTTP error response from a failed connection. Return to the editor for the full response.
 
 ## Resolve common import errors

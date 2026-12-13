@@ -1,15 +1,15 @@
 # Send a completed download to another device
 
-> Recover a failed HTTP download, review the saved path and checksum, then use the current-source file picker to prepare a direct transfer to another device.
+> Retry an HTTP download, check the saved path and SHA-256, then send the file directly to another device on your LAN or VPN with the recipient’s approval.
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/download-and-share/)
 
 Overview: [Downloader](https://protopeek.shreyam1008.com.np/downloader/)
 
-**Current source · v0.9 target.** Stable v0.8.0 includes both workflows. The file picker that connects Downloader to Local transfer is in current source. Sending still requires a recipient and approval.
+**Stable · v0.9.0.** Select the saved file in your browser and confirm the intended device. The recipient must approve the transfer.
 
-These steps describe the current source workbench. Open **Files → Downloader → File
-downloads** for an HTTP or HTTPS file. Opening the queue reads local state. The engine
+Open **Files → Downloader → File downloads** for an HTTP or HTTPS file.
+Opening the queue reads local state. The engine
 starts when you choose **Start download** or **Restore saved queue**.
 
 ## Save a file

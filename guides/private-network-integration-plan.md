@@ -1,8 +1,8 @@
 # Private networking inside ProtoPeek
 
-> **12 December 2026:** Stable v0.8.0 includes installed Tailscale, the separate Headscale
-> login-server flow and NetBird. [Private peer workflows](private-networks.md) describe the
-> v0.9.0 work on peer filters and one-time drafts. The September plan below is historical.
+> **13 December 2026:** Stable v0.9.0 includes installed Tailscale, the separate Headscale
+> login-server flow and NetBird. [Private peer workflows](private-networks.md) cover peer filters,
+> address selection and one-time drafts. The September plan below is historical.
 
 > **Owner decision — 8 September 2026:** TailScout remains an active standalone native app.
 > Tailscale workflows are also available in the full ProtoPeek package. Earlier TailScout

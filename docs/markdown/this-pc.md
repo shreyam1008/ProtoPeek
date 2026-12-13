@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/this-pc/)
 
-**Stable + current source.** Stable v0.8.0 shows socket owners on Linux and Windows where permitted. The revised listener draft controls are in current source for v0.9.
+**Stable · v0.9.0.** Inspect local socket owners on Linux and Windows where permitted. Open an eligible TCP listener in Diagnostics without retyping the port.
 
 Status: **available under Network in v0.6.1**.
 
@@ -66,7 +66,7 @@ Unsigned 64-bit counters are encoded as decimal strings so JavaScript cannot sil
 
 ## Local listeners and current connections
 
-In current source, choose **Listeners → Inspect local listeners** or **Activity → Inspect current
+Choose **Listeners → Inspect local listeners** or **Activity → Inspect current
 connections** to request one snapshot. `POST /api/this-pc/activity` reads the local socket table
 without sending packets to the displayed services. The result separates listeners from current
 connections and labels each bind as:
@@ -111,7 +111,8 @@ Creating, navigating to, or consuming any draft performs no DNS resolution, prob
 request, service control, config write, or publishing action; the destination action remains
 explicit.
 
-### Follow a local listener · current source
+<a id="follow-a-local-listener-current-source"></a>
+### Follow a local listener
 
 Filter by port or process. In the TCP listener row, expand **Open draft**. Choose **HTTP** or
 **gRPC** to keep the port, or **Route** for the address alone. A wildcard such as `0.0.0.0:8080`
@@ -119,7 +120,7 @@ produces `127.0.0.1` for Route; `[::]:8443` produces `::1`. Those are inferred l
 not evidence of reachability from a different machine. A scoped IPv6 listener offers **Open
 gRPC / Route draft** when its zone is known.
 
-In v0.9.0 development, **Diagnostics** opens a [connection check](https://protopeek.shreyam1008.com.np/connection-check/) for the
+**Diagnostics** opens a [connection check](https://protopeek.shreyam1008.com.np/connection-check/) for the
 unscoped TCP address and port. This one-time handoff stays in memory. Port 443, 8443 or 9443
 suggests TLS; change that setting if your listener uses another transport. Choose **Run diagnostic**
 to test the connection from the machine running ProtoPeek.
@@ -226,7 +227,8 @@ Results are labelled **single-flow HTTPS connection quality to Cloudflare edge**
 the ISP plan maximum. Jitter is the engine's observed variation between latency samples. Packet
 loss, a universal quality score, and destination-independent performance are not reported.
 
-## Platform capability matrix · current source, 22 October 2026
+<a id="platform-capability-matrix-current-source-22-october-2026"></a>
+## Platform capability matrix
 
 | Capability | Linux v1 | macOS v1 | Windows v1 |
 |---|---|---|---|
@@ -239,7 +241,7 @@ loss, a universal quality score, and destination-independent performance are not
 | Elevation or shell fallback | Never | Never | Never |
 
 The Windows backend has real-host and synthetic acceptance recorded in the v0.6.1 overhaul guide.
-Current-source macOS counters still require the same capability, permission, truncation and real-host
+macOS counters still require the same capability, permission, truncation and real-host
 acceptance; socket activity and process ownership remain outside the implemented macOS contract.
 This matrix is separate from Network Path: stable active-hop probing supports Linux UDP and Windows
 IPv4/IPv6 ICMP, while v0.7.0 adds unprivileged macOS ICMP with its own native acceptance gate.
@@ -313,9 +315,10 @@ independent bundle budgets.
 - [Windows `GetExtendedTcpTable`](https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getextendedtcptable),
   [`GetExtendedUdpTable`](https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getextendedudptable),
   and [`GetIfEntry2`](https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getifentry2)
-  for the current-source native Windows backend.
+  for the native Windows backend.
 
-### Local socket table (current source)
+<a id="local-socket-table-current-source"></a>
+### Local socket table
 
 Listeners and Activity put the local port first, with numeric ascending/descending
 sorting or process-name sorting. Search matches port, address, state, protocol,
@@ -326,4 +329,4 @@ in batches of 50. Use Clear filters to recover from an empty search.
 
 ## Task guides
 
-- [Find the process using a local port](https://protopeek.shreyam1008.com.np/local-listeners/) — Stable · v0.8.0
+- [Find the process using a local port](https://protopeek.shreyam1008.com.np/local-listeners/) — Stable · v0.9.0

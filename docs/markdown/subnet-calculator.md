@@ -6,7 +6,7 @@
 
 Overview: [Network diagnostics](https://protopeek.shreyam1008.com.np/network-diagnostics/)
 
-**Stable · v0.8.0.** Address arithmetic is local. It cannot tell which addresses are already assigned or reachable.
+**Stable · v0.9.0.** Address arithmetic is local. It cannot tell which addresses are already assigned or reachable.
 
 Use **Network → Diagnostics → Subnet planner** to check a CIDR boundary before assigning
 addresses in a lab. Enter an address with its prefix length and choose **Calculate**.

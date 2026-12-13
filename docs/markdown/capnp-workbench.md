@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/capnp-workbench/)
 
-**Stable + current source.** Stable v0.8.0 supports bootstrap calls, generic bindings and bounded capability plans. Keeping edited drafts across methods requires current source for v0.9.
+**Stable · v0.9.0.** Keep edited drafts for separate methods in a schema and review the call plan before running it.
 
 Open **Inspect → Cap’n Proto** for native Cap’n Proto RPC, implemented in Go. Stable v0.6.1
 supports concrete bootstrap calls. Published v0.7.0 also includes the generic bindings and bounded
@@ -36,7 +36,8 @@ TLS verifies both the certificate chain and server identity. Advanced controls a
 name override and additional CA certificates. Verification cannot be disabled. Each call opens
 one connection and has a configurable 0.1–30 second deadline; calls are never automatically retried.
 
-### Iterate on a schema · current source
+<a id="iterate-on-a-schema-current-source"></a>
+### Iterate on a schema
 
 Filter **Find a method** to one match and press **Enter** to edit its request. Switching
 methods keeps up to eight other edited drafts in memory for this schema, including bindings
@@ -86,7 +87,8 @@ tests use a real Go peer; a C++ RPC peer has not yet been part of this acceptanc
 Those fixtures do not establish C++ runtime interoperability for every generic or capability plan.
 Cap’n Proto is not HTTP or gRPC and does not supply an HTTP-style header editor.
 
-## Generic bindings and capability plans · current source
+<a id="generic-bindings-and-capability-plans-current-source"></a>
+## Generic bindings and capability plans
 
 First expand **Capability call plan & type bindings**, or **Generic type bindings & capability plan**
 when the selected method has generic parameters.

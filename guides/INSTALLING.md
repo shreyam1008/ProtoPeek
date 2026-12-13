@@ -4,6 +4,10 @@ The default resolver installs the [latest published stable release](https://gith
 from immutable, checksum-verified GitHub assets. It never falls back to a draft or prerelease.
 A source tag or candidate build does not make an archive available.
 
+**v0.9.0:** Fresh installs and upgrades from v0.8.0 passed on Linux x64 and Windows x64.
+Homebrew installation passed on macOS and Linux. Both macOS release archives were checked
+against the tagged source. The direct installer and upgrade on macOS still need a native run.
+
 ## Install through an owned package channel
 
 Homebrew on macOS or Linux installs both `protopeek` and `pp`, plus both manpages:
@@ -147,7 +151,7 @@ revision, since its version tag is reused.
 
 Open **Settings → Updates** for installed version/platform, release notes, an update-available
 notice and a checked release preview. Checking contacts GitHub only when requested.
-In v0.8.0, choose **Install ProtoPeek version** to confirm the displayed release. Cancel stops checking or
+Choose **Install ProtoPeek version** to confirm the displayed release. Cancel stops checking or
 downloading; once file replacement starts, it completes or rolls back safely.
 
 Direct installs download a size-bounded official archive, verify SHA-256, validate both

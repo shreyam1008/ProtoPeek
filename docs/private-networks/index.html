@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tailscale &amp; NetBird: From Peer to Service | ProtoPeek</title>
-    <meta name="description" content="Read Tailscale and NetBird peer status, compare direct and relay evidence, and prepare an unsent service or route draft in a current-source build." />
+    <meta name="description" content="Find a Tailscale, Headscale or NetBird peer, compare direct and relay evidence, and open its address in Diagnostics, HTTP, gRPC or a route draft." />
     <meta name="author" content="Shreyam Adhikari" />
     <meta name="creator" content="Shreyam Adhikari" />
     <meta name="application-name" content="ProtoPeek" />
@@ -19,7 +19,7 @@
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="ProtoPeek" />
     <meta property="og:title" content="Tailscale &amp; NetBird: From Peer to Service | ProtoPeek" />
-    <meta property="og:description" content="Read Tailscale and NetBird peer status, compare direct and relay evidence, and prepare an unsent service or route draft in a current-source build." />
+    <meta property="og:description" content="Find a Tailscale, Headscale or NetBird peer, compare direct and relay evidence, and open its address in Diagnostics, HTTP, gRPC or a route draft." />
     <meta property="og:url" content="https://protopeek.shreyam1008.com.np/private-networks/" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
@@ -30,10 +30,10 @@
     <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Tailscale &amp; NetBird: From Peer to Service | ProtoPeek" />
-    <meta name="twitter:description" content="Read Tailscale and NetBird peer status, compare direct and relay evidence, and prepare an unsent service or route draft in a current-source build." />
+    <meta name="twitter:description" content="Find a Tailscale, Headscale or NetBird peer, compare direct and relay evidence, and open its address in Diagnostics, HTTP, gRPC or a route draft." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"From a private peer to a service","description":"Read Tailscale and NetBird peer status, compare direct and relay evidence, and prepare an unsent service or route draft in a current-source build.","url":"https://protopeek.shreyam1008.com.np/private-networks/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/private-networks/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/private-networks.md","keywords":["Tailscale","NetBird","Headscale","private network","VPN","Taildrop","DERP"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Extensions and setup","item":"https://protopeek.shreyam1008.com.np/extensions/"},{"@type":"ListItem","position":4,"name":"From a private peer to a service","item":"https://protopeek.shreyam1008.com.np/private-networks/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"From a private peer to a service","description":"Find a Tailscale, Headscale or NetBird peer, compare direct and relay evidence, and open its address in Diagnostics, HTTP, gRPC or a route draft.","url":"https://protopeek.shreyam1008.com.np/private-networks/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/private-networks/","dateModified":"2026-12-13","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/private-networks.md","keywords":["Tailscale","NetBird","Headscale","private network","VPN","Taildrop","DERP"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Extensions and setup","item":"https://protopeek.shreyam1008.com.np/extensions/"},{"@type":"ListItem","position":4,"name":"From a private peer to a service","item":"https://protopeek.shreyam1008.com.np/private-networks/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -68,8 +68,8 @@
               <h1 id="page-title">From a private peer to a service</h1>
               <p>Does an online VPN peer mean my service is reachable?</p>
 
-    <span class="pp-page-status is-current is-full">
-      <i aria-hidden="true"></i>Current source · v0.9 target
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.9.0
     </span>
 
 
@@ -84,7 +84,7 @@
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p><strong>v0.9.0 in development.</strong> This guide covers the expanded peer filters and draft shortcuts. Stable v0.8.0 includes installed-client Tailscale, the separate Headscale account flow and native NetBird inspection and controls introduced in v0.7.0. The new shortcuts are source changes.</p>
+                <p>Use the installed Tailscale or NetBird client to find a device, then check a specific service on that device. In <strong>v0.9.0</strong>, you can filter the peer list and carry a selected address into a connection check, HTTP request or gRPC connection without retyping it.</p>
 <h2 id="find-the-right-peer">Find the right peer</h2>
 <ol><li><div class="pp-doc-list-title">Open <strong>Extensions → Tailscale</strong> or <strong>Extensions → NetBird</strong>. Choose <strong>Inspect</strong> for that</div><p>client. The client must be installed on the computer running ProtoPeek. See <a href="/extensions/">extension setup</a> if the executable or daemon is unavailable.</p></li><li><div class="pp-doc-list-title">Check <strong>This device</strong>, the tailnet or profile, and <strong>Observed</strong>. These are snapshots.</div><p>Refresh after a change. ProtoPeek does not poll either client.</p></li><li><div class="pp-doc-list-title">Under <strong>Devices</strong> (Tailscale) or <strong>Peers</strong> (NetBird), combine search terms with a state,</div><p>connection or feature filter. For example, <code>linux 10.42</code> can match an OS and a Tailscale route on the same device. NetBird search includes networks and ICE candidates. Counts describe the peer details returned; the NetBird client can report a larger total.</p></li><li><div class="pp-doc-list-title">Select a row and check the name and address in the detail pane. Filtering or changing pages</div><p>keeps the selection on a visible peer. <strong>Clear filters</strong> returns to the full snapshot.</p></li></ol>
 <p>Tailscale <strong>Online</strong> describes presence. An idle peer can have an assigned DERP region without using a relay. Check the reported connection, endpoint, last handshake and routes separately. On NetBird, read the peer&#39;s connection type, ICE candidates and latency alongside the separate Management, Signal, relay and DNS observations. Neither client&#39;s status proves access to a service.</p>
@@ -116,7 +116,7 @@
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
                     <div class="pp-doc-side-label">Scope</div>
-                    <p>Installed-client inspection is in v0.8.0. The expanded peer filters and draft shortcuts require current source. Sign-in stays with the native client.</p>
+                    <p>Filter peers and choose an address to prepare a connection or route draft. Sign-in stays with the installed client.</p>
                   </section>
             </aside>
           </div>
@@ -143,7 +143,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

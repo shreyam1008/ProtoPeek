@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/event-streams/)
 
-**Stable + current source.** Stable v0.8.0 supports finite WebSocket and SSE sessions. Filtering events and loading a WebSocket payload into the composer use current source for v0.9.
+**Stable · v0.9.0.** Filter a bounded WebSocket or SSE timeline. Loading a WebSocket message into the composer does not send it.
 
 Open **Inspect → Event streams** to observe a service’s live messages through the local Go
 process. WebSocket and Server-Sent Events are available in stable v0.6.1. They retain their own
@@ -36,7 +36,8 @@ ProtoPeek does not reconnect automatically. If the service supports resumption, 
 Timeline offsets are browser observation times since Connect, not server emission times or
 one-way latency. A disconnected or capped stream is not a complete history of the service.
 
-### Inspect and reuse events · current source
+<a id="inspect-and-reuse-events-current-source"></a>
+### Inspect and reuse events
 
 - **Ctrl+Enter** (**Cmd+Enter** on macOS) in the connection form opens a session. In the
   WebSocket message box the same shortcut sends one message on the open connection.
@@ -76,4 +77,4 @@ Network and service permissions still belong to the host and upstream service.
 
 ## Task guides
 
-- [WebSocket vs SSE](https://protopeek.shreyam1008.com.np/websocket-vs-sse/) — Stable · v0.8.0
+- [WebSocket vs SSE](https://protopeek.shreyam1008.com.np/websocket-vs-sse/) — Stable · v0.9.0

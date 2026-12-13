@@ -11,7 +11,7 @@ ProtoPeek sends one bounded HTTP or REST request through the local Go process an
 Open **Inspect → HTTP**, paste the full URL, and choose **Send**. Status, body, headers and timing
 appear beside the request. No account, collection or discovery scan is needed first.
 
-In current source, open **Search tools** with **Ctrl+K**, type **HTTP**, and press **Enter**.
+Open **Search tools** with **Ctrl+K**, type **HTTP**, and press **Enter**.
 From the workbench heading, press **Tab** and **Enter** on **Skip to request URL** to start typing.
 The next **Tab** reaches **Send**. To browse the request tools instead, keep pressing **Tab**.
 
@@ -41,7 +41,8 @@ Request run shortcuts apply only inside the request controls. Repeated key event
 input composition, and shortcuts in import panels or dialogs do not send or cancel requests.
 Leaving the HTTP tool cancels an active request.
 
-### Iterate from the keyboard · current source
+<a id="iterate-from-the-keyboard-current-source"></a>
+### Iterate from the keyboard
 
 - In **Params** or **Headers**, press **Enter** to move from a name to its value, then to
   the next row. Enter on the last value adds a row if the name is filled in.
@@ -74,14 +75,15 @@ The response inspector keeps HTTP vocabulary intact:
 
 One phase can be absent when the transport reused a connection or did not expose that boundary. ProtoPeek reports the available evidence instead of manufacturing a complete waterfall.
 
-In current source the selected evidence tab stays open between sends. **Find in body**
+The selected evidence tab stays open between sends. **Find in body**
 searches the displayed text literally, ignoring case. Use **Enter** and **Shift+Enter** to
 move through the first 1,000 matches; **Escape** clears the search. Copy still uses the raw
 body. **Filter headers** checks names and values and keeps repeated fields in order.
 
 ## Reuse without hiding secrets
 
-### Current-source saved requests
+<a id="current-source-saved-requests"></a>
+### Saved requests
 
 **Saved requests** opens a left-side library for reusable HTTP requests. Name the current request
 and choose **Save new**, or **Update selected** to replace the selected recipe. The library keeps
@@ -100,10 +102,8 @@ body. A corrupt/full/unavailable store produces an error and is not overwritten 
 Other tabs refresh the list when browser storage changes. Closing/reopening the browser preserves
 the library on the same origin; it is not an account or a host-wide database.
 
-### Current-source additions · 22 October 2026
-
-These additions are included in published v0.7.0. Earlier v0.6.1 acceptance records remain
-historical; native/runtime acceptance is a separate check.
+<a id="current-source-additions-22-october-2026"></a>
+### Environments and request libraries
 
 Choose **Manage environments** to create a profile, add variables, and save it, then select it in
 **Environment**. Use `{{name}}` in the URL, query fields, headers or body. Missing variables fail
@@ -134,7 +134,8 @@ The copied command runs in your shell. Its DNS, proxy, trust roots, network name
 
 ## Deliberate limits
 
-### Current-source draft recovery
+<a id="current-source-draft-recovery"></a>
+### Draft recovery
 
 Unsent HTTP drafts recover in the same browser after navigation or restart. Credential-like query
 values and headers are redacted; auth must be entered again. Bodies stay in memory unless

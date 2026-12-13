@@ -6,7 +6,7 @@
 
 Overview: [WebSocket and SSE workbench](https://protopeek.shreyam1008.com.np/event-streams/)
 
-**Stable · v0.8.0.** WebSocket supports explicit sends. SSE is receive-only, with no automatic reconnection or replay.
+**Stable · v0.9.0.** WebSocket supports explicit sends. SSE is receive-only, with no automatic reconnection or replay.
 
 Start with the service contract. Use **SSE** for an HTTP response that stays open and delivers
 `text/event-stream`. Use **WebSocket** when the client and server exchange messages over one

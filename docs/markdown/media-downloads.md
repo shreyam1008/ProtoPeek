@@ -4,13 +4,14 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/media-downloads/)
 
-**Stable + current source.** Stable v0.8.0 saves direct media and pages with native Go or optional site engines. The revised recovery and file-sharing steps use current source for v0.9.
+**Stable · v0.9.0.** Save media or pages with native Go or optional site engines. Review the result and select a saved file before sharing it.
 
 Open **Files → Downloader → Media, galleries & webpages**. Ordinary file downloads use the separate
-file queue. With v0.8.0, that queue works with the built-in HTTP(S) engine when aria2 is unavailable.
+file queue. The queue uses the built-in HTTP(S) engine when aria2 is unavailable.
 Direct exchange between ProtoPeek devices has its own [Local transfer](https://protopeek.shreyam1008.com.np/local-transfer/) workspace.
 
-## Queue, retry and send in the current source workbench
+<a id="queue-retry-and-send-in-the-current-source-workbench"></a>
+## Queue, retry and send
 
 1. Choose the media type and check **Engine setup**. **Direct & page media**
    uses the built-in media engine. Installing aria2 for **File downloads** does

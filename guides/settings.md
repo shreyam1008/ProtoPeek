@@ -21,7 +21,7 @@ the live choice still applies and Settings shows that it is session-only. Retryi
 choice can save it after storage becomes available; saving a different preference does not hide
 the earlier failure.
 
-In v0.8.0, **Settings → Workspace data** shows the browser address used by this workspace
+**Settings → Workspace data** shows the browser address used by this workspace
 and links to HTTP libraries, gRPC workspace export, Network history, and the host download queue.
 Use an export before changing browser profiles or console addresses. An empty workspace at a
 different address does not mean the browser deleted the older data.
@@ -79,4 +79,4 @@ Direct installations show the checked release with progress,
 cancellation and an explicit server-restart notice. Managed installations show the correct
 manager command. `pp update` and `protopeek update` use the same backend on Windows, macOS
 and Linux. See the [installation guide](../install/) for first-time bootstrap and recovery.
-In v0.8.0, **Install ProtoPeek version** confirms the displayed release in one step.
+**Install ProtoPeek version** confirms the displayed release in one step.

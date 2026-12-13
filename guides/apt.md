@@ -1,10 +1,10 @@
 # Install ProtoPeek with APT
 
-The signed v0.8.0 repository was verified over anonymous HTTPS on 6 December 2026.
+The signed v0.9.0 repository was verified over anonymous HTTPS on 13 December 2026.
 All three packages match the signed indexes and public release checksums; both
 InRelease and Release.gpg signatures verify with the committed key.
-The [native lifecycle check](https://github.com/shreyam1008/ProtoPeek/actions/runs/47682572738)
-passed fresh install, a real v0.7.0 upgrade, both aliases, HTTP startup, embedded
+The [native lifecycle check](https://github.com/shreyam1008/ProtoPeek/actions/runs/49065626997)
+passed fresh install, a real v0.8.0 upgrade, both aliases, HTTP startup, embedded
 assets, request guards and removal on Ubuntu amd64. The original
 [September install/remove receipt](https://github.com/shreyam1008/ProtoPeek/actions/runs/34683703441)
 remains historical evidence.
@@ -28,8 +28,8 @@ Remove the package with `sudo apt remove protopeek`.
 
 ## Maintenance
 
-Current-source Debian builds install one executable and a relative link,
-`/usr/bin/pp -> protopeek`. The published v0.8.0 package installs two regular
+Starting with v0.9.0, Debian packages install one executable and a relative link,
+`/usr/bin/pp -> protopeek`. The previous v0.8.0 package installed two regular
 executables. The lifecycle check matches each regular executable to its own
 entry in the tagged Linux archive and accepts only the exact link above.
 

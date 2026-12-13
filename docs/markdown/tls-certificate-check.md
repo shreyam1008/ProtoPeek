@@ -6,7 +6,7 @@
 
 Overview: [Network diagnostics](https://protopeek.shreyam1008.com.np/network-diagnostics/)
 
-**Stable · v0.8.0.** Verification stays enabled. The private CA input is held in memory and never installed or exported.
+**Stable · v0.9.0.** Verification stays enabled. The private CA input is held in memory and never installed or exported.
 
 Use **Network → Diagnostics → TLS certificates** to check a service's identity and trust
 before sending an HTTP request or RPC. The important distinction is between **what the server

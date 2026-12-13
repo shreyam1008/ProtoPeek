@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Session Activity: Monitor Requests in One Tab | ProtoPeek</title>
-    <meta name="description" content="Use the current-source Session activity drawer to monitor requests in one tab, filter errors and reopen an endpoint without replaying the request." />
+    <meta name="description" content="Monitor HTTP, gRPC, WebSocket, SSE and Cap’n Proto requests in one tab, filter errors and reopen an endpoint without replaying the request." />
     <meta name="author" content="Shreyam Adhikari" />
     <meta name="creator" content="Shreyam Adhikari" />
     <meta name="application-name" content="ProtoPeek" />
@@ -19,7 +19,7 @@
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="ProtoPeek" />
     <meta property="og:title" content="Session Activity: Monitor Requests in One Tab | ProtoPeek" />
-    <meta property="og:description" content="Use the current-source Session activity drawer to monitor requests in one tab, filter errors and reopen an endpoint without replaying the request." />
+    <meta property="og:description" content="Monitor HTTP, gRPC, WebSocket, SSE and Cap’n Proto requests in one tab, filter errors and reopen an endpoint without replaying the request." />
     <meta property="og:url" content="https://protopeek.shreyam1008.com.np/session-activity/" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
@@ -30,10 +30,10 @@
     <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Session Activity: Monitor Requests in One Tab | ProtoPeek" />
-    <meta name="twitter:description" content="Use the current-source Session activity drawer to monitor requests in one tab, filter errors and reopen an endpoint without replaying the request." />
+    <meta name="twitter:description" content="Monitor HTTP, gRPC, WebSocket, SSE and Cap’n Proto requests in one tab, filter errors and reopen an endpoint without replaying the request." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Monitor requests in Session activity","description":"Use the current-source Session activity drawer to monitor requests in one tab, filter errors and reopen an endpoint without replaying the request.","url":"https://protopeek.shreyam1008.com.np/session-activity/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/session-activity/","dateModified":"2026-12-12","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/session-activity.md","keywords":["request monitoring","session history","running requests","HTTP 503","gRPC status","errors","partial results"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"HTTP workbench","item":"https://protopeek.shreyam1008.com.np/http-workbench/"},{"@type":"ListItem","position":4,"name":"Monitor requests in Session activity","item":"https://protopeek.shreyam1008.com.np/session-activity/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Monitor requests in Session activity","description":"Monitor HTTP, gRPC, WebSocket, SSE and Cap’n Proto requests in one tab, filter errors and reopen an endpoint without replaying the request.","url":"https://protopeek.shreyam1008.com.np/session-activity/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/session-activity/","dateModified":"2026-12-13","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/session-activity.md","keywords":["request monitoring","session history","running requests","HTTP 503","gRPC status","errors","partial results"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"HTTP workbench","item":"https://protopeek.shreyam1008.com.np/http-workbench/"},{"@type":"ListItem","position":4,"name":"Monitor requests in Session activity","item":"https://protopeek.shreyam1008.com.np/session-activity/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -68,8 +68,8 @@
               <h1 id="page-title">Monitor requests in Session activity</h1>
               <p>Which requests are still running, and which returned an error?</p>
 
-    <span class="pp-page-status is-current is-full">
-      <i aria-hidden="true"></i>Current source · v0.9 target
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.9.0
     </span>
 
 
@@ -84,7 +84,7 @@
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p><strong>Current source · v0.9.0 in development.</strong> Stable v0.8.0 has a session history on Home. The global drawer, running counts, search and error filter described here are in development.</p>
+                <p>In <strong>v0.9.0</strong>, open <strong>Session activity</strong> from any workbench. Check whether a request is still running, filter recent failures or return to an endpoint without resending data.</p>
 <h2 id="see-what-is-running">See what is running</h2>
 <ol><li><div class="pp-doc-list-title">Start a request in <a href="/http-workbench/">HTTP</a> or an invocation in <a href="/grpc-workbench/">gRPC</a>.</div></li><li><div class="pp-doc-list-title">Choose <strong>Session activity</strong> in the sidebar. On a phone, use the pulse icon in the top bar.</div><p>From the keyboard, press <strong>Ctrl+K</strong> or <strong>Cmd+K</strong>, type <code>request monitoring</code> and press Enter.</p></li><li><div class="pp-doc-list-title">Read <strong>Running</strong> for active calls or connections. Each count belongs to a protocol.</div><p>A <a href="/event-streams/">WebSocket or SSE</a> session can deliver many messages in one connection.</p></li><li><div class="pp-doc-list-title">Close the drawer with Escape to return to the editor. Use the tool&#39;s own <strong>Cancel</strong> or</div><p><strong>Disconnect</strong> control to stop work. Closing the drawer leaves the operation alone.</p></li></ol>
 <p>The drawer summarizes explicit work in this ProtoPeek tab. It does not watch other applications, other tabs or all traffic on an interface. Use <a href="/ai-agents/">agent activity</a> for a paired client and the <a href="/pcap-reader/">offline packet reader</a> for a capture you already have.</p>
@@ -144,7 +144,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

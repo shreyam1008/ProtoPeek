@@ -1,5 +1,40 @@
 # ProtoPeek distribution log
 
+## v0.9.0 release checkpoint — 13 December 2026
+
+Stable [v0.9.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0) was published
+from `e46798a6936f9d3db2c71ec0b45a7749473b8f53` (release `480075946`). The 26 public downloads
+matched the accepted draft. Verification covered all 23 entries in `checksums.txt`, the separate
+Snap checksum and 24 GitHub attestations tied to the tag, commit and stable release workflow.
+All eight archives passed command, platform, revision, manual and notice checks. Each has an
+SPDX inventory.
+
+| Channel/check | Observed result |
+| --- | --- |
+| Source | [PR #36](https://github.com/shreyam1008/ProtoPeek/pull/36) and [exact master CI](https://github.com/shreyam1008/ProtoPeek/actions/runs/49063800509) passed nine jobs. Native macOS source CI was deferred after [three attempts](https://github.com/shreyam1008/ProtoPeek/actions/runs/49006615219/job/150761804412) failed to acquire a runner. |
+| Packaging | [Release build](https://github.com/shreyam1008/ProtoPeek/actions/runs/49064146966) passed the source gate, archive and provenance checks, native Snap lifecycle and Windows Store packaging contract. |
+| Direct installers | [Draft](https://github.com/shreyam1008/ProtoPeek/actions/runs/49065040605) and [anonymous public](https://github.com/shreyam1008/ProtoPeek/actions/runs/49065393486) acceptance passed on Linux amd64 and Windows amd64. Both commands, fresh installs, real v0.8.0 upgrades, embedded assets, startup and default installs passed. The public run also exercised the latest-stable resolver and Windows shortcut. |
+| macOS archives | Both `pp` and `protopeek` in the Apple Silicon and Intel archives matched the tagged revision, Go command path, CPU and macOS 12 deployment target. Homebrew passed separately. Direct installer and upgrade acceptance remain pending. |
+| Homebrew | [PR #6](https://github.com/shreyam1008/homebrew-tap/pull/6) updated four pinned archives. [Main CI](https://github.com/shreyam1008/homebrew-tap/actions/runs/49065801580) passed installation, versions, manuals and linkage on macOS and Linux. |
+| Scoop | [PR #14](https://github.com/shreyam1008/scoop-bucket/pull/14) updated three pinned Windows archives. [Main CI](https://github.com/shreyam1008/scoop-bucket/actions/runs/49065800568) passed validation, install, update, removal and autoupdate. |
+| Signed APT | [Publication](https://github.com/shreyam1008/ProtoPeek/actions/runs/49065365488) and [Ubuntu amd64 lifecycle](https://github.com/shreyam1008/ProtoPeek/actions/runs/49065626997) passed. Verified both GPG signatures, six indexes and the three redirected package hashes. The v0.8.0 upgrade replaced the second executable with `pp -> protopeek`; both commands worked and removal cleaned up both paths. |
+| Microsoft Store | The [x64 MSIX candidate](https://github.com/shreyam1008/ProtoPeek/actions/runs/49065365580) contains the exact public executable, alias, manuals, notices and aria2 companion. The [Store-signed delivery record](microsoft-store.md) remains at v0.7.0.0 pending submission and certification. |
+| Snap | The attached amd64 classic Snap passed installation, both commands and removal on Ubuntu. Desktop testing, credentials and Snap Store approval remain outstanding. |
+
+Chromium 159 exercised the public Linux amd64 `pp` at 1440, 393 and 320 pixels across 29 tools.
+After an upgrade on the same origin, a saved HTTP request preserved a safe query parameter and
+omitted the token. It ran only on Send. A completed download remained available to select for
+transfer without downloading it again. [Screenshot hashes and provenance](screenshots.json)
+identify the four post-publication captures.
+
+### Completing the deferred macOS checks
+
+Run **CI** manually on `v0.9.0` to exercise the original source on Apple Silicon. Manual runs
+always include macOS. To check the public install and upgrade, run **Verify release downloads
+and installation** on `master` with mode `public`, tag `v0.9.0`, the full source SHA above,
+previous tag `v0.8.0` and `defer_macos` unchecked. Record the native results separately.
+Automatic CI uses all platforms when `PROTOPEEK_DEFER_MACOS_CI` is unset.
+
 ## v0.8.0 release checkpoint — 6 December 2026
 
 Stable [v0.8.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.8.0) is public at

@@ -6,7 +6,7 @@
 
 Overview: [Network diagnostics](https://protopeek.shreyam1008.com.np/network-diagnostics/)
 
-**Stable · v0.8.0.** ProtoPeek resolves the destination locally. Proxy handshakes use plaintext to the proxy and send no application data through the tunnel.
+**Stable · v0.9.0.** ProtoPeek resolves the destination locally. Proxy handshakes use plaintext to the proxy and send no application data through the tunnel.
 
 Separate the connection to your proxy from its answer about the destination. In
 **Network → Diagnostics**, the **HTTP proxy** and **SOCKS5 proxy** checks stop at the

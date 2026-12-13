@@ -1,7 +1,7 @@
 # Add a Headscale account in Tailscale
 
 Use the installed Tailscale client to join a Headscale network while keeping your existing
-account. The separate login flow shipped in v0.7.0 and is available in stable v0.8.0.
+account. The separate login flow is available from v0.7.0 onward.
 ProtoPeek can start the login and show which account is selected. Your Headscale operator
 handles registration and server administration.
 
@@ -46,6 +46,5 @@ To return to `Work`, choose **Review switch back to previous account** if offere
 `Work` under **Accounts** and choose **Switch to this account**. Confirm **Switch account**
 and refresh again. **Log out** expires the active login; it is unnecessary for switching.
 
-If you are using current source for the v0.9 target, the [private peer guide](private-networks.md)
-shows how to prepare a service draft from a selected device. For a known service address
-in stable v0.8.0, [open a draft from Home](open-a-service.md).
+The [private peer guide](private-networks.md) shows how to prepare a service draft from
+a selected device. If you already know the service address, [open a draft from Home](open-a-service.md).

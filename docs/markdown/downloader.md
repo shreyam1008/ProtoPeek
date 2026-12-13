@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/downloader/)
 
-**Stable · v0.8.0.** Standard HTTP(S) downloads work without aria2. Use configured or installed aria2 for advanced options, or add the verified companion on Windows x64.
+**Stable · v0.9.0.** Standard HTTP(S) downloads work without aria2. Use configured or installed aria2 for advanced options, or add the verified companion on Windows x64.
 
 ## Download a file
 
@@ -16,7 +16,7 @@ One URL per line creates independent jobs, not mirrors. File naming and expected
 
 The built-in engine uses one connection per download. Safe resume requires a strong ETag. A configured or installed aria2 enables advanced connection settings. Review [host settings](https://protopeek.shreyam1008.com.np/settings/#configure-downloader-on-the-host) before changing engines.
 
-Check the active engine below the queue in v0.8.0 or at the top in v0.9 development. Select a job to review its destination and integrity result before [sending the file to another device](https://protopeek.shreyam1008.com.np/file-checksums/).
+Check the active engine at the top of File downloads. Select a job to review its destination and integrity result before [sending the file to another device](https://protopeek.shreyam1008.com.np/file-checksums/).
 
 ## One-shot CLI
 
@@ -30,5 +30,5 @@ For [media and webpages](https://protopeek.shreyam1008.com.np/media-downloads/) 
 
 ## Task guides
 
-- [Choose aria2 or built-in downloads](https://protopeek.shreyam1008.com.np/aria2-downloads/) — Stable · v0.8.0
-- [Send a completed download to another device](https://protopeek.shreyam1008.com.np/download-and-share/) — Current source · v0.9 target
+- [Choose aria2 or built-in downloads](https://protopeek.shreyam1008.com.np/aria2-downloads/) — Stable · v0.9.0
+- [Send a completed download to another device](https://protopeek.shreyam1008.com.np/download-and-share/) — Stable · v0.9.0

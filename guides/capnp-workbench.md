@@ -30,7 +30,8 @@ TLS verifies both the certificate chain and server identity. Advanced controls a
 name override and additional CA certificates. Verification cannot be disabled. Each call opens
 one connection and has a configurable 0.1–30 second deadline; calls are never automatically retried.
 
-### Iterate on a schema · current source
+<a id="iterate-on-a-schema-current-source"></a>
+### Iterate on a schema
 
 Filter **Find a method** to one match and press **Enter** to edit its request. Switching
 methods keeps up to eight other edited drafts in memory for this schema, including bindings
@@ -80,7 +81,8 @@ tests use a real Go peer; a C++ RPC peer has not yet been part of this acceptanc
 Those fixtures do not establish C++ runtime interoperability for every generic or capability plan.
 Cap’n Proto is not HTTP or gRPC and does not supply an HTTP-style header editor.
 
-## Generic bindings and capability plans · current source
+<a id="generic-bindings-and-capability-plans-current-source"></a>
+## Generic bindings and capability plans
 
 First expand **Capability call plan & type bindings**, or **Generic type bindings & capability plan**
 when the selected method has generic parameters.

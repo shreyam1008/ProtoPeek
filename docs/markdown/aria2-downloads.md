@@ -6,16 +6,15 @@
 
 Overview: [Downloader](https://protopeek.shreyam1008.com.np/downloader/)
 
-**Stable · v0.8.0.** The built-in engine uses one connection per file. Existing queues are not silently converted between engines.
+**Stable · v0.9.0.** The built-in engine uses one connection per file. Existing queues are not silently converted between engines.
 
 For a normal HTTP or HTTPS download, start in **Files → Downloader**. ProtoPeek
-v0.8.0 includes a single-connection engine. Use `aria2c` when you need controls such as
+includes a single-connection engine. Use `aria2c` when you need controls such as
 multiple connections per host or when you already have an aria2 queue to resume.
 
 ## Identify the active engine
 
-After starting a job, check the engine label at the bottom of the v0.8.0 queue. In the
-[v0.9.0 workbench](https://protopeek.shreyam1008.com.np/download-and-share/), open **File downloads** and look at the top of the page.
+After starting a job, check the engine label at the top of [File downloads](https://protopeek.shreyam1008.com.np/download-and-share/).
 **Automatic** describes how a new queue will start. **Built-in engine** or **aria2** and its
 version tell you which engine is running. Installing aria2 does not migrate an existing queue.
 
@@ -40,7 +39,7 @@ aria2 installation do not become Downloader inputs.
 3. Save the settings. Return to Downloader and restore the saved queue if offered, or
    start a new job. Confirm the engine label and inspect **Connections** on the job.
 
-In current source, **Set up aria2** opens the extension instructions. To choose a specific
+**Set up aria2** opens the extension instructions. To choose a specific
 executable from Downloader, use **Save queue and stop** if running, then **Choose engine**.
 Enter its full path and select **Require aria2**. The next start will report an unavailable
 engine if it cannot use that executable.
@@ -61,5 +60,5 @@ and restart from zero. Check **Preserved partial files** for paths; forgetting a
 not delete the file. Keep ProtoPeek running if you close the browser during a download.
 See the [host settings and storage rules](https://protopeek.shreyam1008.com.np/settings/#configure-downloader-on-the-host).
 
-If you are using current source for v0.9, you can also
+Once verification succeeds, you can
 [select the completed file for local transfer](https://protopeek.shreyam1008.com.np/download-and-share/#send-the-result).

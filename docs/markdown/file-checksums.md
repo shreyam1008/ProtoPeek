@@ -6,7 +6,7 @@
 
 Overview: [Local transfer](https://protopeek.shreyam1008.com.np/local-transfer/)
 
-**Stable · v0.8.0.** The transfer receipt compares streamed bytes. Authenticating the original release requires a separately trusted digest.
+**Stable · v0.9.0.** The transfer receipt compares streamed bytes. Authenticating the original release requires a separately trusted digest.
 
 A download checksum and a transfer receipt answer different questions. **Downloader** can
 compare an archive with a digest you already trust. **Local transfer** compares what the
@@ -32,7 +32,7 @@ folder and enable sharing. Choose the receiver, compare its full session fingerp
 **Connection details for LAN or VPN** on the other machine, then select the verified archive.
 The fingerprint identifies a session certificate, not the contents of your file.
 
-In current source, you can also use **Choose file for local transfer…** next to **Copy path**
+You can also use **Choose file for local transfer…** next to **Copy path**
 on a completed, verified download. Select the file at that path in your browser. Check the
 name and size in Local transfer before sending. This shortcut opens a draft and leaves the
 recipient choice and approval to you and the other device.

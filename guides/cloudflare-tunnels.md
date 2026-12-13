@@ -85,7 +85,7 @@ silently skipped.
 
 A service started with a remotely managed tunnel token is different: **Cloudflare account** remains
 the configuration authority, and ProtoPeek does not select a local YAML destination for it. Any
-route draft opened for that deployment is only a browser proposal; current source cannot read or
+route draft opened for that deployment is only a browser proposal; ProtoPeek cannot read or
 write its remote ingress configuration.
 
 Cloudflare `path` values are regular expressions, not shell-style globs. For example, use a shape
@@ -212,7 +212,8 @@ and—only in a later opt-in phase—the Cloudflare REST API.
 That split avoids coupling tunnel operations to an experimental developer-project workflow while
 leaving room for a future Wrangler adapter.
 
-## Current-source operations · 22 October 2026
+<a id="current-source-operations-22-october-2026"></a>
+## Validate ingress and inspect logs
 
 After **Inspect this host**, use **Canonical operations** for the observed locally managed,
 service-bound config. **Validate ingress** invokes native validation; **Match ingress rule** checks
@@ -264,9 +265,8 @@ installed-provider cleanup remain separate acceptance gates.
 From Extensions, open **Share a local service**. Select private **Tailscale Serve**, public
 **Cloudflare Quick Tunnel**, or public **Tailscale Funnel**, enter an HTTP/verified-HTTPS literal
 loopback origin with an explicit port, and choose 1–60 minutes. **Review session** checks native
-prerequisites and origin TCP reachability, then shows audience and argv. Review and confirm before
-**Start reviewed session** in v0.7.0, or choose the audience-specific **Share** / **Publish** action
-in current source. A TCP connection does not prove HTTP health.
+prerequisites and origin TCP reachability, then shows the audience and command arguments.
+Review them before choosing **Share** or **Publish**. A TCP connection does not prove HTTP health.
 
 Use **Check session** to observe startup and **Verify endpoint** for a separate verified-HTTPS HEAD
 check without redirects. An HTTP response does not establish application correctness. Leaving this
