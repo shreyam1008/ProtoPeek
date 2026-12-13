@@ -55,6 +55,11 @@ for (const page of pages) {
     }
   );
   if (page.id === 'home') {
+    const entry = document.querySelector('script[type="module"][src^="/assets/"]');
+    assert.ok(entry, 'Missing the homepage enhancement module.');
+    assert.equal(entry.dataset.cfasync, 'false', 'Keep native module timing on Cloudflare.');
+    const attributes = entry.getAttributeNames();
+    assert.ok(attributes.indexOf('data-cfasync') < attributes.indexOf('src'));
     assert.ok(schema.some((value) => value['@type'] === 'WebSite' && value.url === url));
     const app = schema.find((value) => value['@type'] === 'SoftwareApplication');
     assert.equal(app?.softwareVersion, latestRelease.version);

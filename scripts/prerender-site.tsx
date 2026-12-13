@@ -22,6 +22,9 @@ const app = renderToString(
 );
 
 const prerendered = html
+  // Vite emits the entry tag. Keep native module timing so Rocket Loader
+  // cannot defer the guide search and installer handlers past page load.
+  .replaceAll('<script type="module"', '<script data-cfasync="false" type="module"')
   .replace(emptyRoot, `<div id="root">${app}</div>`)
   .replace(/\n(?:[ \t]*\n)+(?=[ \t]*<\/body>)/, '\n');
 

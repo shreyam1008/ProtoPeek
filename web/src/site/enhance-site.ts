@@ -59,6 +59,7 @@ export function enhanceSite(root: HTMLElement | null) {
     { signal }
   );
   if (search.value) updateResults();
+  search.disabled = false;
   activateInstaller(root, signal);
   return () => controller.abort();
 }
