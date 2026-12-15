@@ -83,7 +83,7 @@ it.each([
   vi.stubGlobal('fetch', fetchMock);
   const router = createProtoPeekRouter(createMemoryHistory({ initialEntries: ['/extensions'] }));
   render(<RouterProvider router={router} />);
-  await screen.findByRole('heading', { name: 'Extension library', level: 1 });
+  await screen.findByRole('heading', { name: 'Extension store', level: 1 });
   fireEvent.change(screen.getByRole('searchbox', { name: 'Search extensions' }), {
     target: { value: 'gallery album' },
   });

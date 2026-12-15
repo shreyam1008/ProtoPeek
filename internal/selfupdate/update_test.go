@@ -89,7 +89,7 @@ func engineFixture(t *testing.T, goos string, badChecksum bool) (*Engine, string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/releases/latest":
-			_ = json.NewEncoder(w).Encode(map[string]any{"tag_name": "v0.7.0", "assets": []map[string]any{{"name": name, "size": len(archive)}, {"name": "checksums.txt", "size": 100}}})
+			_ = json.NewEncoder(w).Encode(map[string]any{"tag_name": "v0.7.0", "body": "## Changes\n- **Verified** [downloads](https://example.test/)\n", "assets": []map[string]any{{"name": name, "size": len(archive)}, {"name": "checksums.txt", "size": 100}}})
 		case "/v0.7.0/checksums.txt":
 			fmt.Fprintf(w, "%s  %s\n", sum, name)
 		case "/v0.7.0/" + name:
@@ -117,8 +117,8 @@ func TestVerifiedUpdateOnArchivePlatforms(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !p.Available {
-				t.Fatal("expected update")
+			if !p.Available || p.Notes != "Changes\n- Verified downloads" {
+				t.Fatalf("expected update with plain notes: %#v", p)
 			}
 			if err = e.Apply(context.Background(), p.ID); err != nil {
 				t.Fatal(err)
@@ -133,8 +133,8 @@ func TestVerifiedUpdateOnArchivePlatforms(t *testing.T) {
 					t.Fatalf("%s: %q %v", name, b, err)
 				}
 			}
-			if !e.Snapshot().RestartRequired {
-				t.Fatal("restart must be explicit")
+			if state := e.Snapshot(); !state.RestartRequired || state.Downloaded != p.Size {
+				t.Fatalf("missing verified download or restart status: %+v", state)
 			}
 			if _, err = os.Stat(filepath.Join(dir, "outside")); !os.IsNotExist(err) {
 				t.Fatal("unexpected extracted file")
@@ -145,6 +145,40 @@ func TestVerifiedUpdateOnArchivePlatforms(t *testing.T) {
 		})
 	}
 }
+func TestNotesBoundUntrustedReleaseText(t *testing.T) {
+	notes := releaseNotes("\x1b]52;x\x07\r\u202e" + strings.Repeat("α", 12000))
+	if strings.ContainsAny(notes, "\x1b\x07\r\u202e") || !strings.HasSuffix(notes, "…") || len(notes) > 8200 {
+		t.Fatalf("unsafe or unbounded notes (%d bytes)", len(notes))
+	}
+	if localNotes("v90000.99.99") != "" {
+		t.Fatal("unrelated release notes shown")
+	}
+}
+func TestExpiredPreviewAndReplacement(t *testing.T) {
+	e, dir := engineFixture(t, "linux", false)
+	plan, err := e.Check(t.Context(), "stable")
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.state.Plan.CheckedAt = time.Now().Add(-11 * time.Minute)
+	if s := e.Snapshot(); s.Plan != nil || s.Phase != "idle" {
+		t.Fatalf("offered an expired update: %+v", s)
+	}
+	if err := e.Apply(t.Context(), plan.ID); err == nil {
+		t.Fatal("installed expired release")
+	}
+	current, err := e.Check(t.Context(), "stable")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.Apply(t.Context(), plan.ID); err == nil || e.Snapshot().Plan.ID != current.ID {
+		t.Fatal("an old tab applied or discarded another tab's plan")
+	}
+	if data, err := os.ReadFile(filepath.Join(dir, "protopeek")); err != nil || string(data) != "old-protopeek" {
+		t.Fatal("changed installation without current authorization")
+	}
+}
+
 func TestUpdateFailuresPreserveInstallation(t *testing.T) {
 	for _, mode := range []string{"checksum", "cancel", "stale", "wrong-plan", "unrelated-alias", "locked"} {
 		t.Run(mode, func(t *testing.T) {
@@ -323,6 +357,10 @@ func TestPreviewChecksCompareSourceRevision(t *testing.T) {
 			p, err = e.Check(context.Background(), "")
 			if err != nil || p.Available {
 				t.Fatalf("same preview revision: %+v %v", p, err)
+			}
+			revision = strings.Repeat("a", 39) + "\x1b"
+			if _, err = e.Check(t.Context(), ""); err == nil {
+				t.Fatal("accepted non-hex preview revision")
 			}
 			if _, err = e.Check(context.Background(), "stable"); err == nil {
 				t.Fatal("stable accepted prerelease")

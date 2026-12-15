@@ -3,7 +3,7 @@ import { fetchJSON } from './api';
 import { type Action, type Operation, pendingChange, startChange } from './companion-change';
 import { safeDownloadMessage } from './download-source';
 import { setupPlatform, boundedText as text } from './extension-catalog';
-import { managedIds } from './extension-library';
+import { library, managedIds } from './extension-library';
 import { mediaIds } from './media-packs';
 
 export const states = {
@@ -114,6 +114,7 @@ export function useCompanions(detail?: string | null) {
   const [platform, setPlatform] = useState<ReturnType<typeof setupPlatform>>();
   const [busy, setBusy] = useState<Operation>();
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [failed, setFailed] = useState<Operation>();
   const active = useRef<Operation | undefined>(undefined);
   const returnTo = useRef('');
@@ -142,6 +143,7 @@ export function useCompanions(detail?: string | null) {
       active.current = op;
       setBusy(op);
       setError('');
+      setNotice('');
       setFailed(undefined);
       try {
         if (change) {
@@ -151,6 +153,11 @@ export function useCompanions(detail?: string | null) {
             ? inventory(response, mediaIds).tools
             : { [id]: parseTool(response, id) };
           setTools((previous) => ({ ...previous, ...updated }));
+          const name = library.find((entry) => entry.id === id)?.name ?? id;
+          if (action === 'remove' && !updated[id].canRemove) setNotice(`${name} removed.`);
+          else if (action === 'install' && updated[id].status === 'installed')
+            setNotice(`${name} installed.`);
+          else setNotice(`${name} status refreshed.`);
         } else {
           const response = await fetchJSON<unknown>(
             `api/extensions/managed?${id ? `id=${encodeURIComponent(id)}` : 'view=library'}`,
@@ -218,5 +225,5 @@ export function useCompanions(detail?: string | null) {
     setError('Stopped waiting. Refresh to check what finished.');
   }
 
-  return { tools, platform, busy, error, failed, request, stop };
+  return { tools, platform, busy, error, failed, notice, request, stop };
 }

@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"io/fs"
 	"mime"
@@ -117,6 +118,10 @@ func Handler(ch grpcdynamic.Channel, target string, methods []*desc.MethodDescri
 	if err != nil {
 		panic(err)
 	}
+	// The shell can show the running version without fetching protocol metadata
+	// or probing package managers on startup.
+	versionTag := `<meta name="protopeek-version" content="` + html.EscapeString(uiOpts.version) + `">`
+	indexContents = bytes.Replace(indexContents, []byte("</head>"), []byte(versionTag+"</head>"), 1)
 	indexContents = injectHeadResources(indexContents, uiOpts.tmplResources)
 	indexResource := newResource("/", indexContents, "text/html; charset=utf-8", false)
 	indexResource.MustRevalidate = true

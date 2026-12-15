@@ -125,7 +125,7 @@ describe('optional extension library', () => {
     fireEvent.click(screen.getByRole('link', { name: 'grpcurl' }));
     await screen.findByRole('heading', { level: 1, name: 'grpcurl' });
     expect(screen.getByRole('button', { name: 'Cancel download' })).toBeEnabled();
-    fireEvent.click(screen.getByRole('link', { name: /Extension library/ }));
+    fireEvent.click(screen.getByRole('link', { name: /Extension store/ }));
     await screen.findByRole('searchbox');
     await act(async () => finish(new Response('Package unavailable', { status: 502 })));
     expect(await screen.findByRole('alert')).toHaveTextContent('jq: Package unavailable');
@@ -189,9 +189,11 @@ describe('optional extension library', () => {
     show();
     fireEvent.click(await screen.findByRole('button', { name: 'Installed (1)' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove jq' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm remove' }));
+    const confirm = screen.getByRole('button', { name: 'Confirm remove' });
+    await waitFor(() => expect(confirm).toHaveFocus());
+    fireEvent.click(confirm);
     expect(await screen.findByRole('alert')).toHaveTextContent('Companion is running');
-    expect(screen.getByRole('link', { name: 'jq' })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('link', { name: 'jq' })).toHaveFocus());
     expect(screen.queryByText('No installed tools to remove.')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Check companion status' }));
     expect(await screen.findByRole('button', { name: 'Remove jq' })).toBeEnabled();
@@ -358,7 +360,7 @@ describe('optional extension library', () => {
     const fetch = vi.fn(async () => Response.json(inventory));
     vi.stubGlobal('fetch', fetch);
     show();
-    await screen.findByRole('heading', { name: 'Extension library', level: 1 });
+    await screen.findByRole('heading', { name: 'Extension store', level: 1 });
     expect(screen.getAllByRole('article')).toHaveLength(catalogIds.length + 4 + communityCount);
     expect(screen.getByRole('link', { name: 'Open live capture' })).toHaveAttribute(
       'href',
@@ -406,7 +408,7 @@ describe('optional extension library', () => {
       vi.fn(async () => Response.json(inventory))
     );
     show();
-    await screen.findByRole('heading', { name: 'Extension library', level: 1 });
+    await screen.findByRole('heading', { name: 'Extension store', level: 1 });
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'nothing-matches' } });
     expect(screen.getByRole('heading', { name: 'No matching extensions.' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
@@ -503,7 +505,7 @@ describe('optional extension library', () => {
     });
     expect(signal?.aborted).toBe(true);
     await act(async () => resolve(Response.json(snapshot())));
-    await screen.findByRole('heading', { name: 'Extension library', level: 1 });
+    await screen.findByRole('heading', { name: 'Extension store', level: 1 });
     expect(screen.queryByText(/Last checked/)).not.toBeInTheDocument();
   });
   it('leaves unknown extensions inert and does not load a package or contact the host', async () => {

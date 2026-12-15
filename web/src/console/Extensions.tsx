@@ -1,10 +1,13 @@
 import { Link, useSearch } from '@tanstack/react-router';
 import {
   Box,
+  Cloud,
   Download,
   Globe2,
+  Images,
   Network,
   Pin,
+  Play,
   RefreshCw,
   Search,
   Server,
@@ -32,12 +35,15 @@ import { formatBytes } from './format-bytes';
 import { included, ManagedActions, ManagementStatus } from './ManagedExtension';
 import { PinExtension } from './PinExtension';
 import { PageHeader } from './shell/PageHeader';
-import { states, useCompanions } from './use-companions';
+import { type Companion, states, useCompanions } from './use-companions';
 import './extensions.css';
 
 const ExtensionDetails = lazy(() => import('./ExtensionDetails'));
 const groups = [...new Set(library.map((entry) => entry.group))];
 const icons: Record<string, typeof Search> = {
+  cloudflared: Cloud,
+  'yt-dlp': Play,
+  'gallery-dl': Images,
   'Connect & publish': Network,
   'Transfer files': Download,
   Media: Download,
@@ -45,6 +51,17 @@ const icons: Record<string, typeof Search> = {
   'AI & agents': Server,
   'Inspect traffic & services': Globe2,
 };
+const picks = ['yt-dlp', 'cloudflared', 'grpcurl', 'gallery-dl', 'aria2', 'jq'];
+const filters = ['All', 'Installed', 'Pinned', 'Managed', 'Setup'] as const;
+
+function statusLabel(entry: LibraryEntry, tool?: Companion, detected?: boolean) {
+  if (tool && included(tool)) return 'Included';
+  if (tool && tool.status !== 'available') return states[tool.status];
+  if (entry.media) return 'Media';
+  if (entry.managed) return entry.guide?.route ? 'Connector' : 'CLI';
+  if (detected) return 'Detected';
+  return entry.id === 'chatgpt' ? 'Web' : 'Setup guide';
+}
 
 export function Extensions() {
   const { extension } = useSearch({ from: '/extensions' });
@@ -52,7 +69,7 @@ export function Extensions() {
   const [preferenceError, setPreferenceError] = useState('');
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('');
-  const [filter, setFilter] = useState('All');
+  const [filter, setFilter] = useState<(typeof filters)[number]>('All');
   const [hostPlatform, setHostPlatform] = useState<SetupPlatform>();
   const [observations, setObservations] = useState<
     Partial<Record<ExtensionId, SingleExtensionSnapshot>>
@@ -99,7 +116,7 @@ export function Extensions() {
     return (
       <div className="pp-extensions" key={extension}>
         <Link to="/extensions" search={{}} preload={false}>
-          ← Extension library
+          ← Extension store
         </Link>
         {error}
         {selected ? (
@@ -126,12 +143,13 @@ export function Extensions() {
         ) : (
           <section className="pp-panel">
             <h1>Extension not found.</h1>
-            <p>Choose one of the supported tools in the library.</p>
+            <p>Choose one of the supported tools in the store.</p>
           </section>
         )}
       </div>
     );
-  const tokens = query.trim().toLowerCase().split(/\s+/);
+  const term = query.trim().toLowerCase();
+  const tokens = term.split(/\s+/);
   const known = Object.values(tools);
   const complete = known.length === managedIds.length;
   const installed = known.filter((t) => t.canRemove).length;
@@ -141,6 +159,13 @@ export function Extensions() {
     tokens.every((token) =>
       'browser extension helper chrome edge capture media download images video tab'.includes(token)
     );
+  function rank(entry: LibraryEntry) {
+    if (term && (entry.id === term || entry.name.toLowerCase() === term)) return -3;
+    if (term && (entry.id.startsWith(term) || entry.name.toLowerCase().startsWith(term))) return -2;
+    if (pinned(entry.id)) return -1;
+    const pick = picks.indexOf(entry.id);
+    return pick < 0 ? picks.length : pick;
+  }
   const visible = library
     .filter(
       (entry) =>
@@ -154,16 +179,22 @@ export function Extensions() {
           (filter === 'Pinned' && pinned(entry.id))) &&
         matchesTool(entry, tokens)
     )
-    .sort((a, b) => Number(pinned(b.id)) - Number(pinned(a.id)));
+    .sort((a, b) => rank(a) - rank(b));
   function resetScroll() {
     if (container.current) container.current.scrollTop = 0;
+  }
+  function clear() {
+    setQuery('');
+    setGroup('');
+    setFilter('All');
+    resetScroll();
+    container.current?.querySelector('input')?.focus();
   }
   return (
     <div className="pp-extensions pp-extension-library" ref={container}>
       <PageHeader>
         <div>
-          <h1>Extension library</h1>
-          <p>Get verified tools on demand.</p>
+          <h1>Extension store</h1>
         </div>
         <details className="pp-extensions-base" aria-label="Included base tools">
           <summary>Built-in tools</summary>
@@ -180,7 +211,7 @@ export function Extensions() {
         </details>
       </PageHeader>
       <div className="pp-extension-controls">
-        <div className="pp-extension-actions">
+        <div className="pp-extension-actions pp-ext-toolbar">
           <label className="pp-ext-search">
             <Search aria-hidden="true" />
             <input
@@ -188,7 +219,7 @@ export function Extensions() {
               aria-label="Search extensions"
               value={query}
               maxLength={128}
-              placeholder="Search by tool or task"
+              placeholder="Find a tool or task"
               onChange={(event) => {
                 setQuery(event.target.value);
                 resetScroll();
@@ -219,49 +250,67 @@ export function Extensions() {
           </button>
         </div>
         <div className="pp-extension-actions pp-ext-filters">
-          {['All', 'Managed', 'Installed', 'Setup', 'Pinned'].map((name) => (
-            <button
-              type="button"
-              key={name}
-              aria-pressed={filter === name}
-              onClick={() => {
-                setFilter(name);
-                resetScroll();
-              }}
-            >
-              {name === 'Pinned' && <Pin aria-hidden="true" />}
-              {name}
-              {name === 'Installed' && complete
-                ? ` (${installed})`
+          {filters.map((name) => {
+            const count =
+              name === 'Installed' && complete
+                ? installed
                 : name === 'Pinned'
-                  ? ` (${preferences.pinned.length})`
-                  : ''}
-            </button>
-          ))}
+                  ? preferences.pinned.length
+                  : undefined;
+            return (
+              <button
+                type="button"
+                key={name}
+                aria-label={count === undefined ? name : `${name} (${count})`}
+                aria-pressed={filter === name}
+                onClick={() => {
+                  setFilter(name);
+                  resetScroll();
+                }}
+              >
+                {name === 'Pinned' && <Pin aria-hidden="true" />}
+                {name}
+                {count !== undefined && <span>({count})</span>}
+              </button>
+            );
+          })}
           <span role="status">
             {capture && !visible.length
               ? 'Browser helper'
-              : `${visible.length} of ${library.length} tools`}
+              : `${visible.length} ${visible.length === 1 ? 'tool' : 'tools'}`}
           </span>
+          {(term || group) && visible.length > 0 && (
+            <button type="button" onClick={clear}>
+              Reset
+            </button>
+          )}
         </div>
-        {(!operation?.action || !visible.some(({ id }) => id === operation.id)) && (
-          <ManagementStatus manager={manager} />
+        <ManagementStatus manager={manager} />
+        {!operation && manager.notice && (
+          <p className="pp-ext-notice" role="status">
+            {manager.notice}
+          </p>
         )}
         {error}
       </div>
       {capture && <BrowserCapture />}
-      <section className="pp-extension-grid" aria-label="Extension library">
+      <section className="pp-extension-grid" aria-label="Extensions">
         {visible.map((entry) => {
           const { id, name, guide, media, managed } = entry;
           const tool = tools[id];
           const observed = guide && observations[guide.id]?.extensions[0];
-          const Icon = guide || media ? icons[entry.group] : Terminal;
+          const Icon = icons[id] ?? (guide || media ? icons[entry.group] : Terminal);
           const present =
             tool && (tool.status === 'installed' || tool.status === 'external' || included(tool));
           return (
-            <article key={id} className="pp-extension-card" aria-labelledby={`extension-${id}`}>
-              <Icon aria-hidden="true" />
-              <div>
+            <article
+              key={id}
+              className="pp-extension-card"
+              data-category={entry.group}
+              aria-labelledby={`extension-${id}`}
+            >
+              <header>
+                <Icon aria-hidden="true" />
                 <h2 id={`extension-${id}`}>
                   {media ? (
                     <Link to="/downloader" search={{ mediaTool: media.id }} preload={false}>
@@ -273,41 +322,35 @@ export function Extensions() {
                     </Link>
                   )}
                   <span className={present ? 'pp-ext-present' : undefined}>
-                    {tool
-                      ? included(tool)
-                        ? 'Included'
-                        : tool.status === 'available'
-                          ? media
-                            ? 'Media'
-                            : guide?.route
-                              ? 'Connector'
-                              : 'CLI'
-                          : states[tool.status]
-                      : managed
-                        ? 'Managed'
-                        : id === 'chatgpt'
-                          ? 'Web'
-                          : observed?.status === 'detected'
-                            ? 'Detected'
-                            : 'System setup'}
+                    {statusLabel(entry, tool, observed?.status === 'detected')}
+                    {tool?.version && tool.status !== 'external' && ` · ${tool.version}`}
                   </span>
                 </h2>
+                <PinExtension name={name} pinned={pinned(id)} onPin={() => pin(id)} />
+              </header>
+              <div>
                 <p>{entry.description}</p>
                 {tool?.canInstall && tool.helpers?.length ? (
                   <p>Includes {tool.helpers.map(toolName).join(' and ')}.</p>
                 ) : null}
                 {tool && ['invalid', 'incomplete', 'unavailable'].includes(tool.status) && (
-                  <p>
-                    {tool.message}{' '}
-                    {media && tool.status === 'unavailable' && `Packages: ${media.platforms}.`}
-                  </p>
+                  <details>
+                    <summary>
+                      {tool.status === 'unavailable' ? 'Requirements' : 'How to fix'}
+                    </summary>
+                    <p>
+                      {tool.message}{' '}
+                      {media && tool.status === 'unavailable' && `Packages: ${media.platforms}.`}
+                    </p>
+                  </details>
                 )}
-                {!busy && manager.failed?.id === id && <ManagementStatus manager={manager} />}
               </div>
               <div className="pp-extension-actions">
                 <LaunchTool entry={entry} installed={tool?.status === 'installed'} />
                 {busy?.id === id ? (
-                  <ManagementStatus manager={manager} />
+                  <span className="pp-ext-size">
+                    {busy.action === 'remove' ? 'Removing…' : 'Installing…'}
+                  </span>
                 ) : tool ? (
                   <>
                     {tool.canInstall && tool.installBytes > 0 && (
@@ -333,7 +376,6 @@ export function Extensions() {
                   )
                 )}
               </div>
-              <PinExtension name={name} pinned={pinned(id)} onPin={() => pin(id)} />
             </article>
           );
         })}
@@ -345,17 +387,11 @@ export function Extensions() {
               ? complete
                 ? 'No installed tools to remove.'
                 : 'Refresh to check installed tools.'
-              : 'No matching extensions.'}
+              : filter === 'Pinned' && !preferences.pinned.length
+                ? 'Pin tools to keep them here.'
+                : 'No matching extensions.'}
           </h2>
-          <button
-            type="button"
-            onClick={() => {
-              setQuery('');
-              setGroup('');
-              setFilter('All');
-              container.current?.querySelector('input')?.focus();
-            }}
-          >
+          <button type="button" onClick={clear}>
             Clear filters
           </button>
         </div>

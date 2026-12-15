@@ -43,7 +43,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 describe('Updates', () => {
-  it('requires an explicit check and confirmation before installing; explains server restart', async () => {
+  it('lets the user check first and install the reviewed release; explains server restart', async () => {
     const calls: { url: string; body: unknown }[] = [];
     vi.stubGlobal(
       'fetch',
@@ -77,6 +77,113 @@ describe('Updates', () => {
       confirm: true,
     });
     expect(screen.queryByRole('button', { name: /Install ProtoPeek/ })).not.toBeInTheDocument();
+  });
+  it('checks and installs the current channel in one click and keeps the request across navigation', async () => {
+    let finish!: (value: Response) => void;
+    const posts: unknown[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init: RequestInit) => {
+        if (!init.body) return Response.json(initial);
+        posts.push(JSON.parse(String(init.body)));
+        if (url.endsWith('/check')) return Response.json(checked);
+        return new Promise<Response>((resolve) => {
+          finish = resolve;
+        });
+      })
+    );
+    const view = render(<Updates />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Update now' }));
+    await waitFor(() => expect(posts).toHaveLength(2));
+    view.unmount();
+    render(<Updates />);
+    finish(Response.json({ ...checked, restartRequired: true, phase: 'installed' }));
+    await screen.findByText('Update installed · restart required');
+    expect(posts).toEqual([{ channel: 'stable' }, { id: 'reviewed-release', confirm: true }]);
+  });
+  it('keeps the selected preview and cancellation control when returning mid-check', async () => {
+    let finish!: (value: Response) => void;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url.endsWith('/state')
+          ? Response.json(initial)
+          : new Promise<Response>((resolve) => {
+              finish = resolve;
+            })
+      )
+    );
+    const view = render(<Updates />);
+    fireEvent.change(await screen.findByLabelText('Release channel'), {
+      target: { value: 'nightly' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Check for updates' }));
+    view.unmount();
+    render(<Updates />);
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+    finish(
+      Response.json({
+        ...checked,
+        plan: { ...checked.plan, version: 'v0.0.0-nightly', channel: 'nightly' },
+      })
+    );
+    await screen.findByRole('button', { name: 'Install ProtoPeek v0.0.0-nightly' });
+    expect(screen.getByLabelText('Release channel')).toHaveValue('nightly');
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+  it.each([
+    ['current', 'You’re up to date'],
+    ['managed', 'Update available: v0.7.0'],
+    ['mismatch', 'Release channel changed. Check for updates again.'],
+    ['restart', 'Update installed · restart required'],
+  ])('never applies an ineligible result: %s', async (mode, message) => {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        const path = url.slice(url.lastIndexOf('/') + 1);
+        calls.push(path);
+        if (path === 'state') return Response.json(initial);
+        return Response.json({
+          ...checked,
+          installation: { ...initial.installation, canUpdate: mode !== 'managed' },
+          restartRequired: mode === 'restart',
+          plan: {
+            ...checked.plan,
+            channel: mode === 'mismatch' ? 'nightly' : 'stable',
+            available: mode !== 'current',
+          },
+        });
+      })
+    );
+    render(<Updates />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Update now' }));
+    await screen.findByText(message);
+    expect(calls).not.toContain('apply');
+  });
+  it('shows local notes offline and renders checked notes as text only', async () => {
+    const fetch = vi.fn(async (url: string) =>
+      Response.json(
+        url.endsWith('/state')
+          ? { ...initial, installation: { ...initial.installation, notes: '- Offline changes' } }
+          : {
+              ...checked,
+              plan: {
+                ...checked.plan,
+                notes: '- <img src="https://private.invalid/">\n- Improved downloads',
+              },
+            }
+      )
+    );
+    vi.stubGlobal('fetch', fetch);
+    render(<Updates />);
+    await screen.findByText('Offline changes');
+    expect(fetch).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Check for updates' }));
+    await screen.findByText('Improved downloads');
+    expect(screen.getByText(/<img src=/)).toBeInTheDocument();
+    expect(document.querySelector('img')).toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
   it.each([
     'nightly',
@@ -121,6 +228,7 @@ describe('Updates', () => {
     render(<Updates />);
     await screen.findByText('scoop update protopeek');
     expect(screen.getByText('Managed by Scoop.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Update now' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Install ProtoPeek/ })).not.toBeInTheDocument();
   });
   it('cancels the request and recovers the server state', async () => {

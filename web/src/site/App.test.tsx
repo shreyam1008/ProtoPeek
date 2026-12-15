@@ -234,6 +234,8 @@ describe('public site', () => {
     ['request monitoring', '/session-activity/'],
     ['gallery-dl', '/media-downloads/'],
     ['browser extension', '/media-downloads/'],
+    ['extension store', '/extensions/'],
+    ['changelog', '/settings/'],
     ['download images', '/downloader/'],
     ['FFmpeg', '/media-downloads/'],
     ['cloudflared', '/cloudflare-tunnels/'],

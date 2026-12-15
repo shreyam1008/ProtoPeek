@@ -97,7 +97,7 @@ const commands = [
   {
     id: 'extensions',
     label: 'Open Extensions',
-    keywords: 'optional tools install setup integrations library plugins',
+    keywords: 'optional tools install setup integrations library plugins store browser helper',
   },
   {
     id: 'tunnels',
@@ -141,7 +141,7 @@ const commands = [
   {
     id: 'updates',
     label: 'Check for ProtoPeek updates',
-    keywords: 'update upgrade version release stable edge install restart',
+    keywords: 'update upgrade version release changelog notes stable nightly edge install restart',
   },
   {
     id: 'roadmap',

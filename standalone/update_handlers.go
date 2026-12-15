@@ -28,11 +28,19 @@ func registerUpdateEngine(mux *http.ServeMux, e *selfupdate.Engine) {
 		if !updateInput(w, r, &input) {
 			return
 		}
-		if _, err := e.Check(r.Context(), input.Channel); err != nil {
+		plan, err := e.Check(r.Context(), input.Channel)
+		if err != nil {
 			http.Error(w, err.Error(), http.StatusConflict)
 			return
 		}
-		_ = json.NewEncoder(w).Encode(e.Snapshot())
+		// A concurrent tab may have already started a different check. Never
+		// substitute its plan for the one requested by this action.
+		state := e.Snapshot()
+		if state.Phase != "checked" || state.Plan == nil || state.Plan.ID != plan.ID {
+			http.Error(w, "another update check replaced this result; check again", http.StatusConflict)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(state)
 	})
 	mux.HandleFunc("/api/update/apply", func(w http.ResponseWriter, r *http.Request) {
 		if !agentAdmin(w, r, http.MethodPost) {

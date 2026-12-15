@@ -16,6 +16,23 @@ const roadmap: Milestone[] = [
   {
     state: 'New in this build',
     slug: 'new',
+    version: 'Current source · After v0.10.0',
+    items: [
+      [
+        'Extension store',
+        'Find tools by task, pin favorites and see versions and download sizes before installing.',
+        '/extensions',
+      ],
+      [
+        'Updates and changelog',
+        'Select the running version to update a direct install in one click. Read changes offline with pp update --current.',
+        '/updates',
+      ],
+    ],
+  },
+  {
+    state: 'Stable',
+    slug: 'stable',
     version: 'v0.10.0 · Downloads and sharing',
     items: [
       [

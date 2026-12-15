@@ -1,6 +1,7 @@
 **
 !.dockerignore
 !Dockerfile
+!CHANGELOG.md
 !LICENSE
 !THIRD_PARTY_NOTICES.md
 !third_party/licenses/**

@@ -3,6 +3,7 @@ package standalone
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -94,6 +95,21 @@ func TestHandlerRedirectsDirectSPADeepLinksToHashRoutes(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestShellVersionIsEscapedAndRevalidated(t *testing.T) {
+	page := func(version string) *httptest.ResponseRecorder {
+		response := httptest.NewRecorder()
+		Handler(nil, "", nil, nil, WithVersion(version)).ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/", nil))
+		return response
+	}
+	custom := page(`custom"><script>`)
+	if !strings.Contains(custom.Body.String(), `<meta name="protopeek-version" content="custom&#34;&gt;&lt;script&gt;">`) {
+		t.Fatal("missing or unescaped running version")
+	}
+	if custom.Header().Get("ETag") == page("v1.0.0").Header().Get("ETag") {
+		t.Fatal("a restarted server could show the previous version")
 	}
 }
 

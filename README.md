@@ -102,6 +102,10 @@ software that needs a system installer.
 Run `pp extensions status --json` to inspect versions or `pp agent search subnet` to discover an agent workflow.
 See the [extension guide](guides/extensions.md) for supported hosts.
 
+**Current source, after v0.10.0:** The Extension store puts pinned tools first and shows
+versions, download sizes and setup actions on each card. Select the running version in
+the status bar for the changelog and **Update now**.
+
 **Files:** Paste a link in **Downloads** and press Enter. For up to 32 links,
 paste one per line and press Ctrl/⌘ + Enter. Pasting alone never contacts the site.
 Direct links start downloading. On a webpage, use **Check link** to pick images,
@@ -231,6 +235,10 @@ containing it. To choose a preview deliberately, see [Nightly setup](guides/INST
 Nightly is refreshed manually from `main` or `master`. Stable releases and package updates
 require explicit, independent promotion. Legacy Edge is also refreshed manually.
 
+**Current source:** On direct installs, **Update now** checks and installs on your current
+channel in one click. To review first, choose **Check for updates**. Run `pp update --current`
+for offline changes or `pp update --changelog` for the latest release notes. Restart ProtoPeek
+when active work finishes. Paired clients can read changes through `workbench_info`.
 
 Go fallback:
 

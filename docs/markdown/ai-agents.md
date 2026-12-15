@@ -17,6 +17,19 @@ sharing queue evidence with a model.
 the running workbench. Use the same build and profile for both. ProtoPeek does not bundle a model,
 require an AI account or send telemetry. Your agent and browser share the running workbench's Go services.
 
+**Current source, after v0.10.0:** The optional `changelog` argument on `workbench_info`
+works over paired CLI and MCP. Use `current` to read bundled changes offline or `latest`
+to check GitHub for the running channel. An empty `{}` still only describes the workbench.
+
+```sh
+echo '{"changelog":"current"}' | pp agent call workbench_info
+echo '{"changelog":"latest"}' | pp agent call workbench_info
+```
+
+Read `data.changelog` for the version, channel and bounded text notes. `latest` also
+returns the release URL and `updateAvailable`. It cannot replace an update preview or
+install software. Use **Updates** or `pp update` on the host for installation.
+
 ## Connect and watch
 
 1. Start ProtoPeek, open its browser URL through **`127.0.0.1`**, then choose

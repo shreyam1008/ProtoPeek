@@ -162,6 +162,20 @@ notice and a checked release preview. Checking contacts GitHub only when request
 Choose **Install ProtoPeek version** to confirm the displayed release. Cancel stops checking or
 downloading; once file replacement starts, it completes or rolls back safely.
 
+**Current source, after v0.10.0:** Click the version in the status bar to see the changelog.
+On direct installs, **Update now** checks GitHub and installs a newer release on your
+current channel in one click, just like `pp update`. If you prefer to read the notes first,
+choose **Check for updates**. Changing channels requires a check and the named install
+button. A preview expires after ten minutes or when another check replaces it.
+
+```sh
+pp update --current     # installed version, channel and bundled changes, offline
+pp update --changelog   # latest notes for this channel, without installing
+```
+
+Installation continues if you visit another workbench in the same tab. Return to Updates
+to see progress or cancel before replacement. Keep that tab open until installation finishes.
+
 Direct installs download a size-bounded official archive, verify SHA-256, validate both
 Go executables, and stage replacements beside the install directory. An installation lock
 prevents concurrent updaters; stale previews and changed archives require a fresh check.

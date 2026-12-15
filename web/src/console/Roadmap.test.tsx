@@ -26,6 +26,11 @@ describe('Roadmap', () => {
       '/downloader'
     );
     expect(screen.queryByText('Transfer recovery')).toBeNull();
+    fireEvent.change(field, { target: { value: 'current changelog' } });
+    expect(screen.getByRole('link', { name: 'Updates and changelog' })).toHaveAttribute(
+      'href',
+      '/updates'
+    );
     fireEvent.change(field, { target: { value: 'proposed recovery' } });
     expect(screen.getByText('Transfer recovery')).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Transfer recovery' })).toBeNull();

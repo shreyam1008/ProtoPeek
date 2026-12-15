@@ -1072,6 +1072,8 @@
         "priority": "0.8"
       },
       "keywords": [
+        "Extension store",
+        "install tools",
         "Tailscale",
         "Cloudflare Tunnel",
         "NetBird",
@@ -1531,7 +1533,7 @@
       "group": "preferences",
       "title": "Settings",
       "documentTitle": "ProtoPeek Settings: Local Preferences & Host Controls",
-      "description": "Configure ProtoPeek’s local appearance and preferences, review the reversible GoBarryGo bridge, and manage Downloader host settings.",
+      "description": "Check your ProtoPeek version and updates, configure local preferences, review the GoBarryGo bridge and manage Downloader host settings.",
       "question": "Which settings stay in this browser or host?",
       "section": "Stable core and controls",
       "sourcePath": "guides/settings.md",
@@ -1545,6 +1547,7 @@
         "Reversible GoBarryGo bridge",
         "Private host configuration"
       ],
+      "keywords": ["updates", "update now", "upgrade", "changelog", "release notes", "version"],
       "visual": "settings",
       "flow": [
         {

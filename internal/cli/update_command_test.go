@@ -15,10 +15,17 @@ func TestUpdateCommandHelpAndValidation(t *testing.T) {
 			}
 		})
 	}
-	for _, args := range [][]string{{"--channel", "unknown"}, {"unexpected"}, {"--invalid"}} {
+	for _, args := range [][]string{{"--channel", "unknown"}, {"unexpected"}, {"--invalid"}, {"--current", "--changelog"}, {"--check", "--changelog"}, {"--current", "--channel", "nightly"}} {
 		var out, err bytes.Buffer
 		if code := updateCommand(args, &out, &err); code != 2 {
 			t.Fatalf("%v: %d", args, code)
 		}
+	}
+}
+
+func TestCurrentUpdateIsOffline(t *testing.T) {
+	var out, err bytes.Buffer
+	if code := updateCommand([]string{"--current"}, &out, &err); code != 0 || strings.Contains(out.String(), "Checking GitHub") || !strings.Contains(out.String(), "Channel:") {
+		t.Fatalf("%d %q %q", code, out.String(), err.String())
 	}
 }

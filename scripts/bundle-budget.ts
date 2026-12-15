@@ -189,22 +189,22 @@ export const consoleBundleBudgets: BundleBudget[] = [
   {
     label: 'Extensions workspace CSS',
     pattern: /^Extensions-.+\.css$/,
-    maxRawBytes: 3056,
-    maxGzipBytes: 1.05 * kibibyte,
+    // Responsive store cards, status and filter controls. Updates styles shrink below.
+    maxRawBytes: 4.75 * kibibyte,
+    maxGzipBytes: 1.5 * kibibyte,
   },
-  // Updates is loaded only when opened: measured 8,494 JS / 3,132 CSS raw,
-  // 3,057 JS / 1,062 CSS gzip bytes. Startup budgets remain unchanged.
+  // Updates is lazy; the version shortcut uses the shell's own HTML.
   {
     label: 'Update workspace JavaScript',
     pattern: /^Updates-.+\.js$/,
-    maxRawBytes: 10 * kibibyte,
-    maxGzipBytes: 4 * kibibyte,
+    maxRawBytes: 9 * kibibyte,
+    maxGzipBytes: 3.5 * kibibyte,
   },
   {
     label: 'Update workspace CSS',
     pattern: /^Updates-.+\.css$/,
-    maxRawBytes: 4 * kibibyte,
-    maxGzipBytes: 2 * kibibyte,
+    maxRawBytes: 3 * kibibyte,
+    maxGzipBytes: 1 * kibibyte,
   },
   {
     label: 'AI agent workspace JavaScript',
@@ -621,7 +621,9 @@ export const consoleBundleBudgets: BundleBudget[] = [
     maxRawBytes: 1470 * kibibyte,
     // v0.10: page selection, paste/drop detection and tab capture setup add
     // ~1.6 KiB gzip across lazy routes. The helper runs only in its own popup.
-    maxGzipBytes: 502 * kibibyte,
+    // Store search ranking, install feedback and one-click updates bring all
+    // console scripts to 514,776 gzip bytes. Startup caps stay fixed.
+    maxGzipBytes: 503 * kibibyte,
   },
   {
     label: 'all console CSS',

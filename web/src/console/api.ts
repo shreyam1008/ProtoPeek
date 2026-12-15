@@ -25,7 +25,7 @@ function urlFor(path: string) {
   return new URL(path, window.location.href).toString();
 }
 
-function csrfToken() {
+export function csrfToken() {
   const match = document.cookie.match(/(?:^|;\s*)_protopeek_csrf_token=([^;]+)/);
   return match?.[1] ?? '';
 }
