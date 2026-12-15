@@ -117,6 +117,9 @@ export type TransferJob = {
 };
 
 export type TransferMetrics = {
+  inFlightBytes: number;
+  inFlightTotal: number;
+  etaSeconds: number;
   activeCount: number;
   queuedCount: number;
   pausedCount: number;
@@ -128,6 +131,7 @@ export type TransferMetrics = {
 };
 
 export type TransferSnapshot = {
+  historyRevision?: string;
   aria2Included?: boolean;
   hasSavedQueue?: boolean;
   persistenceWarning?: string;
@@ -411,6 +415,9 @@ function normalizeJob(input: unknown): TransferJob | null {
 function normalizeMetrics(input: unknown): TransferMetrics {
   const value = record(input);
   return {
+    inFlightBytes: boundedInteger(value.inFlightBytes),
+    inFlightTotal: boundedInteger(value.inFlightTotal),
+    etaSeconds: boundedInteger(value.etaSeconds, 365 * 24 * 60 * 60),
     activeCount: boundedInteger(value.activeCount, 4096),
     queuedCount: boundedInteger(value.queuedCount, 4096),
     pausedCount: boundedInteger(value.pausedCount, 4096),
@@ -586,10 +593,44 @@ export function normalizeTransferSnapshot(input: unknown): TransferSnapshot {
   };
 }
 
-export async function fetchTransferSnapshot(signal?: AbortSignal) {
-  return normalizeTransferSnapshot(
-    await requestJSON('api/transfers/snapshot', { method: 'GET', signal })
+export async function fetchTransferSnapshot(
+  signal?: AbortSignal,
+  previous?: TransferSnapshot | null
+): Promise<TransferSnapshot> {
+  const raw = record(
+    await requestJSON('api/transfers/snapshot', {
+      method: 'GET',
+      signal,
+      headers:
+        previous === undefined
+          ? undefined
+          : { 'X-ProtoPeek-History': previous?.historyRevision || 'new' },
+    })
   );
+  const next = normalizeTransferSnapshot(raw);
+  if (
+    typeof raw.historyRevision === 'string' &&
+    /^[a-f0-9]{1,16}$/.test(raw.historyRevision) &&
+    Array.isArray(raw.jobs) &&
+    raw.jobs.length === next.jobs.length
+  ) {
+    next.historyRevision = raw.historyRevision;
+  }
+  if (raw.reuseHistory !== undefined) {
+    const count = boundedInteger(raw.reuseHistory);
+    if (
+      !count ||
+      !previous?.historyRevision ||
+      previous.historyRevision !== next.historyRevision ||
+      count > previous.jobs.length ||
+      next.jobs.length + count > 4096 + 128
+    ) {
+      if (previous) return fetchTransferSnapshot(signal);
+      throw new Error('Download history unavailable. Refresh the queue.');
+    }
+    next.jobs.push(...previous.jobs.slice(-count));
+  }
+  return next;
 }
 
 export async function saveTransferHostConfig(

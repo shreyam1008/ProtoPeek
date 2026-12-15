@@ -1,7 +1,7 @@
 # Local transfer
 
 Direct device-to-device transfer shipped in v0.7.0. The steps here use the current
-source workbench, including the file picker shared with Downloader.
+source workbench, including the file picker shared with Downloads.
 
 Open **Files → Local transfer** on both devices. Each sharing session
 lasts one hour; **Stop sharing** ends it immediately and cancels unfinished jobs.
@@ -19,8 +19,15 @@ The workbench controls require a direct loopback browser connection.
    Review the names, sizes and recipient, then select **Send**. Keep the sending view open.
 5. The receiver checks the sender, file name, size and destination before choosing
    **Accept file** or **Decline** for each offer. An offer expires after two minutes.
-6. Watch progress and average speed. Completed sends include a SHA-256 match
-   against the receiver's streamed digest. Incoming files show their saved path.
+6. Watch progress, recent speed and time remaining. Speed starts after approval
+   and disappears if the transfer stalls. Completed sends include a SHA-256 match
+   against the receiver's streamed digest. Incoming files show their saved path
+   and a button to open the folder.
+
+On a phone, incoming offers appear above the file picker. **Connection details**
+shows the receive folder, connection text and fingerprint. The host wakes a
+visible workbench when an offer arrives. Returning from a hidden tab refreshes
+the list immediately. The offer timer keeps running while the tab is hidden.
 
 You can also start from a completed file or [media download](media-downloads.md).
 Choose **Share** on the completed row in Downloads and select the
@@ -31,6 +38,41 @@ Files stream directly over TLS 1.3 without staging the whole file in memory or
 using the Downloader/aria2 engine. There is no bandwidth throttle. The network,
 VPN route, encryption, and storage determine throughput; unlimited speed is not
 possible. Four transfers may be active, and the session retains 64 recent jobs.
+
+## Send and receive from a terminal
+
+Current source adds `pp share`. A terminal can transfer to another terminal or
+to the workbench. Start on the receiving computer:
+
+```sh
+pp share receive -name Notebook -dir "$HOME/Downloads"
+```
+
+Use an existing folder. The receiver prints one `IP:port#fingerprint` per
+available address. The default is TCP 53318; use `-port` to choose another.
+On the sender, look for nearby receivers or use the connection text directly:
+
+```sh
+pp share nearby
+pp share send -name Desktop -to "$CONNECTION" report.pdf photos.zip
+```
+
+Set `CONNECTION` to the reachable address **and** fingerprint from the receiver.
+Compare the full fingerprint before sending. `nearby` listens for three seconds
+and asks for current-source receivers on the LAN. For older builds or a VPN,
+copy the connection from the receiving device. Neither `nearby` nor `send`
+starts a file receiver.
+
+The receiver shows a numbered offer with the sender, name and size. Type
+`accept 1` or `decline 1` for offer 1. Use `cancel 1` during that transfer or
+`quit` to end the session. Closing standard input also ends reception.
+The sender streams up to 32 regular files in order, stopping on the first
+unconfirmed delivery. Each side prints a SHA-256 and its local path on success.
+Progress and prompts go to standard error. Ctrl+C stops the command.
+
+For a paired **workbench** session, [CLI and MCP](ai-agents.md) can check
+`local_transfer_status` or cancel one job with `local_transfer_cancel` and
+write access. File selection and approval stay on the participating devices.
 
 ## LAN discovery and private networks
 

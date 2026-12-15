@@ -7,7 +7,7 @@
 **Stable · v0.9.0.** Inspect the 26 local CLI and MCP tools before pairing. Read-only access includes single-job download evidence and bounded peer-transfer status.
 
 **ProtoPeek v0.9.0** has 26 local tools available through MCP over stdio and `pp agent`.
-**Current source** has 28, adding `download_inspect` and `download_engine`.
+**Current source** has 29, adding `download_inspect`, `download_engine` and `local_transfer_cancel`.
 Use `local_transfer_status` to check receiver decisions and transfer progress. Use `download_queue`
 for engine status, job progress and verification evidence, with optional lookup by job ID.
 Older builds can return download settings, paths and source details. Check the version before
@@ -126,12 +126,18 @@ was supplied. `historical: true` is saved evidence; the tool does not reopen the
 If the underlying snapshot exceeds the 512 KiB capture limit, inspect **Files → Downloader**
 directly. No raw preview is sent.
 
-**Peer transfers.** `data.running` describes the local session. `false` means stopped; an
-unavailable host returns an error. Up to 64 retained jobs show direction, state, bytes, size
+**Peer transfers.** `data.running` describes the paired workbench session. `false` means stopped; an
+unavailable host returns an error. Current source also shows `expiresAt` while sharing
+and a local job `id`, `bytesPerSecond` and `etaSeconds` when available.
+Up to 64 retained jobs show direction, state, bytes, size
 and `sha256Recorded`. On a completed send the sender compared the receiver's digest; a
 completed receive records the local digest. Neither establishes publisher authenticity.
 Review `pending` offers yourself in **Files → Local transfer** ([guide](https://protopeek.shreyam1008.com.np/local-transfer/)).
 `local_transfer_status` cannot enable sharing, discover or contact peers, send files or approve offers.
+To cancel one active transfer or pending offer on explicit request, enable write
+actions and pass its 48-hex `data.jobs[].id` to `local_transfer_cancel`. This keeps
+completed files and the rest of the session. A standalone `pp share` session
+is controlled in its own terminal, outside the paired workbench.
 
 These checks omit filenames, paths, source URLs, hashes, device identities, addresses and
 raw errors from agent output and activity. The model can still see job states and sizes.
@@ -227,6 +233,7 @@ during initialization and by `workbench_info`. Ctrl+C or MCP cancellation stops 
 | `download_queue` | Engine health, counts and job evidence, optionally by `id` | Inspection |
 | `download_inspect` | Current source: check one URL for response kind and media counts | Inspection with one explicit GET |
 | `local_transfer_status` | Local session and bounded peer transfer receipts | Inspection |
+| `local_transfer_cancel` | Cancel one active local transfer by job ID (current source) | Write |
 | `download_start_engine` | Start the configured downloader (built-in or aria2); may resume saved jobs | Writes |
 | `download_engine` | Current source: stop the file engine or save its aria2 preference | Writes |
 | `download_add` | Queue one URL in the configured directory; current source also accepts `saveAs` and a media range | Writes |

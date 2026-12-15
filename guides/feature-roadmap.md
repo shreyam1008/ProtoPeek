@@ -21,8 +21,9 @@ actually supplies. The versions below describe the order of work, not release da
 - [Files](downloader.md) combines files and media in one queue with link inspection,
   speed, ETA, desktop folders and sharing to [Local transfer](local-transfer.md).
   Supported builds include aria2 and let you choose built-in HTTP only.
-- `pp download` adds media, ranges, batches and desktop folders. [Paired CLI and MCP](ai-agents.md)
-  add `download_inspect` and `download_engine` for 28 tools in current source.
+- `pp download` adds media, ranges, batches and desktop folders. `pp share` finds nearby
+  receivers and transfers files between terminals or the workbench. [Paired CLI and MCP](ai-agents.md)
+  add `download_inspect`, `download_engine` and `local_transfer_cancel` for 29 tools in current source.
 
 <a id="v0-9-0-connected-workbench-in-development"></a>
 ## v0.9.0 · Connected workbench

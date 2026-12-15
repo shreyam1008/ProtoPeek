@@ -181,7 +181,7 @@ it('carries a media selection once and lets Local transfer reopen Downloads with
   await screen.findByRole('button', { name: 'Send 2 files' });
   const nav = () => within(screen.getByRole('navigation', { name: 'Files workflows' }));
   fireEvent.click(nav().getByRole('link', { name: 'Downloads' }));
-  expect(await screen.findByRole('heading', { name: 'Downloader' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Downloads' })).toBeVisible();
   expect(router.state.location.href).toBe('/downloader');
   fireEvent.click(nav().getByRole('link', { name: /Local transfer/ }));
   expect(await screen.findByRole('button', { name: 'Send files' })).toBeDisabled();

@@ -38,6 +38,7 @@ Read-only checks (POSIX shell or PowerShell):
   echo '{}' | pp agent call workbench_info
   echo '{}' | pp agent call download_queue
   echo '{}' | pp agent call local_transfer_status
+  echo '{"id":"JOB_ID"}' | pp agent call local_transfer_cancel
 Use a returned job id for one download. Review peer offers in Files > Local transfer.
 
 Pairing is saved in the user config directory; no token belongs in command arguments.

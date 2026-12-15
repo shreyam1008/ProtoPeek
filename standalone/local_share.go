@@ -28,7 +28,12 @@ type LocalShareService interface {
 func registerLocalShareHandlers(mux *http.ServeMux, service LocalShareService) {
 	controls := newAdmissionLimiter(4)
 	sends := newAdmissionLimiter(4)
-	for _, action := range []string{"snapshot", "start", "stop", "discover", "connect", "decide", "cancel", "send"} {
+	watches := newAdmissionLimiter(8)
+	// HTTP/1 cannot detect a disconnected browser while its request body
+	// is unread during approval. Let that tab withdraw its own pending send.
+	// At most four keys exist, only for the duration of admitted requests.
+	var browserSends sync.Map // opaque request key -> context.CancelFunc
+	for _, action := range []string{"snapshot", "watch", "start", "stop", "discover", "connect", "decide", "cancel", "send"} {
 		mux.HandleFunc("/api/local-share/"+action, func(w http.ResponseWriter, r *http.Request) {
 			// A network-facing transfer listener never exposes these host controls.
 			if !validateLoopbackAdmittedPOST(w, r) {
@@ -41,12 +46,27 @@ func registerLocalShareHandlers(mux *http.ServeMux, service LocalShareService) {
 			}
 			handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if action == "send" {
+					ctx := r.Context()
+					if key := r.Header.Get("X-ProtoPeek-Send"); key != "" {
+						if len(key) != 36 {
+							http.Error(w, "Invalid send key", http.StatusBadRequest)
+							return
+						}
+						var cancel context.CancelFunc
+						ctx, cancel = context.WithCancel(ctx)
+						defer cancel()
+						if _, exists := browserSends.LoadOrStore(key, cancel); exists {
+							http.Error(w, "Send already active", http.StatusConflict)
+							return
+						}
+						defer browserSends.Delete(key)
+					}
 					// The normal console read timeout must not cut off large files or
 					// the wait for receiver acceptance. Cancellation still closes the body.
 					_ = http.NewResponseController(w).SetReadDeadline(time.Time{})
 					defer r.Body.Close()
 					body := &localShareBody{ReadCloser: r.Body, controller: http.NewResponseController(w)}
-					err := service.Send(r.Context(), r.URL.Query().Get("peer"), r.URL.Query().Get("name"), r.ContentLength, body)
+					err := service.Send(ctx, r.URL.Query().Get("peer"), r.URL.Query().Get("name"), r.ContentLength, body)
 					if err != nil {
 						http.Error(w, err.Error(), http.StatusConflict)
 						return
@@ -60,13 +80,29 @@ func registerLocalShareHandlers(mux *http.ServeMux, service LocalShareService) {
 					Address     string `json:"address"`
 					Fingerprint string `json:"fingerprint"`
 					ID          string `json:"id"`
+					SendKey     string `json:"sendKey"`
 					Accept      bool   `json:"accept"`
+					After       uint64 `json:"after"`
 				}
 				if !decodeStrictTransferJSON(w, r, 8192, &input) {
 					return
 				}
 				var err error
 				switch action {
+				case "watch":
+					// Keep waits separate from admission for Stop, Accept and sends.
+					// Embedders without notifications continue using plain snapshots.
+					watcher, ok := service.(interface{ Watch(context.Context, uint64) })
+					if !ok || input.After == 0 {
+						http.Error(w, "A current local transfer revision is required", http.StatusBadRequest)
+						return
+					}
+					ctx, cancel := context.WithTimeout(r.Context(), 25*time.Second)
+					defer cancel()
+					watcher.Watch(ctx, input.After)
+					if r.Context().Err() != nil {
+						return
+					}
 				case "start":
 					err = service.Start(input.Name, input.Directory, localshare.DefaultPort)
 				case "stop":
@@ -78,6 +114,17 @@ func registerLocalShareHandlers(mux *http.ServeMux, service LocalShareService) {
 				case "decide":
 					err = service.Decide(input.ID, input.Accept)
 				case "cancel":
+					if input.SendKey != "" {
+						if input.ID != "" || len(input.SendKey) != 36 {
+							http.Error(w, "Use one send key or a job ID", http.StatusBadRequest)
+							return
+						}
+						if cancel, ok := browserSends.Load(input.SendKey); ok {
+							cancel.(context.CancelFunc)()
+						}
+						w.WriteHeader(http.StatusNoContent)
+						return
+					}
 					err = service.Cancel(input.ID)
 				}
 				if err != nil {
@@ -99,6 +146,8 @@ func registerLocalShareHandlers(mux *http.ServeMux, service LocalShareService) {
 			})
 			if action == "send" {
 				sends.serveHTTP("send file", w, r, handler)
+			} else if action == "watch" {
+				watches.serveHTTP("watch local transfer", w, r, handler)
 			} else {
 				controls.serveHTTP("local transfer", w, r, handler)
 			}

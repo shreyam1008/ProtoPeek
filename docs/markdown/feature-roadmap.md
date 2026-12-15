@@ -27,8 +27,9 @@ actually supplies. The versions below describe the order of work, not release da
 - [Files](https://protopeek.shreyam1008.com.np/download-and-share/) combines files and media in one queue with link inspection,
   speed, ETA, desktop folders and sharing to [Local transfer](https://protopeek.shreyam1008.com.np/local-transfer/).
   Supported builds include aria2 and let you choose built-in HTTP only.
-- `pp download` adds media, ranges, batches and desktop folders. [Paired CLI and MCP](https://protopeek.shreyam1008.com.np/ai-agents/)
-  add `download_inspect` and `download_engine` for 28 tools in current source.
+- `pp download` adds media, ranges, batches and desktop folders. `pp share` finds nearby
+  receivers and transfers files between terminals or the workbench. [Paired CLI and MCP](https://protopeek.shreyam1008.com.np/ai-agents/)
+  add `download_inspect`, `download_engine` and `local_transfer_cancel` for 29 tools in current source.
 
 <a id="v0-9-0-connected-workbench-in-development"></a>
 ## v0.9.0 · Connected workbench

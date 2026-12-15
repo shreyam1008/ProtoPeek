@@ -26,6 +26,8 @@ func (t Tool) transferInputHelp() string {
 		return "use a job id from download_queue with a supported action; only direct files support pause and resume"
 	case "local_transfer_status":
 		return "pass {} for status only; review offers and control sharing in Files > Local transfer"
+	case "local_transfer_cancel":
+		return "use the 48-hex job id from local_transfer_status"
 	default:
 		return "pass {} without any settings or paths"
 	}
@@ -75,6 +77,9 @@ func (t Tool) transferError(status int) string {
 	case http.StatusUnauthorized:
 		return "pair again in Settings > AI agents on the running workbench and reload your MCP client"
 	case http.StatusForbidden:
+		if t.Name == "local_transfer_cancel" {
+			return "cancellation requires write actions; use local_transfer_status for read-only status"
+		}
 		if t.Writes {
 			return "download controls require write actions; use download_queue for read-only status"
 		}
@@ -83,6 +88,9 @@ func (t Tool) transferError(status int) string {
 		return "wait for active operations to finish before requesting status again"
 	case http.StatusBadRequest:
 		return t.transferInputHelp() + "; check the paired build's schema with workbench_info"
+	}
+	if t.Name == "local_transfer_cancel" {
+		return "cancellation unconfirmed; check the job with local_transfer_status"
 	}
 	if t.Name == "local_transfer_status" {
 		return "local transfer status unavailable; check Files > Local transfer in the paired, safe local launcher"
@@ -150,6 +158,9 @@ type downloadQueue struct {
 		Cancelled      int   `json:"cancelledCount"`
 		Total          int   `json:"totalCount"`
 		BytesPerSecond int64 `json:"bytesPerSecond"`
+		InFlightBytes  int64 `json:"inFlightBytes,omitempty"`
+		InFlightTotal  int64 `json:"inFlightTotal,omitempty"`
+		ETASeconds     int64 `json:"etaSeconds,omitempty"`
 	} `json:"metrics"`
 	Jobs               []downloadJob `json:"jobs"`
 	Omitted            int           `json:"omittedJobs,omitempty"`
@@ -157,10 +168,13 @@ type downloadQueue struct {
 }
 
 type localReceipt struct {
+	ID             string `json:"id,omitempty"`
 	Direction      string `json:"direction"`
 	State          string `json:"state"`
 	Size           int64  `json:"size"`
 	Bytes          int64  `json:"bytes"`
+	BytesPerSecond int64  `json:"bytesPerSecond,omitempty"`
+	ETASeconds     int64  `json:"etaSeconds,omitempty"`
 	SHA256Recorded bool   `json:"sha256Recorded"`
 }
 
@@ -266,10 +280,11 @@ func (t Tool) transferEvidence(input, raw json.RawMessage, status int) (any, int
 		}
 		mutation.PersistenceWarning = persistenceWarning(mutation.PersistenceWarning)
 		return mutation, status
-	case "local_transfer_status":
+	case "local_transfer_status", "local_transfer_cancel":
 		var snapshot struct {
-			Running *bool `json:"running"`
-			Jobs    []struct {
+			Running   *bool     `json:"running"`
+			ExpiresAt time.Time `json:"expiresAt"`
+			Jobs      []struct {
 				localReceipt
 				SHA256 string `json:"sha256"`
 			} `json:"jobs"`
@@ -280,12 +295,19 @@ func (t Tool) transferEvidence(input, raw json.RawMessage, status int) (any, int
 		jobs := make([]localReceipt, len(snapshot.Jobs))
 		for i, job := range snapshot.Jobs {
 			receipt := job.localReceipt
+			if len(receipt.ID) != 48 || !isHex(receipt.ID) {
+				receipt.ID = ""
+			}
 			receipt.Direction = knownValue(job.Direction, "send", "receive")
 			receipt.State = knownValue(job.State, "pending", "waiting", "sending", "receiving", "completed", "cancelled", "failed")
 			receipt.SHA256Recorded = receipt.State == "completed" && (job.SHA256Recorded || (len(job.SHA256) == 64 && isHex(job.SHA256)))
 			jobs[i] = receipt
 		}
-		return map[string]any{"running": *snapshot.Running, "jobs": jobs}, status
+		evidence := map[string]any{"running": *snapshot.Running, "jobs": jobs}
+		if *snapshot.Running && !snapshot.ExpiresAt.IsZero() {
+			evidence["expiresAt"] = snapshot.ExpiresAt
+		}
+		return evidence, status
 	}
 	return nil, http.StatusBadGateway
 }

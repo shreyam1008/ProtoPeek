@@ -264,7 +264,14 @@ it('cancels the active file upload and keeps unsent files available to retry', a
     'Sending cancelled. Completed files remain on the receiver.'
   );
   expect(screen.getByRole('button', { name: 'Send 1 file' })).toBeEnabled();
-  expect(fetch.mock.calls.filter(([url]) => url.includes('/send?'))).toHaveLength(1);
+  const uploads = fetch.mock.calls.filter(([url]) => url.includes('/send?'));
+  expect(uploads).toHaveLength(1);
+  const key = new Headers(uploads[0][1].headers).get('X-ProtoPeek-Send');
+  expect(key).toHaveLength(36);
+  expect(fetch).toHaveBeenCalledWith(
+    expect.stringMatching(/\/cancel$/),
+    expect.objectContaining({ keepalive: true, body: JSON.stringify({ sendKey: key }) })
+  );
   expect(screen.queryByText('Files received and checksums matched.')).not.toBeInTheDocument();
 });
 
@@ -393,7 +400,7 @@ it('ignores a delayed send-cleanup snapshot that arrives after Stop sharing', as
   expect(snapshots).toBe(2);
 });
 
-it('keeps sub-kilobyte transfer speeds readable without long fractional bytes', async () => {
+it('uses the data-phase rate and ETA from the host regardless of approval time', async () => {
   vi.useFakeTimers();
   const fetch = vi.fn(async () => ({
     ok: true,
@@ -406,6 +413,8 @@ it('keeps sub-kilobyte transfer speeds readable without long fractional bytes', 
           peer: 'Laptop',
           size: 2048,
           bytes: 512,
+          bytesPerSecond: 256,
+          etaSeconds: 6,
           direction: 'receive',
           state: 'receiving',
           started: new Date(Date.now() - 3000).toISOString(),
@@ -416,5 +425,32 @@ it('keeps sub-kilobyte transfer speeds readable without long fractional bytes', 
   vi.stubGlobal('fetch', fetch);
   render(<LocalTransfer />);
   await act(async () => {});
-  expect(screen.getByText('512 B / 2.0 KiB · 171 B/s average')).toBeVisible();
+  expect(screen.getByText('512 B / 2.0 KiB · 256 B/s · 6s left')).toBeVisible();
+});
+
+it('wakes for an incoming offer between observations and stops the watch on exit', async () => {
+  vi.useFakeTimers();
+  const waiting = { ...running, revision: 7 };
+  const fetcher = vi.fn(async (url: string, init: RequestInit) => {
+    if (url.endsWith('/snapshot')) return Response.json(waiting);
+    if (JSON.parse(String(init.body)).after === 7)
+      return Response.json({
+        ...waiting,
+        revision: 8,
+        jobs: [{ id: 'offered', state: 'pending', name: 'from-peer', size: 34, peer: 'Notebook' }],
+      });
+    return new Promise<Response>(() => {});
+  });
+  vi.stubGlobal('fetch', fetcher);
+  const view = render(<LocalTransfer />);
+  await act(async () => {});
+  await act(async () => vi.advanceTimersByTimeAsync(100));
+  expect(screen.getByRole('region', { name: 'Incoming file' })).toHaveTextContent('from-peer');
+  await act(async () => vi.advanceTimersByTimeAsync(5000));
+  expect(fetcher).toHaveBeenCalledTimes(3);
+  const [path, watch] = fetcher.mock.calls[2];
+  expect(path).toMatch(/local-share\/watch$/);
+  expect(JSON.parse(String(watch.body))).toEqual({ after: 8 });
+  view.unmount();
+  expect(watch.signal?.aborted).toBe(true);
 });

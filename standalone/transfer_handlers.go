@@ -136,7 +136,7 @@ func registerTransferHandlers(mux *http.ServeMux, service TransferService, obser
 		if observe != nil && localMediaRead(request) {
 			mergeMediaQueue(&snapshot, observe)
 		}
-		writeTransferJSON(writer, http.StatusOK, snapshot)
+		writeTransferJSON(writer, http.StatusOK, filesSnapshot(snapshot, request.Header.Get("X-ProtoPeek-History")))
 	})
 
 	registerTransferPOST(mux, admission, "/api/transfers/start", "transfer start", func(writer http.ResponseWriter, request *http.Request) {

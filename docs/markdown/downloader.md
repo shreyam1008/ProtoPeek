@@ -16,7 +16,7 @@ One URL per line creates independent jobs, not mirrors. File naming and expected
 
 The built-in engine uses one connection per download. Safe resume requires a strong ETag. A configured or installed aria2 enables advanced connection settings. Review [host settings](https://protopeek.shreyam1008.com.np/settings/#configure-downloader-on-the-host) before changing engines.
 
-Check the active engine at the top of File downloads. Select a job to review its destination and integrity result before [sending the file to another device](https://protopeek.shreyam1008.com.np/file-checksums/).
+Check the active engine beside New download in current source. Select a job to review its destination and integrity result before [sending the file to another device](https://protopeek.shreyam1008.com.np/file-checksums/).
 
 **Current source:** Paste a link in Downloads. Use Save as to choose the format, or Check link to pick specific page media. Choose a desktop folder, watch speed and ETA in one queue, then Open folder or Share. Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2. Choose Use built-in HTTP only to skip extraction.
 
@@ -30,7 +30,7 @@ This command runs its own HTTP(S) download session. It writes progress to stderr
 
 Current source adds `pp download -inspect URL`, `-dir`, `-choose-folder`, `-open-folder` and [media and webpage modes](https://protopeek.shreyam1008.com.np/media-downloads/) with `-as`. Use the [paired CLI or MCP](https://protopeek.shreyam1008.com.np/ai-agents/) to control a running queue.
 
-For [direct file sharing](https://protopeek.shreyam1008.com.np/local-transfer/) enable Local transfer on both devices and [compare the checksums](https://protopeek.shreyam1008.com.np/file-checksums/).
+For [direct file sharing](https://protopeek.shreyam1008.com.np/local-transfer/) enable Local transfer on both devices and [compare the checksums](https://protopeek.shreyam1008.com.np/file-checksums/). In current source, run `pp share receive` on the receiver. On the sender, use `pp share nearby`, check the receiver's fingerprint, then run `pp share send -to "$CONNECTION" build.zip`. Approve each offer on the receiver.
 
 ## Task guides
 

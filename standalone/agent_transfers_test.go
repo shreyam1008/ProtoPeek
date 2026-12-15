@@ -260,6 +260,50 @@ func TestAgentLocalTransferRequiresDirectPairingAndOnlyReportsJobEvidence(t *tes
 	}
 }
 
+type cancellableShareStub struct {
+	localShareStateStub
+	cancelled string
+}
+
+func (s *cancellableShareStub) Cancel(id string) error {
+	if s.cancelled != "" || id != s.state.Jobs[0].ID {
+		return fmt.Errorf("private failure from peer")
+	}
+	s.cancelled = id
+	s.state.Jobs[0].State = "cancelled"
+	return nil
+}
+
+func TestAgentCancelsOnlyAnExplicitTransferWithWriteAccess(t *testing.T) {
+	mux, m := agentHarness(t)
+	id := strings.Repeat("ab", 24)
+	service := &cancellableShareStub{}
+	service.state = localshare.Snapshot{Running: true, ExpiresAt: time.Now().Add(time.Hour), Jobs: []localshare.Job{
+		{ID: id, Peer: "private", Name: "private", Direction: "receive", State: "receiving", BytesPerSecond: 500, ETASeconds: 2},
+	}}
+	registerLocalShareHandlers(mux, service)
+	token := agentEnable(t, mux, m, false)
+	status := callAgentProtocol(t, mux, token, "local_transfer_status", json.RawMessage(`{}`))
+	checkAgentTransferReceipt(t, mux, status, "private")
+	for _, field := range []string{id, `"bytesPerSecond":500`, `"etaSeconds":2`, `"expiresAt"`} {
+		if !strings.Contains(string(status.Data), field) {
+			t.Fatal(string(status.Data))
+		}
+	}
+	args := json.RawMessage(`{"id":"` + id + `"}`)
+	if result := agentRequest(mux, "/api/agent/call", `{"name":"local_transfer_cancel","arguments":`+string(args)+`}`, token, false); result.Code != 403 || service.cancelled != "" {
+		t.Fatal("read-only pairing admitted cancellation", result.Code)
+	}
+	token = agentEnable(t, mux, m, true)
+	for _, want := range []int{200, 409} {
+		result := callAgentProtocol(t, mux, token, "local_transfer_cancel", args)
+		checkAgentTransferReceipt(t, mux, result, "private")
+		if result.Status != want || service.cancelled != id || want == 200 && !strings.Contains(string(result.Data), `"state":"cancelled"`) {
+			t.Fatal(result)
+		}
+	}
+}
+
 func TestAgentLocalTransferDisabledIsDistinctFromStopped(t *testing.T) {
 	for _, enabled := range []bool{false, true} {
 		mux, m := agentHarness(t)

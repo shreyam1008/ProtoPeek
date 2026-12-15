@@ -352,7 +352,7 @@ describe('ProtocolFrame', () => {
     trigger.focus();
     fireEvent.click(trigger);
     const commands = await screen.findByRole('dialog', { name: 'ProtoPeek commands' });
-    expect(within(commands).getByRole('option', { name: 'Open Downloader' })).toBeVisible();
+    expect(within(commands).getByRole('option', { name: 'Open Downloads' })).toBeVisible();
     expect(
       within(commands).getByRole('option', { name: 'Open Cloudflare tunnel operations' })
     ).toBeVisible();

@@ -74,6 +74,28 @@ afterEach(() => {
 });
 
 describe('Downloader', () => {
+  it('filters by visible file name without searching private source parameters or stopping observations', async () => {
+    vi.useFakeTimers();
+    const fetcher = vi.fn(async () =>
+      Response.json({
+        ...runningSnapshot,
+        jobs: [...runningSnapshot.jobs, { id: 'saved', status: 'completed', name: 'Cover.JPG' }],
+      })
+    );
+    vi.stubGlobal('fetch', fetcher);
+    render(<Downloader />);
+    await act(async () => {});
+    const find = screen.getByLabelText('Find a download');
+    fireEvent.change(find, { target: { value: 'cover' } });
+    expect(screen.getByText('Cover.JPG')).toBeVisible();
+    expect(screen.queryByText('archive.tar.gz')).toBeNull();
+    await act(async () => vi.advanceTimersByTimeAsync(1050));
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    fireEvent.change(find, { target: { value: 'secret' } });
+    expect(screen.getByText('No matching downloads')).toBeVisible();
+    fireEvent.change(find, { target: { value: '' } });
+    expect(screen.getByText('archive.tar.gz')).toBeVisible();
+  });
   it('saves only the engine preference, reports the actual runtime and switches back after stopping', async () => {
     let running = false;
     let aria2Path = '';
@@ -451,7 +473,7 @@ describe('Downloader', () => {
 
     render(<Downloader />);
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Downloader' })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Downloads' })).toBeVisible();
     expect(await screen.findByText('No downloads yet')).toBeVisible();
     expect(fetchMock).toHaveBeenCalledOnce();
     expect((fetchMock.mock.calls[0]?.[1] as RequestInit).method).toBe('GET');
@@ -476,7 +498,8 @@ describe('Downloader', () => {
       await vi.advanceTimersByTimeAsync(1500);
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(screen.getByText('100%')).toBeVisible();
+    expect(screen.getByText('completed')).toBeVisible();
+    expect(screen.queryByRole('progressbar')).toBeNull();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(15_000);
     });

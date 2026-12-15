@@ -208,7 +208,7 @@ export const featureRegistry = [
   {
     id: 'downloader',
     destination: 'files',
-    label: 'Downloader',
+    label: 'Downloads',
     route: '/downloader',
     order: 120,
     compatibilityRoutes: ['/downloads'],

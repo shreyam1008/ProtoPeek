@@ -112,9 +112,9 @@ const commands = [
   },
   {
     id: 'downloader',
-    label: 'Open Downloader',
+    label: 'Open Downloads',
     keywords:
-      'download manager transfer queue artifact aria2 aria2c resume checksum sha256 media video audio galleries webpage',
+      'downloader download manager transfer queue artifact aria2 aria2c resume checksum sha256 media video audio galleries webpage',
   },
   {
     id: 'local-transfer',
