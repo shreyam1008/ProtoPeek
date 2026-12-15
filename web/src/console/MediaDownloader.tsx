@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchJSON } from './api';
+import { BrowserCapture } from './BrowserCapture';
 import { pendingChange, startChange, toolName } from './companion-change';
 import { safeDownloadMessage, safeSourceLabel } from './download-source';
 import { formatBytes } from './format-bytes';
@@ -25,7 +26,10 @@ type Props = {
   revision: number;
   available: (engine: string) => void;
   choose: (mode: string) => void;
-  onLinks: (urls: string[]) => void;
+  picked?: string[];
+  setPicked: (urls: string[]) => void;
+  onStream: (url: string) => void;
+  busy: boolean;
   refresh: (signal?: AbortSignal) => Promise<void>;
 };
 
@@ -48,7 +52,10 @@ export default function MediaDownloader({
   revision,
   available,
   choose,
-  onLinks,
+  picked,
+  setPicked,
+  onStream,
+  busy,
   refresh,
 }: Props) {
   const [tools, setTools] = useState<Tool[]>();
@@ -85,7 +92,8 @@ export default function MediaDownloader({
     const id = ++generation.current;
     try {
       const snapshot =
-        updated ?? (await fetchJSON<{ tools: Tool[] }>('api/media/snapshot', { signal }));
+        updated ??
+        (await fetchJSON<{ tools: Tool[] }>('api/media/snapshot?view=tools', { signal }));
       if (signal.aborted || generation.current !== id) return;
       setTools(snapshot.tools);
       setReadError('');
@@ -138,7 +146,17 @@ export default function MediaDownloader({
   }
   return (
     <>
-      {inspect && <Inspection key={inspect} url={inspect} choose={choose} onLinks={onLinks} />}
+      {inspect && (
+        <Inspection
+          key={inspect}
+          url={inspect}
+          choose={choose}
+          picked={picked ?? []}
+          setPicked={setPicked}
+          onStream={onStream}
+          busy={busy}
+        />
+      )}
       {engine && (
         <section ref={section} tabIndex={-1} className="pp-media-setup" aria-label="Engine setup">
           {saveAs !== 'archive' && saveAs !== 'page' && <ItemRange key={saveAs} />}
@@ -174,7 +192,12 @@ export default function MediaDownloader({
                         : 'Checking…'}
               </strong>
               {tool?.canInstall && (!tool.path || (name === 'yt-dlp' && tool.installBytes > 0)) && (
-                <button type="button" disabled={!!change} onClick={() => modify('install')}>
+                <button
+                  type="button"
+                  className="pp-get"
+                  disabled={!!change}
+                  onClick={() => modify('install')}
+                >
                   {tool.incomplete
                     ? 'Repair setup'
                     : tool.path
@@ -188,31 +211,35 @@ export default function MediaDownloader({
                   Set up {engine}
                 </button>
               )}
-              {tool?.canRemove &&
-                (confirm === name ? (
-                  <>
-                    <span>
-                      Remove verified {toolName(name)}? Downloaded media and other tools remain.
-                    </span>
-                    <button type="button" disabled={!!change} onClick={() => modify('remove')}>
-                      Confirm remove
+              {tool?.canRemove && (
+                <details key={name} open={!!setup}>
+                  <summary>Manage</summary>
+                  {confirm === name ? (
+                    <>
+                      <span>
+                        Remove verified {toolName(name)}? Downloaded media and other tools remain.
+                      </span>
+                      <button type="button" disabled={!!change} onClick={() => modify('remove')}>
+                        Confirm remove
+                      </button>
+                      <button type="button" onClick={() => setConfirm('')}>
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" disabled={!!change} onClick={() => setConfirm(name)}>
+                      Remove {toolName(name)}
                     </button>
-                    <button type="button" onClick={() => setConfirm('')}>
-                      Cancel
-                    </button>
-                  </>
-                ) : (
-                  <button type="button" disabled={!!change} onClick={() => setConfirm(name)}>
-                    Remove {toolName(name)}
-                  </button>
-                ))}
+                  )}
+                </details>
+              )}
               {tool?.invalid ? (
                 <span>Review changed files in the managed tool directory.</span>
               ) : (
                 tool &&
                 !tool.path && (
                   <>
-                    <span>{tool.help}</span>
+                    {(!tool.canInstall || name !== engine) && <span>{tool.help}</span>}
                     {!tool.canInstall && (
                       <a target="_blank" rel="noreferrer" href={instructions[name]}>
                         Installation instructions
@@ -224,20 +251,17 @@ export default function MediaDownloader({
               {tool?.helpers?.length ? (
                 <span>Includes {tool.helpers.map(toolName).join(' and ')}.</span>
               ) : null}
-              {name !== engine && (
-                <span>This helps yt-dlp. It is not a standalone download engine.</span>
-              )}
+              {name !== engine && <span>Helper for yt-dlp.</span>}
               {engine === 'yt-dlp' &&
                 saveAs !== 'audio' &&
+                selected?.path &&
                 tools?.some((t) => t.name === 'ffmpeg' && !t.path) && (
-                  <span>Without FFmpeg, only videos with built-in audio are available.</span>
+                  <span>Combined streams only without FFmpeg.</span>
                 )}
             </>
           ) : (
             <span>
-              {saveAs === 'page'
-                ? 'Original HTML · linked assets stay external'
-                : 'Built-in · direct links only, in page order'}
+              {saveAs === 'page' ? 'HTML only · no linked assets' : 'Page order · built in'}
             </span>
           )}
         </section>
@@ -301,15 +325,22 @@ function ItemRange() {
 
 type Preview = {
   title: string;
-  items: { url: string; kind: string }[];
+  items: { url: string; kind: string; variant?: string }[];
   isPage: boolean;
   truncated: boolean;
 };
 
-function Inspection({ url, choose, onLinks }: { url: string } & Pick<Props, 'choose' | 'onLinks'>) {
+function Inspection({
+  url,
+  choose,
+  picked,
+  setPicked,
+  onStream,
+  busy,
+}: { url: string; picked: string[] } & Pick<Props, 'choose' | 'setPicked' | 'onStream' | 'busy'>) {
   const [result, setResult] = useState<Preview>();
   const [error, setError] = useState('');
-  const [picked, setPicked] = useState<string[]>([]);
+  const [filter, setFilter] = useState('');
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -332,64 +363,130 @@ function Inspection({ url, choose, onLinks }: { url: string } & Pick<Props, 'cho
     });
     return () => controller.abort();
   }, [url]);
-  if (error) return <span role="alert">{safeDownloadMessage(error)}</span>;
-  if (!result) return <span role="status">Checking link…</span>;
+  if (error)
+    return (
+      <span className="pp-link-check" role="alert">
+        {safeDownloadMessage(error)}
+      </span>
+    );
+  if (!result)
+    return (
+      <span className="pp-link-check" role="status">
+        Checking link…
+      </span>
+    );
   const { items, isPage } = result;
+  if (!isPage) {
+    const stream = items[0]?.kind === 'stream';
+    return (
+      <div className="pp-media-setup">
+        <strong>Direct {items[0]?.kind || 'file'}</strong>
+        <button type="button" disabled={busy} onClick={() => choose(stream ? 'stream' : 'file')}>
+          {stream ? 'Use video' : 'Use original file'}
+        </button>
+      </div>
+    );
+  }
+  const kinds = [...new Set(items.map((item) => item.kind))];
+  const visible = filter ? items.filter((item) => item.kind === filter) : items;
+  const direct = visible.filter((item) => item.kind !== 'stream').map((item) => item.url);
+  const remaining = direct.filter((link) => !picked.includes(link)).slice(0, 32 - picked.length);
   return (
     <div className="pp-link-check">
-      <div className="pp-media-setup">
-        <strong>
-          {isPage
-            ? `Webpage · ${items.length} media links${result.truncated ? ' (first 100)' : ''}`
-            : `Direct ${items[0]?.kind || 'file'}`}
-        </strong>
-        <span>{safeDownloadMessage(result.title)}</span>
-        {isPage ? (
-          <button type="button" onClick={() => choose('page')}>
-            Save HTML
-          </button>
-        ) : (
-          <button type="button" onClick={() => choose('file')}>
-            Use original file
-          </button>
-        )}
-        {isPage &&
-          (items.length ? (
-            <button type="button" disabled={!picked.length} onClick={() => onLinks(picked)}>
-              Use {picked.length} selected
-            </button>
-          ) : (
-            <span>No direct media found. Try a video or gallery tool.</span>
-          ))}
+      <div>
+        <strong>{safeDownloadMessage(result.title) || 'Webpage'}</strong>
+        <button type="button" disabled={busy} onClick={() => choose('page')}>
+          Use HTML
+        </button>
       </div>
-      {isPage && items.length > 0 && (
+      {items.length ? (
         <>
-          <small>
-            Choose up to 32 links for direct download. File options reset when you use them.
-          </small>
+          <div>
+            <select
+              aria-label="Filter links"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              <option value="">
+                All · {items.length}
+                {result.truncated ? '+' : ''}
+              </option>
+              {kinds.map((kind) => (
+                <option key={kind} value={kind}>
+                  {kind} · {items.filter((i) => i.kind === kind).length}
+                </option>
+              ))}
+            </select>
+            {remaining.length > 0 && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setPicked([...picked, ...remaining])}
+              >
+                Select {remaining.length}
+              </button>
+            )}
+            {picked.length > 0 && (
+              <button type="button" disabled={busy} onClick={() => setPicked([])}>
+                Clear
+              </button>
+            )}
+          </div>
           <ol>
-            {items.map((item) => (
-              <li key={item.url}>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={picked.includes(item.url)}
-                    disabled={picked.length >= 32 && !picked.includes(item.url)}
-                    onChange={(event) =>
-                      setPicked(
-                        event.target.checked
-                          ? [...picked, item.url]
-                          : picked.filter((url) => url !== item.url)
-                      )
-                    }
-                  />
-                  {item.kind} · {safeSourceLabel(item.url)}
-                </label>
-              </li>
-            ))}
+            {visible.map(({ url, kind, variant }) => {
+              const address = safeSourceLabel(url);
+              const name = address.split('/').pop() || kind;
+              const checked = picked.includes(url);
+              const label = (
+                <span title={address}>
+                  <bdi>{name}</bdi>
+                  <small>
+                    {kind} {variant} · {address.split('/')[2]}
+                  </small>
+                </span>
+              );
+              return (
+                <li key={url}>
+                  {kind === 'stream' ? (
+                    <button type="button" disabled={busy} onClick={() => onStream(url)}>
+                      {label} Use video
+                    </button>
+                  ) : (
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        disabled={busy || (picked.length >= 32 && !checked)}
+                        onChange={() =>
+                          setPicked(
+                            checked ? picked.filter((link) => link !== url) : [...picked, url]
+                          )
+                        }
+                      />
+                      {label}
+                    </label>
+                  )}
+                </li>
+              );
+            })}
           </ol>
+          {picked.length === 32 && <small role="status">32 selected · batch full</small>}
         </>
+      ) : (
+        <span role="status">No direct links found.</span>
       )}
+      <details open={!items.length}>
+        <summary>Missing media?</summary>
+        <div>
+          <button type="button" disabled={busy} onClick={() => choose('video')}>
+            Try video
+          </button>
+          <button type="button" disabled={busy} onClick={() => choose('gallery')}>
+            Try gallery
+          </button>
+        </div>
+        <BrowserCapture />
+      </details>
     </div>
   );
 }

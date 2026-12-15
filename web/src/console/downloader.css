@@ -32,7 +32,7 @@
 #download-source {
   display: block;
   height: auto;
-  min-height: 108px;
+  min-height: 80px;
   max-height: 32vh;
   resize: vertical;
   padding: 10px 34px 10px 37px;
@@ -324,38 +324,27 @@
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 9px;
   border-top: var(--rule);
-  padding: 14px;
-}
-.pp-transfer-inspector header {
-  display: grid;
-  gap: 4px;
-  color: var(--pp-text);
+  padding: 12px;
 }
 .pp-transfer-inspector dl {
-  display: flex;
-  gap: 8px 20px;
-  flex-wrap: wrap;
+  display: grid;
+  gap: 6px;
+  margin: 0;
 }
 .pp-transfer-inspector dt {
-  font-size: 11px;
+  font-size: 12px;
+  color: var(--pp-text-muted);
 }
 .pp-transfer-inspector dl > div {
-  min-width: 0;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
 }
 .pp-transfer-inspector dd {
   margin: 0;
   color: var(--pp-text);
   user-select: text;
-}
-.pp-transfer-inspector small,
-.pp-inspector-copy {
-  display: block;
-  margin-top: 5px;
-}
-.pp-transfer-inspector button.pp-inspector-copy {
-  display: inline-flex;
 }
 .pp-inspector-failure {
   display: flex;
@@ -461,6 +450,9 @@
   }
 }
 @container (max-width: 375px) {
+  .pp-transfer-inspector dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .pp-transfer-filters span,
   .pp-transfer-stats time {
     display: none;

@@ -9,8 +9,9 @@ Direct exchange between ProtoPeek devices has its own [Local transfer](local-tra
 ## Queue, retry and send
 
 1. Check the suggestion under **Save as** or choose a format below.
-   **Check link** requests the page and lists direct media. Pick up to 32 links
-   to queue as individual files, or use a page option to download a range.
+   **Check link** requests the page and lists the links it finds. Filter by kind
+   and choose **Download … selected** for up to 32 direct files. Use a page
+   option to download a range instead, or **Use video** for a stream.
 2. Choose **Save to**. For ranges, expand **Item 1** and enter the first and
    last position. Set up any missing tool, then select **Download**.
 3. If the queue cannot be read, choose **Refresh**. If a failed job needs a
@@ -26,24 +27,49 @@ Direct exchange between ProtoPeek devices has its own [Local transfer](local-tra
 
 | Save as | CLI `-as` / MCP `saveAs` | What it saves |
 | --- | --- | --- |
-| Auto detect | `auto` | Suggests video for known video sites and manifests, audio for SoundCloud, otherwise the original file |
+| Auto detect | `auto` | Prefers direct files. Suggests video for recognized sites and manifests, audio for SoundCloud and Bandcamp music links, gallery for recognized albums such as Imgur |
 | Original file | `file` | Direct HTTP(S) response with optional file name and SHA-256 |
 | Best video, Video ≤ 720p, Audio only | `video`, `720`, `audio` | Supported sites including YouTube, via optional yt-dlp |
 | Page media, Page images, Video links, Audio links | `media`, `images`, `video-links`, `audio-links` | Direct links in HTML, in page order, using built-in Go support |
+| File links | `file-links` | Documents, archives, captions and other file download links, separate from page media |
 | Original HTML | `page` | Original response plus a source record, with linked assets left external |
 | Image gallery | `gallery` | Supported galleries and albums via optional gallery-dl |
 | Page archive | `archive` | A separate ArchiveBox collection with title, HTML, screenshot and PDF extractors, subject to installed dependencies |
 
-Go inspection reads at most 4 MiB of HTML and returns the first 100 unique media
-links. It does not execute JavaScript, unlock protected content, render a page or
+Go inspection reads at most 4 MiB of HTML and returns the first 100 unique
+links. It checks responsive and lazy images, posters, sources, tracks, metadata,
+some JSON-LD media objects and download links. Width and density labels distinguish
+image variants. It does not execute JavaScript, unlock protected content, render a page or
 discover every image a browser could load. Original HTML snapshots leave linked
 assets external. They are not self-contained offline archives. Use ArchiveBox
 when a rendered webpage capture is needed.
 
-The default is the first item. Select positions 1–10000, at most 100 items per
-job. Page links are limited to the first 100 discovered. Each media job gets a separate
-`ProtoPeek-<id>` output directory. Two jobs can run concurrently; history is capped
-at 128 jobs. Removing history preserves files. Downloads continue while ProtoPeek
+## Capture from a tab
+
+1. In **Extensions**, search for `browser` and expand **Capture from a tab**.
+   Choose **Get browser helper · ZIP** and extract it to a folder you can keep.
+2. Open `chrome://extensions` or `edge://extensions`, enable **Developer mode**
+   and choose **Load unpacked**. Select the folder containing `manifest.json`.
+3. Open a webpage. Start playback if needed. Click **ProtoPeek Capture** in the
+   browser's Extensions menu or press Alt+Shift+D if the shortcut is available.
+4. Filter the results. Copy up to 32 files or one stream and paste into
+   **Downloads**. Use **Copy page link** to try the page with a site engine instead.
+
+The popup reads the active tab when you open it. It looks at rendered links,
+media elements and recent stream manifest URLs, up to 100 results. It has no
+background listener or remote service. The list hides query strings, but the
+clipboard includes them so signed links can work. Browser cookies are not copied.
+Remove the helper from the browser's Extensions page.
+
+## Storage and retry
+
+The default is the first matching item. Select positions 1–10000, at most 100 items per
+job. Page links are limited to the first 100 discovered. Each media job gets a
+`ProtoPeek - host - YYYY-MM-DD - id` folder under **Save to**. Built-in captures
+use names such as `002 - lake.jpg`. Two jobs can run concurrently. At 128 records,
+the oldest completed entry makes room for the next job. If all entries are active
+or stopped, remove a stopped record first. Removing history preserves files.
+Downloads continue while ProtoPeek
 is running, including after closing the page. Cancel stops native requests or the
 external process tree. Retry preserves completed files; native incomplete files
 restart, while external engines may resume their own partial formats. An app

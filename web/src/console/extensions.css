@@ -79,6 +79,9 @@
 .pp-ext-filters span {
   margin-left: auto;
 }
+.pp-extension-grid:empty {
+  display: none;
+}
 .pp-extension-library :is(button:hover, button[aria-pressed="true"]),
 .pp-extension-card .pp-ext-present {
   color: var(--pp-color-accent-strong);

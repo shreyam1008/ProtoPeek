@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { safeDownloadMessage } from './download-source';
+import { safeDownloadMessage, suggestedSave } from './download-source';
+
+it.each([
+  ['https://i.imgur.com/a/pic.AVIF?download', 'file'],
+  ['https://youtu.be/clip.webm', 'file'],
+  ['https://soundcloud.com/post/show.mp3?key=abc', 'file'],
+  ['https://band.bandcamp.com/track/one', 'audio'],
+  ['https://instagram.com/reel/123/', 'video'],
+  ['https://www.instagram.com/p/123/', 'gallery'],
+  ['https://imgur.com/a/demo', 'gallery'],
+  ['https://cdn.test/media.M3U8?key=123', 'video'],
+  ['https://notyoutube.com/watch', 'file'],
+])('recognizes %s without a network request', (source, mode) => {
+  expect(suggestedSave(source)).toBe(mode);
+});
 
 describe('Download message display', () => {
   it.each([

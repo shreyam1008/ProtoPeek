@@ -1,24 +1,27 @@
 .pp-media-setup,
 .pp-media-range > div,
+.pp-link-check div,
 .pp-link-check label {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 12px;
+  gap: 6px 8px;
 }
-.pp-media-setup {
-  padding: 6px 10px;
-  border: 1px solid var(--pp-stroke);
+.pp-media-setup,
+.pp-link-check {
+  padding: 8px;
+  border: var(--rule);
   border-radius: 8px;
   background: var(--pp-canvas);
 }
 .pp-media-setup strong {
   color: var(--pp-text);
 }
-.pp-media-setup strong select {
+.pp-media-setup select {
   width: auto;
 }
-.pp-media-setup :is(input, select, button) {
+.pp-media-setup :is(input, select),
+.pp-link-check select {
   font-size: 12px;
   padding: 5px 8px;
   min-height: 32px;
@@ -26,15 +29,17 @@
   border-radius: 6px;
   background: var(--pp-surface);
 }
-.pp-media-setup :is(summary, button, a) {
-  color: var(--pp-color-accent-strong);
+.pp-media-setup .pp-get {
+  flex: 1 0 auto;
+  background: var(--pp-accent-soft);
+  color: var(--ink);
+}
+.pp-media-setup summary,
+.pp-link-check summary {
+  padding-block: 7px;
   cursor: pointer;
 }
-.pp-media-range summary {
-  padding: 7px 0;
-  font-weight: 600;
-}
-.pp-media-range[open] {
+.pp-media-setup details[open] {
   flex-basis: 100%;
 }
 .pp-media-range input {
@@ -42,31 +47,60 @@
 }
 .pp-link-check ol {
   overflow: auto;
-  max-height: 160px;
+  max-height: clamp(138px, 26vh, 265px);
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  border-block: var(--rule);
+  background: var(--pp-surface);
 }
-.pp-link-check small {
+.pp-link-check strong,
+.pp-link-check li span {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.pp-link-check :is(strong, bdi, small) {
   display: block;
-  font-size: 12px;
-  margin-block: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.pp-link-check label:has(:checked) {
-  color: var(--pp-text);
-  background: var(--pp-accent-soft);
+.pp-link-check select {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+  text-transform: capitalize;
 }
+.pp-link-check div + div {
+  margin-top: 6px;
+}
+.pp-link-check ~ .pp-download-submit {
+  position: sticky;
+  bottom: 0;
+  background: var(--pp-surface);
+  padding-block: 4px;
+}
+.pp-link-check li button,
 .pp-link-check label {
   flex-wrap: nowrap;
-  padding: 6px;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  padding: 6px 8px;
   cursor: pointer;
 }
-.pp-link-check label:hover {
+.pp-link-check label:is(:hover, :has(:checked)) {
   background: var(--pp-accent-soft);
 }
-.pp-link-check input {
+.pp-link-check input[type="checkbox"] {
   flex: none;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--pp-accent);
 }
-@container (max-width: 515px) {
-  .pp-media-setup :is(select, button),
-  .pp-link-check label {
+@container files (max-width: 800px) {
+  :is(.pp-media-setup, .pp-link-check) :is(select, button, summary) {
     min-height: 40px;
   }
 }

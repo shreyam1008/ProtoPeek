@@ -5,6 +5,10 @@ version source of truth.
 
 ## Unreleased
 
+## v0.10.0 — 2026-12-15
+
+- **Check link** finds responsive and lazy images, posters, audio, video, streams, documents and archives. Filter by type, then download up to 32 selected files. For content loaded in a tab, get the optional **ProtoPeek Capture** helper from Extensions and copy selected links from Chrome or Edge.
+- **Media storage** uses a folder per job with the source host, date and a unique suffix. Built-in captures keep a numbered, readable filename. At the history limit, the oldest completed record makes room for a new job without deleting files or stopped retries.
 - **Files** puts download setup beside a searchable queue on desktop and folds it down on phones. Press Enter for one link or Ctrl/⌘ + Enter for a batch. Active jobs stay above receipts. The queue skips unchanged history and estimates time remaining only when every active job has a usable estimate.
 - **Local transfer** shows session expiry, incoming offers, live speed and time remaining after approval. Find receivers with `pp share nearby`, send with `pp share send` or approve files in the terminal with `pp share receive`. Paired CLI and MCP can cancel one transfer with `local_transfer_cancel` when writes are enabled.
 - Find optional tools by task in **Extensions** or **Find anything**. Choose **Get** beside the download size, then open the workbench or copy a terminal command. Filter **Installed** to remove a verified copy. The 37 entries now include 21 managed companions on supported hosts, adding kubectl 1.37.4 to its existing guide.

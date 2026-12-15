@@ -152,8 +152,11 @@ echo '{"url":"https://example.org/page","saveAs":"images","start":1,"end":3}' | 
 ```
 
 The first call makes a GET and returns only the response kind, counts of image,
-video and audio links, and whether the results were truncated. The second requests
-the first three matching images. See [all save modes](media-downloads.md).
+video and audio links, file and stream counts when present, and whether the
+results were truncated. The second requests the first three matching images.
+Use `file-links` in place of `images` for documents and archives. Titles, source
+URLs, filenames and local paths stay out of the inspection result.
+See [all save modes](media-downloads.md).
 Media jobs use their own workers without starting the file engine. Choose the
 destination and install any required tool on the host first.
 

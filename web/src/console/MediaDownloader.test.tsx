@@ -73,6 +73,10 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 it('matches media hosts and manifests without following links or guessing from query text', () => {
   expect(suggestedSave('https://on.soundcloud.com/track')).toBe('audio');
+  expect(suggestedSave('https://artist.bandcamp.com/album/a')).toBe('audio');
+  expect(suggestedSave('https://imgur.com/gallery/a')).toBe('gallery');
+  expect(suggestedSave('https://www.instagram.com/reel/x')).toBe('video');
+  expect(suggestedSave('https://www.instagram.com/p/x')).toBe('gallery');
   for (const url of [
     'https://youtu.be/1',
     'https://m.youtube.com/watch?v=1',
@@ -85,6 +89,8 @@ it('matches media hosts and manifests without following links or guessing from q
     'https://youtube.com.test/',
     'https://example.test/?q=.mpd',
     'https://cdn.example.org/file.mp4',
+    'https://vimeo.com/movie.mp4',
+    'https://i.imgur.com/a/cover.webp?private',
     'https://name:pwd@youtube.com/',
   ])
     expect(suggestedSave(url)).toBe('file');
@@ -102,7 +108,7 @@ it('suggests video locally, gets the missing engine once and queues audio in the
   enter(video);
   await screen.findByText('Includes Deno.');
   expect(button('Start download')).toBeDisabled();
-  expect(fetch.mock.calls.every(([url]) => url.endsWith('/snapshot'))).toBe(true);
+  expect(fetch.mock.calls.every(([url]) => new URL(url).pathname.endsWith('/snapshot'))).toBe(true);
   fireEvent.click(button('Get yt-dlp · 20.0 MiB'));
   await waitFor(() => expect(button('Start download')).toBeEnabled());
   mode('audio');
@@ -127,7 +133,7 @@ it('opens a requested helper, resets removal on tool change and preserves the sh
   const fetch = load((path) => (path.includes('/media/') ? tools() : snapshot()), 'deno');
   await screen.findByText('Runtime for video');
   enter(link);
-  expect(screen.getByText(/not a standalone download engine/)).toBeVisible();
+  expect(screen.getByText(/Helper for yt-dlp/)).toBeVisible();
   const select = screen.getByLabelText('Video tool');
   fireEvent.change(select, { target: { value: 'ffmpeg' } });
   fireEvent.click(button('Remove FFmpeg'));
@@ -211,7 +217,7 @@ it.each([
   expect(screen.queryByText('Stale result')).toBeNull();
 });
 
-it('redacts a page preview, picks exact links, and discards private direct options before reuse', async () => {
+it('queues a page selection in place without forwarding private options or exposing signed links', async () => {
   const picked = 'https://cdn.test/art.jpg?sig=preview-secret#private';
   const fetch = load((path) =>
     path.endsWith('/inspect')
@@ -223,7 +229,14 @@ it('redacts a page preview, picks exact links, and discards private direct optio
             { kind: 'video', url: 'https://cdn.test/skip.mp4' },
           ],
         })
-      : snapshot()
+      : path.endsWith('/batch')
+        ? Response.json({
+            requestedCount: 1,
+            queuedCount: 1,
+            failedCount: 0,
+            results: [{ index: 0, queued: true, id: 'abc123' }],
+          })
+        : snapshot()
   );
   await screen.findByText('No downloads yet');
   enter(link);
@@ -231,13 +244,62 @@ it('redacts a page preview, picks exact links, and discards private direct optio
   fireEvent.click(await screen.findByRole('button', { name: 'Add header' }));
   fireEvent.change(screen.getByLabelText('Header 1 value'), { target: { value: 'secret' } });
   fireEvent.click(button('Check link'));
-  fireEvent.click(await screen.findByText('image · https://cdn.test/art.jpg'));
+  fireEvent.click(await screen.findByText('art.jpg'));
   expect(document.body.textContent).not.toMatch(/preview-secret|#private/);
-  fireEvent.click(button('Use 1 selected'));
-  expect(source()).toHaveValue(picked);
-  fireEvent.click(button('Options'));
-  expect(screen.queryByLabelText('Header 1 value')).toBeNull();
-  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(source()).toHaveValue(link);
+  fireEvent.click(button('Download 1 selected'));
+  await screen.findByText('Queued 1 download.');
+  const batch = fetch.mock.calls.find(([url]) => url.endsWith('/batch'));
+  expect(JSON.parse(String(batch?.[1]?.body))).toEqual({ jobs: [{ sources: [picked] }] });
+  expect(source()).toHaveValue('');
+});
+
+it('checks HTML only on Enter, filters variants, caps a batch and routes streams to video setup', async () => {
+  const stream = 'https://video.example/watch?token=private';
+  const fetch = load((path) =>
+    path.endsWith('/inspect')
+      ? Response.json({
+          title: 'Album',
+          isPage: true,
+          items: [
+            { url: stream, kind: 'stream' },
+            ...Array.from({ length: 33 }, (_, i) => ({
+              url: `https://cdn.test/hero.jpg?w=${i}`,
+              kind: 'image',
+              variant: `${i + 1}w`,
+            })),
+          ],
+        })
+      : path.includes('/media/')
+        ? tools()
+        : snapshot()
+  );
+  await screen.findByText('No downloads yet');
+  fireEvent.paste(source(), {
+    clipboardData: {
+      getData: (type: string) =>
+        type === 'text/plain' ? 'My album\nhttps://example.org/album.html' : '',
+    },
+  });
+  expect(source()).toHaveValue('https://example.org/album.html');
+  expect(fetch).toHaveBeenCalledTimes(1);
+  fireEvent.keyDown(source(), { key: 'Enter' });
+  const filter = await screen.findByLabelText('Filter links');
+  fireEvent.change(filter, { target: { value: 'image' } });
+  expect(screen.queryByText('Use video')).toBeNull();
+  fireEvent.click(button('Select 32'));
+  expect(button('Download 32 selected')).toBeEnabled();
+  expect(screen.getByRole('checkbox', { name: /33w/ })).toBeDisabled();
+  fireEvent.click(button('Clear'));
+  fireEvent.change(filter, { target: { value: 'stream' } });
+  expect(document.body.textContent).not.toContain('private');
+  fireEvent.click(button(/Use video/));
+  expect(await screen.findByRole('button', { name: /Get yt-dlp/ })).toBeEnabled();
+  expect(source()).toHaveValue(stream);
+  expect(fetch.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+  enter('https://cdn.test/report.pdf');
+  expect(screen.getByLabelText('Save as')).toHaveValue('auto');
+  expect(button('Start download')).toBeEnabled();
 });
 
 it('mixes direct and media work, keeps progress live while the direct engine is off, and stops after completion', async () => {

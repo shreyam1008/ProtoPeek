@@ -17,6 +17,10 @@ operating system and architecture. Native-client/account acceptance remains sepa
 In current source, open **Extensions** or use **Find anything**. Try `filter JSON`, `gallery album`
 or `get kubectl`. Search results take you to a tool without installing it.
 
+For a webpage that loads files after opening, search for `browser` in **Extensions**.
+Expand **Capture from a tab** to get the optional [Chrome or Edge helper](https://protopeek.shreyam1008.com.np/media-downloads/#capture-from-a-tab).
+The browser manages this helper separately from the host's tool inventory.
+
 1. **Built-in tools** opens shortcuts to tasks that work straight away. **Included** means
    a companion is already supplied. For example, start a download to prepare included aria2 offline.
 2. Filter by **Managed** and check the size next to **Get**. Select **Get** once to download

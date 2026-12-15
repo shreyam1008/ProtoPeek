@@ -186,11 +186,19 @@ func (t Tool) transferEvidence(input, raw json.RawMessage, status int) (any, int
 			Images    int    `json:"images"`
 			Videos    int    `json:"videos"`
 			Audio     int    `json:"audio"`
+			Files     int    `json:"files,omitempty"`
+			Streams   int    `json:"streams,omitempty"`
 			Truncated bool   `json:"truncated"`
 		}
-		if json.Unmarshal(raw, &evidence) != nil || knownValue(evidence.Kind, "file", "image", "video", "audio", "page") == "unknown" ||
-			evidence.Images < 0 || evidence.Videos < 0 || evidence.Audio < 0 || evidence.Images > 100 || evidence.Videos > 100 || evidence.Audio > 100 || evidence.Images+evidence.Videos+evidence.Audio > 100 {
+		if json.Unmarshal(raw, &evidence) != nil || knownValue(evidence.Kind, "file", "image", "video", "audio", "page", "stream") == "unknown" {
 			break
+		}
+		remaining := 100
+		for _, n := range []int{evidence.Images, evidence.Videos, evidence.Audio, evidence.Files, evidence.Streams} {
+			if n < 0 || n > remaining {
+				return nil, http.StatusBadGateway
+			}
+			remaining -= n
 		}
 		return evidence, status
 	case "download_engine":
@@ -248,7 +256,7 @@ func (t Tool) transferEvidence(input, raw json.RawMessage, status int) (any, int
 			job.Status = knownValue(job.Status, "queued", "downloading", "processing", "cancelling", "paused", "completed", "failed", "cancelled")
 			if job.Media != nil {
 				job.Media.Engine = knownValue(job.Media.Engine, "native-go", "yt-dlp", "gallery-dl", "archivebox")
-				job.Media.Format = knownValue(job.Media.Format, "auto", "images", "video", "audio", "720", "page")
+				job.Media.Format = knownValue(job.Media.Format, "auto", "images", "video", "audio", "720", "file", "page")
 			}
 			job.Verification = verificationStatus(job.Verification)
 		}

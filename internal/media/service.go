@@ -154,6 +154,8 @@ func NewAt(root string) (*Service, error) {
 	return s, nil
 }
 
+const maxHistoryBytes = 2 << 20
+
 func (s *Service) readJobs() error {
 	if err := checkExistingAncestors(s.root); err != nil {
 		return ErrLocalUnavailable
@@ -163,7 +165,7 @@ func (s *Service) readJobs() error {
 	if errors.Is(err, os.ErrNotExist) {
 		return nil
 	}
-	if err != nil || !info.Mode().IsRegular() || info.Size() > 2<<20 {
+	if err != nil || !info.Mode().IsRegular() || info.Size() > maxHistoryBytes {
 		return ErrLocalUnavailable
 	}
 	f, err := os.Open(path)
@@ -171,7 +173,7 @@ func (s *Service) readJobs() error {
 		return err
 	}
 	defer f.Close()
-	decoder := json.NewDecoder(io.LimitReader(f, (2<<20)+1))
+	decoder := json.NewDecoder(io.LimitReader(f, maxHistoryBytes+1))
 	if decoder.Decode(&s.jobs) != nil || decoder.Decode(new(json.RawMessage)) != io.EOF {
 		return ErrLocalUnavailable
 	}
@@ -296,7 +298,7 @@ func validateRequest(r *Request) error {
 	if r.Engine != "native-go" && r.Engine != "yt-dlp" && r.Engine != "gallery-dl" && r.Engine != "archivebox" {
 		return errors.New("select a supported download engine")
 	}
-	if r.Format != "video" && r.Format != "720" && r.Format != "audio" && r.Format != "auto" && r.Format != "images" && r.Format != "page" {
+	if r.Format != "video" && r.Format != "720" && r.Format != "audio" && r.Format != "auto" && r.Format != "images" && r.Format != "page" && !(r.Format == "file" && r.Engine == "native-go") {
 		return errors.New("unknown media format")
 	}
 	if r.Start < 1 || r.End < r.Start || r.End-r.Start >= 100 || r.End > 10000 {
@@ -337,18 +339,31 @@ func (s *Service) Add(r Request) (Job, error) {
 	if s.ctx.Err() != nil {
 		return Job{}, errors.New("downloader is shutting down")
 	}
-	if len(s.jobs) >= 128 {
-		return Job{}, errors.New("queue history is full; clear finished jobs first")
-	}
 	var id [12]byte
 	if _, err := rand.Read(id[:]); err != nil {
 		return Job{}, err
 	}
 	j := &Job{ID: hex.EncodeToString(id[:]), Request: r, Status: "queued", Created: time.Now().UTC()}
-	j.Directory = filepath.Join(r.Directory, "ProtoPeek-"+j.ID)
+	source, _ := url.Parse(r.URL)
+	host := portableStem(strings.TrimPrefix(source.Hostname(), "www."))
+	j.Directory = filepath.Join(r.Directory, "ProtoPeek - "+host+" - "+j.Created.Format("2006-01-02")+" - "+j.ID[:12])
+	// Retire only a completion, never an active download or a private retry.
+	// Keep the old slice intact until the new snapshot is on disk.
+	before := s.jobs
+	if len(before) >= 128 {
+		for i, old := range before {
+			if old.Status == "completed" {
+				s.jobs = append(before[:i:i], before[i+1:]...)
+				break
+			}
+		}
+		if len(s.jobs) >= 128 {
+			return Job{}, errors.New("media queue is full; remove a stopped job first")
+		}
+	}
 	s.jobs = append(s.jobs, j)
 	if err := s.saveLocked(); err != nil {
-		s.jobs = s.jobs[:len(s.jobs)-1]
+		s.jobs = before
 		return Job{}, err
 	}
 	s.signal()
@@ -370,7 +385,7 @@ func (s *Service) Action(id, action string) error {
 			if cancel := s.cancels[id]; cancel != nil {
 				cancel()
 			}
-			j.Status, j.Message = "cancelled", "Cancelled; partial files are kept for retry."
+			j.Status, j.Message = "cancelled", "Cancelled. Retry to continue."
 			if s.cancels[id] != nil {
 				j.Status = "cancelling"
 			}
@@ -414,7 +429,17 @@ func (s *Service) saveLocked() error {
 		return err
 	}
 	defer os.Remove(f.Name())
-	err = json.NewEncoder(f).Encode(s.jobs)
+	// A signed URL can contain hundreds of ampersands. This is a private
+	// JSON file, not HTML. Never replace it with a snapshot we cannot reopen.
+	enc := json.NewEncoder(f)
+	enc.SetEscapeHTML(false)
+	err = enc.Encode(s.jobs)
+	if err == nil {
+		var info os.FileInfo
+		if info, err = f.Stat(); err == nil && info.Size() > maxHistoryBytes {
+			err = errors.New("media history size limit reached; remove an old job first")
+		}
+	}
 	if err == nil {
 		err = f.Sync()
 	}
@@ -458,7 +483,7 @@ func (s *Service) worker() {
 			s.mu.Lock()
 			delete(s.cancels, job.ID)
 			if ctx.Err() != nil {
-				job.Status, job.Message = "cancelled", "Stopped; partial files are kept for retry."
+				job.Status, job.Message = "cancelled", "Stopped. Retry to continue."
 			} else if err != nil {
 				job.Status, job.Message = "failed", err.Error()
 			} else {

@@ -226,7 +226,7 @@ Repository: ${repoRootURL}
 - Stable Inspect provides gRPC, HTTP saved requests, WebSocket/SSE, Cap’n Proto bootstrap RPC and bounded capability plans and explicit website/TLS/header/path evidence. Stable Network includes bounded diagnostics, Linux/Windows/macOS paths, TCP port scans, private discovery, Nmap input, packet metadata with opt-in TCP payload evidence, snapshots and device evidence. See each guide for platform and local-tool requirements.
 - Stable Cloudflare Tunnel provides host/config inspection and guarded canonical service operations. Reviewed config writes and Windows/Linux publishing have separate native/provider prerequisites; account administration remains user-owned.
 - Built-in HTTP(S) downloads work without aria2. Safe resume requires a strong ETag. In v0.9.0, Windows x64 can add pinned aria2 1.37.0 as a verified separate companion or reuse its verified v0.7.0 cache.
-- Current source: Downloads combines files and media in one queue with Check link, Save as, speed, ETA and desktop folder actions. Standard builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86. ProtoPeek prepares it offline on first use unless built-in HTTP only is selected. Expand a completed row for the path and checksum, or use Share to select a file for local transfer.
+- Current source: Downloads combines files and media in one queue with Check link, Save as, speed, ETA and desktop folder actions. Pick images, video, audio, documents or archives from a page. Extensions offers an optional Chrome and Edge helper for links loaded in a tab. Standard builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86. ProtoPeek prepares it offline on first use unless built-in HTTP only is selected. Expand a completed row for the path and checksum, or use Share to select a file for local transfer.
 - Current source: pp download supports inspection, batches and media. pp share nearby, receive and send work in a terminal. The 29 paired CLI/MCP tools include download_inspect, download_engine and local_transfer_cancel. See ${siteRoot}/ai-agents/.
 - The verified resolvers install latest stable from checksum-pinned archives. Homebrew and Scoop manifests identify their package versions and supply aria2 as a dependency.
 - Plain launches prefer http://127.0.0.1:8844/. Drafts, saved HTTP recipes, appearance and path snapshots use browser-origin storage. Host download settings, queue and bounded history use local files. Settings > Workspace data links to existing tools and exports. Closing the browser leaves jobs running while the server stays open.
@@ -422,7 +422,7 @@ async function writeDownloaderPage() {
           <section class="pp-download-section" aria-labelledby="media-source-title">
             <div class="pp-download-section-heading">
               <h2 id="media-source-title">Media, galleries and webpages.</h2>
-              <p><strong>Current source:</strong> Paste a link in Downloads and press Enter. Change <strong>Save as</strong> to choose a file, video, audio or webpage. <strong>Check link</strong> lets you pick individual images, videos or audio from a page. See <a href="/media-downloads/">media, galleries and webpage capture</a> for built-in formats and optional yt-dlp, FFmpeg and gallery-dl setup.</p>
+              <p><strong>Current source:</strong> Paste a link in Downloads and press Enter. Change <strong>Save as</strong> to choose a file, video, audio or webpage. Use <strong>Check link</strong> to pick images, videos, audio and files from a page. For links loaded in the browser, try <a href="/media-downloads/#capture-from-a-tab">Capture from a tab</a>. See <a href="/media-downloads/">media, galleries and webpage capture</a> for built-in formats and optional yt-dlp, FFmpeg and gallery-dl setup.</p>
               <p>On desktop, choose a folder beside the searchable queue. On a phone the form folds down as work starts. Watch speed and time left for each transfer, then choose <strong>Open folder</strong> or <strong>Share</strong>. <a href="/download-and-share/">Follow the current-source walkthrough</a>.</p>
             </div>
           </section>
@@ -543,7 +543,7 @@ The built-in engine uses one connection per download. Safe resume requires a str
 
 Check the active engine beside New download in current source. Select a job to review its destination and integrity result before [sending the file to another device](${siteRoot}/file-checksums/).
 
-**Current source:** Paste a link in Downloads. Use Save as to choose the format, or Check link to pick specific page media. Choose a desktop folder, watch speed and ETA in one queue, then Open folder or Share. Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2. Choose Use built-in HTTP only to skip extraction.
+**Current source:** Paste a link in Downloads. Use Save as to choose the format, or Check link to pick images, video, audio and files from a page. For links loaded in the browser, try [Capture from a tab](${siteRoot}/media-downloads/#capture-from-a-tab). Choose a desktop folder, watch speed and ETA in one queue, then Open folder or Share. Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2. Choose Use built-in HTTP only to skip extraction.
 
 ## One-shot CLI
 

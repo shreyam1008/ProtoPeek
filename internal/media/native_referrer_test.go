@@ -54,7 +54,7 @@ func TestNativeDownloadNeverDisclosesPageReferrer(t *testing.T) {
 			if err != nil || strings.Contains(string(saved), "page-secret") {
 				t.Fatalf("completed job persisted a query or could not be read: %v", err)
 			}
-			matches, err := filepath.Glob(filepath.Join(done.Directory, "001.*"))
+			matches, err := filepath.Glob(filepath.Join(done.Directory, "001 - *.png"))
 			if err != nil || len(matches) != 1 {
 				t.Fatalf("missing downloaded fixture: %v %v", matches, err)
 			}

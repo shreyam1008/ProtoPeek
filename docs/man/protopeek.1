@@ -1,4 +1,4 @@
-.TH PROTOPEEK 1 "December 2026" "ProtoPeek 0.9.0" "User Commands"
+.TH PROTOPEEK 1 "December 2026" "ProtoPeek 0.10.0" "User Commands"
 .SH NAME
 protopeek \- open the local ProtoPeek gRPC and HTTP workbench
 .SH SYNOPSIS
@@ -144,7 +144,7 @@ The
 subcommand is available through release archives, Homebrew and Scoop.
 .PP
 In v0.9.0 it accepts one absolute HTTP(S) URL without user information.
-Current source also accepts up to 32 direct URLs or a single media job.
+Version 0.10.0 accepts up to 32 direct URLs or a single media job.
 Output name and SHA-256 are for one direct file only.
 It can use an explicitly configured or system-installed
 .BR aria2c ,
@@ -153,16 +153,17 @@ Standard source builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 
 In v0.9.0, Windows x64 offers pinned aria2 1.37.0 as a separate companion.
 URL fragments are ignored.
 .PP
-Additional options in current source:
+Additional options in 0.10.0:
 .TP
 .B --inspect
-Fetch one URL and print the response kind and counts of direct media links
+Fetch one URL and print the response kind and counts of media, file and stream links
 as JSON without saving. HTML inspection is limited to 4 MiB and 100 links.
 .TP
 .BI --as " MODE"
-auto, file, video, 720, audio, media, images, video-links, audio-links, page,
-gallery or archive. Automatic selection suggests video for known video
-sites and manifests, audio for SoundCloud, otherwise the original file.
+auto, file, video, 720, audio, media, images, video-links, audio-links,
+file-links, page, gallery or archive. Automatic selection favors direct files,
+then suggests video for known video sites and manifests, audio for supported
+music links and gallery for recognized albums. Other links save the original file.
 Install optional extractors separately.
 .TP
 .BI "--start N --end" " N"
@@ -198,7 +199,7 @@ command refuses to start and explains how to retry.
 During downloads, progress is written to standard error and completed file
 paths or the media job directory to standard output. Interrupting the command
 returns status 130. Partial data and any aria2 session are kept for later use.
-.SH LOCAL TRANSFER (CURRENT SOURCE)
+.SH LOCAL TRANSFER
 .TP
 .B share nearby
 Ask for nearby receivers over IPv4 multicast for three seconds.
@@ -296,11 +297,11 @@ reads one JSON arguments object from stdin and returns a JSON result and receipt
 Calls share the running UI services and appear in AI agent activity.
 .PP
 The read-only download_queue tool accepts an empty object for the queue or an
-id for a single job. Current source adds download_inspect for link counts
+id for a single job. Use download_inspect for link counts
 and download_engine for direct engine controls. The local_transfer_status tool returns a bounded summary
 without file names, paths, peer identities or pairing data. Review and accept
 incoming offers in Files > Local transfer on the receiving machine.
-In current source, local_transfer_cancel requires write access and the exact
+The local_transfer_cancel tool requires write access and the exact
 48-hex job ID from local_transfer_status. It cancels one active workbench job.
 .PP
 HTTP write methods and download controls require explicit write access.

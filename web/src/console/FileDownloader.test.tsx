@@ -259,9 +259,7 @@ describe('Downloader', () => {
     render(<Downloader />);
     fireEvent.click(await screen.findByText('archive.tar.gz'));
     expect(
-      await screen.findByText(
-        'Retry resumes when safe; otherwise it preserves the partial in the download folder and starts over.'
-      )
+      await screen.findByText('Retry resumes when safe or keeps the partial and restarts.')
     ).toBeVisible();
     expect(screen.getByRole('button', { name: 'Retry archive.tar.gz' })).toHaveAttribute(
       'title',

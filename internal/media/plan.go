@@ -16,18 +16,27 @@ func Plan(raw, as string, start, end int) (Request, error) {
 	if as == "" || as == "auto" {
 		u, _ := url.Parse(raw)
 		host := strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")
-		as = "file"
-		for _, domain := range []string{"youtube.com", "youtu.be", "youtube-nocookie.com", "vimeo.com", "tiktok.com", "twitch.tv"} {
-			if host == domain || strings.HasSuffix(host, "."+domain) {
-				as = "video"
-				break
-			}
-		}
-		if path := strings.ToLower(u.EscapedPath()); strings.HasSuffix(path, ".m3u8") || strings.HasSuffix(path, ".mpd") {
+		path := strings.ToLower(u.EscapedPath())
+		is := func(domain string) bool { return host == domain || strings.HasSuffix(host, "."+domain) }
+		switch pathKind(path) {
+		case "stream":
 			as = "video"
-		}
-		if host == "soundcloud.com" || strings.HasSuffix(host, ".soundcloud.com") {
-			as = "audio"
+		case "":
+			switch {
+			case is("soundcloud.com"), is("bandcamp.com") && (strings.HasPrefix(path, "/track/") || strings.HasPrefix(path, "/album/")):
+				as = "audio"
+			case is("youtube.com"), is("youtu.be"), is("youtube-nocookie.com"), is("vimeo.com"), is("tiktok.com"), is("twitch.tv"),
+				is("dailymotion.com"), is("dai.ly"), is("instagram.com") && strings.HasPrefix(path, "/reel/"):
+				as = "video"
+			case is("imgur.com") && (strings.HasPrefix(path, "/a/") || strings.HasPrefix(path, "/gallery/")),
+				is("flickr.com") && strings.HasPrefix(path, "/photos/"), is("pixiv.net") && strings.Contains(path, "/artworks/"),
+				is("instagram.com") && strings.HasPrefix(path, "/p/"):
+				as = "gallery"
+			default:
+				as = "file"
+			}
+		default:
+			as = "file"
 		}
 	}
 	if start < 1 || end < start || end-start >= 100 || end > 10000 {
@@ -45,7 +54,7 @@ func Plan(raw, as string, start, end int) (Request, error) {
 		r.Engine, r.Format = "gallery-dl", "images"
 	case "archive":
 		r.Engine, r.Format = "archivebox", "page"
-	case "media", "images", "video-links", "audio-links", "page":
+	case "media", "images", "video-links", "audio-links", "file-links", "page":
 		r.Engine = "native-go"
 		r.Format = strings.TrimSuffix(as, "-links")
 		if as == "media" {
@@ -64,6 +73,8 @@ type Evidence struct {
 	Images    int    `json:"images"`
 	Videos    int    `json:"videos"`
 	Audio     int    `json:"audio"`
+	Files     int    `json:"files,omitempty"`
+	Streams   int    `json:"streams,omitempty"`
 	Truncated bool   `json:"truncated"`
 }
 
@@ -80,6 +91,12 @@ func (p Preview) Evidence() Evidence {
 			result.Videos++
 		case "audio":
 			result.Audio++
+		case "stream":
+			result.Streams++
+		case "file":
+			if p.IsPage {
+				result.Files++
+			}
 		}
 	}
 	return result

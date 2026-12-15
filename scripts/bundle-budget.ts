@@ -435,14 +435,22 @@ export const consoleBundleBudgets: BundleBudget[] = [
     maxGzipBytes: 3 * kibibyte,
   },
   {
-    label: 'Media downloader JavaScript',
-    pattern: /^MediaDownloader-.+\.js$/,
-    maxRawBytes: 18 * kibibyte,
-    maxGzipBytes: 6 * kibibyte,
+    label: 'Media downloader, link detection and browser setup JavaScript',
+    pattern: /^(?:MediaDownloader|download-source|BrowserCapture)-.+\.js$/,
+    mode: 'aggregate',
+    requiredMembers: [
+      /^MediaDownloader-.+\.js$/,
+      /^download-source-.+\.js$/,
+      /^BrowserCapture-.+\.js$/,
+    ],
+    maxRawBytes: 11 * kibibyte,
+    maxGzipBytes: 4.75 * kibibyte,
   },
   {
-    label: 'Media downloader CSS',
-    pattern: /^MediaDownloader-.+\.css$/,
+    label: 'Media downloader and browser setup CSS',
+    pattern: /^(?:MediaDownloader|BrowserCapture)-.+\.css$/,
+    mode: 'aggregate',
+    requiredMembers: [/^MediaDownloader-.+\.css$/, /^BrowserCapture-.+\.css$/],
     maxRawBytes: 3 * kibibyte,
     maxGzipBytes: 2 * kibibyte,
   },
@@ -611,7 +619,9 @@ export const consoleBundleBudgets: BundleBudget[] = [
     // review and the roadmap bring all routes to ~1,499,000 raw / 511,000 gzip.
     // Home including CSS is now independently capped below the v0.8 first view.
     maxRawBytes: 1470 * kibibyte,
-    maxGzipBytes: 500 * kibibyte,
+    // v0.10: page selection, paste/drop detection and tab capture setup add
+    // ~1.6 KiB gzip across lazy routes. The helper runs only in its own popup.
+    maxGzipBytes: 502 * kibibyte,
   },
   {
     label: 'all console CSS',

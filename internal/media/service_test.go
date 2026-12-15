@@ -71,7 +71,7 @@ func TestNativeInspectAndDownload(t *testing.T) {
 		t.Fatal(err)
 	}
 	done := awaitJob(t, s, j.ID, "completed")
-	data, err := os.ReadFile(filepath.Join(done.Directory, "001.png"))
+	data, err := os.ReadFile(filepath.Join(done.Directory, "001 - one.png"))
 	if err != nil || string(data) != "image-content" {
 		t.Fatalf("wrong file: %q %v", data, err)
 	}
@@ -81,7 +81,7 @@ func TestNativeInspectAndDownload(t *testing.T) {
 	if err := s.Action(j.ID, "forget"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(done.Directory, "001.png")); err != nil {
+	if _, err := os.Stat(filepath.Join(done.Directory, "001 - one.png")); err != nil {
 		t.Fatal("forget removed saved file", err)
 	}
 }

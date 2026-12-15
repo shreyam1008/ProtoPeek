@@ -470,10 +470,10 @@ func TestDownloadInspectAndCaptureDoNotStartDirectEngine(t *testing.T) {
 		t.Fatal("inspection wrote to disk", err)
 	}
 	dir := run("-dir", home, "-as", "images", "-start", "2", url)
-	if data, err := os.ReadFile(filepath.Join(dir, "002.jpg")); err != nil || string(data) != "/two.jpg" {
+	if data, err := os.ReadFile(filepath.Join(dir, "002 - two.jpg")); err != nil || string(data) != "/two.jpg" {
 		t.Fatalf("unexpected saved data %q: %v", data, err)
 	}
-	if _, err := os.Stat(filepath.Join(dir, "001.jpg")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(dir, "001 - one.jpg")); !os.IsNotExist(err) {
 		t.Fatal("saved out-of-range item")
 	}
 }

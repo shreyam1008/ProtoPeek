@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "ProtoPeek Capture",
+  "version": "1.0.0",
+  "description": "Pick media and file links from the current tab to paste into ProtoPeek Downloads.",
+  "permissions": ["activeTab", "scripting"],
+  "action": {
+    "default_title": "Find links in this tab",
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+D" }
+    }
+  }
+}

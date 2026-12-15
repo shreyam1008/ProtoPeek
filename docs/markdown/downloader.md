@@ -18,7 +18,7 @@ The built-in engine uses one connection per download. Safe resume requires a str
 
 Check the active engine beside New download in current source. Select a job to review its destination and integrity result before [sending the file to another device](https://protopeek.shreyam1008.com.np/file-checksums/).
 
-**Current source:** Paste a link in Downloads. Use Save as to choose the format, or Check link to pick specific page media. Choose a desktop folder, watch speed and ETA in one queue, then Open folder or Share. Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2. Choose Use built-in HTTP only to skip extraction.
+**Current source:** Paste a link in Downloads. Use Save as to choose the format, or Check link to pick images, video, audio and files from a page. For links loaded in the browser, try [Capture from a tab](https://protopeek.shreyam1008.com.np/media-downloads/#capture-from-a-tab). Choose a desktop folder, watch speed and ETA in one queue, then Open folder or Share. Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2. Choose Use built-in HTTP only to skip extraction.
 
 ## One-shot CLI
 

@@ -116,6 +116,7 @@ func localMediaRead(r *http.Request) bool {
 }
 
 func registerMediaHandlers(mux *http.ServeMux, service *media.Service, factory func() (*media.Service, error), observe mediaObserver) {
+	mux.HandleFunc("/api/media/browser.zip", browserCapture)
 	resolve := func(w http.ResponseWriter) *media.Service {
 		if service != nil {
 			return service
@@ -143,17 +144,26 @@ func registerMediaHandlers(mux *http.ServeMux, service *media.Service, factory f
 			w.WriteHeader(http.StatusForbidden)
 			return
 		}
+		// The Files queue already has the jobs. Do not send another copy of
+		// their paths, notices and retry metadata when choosing a format.
+		respond := func(snapshot media.Snapshot) {
+			if r.URL.RawQuery == "view=tools" {
+				snapshot.Jobs = []media.Job{}
+				snapshot.Directory = ""
+			}
+			writeTransferJSON(w, http.StatusOK, snapshot)
+		}
 		if observe != nil {
 			snapshot, err := observe(true)
 			if err != nil {
 				http.Error(w, "Cannot read media history or tools.", http.StatusServiceUnavailable)
 				return
 			}
-			writeTransferJSON(w, http.StatusOK, snapshot)
+			respond(snapshot)
 			return
 		}
 		if resolved := resolve(w); resolved != nil {
-			writeTransferJSON(w, http.StatusOK, resolved.Snapshot())
+			respond(resolved.Snapshot())
 		}
 	})
 	admission := newAdmissionLimiter(3)

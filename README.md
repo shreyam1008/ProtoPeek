@@ -12,6 +12,9 @@ Your browser is the interface. No ProtoPeek account or database is required.
 > or [send a verified download to another device](guides/downloader.md).
 > The installers select the latest stable archive and verify its SHA-256 checksum.
 
+**Preparing v0.10.0:** [Downloads](guides/downloader.md) now handles files and media together.
+Paste a link and press Enter, or [pick links from a browser tab](guides/media-downloads.md#capture-from-a-tab).
+
 <a id="install"></a>
 
 ## Install and make a request
@@ -103,9 +106,10 @@ software that needs a system installer.
 Run `pp extensions status --json` to inspect versions or `pp agent search subnet` to discover an agent workflow.
 See the [extension guide](guides/extensions.md) for supported hosts.
 
-**Files in current source:** Paste a link in **Downloads** and press Enter or select **Download**.
-Files, videos, audio and webpages share one queue. Change **Save as** to override
-the suggestion, or use **Check link** to pick individual images, videos or audio.
+**Files in current source:** Paste a link in **Downloads** and press Enter.
+Direct links start downloading. On a webpage, use **Check link** to pick images,
+video, audio or files and download your selection. **Save as** overrides the suggestion.
+For media loaded by the browser, open **Extensions → Capture from a tab**.
 Choose a folder on this desktop. Search the queue by name and watch speed, progress
 and time remaining. On phones, tap **Paste a link** to expand the download controls.
 Use **Open folder** to find the result or **Share** to select files for a nearby

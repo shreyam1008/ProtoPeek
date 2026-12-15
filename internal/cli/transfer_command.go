@@ -104,7 +104,7 @@ func runDownloadCommand(
 	flags.SetOutput(stderr)
 	outputName := flags.String("output", "", "safe output file name (no directory components)")
 	expectedSHA256 := flags.String("sha256", "", "expected SHA-256 digest (64 hexadecimal characters)")
-	as := flags.String("as", "auto", "auto, file, video, 720, audio, gallery, archive, media, images, video-links, audio-links or page")
+	as := flags.String("as", "auto", "auto, file, video, 720, audio, gallery, archive, media, images, video-links, audio-links, file-links or page")
 	directory := flags.String("dir", "", "existing absolute destination folder (defaults to Files settings)")
 	pick := flags.Bool("choose-folder", false, "choose the destination on this desktop")
 	open := flags.Bool("open-folder", false, "open the saved folder on completion")
