@@ -97,7 +97,7 @@ const commands = [
   {
     id: 'extensions',
     label: 'Open Extensions',
-    keywords: 'optional tools install setup integrations tailscale cloudflare wireshark nmap aria2',
+    keywords: 'optional tools install setup integrations library plugins',
   },
   {
     id: 'tunnels',

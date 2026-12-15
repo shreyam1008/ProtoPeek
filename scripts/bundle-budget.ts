@@ -48,24 +48,25 @@ export const consoleBundleBudgets: BundleBudget[] = [
   {
     label: 'Complete optional extension library JavaScript',
     pattern: new RegExp(
-      `^(?:Extensions|ExtensionDetails|AgentClientSetup|(?:community|extension)-catalog|extension-(?:${extensionManifest.map(({ id }) => id).join('|')}))-.+\\.js$`
+      `^(?:Extensions|ExtensionDetails|AgentClientSetup|companion-change|(?:community|extension)-catalog|extension-(?:library|details|${extensionManifest.map(({ id }) => id).join('|')}))-.+\\.js$`
     ),
     mode: 'aggregate',
     requiredMembers: [
       /^Extensions-.+\.js$/,
       /^ExtensionDetails-.+\.js$/,
       /^AgentClientSetup-.+\.js$/,
-      /^(?:community|extension)-catalog-.+\.js$/,
+      /^extension-library-.+\.js$/,
+      /^extension-details-.+\.js$/,
+      /^companion-change-.+\.js$/,
       ...extensionManifest.map(({ id }) => new RegExp(`^extension-${id}-.+\\.js$`)),
     ],
-    // The expanded library adds 14 installable companions and their setup UI.
-    // The complete lazy library measures 57,322 raw / 23,456 gzip bytes.
+    // Includes the shared palette index, setup and all twenty lazy packs.
     maxRawBytes: 57 * kibibyte,
     maxGzipBytes: 23.5 * kibibyte,
   },
   {
     label: 'Optional extension detail CSS',
-    pattern: /^(?:community|extension)-catalog-.+\.css$/,
+    pattern: /^extension-details-.+\.css$/,
     maxRawBytes: 2.5 * kibibyte,
     maxGzipBytes: 1 * kibibyte,
   },
@@ -187,7 +188,6 @@ export const consoleBundleBudgets: BundleBudget[] = [
   {
     label: 'Extensions workspace CSS',
     pattern: /^Extensions-.+\.css$/,
-    // Responsive filter controls bring the workspace to 3,020 raw bytes.
     maxRawBytes: 3056,
     maxGzipBytes: 1.05 * kibibyte,
   },

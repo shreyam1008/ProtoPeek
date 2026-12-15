@@ -1,6 +1,6 @@
 # ProtoPeek roadmap
 
-**Updated 13 December 2026.** The default installers deliver **v0.9.0**. Use the running
+**Updated 15 December 2026.** The default installers deliver **v0.9.0**. Use the running
 version and the [distribution log](distribution-log.md) to check what a particular channel
 actually supplies. The versions below describe the order of work, not release dates.
 
@@ -12,6 +12,14 @@ actually supplies. The versions below describe the order of work, not release da
 | v0.9.0 | Published stable | Carry a target between tools, see the outcome and recover the next draft |
 | v0.10 | Proposed | Repeat a diagnosis and recover work across interruptions |
 | v1.0 | Candidates | Documented compatibility, tested upgrades and support boundaries |
+
+## Current source after v0.9.0
+
+- [Extensions](extensions.md) shows download sizes and **Get** beside supported tools.
+  The existing kubectl guide now offers a verified client, bringing managed companions to 21.
+  Filter **Installed** to remove a copy.
+- [Files](downloader.md) adds a compact queue, included aria2 on supported builds,
+  direct sharing from a completed row and file-first [Local transfer](local-transfer.md).
 
 <a id="v0-9-0-connected-workbench-in-development"></a>
 ## v0.9.0 · Connected workbench

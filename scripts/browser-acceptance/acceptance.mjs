@@ -358,11 +358,15 @@ async function operations(page, base, port) {
     .first()
     .waitFor({ state: 'visible', timeout: 15000 });
   console.log('PASS offline subnet planning');
-  await readyPage(page, base, '/extensions?extension=cloudflared');
-  await press(page, page.getByRole('button', { name: 'Check companion status' }));
+  await readyPage(page, base, '/extensions');
+  const filter = page.getByRole('searchbox', { name: 'Search extensions' });
+  await filter.fill('cloudflared');
+  const connector = page.locator('.pp-extension-card');
+  await connector.getByText(/Connector|Installed|On PATH|Unavailable|Needs attention/).first().waitFor();
+  await press(page, connector.getByRole('link', { name: 'Details' }));
   const managed = page.getByRole('region', { name: 'Optional managed companion' });
   await managed
-    .getByText(/Available|Installed|External tool found|Unavailable|Needs attention/)
+    .getByText(/Available|Installed|On PATH|Unavailable|Needs attention/)
     .first()
     .waitFor({ state: 'visible', timeout: 15000 });
   console.log('PASS local managed companion inventory');

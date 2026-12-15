@@ -1,8 +1,7 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowUpRight, Copy, Pin, RefreshCw } from 'lucide-react';
+import { ArrowUpRight, Copy, RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { fetchJSON } from './api';
-import { CommunityExtensionSetup } from './CommunityExtension';
 import { communityExtension } from './community-catalog';
 import {
   capabilityLabels,
@@ -13,7 +12,9 @@ import {
 } from './extension-catalog';
 import type { ExtensionPack } from './extension-pack';
 import { loadExtensionPack } from './extension-pack-loader';
+import { formatBytes } from './format-bytes';
 import { ManagedExtension } from './ManagedExtension';
+import { PinExtension } from './PinExtension';
 import { useProtocolShell } from './ProtocolShellContext';
 import { prepareServiceEntry } from './service-entry';
 import { PageHeader } from './shell/PageHeader';
@@ -157,17 +158,11 @@ export default function ExtensionDetails({
           </h1>
           <p>{entry.summary}</p>
         </div>
-        <button
-          className="pp-extension-pin"
-          type="button"
-          aria-label={`${pinned ? 'Unpin' : 'Pin'} ${entry.name}`}
-          aria-pressed={pinned}
-          onClick={onPin}
-        >
-          <Pin aria-hidden="true" />
-          {pinned ? 'Pinned' : 'Pin'}
-        </button>
+        <PinExtension name={entry.name} pinned={pinned} onPin={onPin} />
       </PageHeader>
+      {entry.id === 'cloudflared' || entry.id === 'aria2' || companion ? (
+        <ManagedExtension id={entry.id} name={companion?.name} />
+      ) : null}
       {loadError ? (
         <div role="alert">
           <p>{loadError}</p>
@@ -179,10 +174,6 @@ export default function ExtensionDetails({
         <p role="status">Loading this extension’s setup…</p>
       ) : (
         <>
-          {entry.id === 'cloudflared' || entry.id === 'aria2' ? (
-            <ManagedExtension id={entry.id} />
-          ) : null}
-          {companion ? <CommunityExtensionSetup entry={companion} /> : null}
           <div className="pp-extension-detail-actions">
             {route ? (
               <Link
@@ -211,7 +202,7 @@ export default function ExtensionDetails({
               </Link>
             ) : null}
             <a href={pack.download} target="_blank" rel="noreferrer">
-              {entry.id === 'chatgpt' ? 'Open ChatGPT web' : 'Official download & install'}{' '}
+              {entry.id === 'chatgpt' ? 'Open ChatGPT web' : 'Vendor setup'}{' '}
               <ArrowUpRight aria-hidden="true" />
             </a>
             <a href={pack.guide} target="_blank" rel="noreferrer">
@@ -321,13 +312,9 @@ export default function ExtensionDetails({
                   </p>
                   <p>{observation.message}</p>
                   {observation.path ? <code>{observation.path}</code> : null}
-                  {observation.bundled ? (
-                    <p>
-                      An aria2 companion is available (
-                      {(observation.bundledBytes / 1024 / 1024).toFixed(2)} MiB). It is prepared
-                      only when Downloader is started.
-                    </p>
-                  ) : null}
+                  {observation.bundled && (
+                    <p>Included aria2 · {formatBytes(observation.bundledBytes)}</p>
+                  )}
                 </div>
               ) : (
                 <p>Restart ProtoPeek after changing PATH.</p>
@@ -340,7 +327,7 @@ export default function ExtensionDetails({
               <p>
                 {entry.id === 'chatgpt'
                   ? 'This fixed template contains no local evidence.'
-                  : 'Review placeholders and permissions before running these examples. Copying a command executes nothing. You own any process or forward you start.'}
+                  : 'Replace example values before running. Copying a command executes nothing.'}
               </p>
               {pack.commands.map((command) => (
                 <div key={command.label}>

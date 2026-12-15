@@ -58,13 +58,20 @@ an interrupted job shown after restart does not prove those helpers were stopped
 
 ## One-click setup
 
-The install button fetches the pinned upstream distribution, checks its exact byte
+In current source, choose **Get** in **Extensions** or **Files → Media**. In v0.9.0,
+open the companion's setup in Files and choose **Install**. ProtoPeek fetches the pinned upstream distribution, checks its exact byte
 count and SHA-256 digest, and stores it with license notices and a provenance receipt
 in the private ProtoPeek media tools directory. No terminal, separate Python setup
 or administrator prompt is needed for a supported managed build. Installed engines
 are used only for explicit jobs.
 
-**Extensions → Media** opens a specific companion directly in Files. Before a managed job starts, ProtoPeek verifies the selected executable and required managed helpers. To uninstall, stop active jobs, choose **Remove** in the tool’s setup and confirm. Removal checks the pinned files and notices, and refuses modified or unexpected files. An interrupted installation with verified partial files offers **Repair setup**. Your downloads, external installations and older versions stay in place.
+In the current **Extensions** library, choose the **Media** category and **Open in Files**
+for a specific tool. An install continues if you change views in the same tab. Choose
+**Cancel download** to stop it. Helpers already installed can be removed individually.
+In **Video & audio**, use the **Video tool** selector to manage yt-dlp, Deno or FFmpeg
+without clearing the link or changing the download type.
+
+Before a managed job starts, ProtoPeek verifies the selected executable and required managed helpers. To uninstall, stop active jobs, choose **Remove** in the tool’s setup and confirm. Removal checks the pinned files and notices, and refuses modified or unexpected files. An interrupted installation with verified partial files offers **Repair setup**. Your downloads, external installations and older versions stay in place.
 
 Current managed builds and approximate compressed download sizes:
 
@@ -75,8 +82,9 @@ Current managed builds and approximate compressed download sizes:
 | Deno | 41 MiB | 40 MiB | 37–40 MiB |
 | FFmpeg + ffprobe 9.0.2 | 110 MiB | Install separately | Install separately |
 
-Video setup includes missing managed FFmpeg and a JavaScript runtime when a local
-Node installation is not available. The UI displays their combined download size.
+Video setup includes missing FFmpeg where a managed build is available. It adds Deno
+where supported if neither Deno nor Node is on hand. The UI names the helpers and displays
+their combined download size. **Get helpers** adds them to an existing yt-dlp installation.
 The executable bundle is larger on disk after unpacking. No automatic update or
 idle network check runs. `internal/media/tools.json` is the authoritative pinned
 asset manifest. yt-dlp is also available on Windows ARM64 and 32-bit Windows.

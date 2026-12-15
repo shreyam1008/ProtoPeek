@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import manifest from '../../../internal/media/tools.json';
-import { matchingMediaPacks } from './MediaPacks';
+import { library, matchesTool } from './extension-library';
+import { mediaPacks } from './media-packs';
+
+function matchingMediaPacks(query: string) {
+  return library.filter((entry) => entry.media && matchesTool(entry, query.split(' ')));
+}
 
 describe('media companion discovery', () => {
   it('searches each companion by name and practical use', () => {
@@ -17,7 +22,7 @@ describe('media companion discovery', () => {
   });
   it('displays the platforms with a pinned package for each tool', () => {
     const systems: Record<string, string> = { windows: 'Windows', linux: 'Linux', darwin: 'macOS' };
-    for (const pack of matchingMediaPacks('')) {
+    for (const pack of mediaPacks) {
       const platforms = manifest
         .filter((asset) => asset.engine === pack.id)
         .map((asset) => {

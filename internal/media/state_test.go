@@ -154,6 +154,36 @@ func TestDamagedOptionalHelpersFallbackWithWarning(t *testing.T) {
 	}
 }
 
+func TestMediaLibraryPricesOnlyMissingSupportedHelpers(t *testing.T) {
+	yt, ok := assetFor("yt-dlp")
+	deno, supported := assetFor("deno")
+	if !ok || !supported {
+		t.Skip("requires managed yt-dlp and Deno")
+	}
+	dir := t.TempDir()
+	t.Setenv("PATH", dir)
+	s := &Service{root: t.TempDir()}
+	putPathTool(t, dir, "ffmpeg")
+	read := func() ManagedTool {
+		tools := InspectTools(s, []string{"yt-dlp", "deno", "ffmpeg"})
+		if len(tools) != 3 || tools[2].Status != "external" || tools[2].CanRemove {
+			t.Fatalf("external FFmpeg: %+v", tools)
+		}
+		return tools[0]
+	}
+	if tool := read(); tool.InstallBytes != yt.Size+deno.Size || len(tool.Helpers) != 1 || tool.Helpers[0] != "deno" {
+		t.Fatalf("expected yt-dlp + Deno: %+v", tool)
+	}
+	putPathTool(t, dir, "yt-dlp")
+	if tool := read(); !tool.CanInstall || tool.CanRemove || tool.InstallBytes != deno.Size {
+		t.Fatalf("expected Deno only: %+v", tool)
+	}
+	putPathTool(t, dir, "node")
+	if tool := read(); tool.CanInstall || tool.CanRemove || tool.InstallBytes != 0 || len(tool.Helpers) != 0 {
+		t.Fatalf("no additional helpers needed: %+v", tool)
+	}
+}
+
 func TestYTDLPSetupSkipsDamagedOptionalHelpers(t *testing.T) {
 	yt, ytOK := assetFor("yt-dlp")
 	deno, denoOK := assetFor("deno")

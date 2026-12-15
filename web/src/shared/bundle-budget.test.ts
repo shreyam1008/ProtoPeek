@@ -34,11 +34,9 @@ describe('bundle budget contract', () => {
     const all = consoleBundleBudgets.find(
       ({ label }) => label === 'Complete optional extension library JavaScript'
     );
-    expect(all?.requiredMembers).toHaveLength(24);
+    expect(all?.requiredMembers).toHaveLength(26);
     const fixture = (all?.requiredMembers ?? []).map((pattern) => ({
-      name: pattern.source.includes('(?:community|extension)-catalog')
-        ? 'extension-catalog-fixture.js'
-        : pattern.source.replace('^', '').replace('-.+\\.js$', '-fixture.js'),
+      name: pattern.source.replace('^', '').replace('-.+\\.js$', '-fixture.js'),
       rawBytes: 1,
       gzipBytes: 1,
     }));

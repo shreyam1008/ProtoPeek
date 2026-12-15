@@ -9,11 +9,8 @@ const extension = {
     darwin: 'Check whether openssl is LibreSSL or OpenSSL.',
     linux: 'Install the OpenSSL command-line package.',
   },
-  afterSetup: 'Compare the service with TLS diagnostics. OpenSSL uses its own trust store.',
-  notes: [
-    'Commands are static examples to review and run yourself; ProtoPeek does not execute them.',
-    'Verification stays enabled. This guide does not install certificates or change trust stores.',
-  ],
+  afterSetup: 'Compare results with TLS diagnostics.',
+  notes: ['OpenSSL uses its own trust store. Keep verification enabled.'],
   commands: [
     {
       label: 'Read the native version',

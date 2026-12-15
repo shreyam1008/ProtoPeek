@@ -43,7 +43,7 @@ func New() (*Manager, error) {
 	if err != nil || !filepath.IsAbs(cache) {
 		return nil, managedtools.ErrUnavailable
 	}
-	entries, err := parseCatalog(catalogJSON)
+	entries, err := catalog()
 	if err != nil {
 		return nil, fmt.Errorf("invalid community tool catalog: %w", err)
 	}
@@ -198,7 +198,7 @@ func (m *Manager) status(id string, checkDigest bool) (Tool, error) {
 			}
 		}
 	}
-	if t.Status != "invalid" {
+	if checkDigest && t.Status != "invalid" {
 		if entries, readErr := os.ReadDir(filepath.Join(m.base(), id)); readErr == nil {
 			for _, entry := range entries {
 				if entry.IsDir() && versionPattern.MatchString(entry.Name()) && entry.Name() != a.Version {

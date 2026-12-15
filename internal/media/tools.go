@@ -44,15 +44,16 @@ type Asset struct {
 }
 
 type Tool struct {
-	Name         string `json:"name"`
-	Path         string `json:"path"`
-	Version      string `json:"version"`
-	InstallBytes int64  `json:"installBytes"`
-	CanInstall   bool   `json:"canInstall"`
-	CanRemove    bool   `json:"canRemove"`
-	Incomplete   bool   `json:"incomplete,omitempty"`
-	Invalid      bool   `json:"invalid,omitempty"`
-	Help         string `json:"help"`
+	Name         string   `json:"name"`
+	Path         string   `json:"path"`
+	Version      string   `json:"version"`
+	InstallBytes int64    `json:"installBytes"`
+	CanInstall   bool     `json:"canInstall"`
+	CanRemove    bool     `json:"canRemove"`
+	Helpers      []string `json:"helpers,omitempty"`
+	Incomplete   bool     `json:"incomplete,omitempty"`
+	Invalid      bool     `json:"invalid,omitempty"`
+	Help         string   `json:"help"`
 	warning      string
 }
 
@@ -95,7 +96,7 @@ func (s *Service) inspectTool(name string, tools map[string]Tool) Tool {
 			invalidLocal = true
 		} else if managedAssetReady(a, p) {
 			files, pinned := removalFiles(a, filepath.Base(p))
-			entries, err := os.ReadDir(filepath.Dir(p))
+			entries, err := toolDirectoryEntries(filepath.Dir(p))
 			if pinned && err == nil && len(entries) == len(files)+1 {
 				t.Path, t.CanRemove = p, true
 			} else if s.recoverable(a, p) {
@@ -106,7 +107,7 @@ func (s *Service) inspectTool(name string, tools map[string]Tool) Tool {
 		} else if s.recoverable(a, p) {
 			t.Incomplete = true
 			t.CanRemove = true
-		} else if entries, err := os.ReadDir(filepath.Dir(p)); (err == nil && len(entries) > 0) || (err != nil && !errors.Is(err, os.ErrNotExist)) {
+		} else if entries, err := toolDirectoryEntries(filepath.Dir(p)); (err == nil && len(entries) > 0) || (err != nil && !errors.Is(err, os.ErrNotExist)) {
 			invalidLocal = true
 		}
 	}
@@ -135,6 +136,7 @@ func (s *Service) inspectTool(name string, tools map[string]Tool) Tool {
 			if dep.Path == "" {
 				if a, ok := assetFor(dependency); ok {
 					t.InstallBytes += a.Size
+					t.Helpers = append(t.Helpers, dependency)
 				}
 			}
 		}
@@ -169,6 +171,24 @@ func (s *Service) assetPath(a Asset) string {
 		name += ".exe"
 	}
 	return filepath.Join(s.root, "tools", a.Engine, a.Version, name)
+}
+
+// An installed version contains just its pinned executables, notices and a
+// receipt. Don't enumerate an arbitrary directory on each library/queue read.
+func toolDirectoryEntries(dir string) ([]os.DirEntry, error) {
+	f, err := os.Open(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	entries, err := f.ReadDir(64)
+	if len(entries) == 64 {
+		return nil, ErrInstallUnsafe
+	}
+	if errors.Is(err, io.EOF) {
+		err = nil
+	}
+	return entries, err
 }
 
 // selectedTool resolves a path once and verifies managed bytes immediately

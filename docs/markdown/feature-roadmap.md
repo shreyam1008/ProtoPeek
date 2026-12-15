@@ -6,7 +6,7 @@
 
 **Stable + proposals.** v0.9.0 is the published stable release. The recovery and compatibility proposals for v0.10 and v1.0 have no scheduled release dates.
 
-**Updated 13 December 2026.** The default installers deliver **v0.9.0**. Use the running
+**Updated 15 December 2026.** The default installers deliver **v0.9.0**. Use the running
 version and the [distribution log](https://github.com/shreyam1008/ProtoPeek/blob/master/guides/distribution-log.md) to check what a particular channel
 actually supplies. The versions below describe the order of work, not release dates.
 
@@ -18,6 +18,14 @@ actually supplies. The versions below describe the order of work, not release da
 | v0.9.0 | Published stable | Carry a target between tools, see the outcome and recover the next draft |
 | v0.10 | Proposed | Repeat a diagnosis and recover work across interruptions |
 | v1.0 | Candidates | Documented compatibility, tested upgrades and support boundaries |
+
+## Current source after v0.9.0
+
+- [Extensions](https://protopeek.shreyam1008.com.np/extensions/) shows download sizes and **Get** beside supported tools.
+  The existing kubectl guide now offers a verified client, bringing managed companions to 21.
+  Filter **Installed** to remove a copy.
+- [Files](https://protopeek.shreyam1008.com.np/download-and-share/) adds a compact queue, included aria2 on supported builds,
+  direct sharing from a completed row and file-first [Local transfer](https://protopeek.shreyam1008.com.np/local-transfer/).
 
 <a id="v0-9-0-connected-workbench-in-development"></a>
 ## v0.9.0 · Connected workbench

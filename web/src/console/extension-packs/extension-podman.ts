@@ -9,11 +9,8 @@ const extension = {
     darwin: 'Install Podman and initialize its VM.',
     linux: 'Install Podman and configure rootless operation if needed.',
   },
-  afterSetup: 'Check the running container’s mapped port in Podman, then open it in HTTP.',
-  notes: [
-    'This guide does not create or start machines, contact Podman, pull images or run containers.',
-    'Keep local services bound to loopback. A guest port can differ from its host mapping.',
-  ],
+  afterSetup: 'Start the container in Podman, then check its port.',
+  notes: ['Use the loopback host port, which can differ from the guest port.'],
   commands: [
     {
       label: 'Example: inspect existing mapped ports',
@@ -22,8 +19,7 @@ const extension = {
   ],
   endpoint: {
     url: 'http://127.0.0.1:8080/',
-    notice:
-      'Example host HTTP port. Confirm your running container/machine and its actual port mapping before Send.',
+    notice: 'Confirm the mapped host port.',
   },
 } satisfies ExtensionPack;
 

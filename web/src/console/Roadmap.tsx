@@ -16,6 +16,23 @@ const roadmap: Milestone[] = [
   {
     state: 'New in this build',
     slug: 'new',
+    version: 'Current source · after v0.9.0',
+    items: [
+      [
+        'Optional extension library',
+        'Get verified tools by name or task. Filter Installed to remove a copy. Adding kubectl brings the catalog to 21 managed companions.',
+        '/extensions',
+      ],
+      [
+        'Downloads and sharing',
+        'Start a download, check the file and share it with a nearby device. Standard Windows x64 and Linux builds include aria2.',
+        '/downloader',
+      ],
+    ],
+  },
+  {
+    state: 'Published',
+    slug: 'published',
     version: 'v0.9.0 · Connected workbench',
     items: [
       [
@@ -77,11 +94,6 @@ const roadmap: Milestone[] = [
         'Local AI agents',
         'Offline tool search and schemas, read-only pairing, write permissions and cancellation. Check the running catalog for available CLI/MCP tools.',
         '/agents',
-      ],
-      [
-        'Optional extension library',
-        '20 managed companions on supported hosts. Review the package before installing, then open its workbench or run its standalone command.',
-        '/extensions',
       ],
       [
         'Host port scanner',
@@ -318,7 +330,7 @@ export function Roadmap() {
       <PageHeader className="pp-evidence-hero">
         <div>
           <h1>Product roadmap</h1>
-          <p>Changes for v0.9.0, earlier releases and proposals for future versions.</p>
+          <p>Current source, published releases and proposals.</p>
         </div>
         <input
           aria-label="Search roadmap"

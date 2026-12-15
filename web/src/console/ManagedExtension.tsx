@@ -1,193 +1,189 @@
 import { Link } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
-import { fetchJSON } from './api';
+import { formatBytes } from './format-bytes';
+import { type Companion, states, useCompanions } from './use-companions';
 
-type ManagedID = 'cloudflared' | 'aria2';
-type Tool = {
-  id: ManagedID;
-  status: 'available' | 'installed' | 'external' | 'unavailable' | 'invalid' | 'incomplete';
-  version: string;
-  installBytes: number;
-  canInstall: boolean;
-  canRemove: boolean;
-  message: string;
-  sourceUrl?: string;
-};
+type Manager = ReturnType<typeof useCompanions>;
 
-function parseTool(value: unknown, id: ManagedID): Tool {
-  if (!value || typeof value !== 'object' || Array.isArray(value))
-    throw new Error('Invalid companion status.');
-  const v = value as Record<string, unknown>;
-  const repairable = id === 'aria2' && (v.status === 'invalid' || v.status === 'incomplete');
-  if (
-    v.id !== id ||
-    !['available', 'installed', 'external', 'unavailable', 'invalid', 'incomplete'].includes(
-      String(v.status)
-    ) ||
-    typeof v.version !== 'string' ||
-    v.version.length > 128 ||
-    !Number.isSafeInteger(v.installBytes) ||
-    (v.installBytes as number) < 0 ||
-    typeof v.canInstall !== 'boolean' ||
-    typeof v.canRemove !== 'boolean' ||
-    typeof v.message !== 'string' ||
-    v.message.length > 2048 ||
-    (v.sourceUrl !== undefined &&
-      (typeof v.sourceUrl !== 'string' ||
-        v.sourceUrl.length > 2048 ||
-        !v.sourceUrl.startsWith(
-          id === 'cloudflared'
-            ? 'https://github.com/cloudflare/cloudflared/releases/download/'
-            : 'https://github.com/aria2/aria2/releases/download/'
-        ))) ||
-    (v.status === 'incomplete' && id !== 'aria2') ||
-    (v.canInstall && (v.installBytes as number) > 0 && !v.sourceUrl) ||
-    (v.canRemove && v.status !== 'installed' && v.status !== 'incomplete') ||
-    (v.canInstall && v.status !== 'available' && v.status !== 'external' && !repairable)
-  )
-    throw new Error('Invalid companion status.');
-  return v as Tool;
+export function included(tool: Companion) {
+  return tool.id === 'aria2' && tool.status === 'available' && !tool.installBytes;
 }
 
-export function ManagedExtension({ id }: { id: ManagedID }) {
-  const [tool, setTool] = useState<Tool | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [confirmRemove, setConfirmRemove] = useState(false);
+export function ManagedActions({
+  tool,
+  name,
+  manager,
+  compact = false,
+}: {
+  tool: Companion;
+  name: string;
+  manager: Manager;
+  compact?: boolean;
+}) {
+  const [confirm, setConfirm] = useState(false);
+  const remove = useRef<HTMLButtonElement>(null);
+  const approve = useRef<HTMLButtonElement>(null);
+  const previous = useRef(false);
+  const { id, status } = tool;
+  const { busy, request } = manager;
+  useEffect(() => {
+    if (confirm) approve.current?.focus();
+    else if (previous.current) remove.current?.focus();
+    previous.current = confirm;
+  }, [confirm]);
+  if (confirm && tool.canRemove)
+    return (
+      <span className="pp-extension-actions">
+        Remove {name}
+        {id === 'aria2' ? ' cache' : ''}?
+        <button
+          type="button"
+          ref={approve}
+          disabled={!!busy}
+          onClick={() => {
+            setConfirm(false);
+            void request(id, 'remove');
+          }}
+        >
+          Confirm remove
+        </button>
+        <button type="button" onClick={() => setConfirm(false)}>
+          Cancel
+        </button>
+      </span>
+    );
+  const verb =
+    status === 'invalid' || status === 'incomplete'
+      ? 'Repair'
+      : included(tool)
+        ? 'Prepare'
+        : id === 'yt-dlp' && (status === 'installed' || status === 'external')
+          ? 'Get helpers'
+          : 'Get';
+  return (
+    <>
+      {tool.canInstall && !(compact && included(tool)) && (
+        <button
+          type="button"
+          className="pp-button-primary"
+          disabled={!!busy}
+          aria-label={`${verb} ${name}`}
+          onClick={() => void request(id, 'install')}
+        >
+          {verb}
+          {!compact && ` ${name}`}
+        </button>
+      )}
+      {tool.canRemove && (
+        <button
+          type="button"
+          disabled={!!busy}
+          ref={remove}
+          aria-label={`Remove ${name}${id === 'aria2' ? ' cache' : ''}`}
+          onClick={() => setConfirm(true)}
+        >
+          Remove{id === 'aria2' ? ' cache' : !compact && ` ${name}`}
+        </button>
+      )}
+    </>
+  );
+}
+
+export function ManagementStatus({ manager }: { manager: Manager }) {
+  const { busy, error, failed, stop, request } = manager;
+  if (busy)
+    return (
+      <div className="pp-extension-actions" role="status">
+        {busy.action
+          ? `${busy.action === 'install' ? 'Installing' : 'Removing'} ${busy.id}…`
+          : 'Checking local tools…'}
+        <button type="button" onClick={stop}>
+          {busy.action === 'install' ? 'Cancel download' : 'Stop waiting'}
+        </button>
+      </div>
+    );
+  if (!error) return null;
+  return (
+    <div className="pp-extension-actions" role="alert">
+      {failed?.action ? `${failed.id}: ${error}` : error}
+      {failed?.action === 'remove' && failed.id === 'aria2' && (
+        <Link to="/settings" search={{ section: 'downloads' }}>
+          Open Downloader settings
+        </Link>
+      )}
+      {failed?.action === 'remove' && failed.id === 'cloudflared' && (
+        <Link to="/extensions/publish">Open sharing sessions</Link>
+      )}
+      <button type="button" onClick={() => void request()}>
+        Check companion status
+      </button>
+    </div>
+  );
+}
+
+export function ManagedExtension({ id, name = id }: { id: string; name?: string }) {
+  const manager = useCompanions(id);
+  const tool = manager.tools[id];
   const [notice, setNotice] = useState('');
-  const [removalFailed, setRemovalFailed] = useState(false);
-  const controller = useRef<AbortController | null>(null);
-  useEffect(() => () => controller.current?.abort(), []);
-  async function request(action?: 'install' | 'remove') {
-    if (controller.current) return;
-    const abort = new AbortController();
-    controller.current = abort;
-    setBusy(true);
-    setNotice('');
-    setRemovalFailed(false);
-    setConfirmRemove(false);
-    try {
-      const result = await fetchJSON<unknown>(
-        action ? `api/extensions/managed/${action}` : `api/extensions/managed?id=${id}`,
-        action
-          ? {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ id }),
-              signal: abort.signal,
+  function copiable(text: string, label: string) {
+    return (
+      <div className="pp-extension-actions">
+        <code>{text}</code>
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(text);
+              setNotice(`${label} copied.`);
+            } catch {
+              setNotice('Select and copy the text.');
             }
-          : { cache: 'no-store', signal: abort.signal }
-      );
-      if (controller.current === abort && !abort.signal.aborted) setTool(parseTool(result, id));
-    } catch (error) {
-      if (controller.current === abort && !abort.signal.aborted) {
-        setTool(null);
-        setRemovalFailed(action === 'remove');
-        setNotice(error instanceof Error ? error.message : 'Could not check the companion.');
-      }
-    } finally {
-      if (controller.current === abort) {
-        controller.current = null;
-        setBusy(false);
-      }
-    }
-  }
-  function stop() {
-    controller.current?.abort();
-    controller.current = null;
-    setBusy(false);
-    setTool(null);
-    setNotice(
-      'Stopped waiting. Check the status before trying again; an operation already in progress may finish.'
+          }}
+        >
+          Copy {label.toLowerCase()}
+        </button>
+      </div>
     );
   }
   return (
-    <section className="pp-panel pp-managed-extension" aria-label="Optional managed companion">
-      <h2>Optional managed companion</h2>
-      {busy ? (
+    <section
+      className="pp-panel pp-managed-extension"
+      tabIndex={-1}
+      aria-label="Optional managed companion"
+    >
+      <ManagementStatus manager={manager} />
+      {tool && (
         <>
-          <p role="status">Working on the host…</p>
-          <button type="button" onClick={stop}>
-            Stop waiting
-          </button>
-        </>
-      ) : (
-        <button type="button" onClick={() => void request()}>
-          {tool ? 'Refresh status' : 'Check companion status'}
-        </button>
-      )}
-      {notice ? <p role="status">{notice}</p> : null}
-      {removalFailed ? (
-        id === 'aria2' ? (
-          <Link to="/settings" search={{ section: 'downloads' }}>
-            Open Downloader settings
-          </Link>
-        ) : (
-          <Link to="/extensions/publish">Open sharing sessions</Link>
-        )
-      ) : null}
-      {tool ? (
-        <div aria-live="polite">
-          <p>
-            <strong>
-              {
-                {
-                  available: 'Available',
-                  installed: 'Installed',
-                  external: 'External tool found',
-                  unavailable: 'Unavailable',
-                  invalid: 'Needs attention',
-                  incomplete: 'Incomplete setup',
-                }[tool.status]
-              }
-            </strong>
-            {tool.version ? ` · ${tool.version}` : ''}
-          </p>
-          {tool.canInstall && tool.sourceUrl ? (
-            <p>
-              Source:{' '}
+          <div className="pp-extension-actions" aria-live="polite">
+            <strong>{included(tool) ? 'Included' : states[tool.status]}</strong>
+            {tool.version}
+            {tool.canInstall && tool.installBytes > 0 && (
               <a href={tool.sourceUrl} target="_blank" rel="noreferrer">
-                {tool.sourceUrl}
+                Download {formatBytes(tool.installBytes)} · pinned release
               </a>
-            </p>
-          ) : null}
-          <p>{tool.message}</p>
-          {!busy && tool.canInstall ? (
-            <>
-              <p>
-                {tool.installBytes
-                  ? 'Download ' +
-                    (tool.installBytes / 1024 / 1024).toFixed(1) +
-                    ' MiB. ProtoPeek verifies the pinned file before use.'
-                  : 'Uses the verified local archive. No download is needed.'}
-              </p>
-              <button type="button" onClick={() => void request('install')}>
-                {tool.status === 'invalid' || tool.status === 'incomplete'
-                  ? 'Repair companion'
-                  : tool.installBytes
-                    ? 'Confirm install'
-                    : 'Prepare local engine'}
+            )}
+            <ManagedActions key={tool.status} tool={tool} name={name} manager={manager} />
+            {!manager.busy && (
+              <button type="button" onClick={() => void manager.request()}>
+                Refresh status
               </button>
+            )}
+          </div>
+          <p>
+            {tool.message} {tool.canInstall && !tool.installBytes && 'No download is needed.'}
+          </p>
+          {tool.path && (
+            <>
+              <p>Run in a terminal on this host. PATH stays unchanged.</p>
+              {copiable(`pp extensions run ${id} --help`, 'Command')}
             </>
-          ) : null}
-          {!busy && !confirmRemove && tool.canRemove ? (
-            <button type="button" onClick={() => setConfirmRemove(true)}>
-              Remove companion
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-      {confirmRemove && tool && !busy ? (
-        <fieldset className="pp-managed-confirm">
-          <legend>Remove companion?</legend>
-          <p>Remove the verified {id} files from the ProtoPeek cache?</p>
-          <button type="button" onClick={() => void request('remove')}>
-            Confirm remove
-          </button>{' '}
-          <button type="button" onClick={() => setConfirmRemove(false)}>
-            Cancel
-          </button>
-        </fieldset>
-      ) : null}
+          )}
+          {tool.recoveryPath && <p>Expected path on the ProtoPeek host</p>}
+          {(tool.path || tool.recoveryPath) &&
+            copiable(tool.path || tool.recoveryPath || '', 'Path')}
+          {notice && <p role="status">{notice}</p>}
+        </>
+      )}
     </section>
   );
 }

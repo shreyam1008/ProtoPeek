@@ -27,7 +27,7 @@ func TestAgentManagedToolsReturnsRealReadOnlyStatuses(t *testing.T) {
 	t.Setenv("LOCALAPPDATA", root)
 	t.Setenv("PATH", t.TempDir())
 	mux, agent := agentHarness(t)
-	registerManagedExtensions(mux)
+	registerManagedExtensions(mux, nil, false)
 	token := agentEnable(t, mux, agent, false)
 	result := callAgentProtocol(t, mux, token, "managed_tools", json.RawMessage(`{}`))
 	if result.State != "completed" || result.Status != http.StatusOK {

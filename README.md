@@ -91,9 +91,15 @@ TCP port scans and bounded private-network discovery are built in. Nmap, live ca
 dumpcap, and provider access/publishing integrations use separately installed tools.
 They remain optional: opening the workbench does not download them or start their work.
 
-Choose **Guide** for an interactive tour of the active workbench. ProtoPeek offers 20 managed
-companions in **Extensions**, including standalone networking and diagnostics tools. Availability
-depends on the host platform.
+Choose **Guide** for an interactive tour of the active workbench. Published v0.9.0 offers 20 managed
+companions on supported hosts.
+
+**Extensions in current source:** Search by task or tool in **Extensions** or **Find anything**.
+Choose **Get** beside the download size. **Installed → Remove** deletes a verified managed copy
+after confirmation. The library has 37 entries and 21 managed companions, including kubectl.
+Use **Open** for a workbench, **Use in terminal** for a standalone command or **Set up** for
+software that needs a system installer.
+
 Run `pp extensions status --json` to inspect versions or `pp agent search subnet` to discover an agent workflow.
 See the [extension guide](guides/extensions.md) for supported hosts.
 

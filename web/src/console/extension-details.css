@@ -1,6 +1,7 @@
 .pp-extension-detail {
   display: grid;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
   margin-top: 16px;
   min-width: 0;
 }
@@ -43,7 +44,7 @@
   cursor: pointer;
 }
 .pp-extension-detail p {
-  margin: 10px 0;
+  margin: 6px 0;
 }
 .pp-extension-detail label {
   display: grid;
@@ -119,9 +120,6 @@
 }
 .pp-managed-extension a {
   overflow-wrap: anywhere;
-}
-.pp-managed-extension p {
-  margin: 6px 0;
 }
 .pp-managed-extension code {
   display: block;

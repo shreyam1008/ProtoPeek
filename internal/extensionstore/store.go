@@ -22,6 +22,10 @@ func communityTool(tool communitytools.Tool) managedtools.Tool {
 	return managedtools.Tool{ID: tool.ID, Status: tool.Status, Version: tool.Version, InstallBytes: tool.InstallBytes, CanInstall: tool.CanInstall, CanRemove: tool.CanRemove, Message: tool.Message, SourceURL: tool.SourceURL, Path: tool.Path, RecoveryPath: tool.RecoveryPath}
 }
 
+func mediaTool(t media.ManagedTool) managedtools.Tool {
+	return managedtools.Tool{ID: t.ID, Status: t.Status, Version: t.Version, InstallBytes: t.InstallBytes, Helpers: t.Helpers, CanInstall: t.CanInstall, CanRemove: t.CanRemove, Message: t.Message, SourceURL: t.SourceURL}
+}
+
 func IsMedia(id string) bool {
 	for _, known := range mediaIDs {
 		if id == known {
@@ -48,7 +52,7 @@ func Status(manager *managedtools.Manager, id string) (managedtools.Tool, error)
 		return tool, err
 	}
 	t, err := media.InspectManaged(id)
-	tool := managedtools.Tool{ID: t.ID, Status: t.Status, Version: t.Version, InstallBytes: t.InstallBytes, CanInstall: t.CanInstall, CanRemove: t.CanRemove, Message: t.Message, SourceURL: t.SourceURL}
+	tool := mediaTool(t)
 	if err == nil {
 		tool.Message += remnantsFor(id, tool.Version)
 	}
@@ -64,6 +68,34 @@ func Inventory(manager *managedtools.Manager) managedtools.Inventory {
 		tool, _ := Status(manager, id)
 		inventory.Tools = append(inventory.Tools, tool)
 	}
+	return withCommunity(inventory)
+}
+
+// Library skips scans for abandoned staging files and full verification of
+// large binaries. The media factory must stay dormant until an explicit action.
+func Library(manager *managedtools.Manager, service *media.Service, mediaEnabled bool) managedtools.Inventory {
+	out := manager.Library()
+	if mediaEnabled {
+		out.Tools = append(out.Tools, MediaInventory(service).Tools...)
+	} else {
+		for _, id := range mediaIDs {
+			out.Tools = append(out.Tools, managedtools.Tool{ID: id, Status: "unavailable", Message: "Media downloads are disabled on this host."})
+		}
+	}
+	return withCommunity(out)
+}
+
+// MediaInventory refreshes related helpers together without exposing jobs or
+// the user's download directory to the library.
+func MediaInventory(service *media.Service) managedtools.Inventory {
+	out := managedtools.Inventory{SchemaVersion: 1}
+	for _, tool := range media.InspectTools(service, mediaIDs) {
+		out.Tools = append(out.Tools, mediaTool(tool))
+	}
+	return out
+}
+
+func withCommunity(inventory managedtools.Inventory) managedtools.Inventory {
 	community, err := communitytools.New()
 	if err != nil {
 		for _, id := range communitytools.IDs() {

@@ -5,8 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-
-	"github.com/shreyam1008/ProtoPeek/internal/userroot"
 )
 
 // ManagedTool is a cheap, read-only observation. It does not open the media
@@ -15,39 +13,54 @@ type ManagedTool struct {
 	ID, Status, Version, Message, SourceURL string
 	InstallBytes                            int64
 	CanInstall, CanRemove                   bool
+	Helpers                                 []string
 }
 
-func InspectManaged(name string) (out ManagedTool, resultErr error) {
+func InspectManaged(name string) (ManagedTool, error) {
+	return inspectManaged(nil, name, nil)
+}
+
+// InspectTools uses an existing service's tool directory or, before the queue
+// is opened, the default location. Share observations of yt-dlp's helpers.
+func InspectTools(s *Service, names []string) []ManagedTool {
+	observed := make(map[string]Tool)
+	out := make([]ManagedTool, 0, len(names))
+	for _, name := range names {
+		t, err := inspectManaged(s, name, observed)
+		if err == nil {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+func inspectManaged(s *Service, name string, observed map[string]Tool) (out ManagedTool, resultErr error) {
 	out = ManagedTool{ID: name}
 	if name != "yt-dlp" && name != "gallery-dl" && name != "deno" && name != "ffmpeg" {
 		return out, errors.New("unknown media tool")
 	}
-	root, err := os.UserConfigDir()
-	if err != nil || !filepath.IsAbs(root) {
-		out.Status = "unavailable"
-		out.Message = "The media tool directory is unavailable."
-		return out, nil
+	if s == nil {
+		root, err := configDirectory()
+		if err != nil {
+			out.Status = "unavailable"
+			out.Message = "The media tool directory is unavailable."
+			return out, nil
+		}
+		s = &Service{root: root}
 	}
-	root, err = userroot.Resolve(root)
-	if err != nil {
-		out.Status = "unavailable"
-		out.Message = "The media tool directory is unavailable."
-		return out, nil
-	}
-	s := &Service{root: filepath.Join(root, "protopeek", "media")}
 	a, supported := assetFor(name)
 	if supported && checkExistingAncestors(filepath.Dir(s.assetPath(a))) != nil {
 		out.Status = "invalid"
 		out.Message = "The local media tool directory is unsafe."
 		return out, nil
 	}
-	t := s.tool(name)
+	t := s.inspectTool(name, observed)
 	defer func() {
 		if t.warning != "" {
 			out.Message += " " + t.warning
 		}
 	}()
-	out.Version, out.InstallBytes = t.Version, t.InstallBytes
+	out.Version, out.InstallBytes, out.Helpers = t.Version, t.InstallBytes, t.Helpers
 	if supported {
 		out.SourceURL = a.URL
 		path := s.assetPath(a)
@@ -70,7 +83,7 @@ func InspectManaged(name string) (out ManagedTool, resultErr error) {
 			}
 			return out, nil
 		}
-		entries, readErr := os.ReadDir(filepath.Dir(path))
+		entries, readErr := toolDirectoryEntries(filepath.Dir(path))
 		if readErr != nil && !errors.Is(readErr, os.ErrNotExist) {
 			out.Status = "invalid"
 			out.Message = "The local media tool directory cannot be read safely."

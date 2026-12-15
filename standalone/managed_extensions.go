@@ -6,14 +6,34 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"runtime"
 	"strings"
 
 	"github.com/shreyam1008/ProtoPeek/internal/bundledaria2"
 	"github.com/shreyam1008/ProtoPeek/internal/extensionstore"
 	"github.com/shreyam1008/ProtoPeek/internal/managedtools"
+	"github.com/shreyam1008/ProtoPeek/internal/media"
 )
 
-func registerManagedExtensions(mux *http.ServeMux) {
+// Library rows need sizes and actions, not every release URL, executable
+// path and setup paragraph. Detail reads return those on demand.
+func writeLibrary(w http.ResponseWriter, inventory managedtools.Inventory) {
+	for i := range inventory.Tools {
+		tool := &inventory.Tools[i]
+		tool.SourceURL, tool.Path, tool.RecoveryPath = "", "", ""
+		switch tool.Status {
+		case "available", "installed", "external":
+			tool.Message = ""
+		}
+	}
+	writeTransferJSON(w, http.StatusOK, struct {
+		managedtools.Inventory
+		Platform string `json:"platform"`
+	}{inventory, runtime.GOOS})
+}
+
+func registerManagedExtensions(mux *http.ServeMux, service *media.Service, hasMediaFactory bool) {
+	reads := newAdmissionLimiter(2)
 	mux.HandleFunc("/api/extensions/managed", func(w http.ResponseWriter, r *http.Request) {
 		if !extensionReadRequest(w, r) {
 			return
@@ -23,26 +43,34 @@ func registerManagedExtensions(mux *http.ServeMux) {
 			http.Error(w, "Forbidden", http.StatusForbidden)
 			return
 		}
-		query, err := url.ParseQuery(r.URL.RawQuery)
-		if err != nil || strings.HasPrefix(r.URL.RawQuery, "&") || strings.HasSuffix(r.URL.RawQuery, "&") || strings.Contains(r.URL.RawQuery, "&&") || (r.URL.RawQuery != "" && (len(query) != 1 || len(query["id"]) != 1 || !extensionstore.IsKnown(query.Get("id")))) {
+		raw := r.URL.RawQuery
+		library := raw == "view=library"
+		query, err := url.ParseQuery(raw)
+		if err != nil || strings.Contains(raw, "&") || (!library && raw != "" && (len(query) != 1 || !extensionstore.IsKnown(query.Get("id")))) {
 			http.Error(w, "Choose one known managed extension", http.StatusBadRequest)
 			return
 		}
-		manager, err := managedtools.New()
-		if err != nil {
-			http.Error(w, "Managed extensions unavailable", http.StatusServiceUnavailable)
-			return
-		}
-		if r.URL.RawQuery == "" {
-			writeTransferJSON(w, http.StatusOK, extensionstore.Inventory(manager))
-			return
-		}
-		tool, err := extensionstore.Status(manager, query.Get("id"))
-		if err != nil {
-			http.Error(w, "Managed extension unavailable", http.StatusBadRequest)
-			return
-		}
-		writeTransferJSON(w, http.StatusOK, tool)
+		reads.serveHTTP("Extension status", w, r, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			manager, err := managedtools.New()
+			if err != nil {
+				http.Error(w, "Managed extensions unavailable", http.StatusServiceUnavailable)
+				return
+			}
+			if library {
+				writeLibrary(w, extensionstore.Library(manager, service, service != nil || hasMediaFactory))
+				return
+			}
+			if r.URL.RawQuery == "" {
+				writeTransferJSON(w, http.StatusOK, extensionstore.Inventory(manager))
+				return
+			}
+			tool, err := extensionstore.Status(manager, query.Get("id"))
+			if err != nil {
+				http.Error(w, "Managed extension unavailable", http.StatusBadRequest)
+				return
+			}
+			writeTransferJSON(w, http.StatusOK, tool)
+		}))
 	})
 	admission := newAdmissionLimiter(2)
 	for _, action := range []string{"install", "remove"} {

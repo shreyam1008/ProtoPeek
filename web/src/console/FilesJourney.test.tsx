@@ -139,6 +139,28 @@ it('keeps drafts in Files and stages only browser-selected bytes for a separate 
   expect(sends()[0][0]).toContain(`?peer=${peer.id}&name=chosen.zip`);
 });
 
+it('reopens the same helper from search after changing views, keeping both Files drafts', async () => {
+  const { requests } = openFiles();
+  fireEvent.change(await screen.findByLabelText(/HTTP\(S\) URLs/), { target: { value: source } });
+  async function openDeno() {
+    fireEvent.click(screen.getByRole('button', { name: /^Find anything/ }));
+    const field = await screen.findByRole('combobox', { name: 'Search commands' });
+    fireEvent.change(field, { target: { value: 'get deno' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Video tool' })).toHaveValue('deno')
+    );
+  }
+  await openDeno();
+  fireEvent.change(screen.getByLabelText('Link to save'), { target: { value: movie } });
+  fireEvent.change(screen.getByLabelText('Video tool'), { target: { value: 'ffmpeg' } });
+  fireEvent.click(screen.getByRole('button', { name: 'File downloads' }));
+  expect(screen.getByLabelText(/HTTP\(S\) URLs/)).toHaveValue(source);
+  await openDeno();
+  expect(screen.getByLabelText('Link to save')).toHaveValue(movie);
+  expect(requests()).not.toContain('/api/media/install');
+});
+
 it('carries a media selection once and lets Local transfer reopen Media without URL data', async () => {
   const { router, sends } = openFiles();
   fireEvent.click(await screen.findByRole('button', { name: /Media, galleries/ }));

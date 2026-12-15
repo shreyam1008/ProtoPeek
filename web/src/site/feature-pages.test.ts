@@ -359,7 +359,17 @@ describe('connected public feature guides', () => {
       'External link',
     ])
       expect(text).toContain(level);
-    expect(text).toContain('Opening the catalog does not inspect tools or load every detail pack');
+    const standalone = JSON.parse(readRepositoryFile('web/src/console/community-catalog.json')) as {
+      name: string;
+    }[];
+    expect(text).toContain(`${standalone.length + 6} managed companions`);
+    for (const entry of standalone) expect(text).toContain(entry.name);
+    expect(text).toContain('one local inventory request');
+    expect(text).toContain(
+      'does not open the media queue, poll, fetch packages or load every guide'
+    );
+    expect(text).toContain('pp extensions run kubectl version --client');
+    expect(text).toContain('Confirm remove');
     expect(text).toContain('Pins and manual setup-platform choices');
     expect(text).toContain('only catalog and platform IDs in this browser');
     expect(text).toContain('Check this host');

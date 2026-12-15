@@ -32,7 +32,7 @@ it('guides a gallery handoff through media setup, link, queue and results withou
     createMemoryHistory({ initialEntries: ['/downloader?mediaTool=gallery-dl'] })
   );
   render(<RouterProvider router={router} />);
-  await screen.findByRole('button', { name: /Install gallery-dl/ });
+  await screen.findByRole('button', { name: /Get gallery-dl/ });
   const calls = fetch.mock.calls.length;
   fireEvent.click(screen.getByRole('button', { name: 'Open ProtoPeek help' }));
   const help = await screen.findByRole('dialog', { name: 'Help for this tool' });

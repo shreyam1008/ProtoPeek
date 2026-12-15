@@ -5,6 +5,7 @@ import './files-navigation.css';
 declare module '@tanstack/history' {
   interface HistoryState {
     openMedia?: boolean;
+    mediaInvocation?: boolean;
   }
 }
 

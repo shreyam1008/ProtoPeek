@@ -1,17 +1,74 @@
 package standalone
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/shreyam1008/ProtoPeek/internal/managedtools"
 	"github.com/shreyam1008/ProtoPeek/internal/media"
 )
+
+func TestMediaLibraryRemovalRefreshesHelpersWithoutQueueHistory(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("PATH", root)
+	history := `[{"id":"private-history","status":"failed","request":{"url":"https://example.org/private"}}]`
+	if err := os.WriteFile(filepath.Join(root, "jobs.json"), []byte(history), 0600); err != nil {
+		t.Fatal(err)
+	}
+	service, err := media.NewAt(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer service.Close()
+	before := service.Snapshot()
+	var version string
+	for _, tool := range before.Tools {
+		if tool.Name == "deno" && tool.CanInstall {
+			version = tool.Version
+		}
+	}
+	if version == "" {
+		t.Skip("no managed Deno package on this host")
+	}
+	// Interrupted removal after deleting the last pinned file.
+	dir := filepath.Join(root, "tools", "deno", version)
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	handler := Handler(nil, "", nil, nil, WithMediaService(service))
+	cookie := handlerCSRFCookie(t, handler)
+	request := httptest.NewRequest(http.MethodPost, "/api/media/remove?view=library", strings.NewReader(`{"engine":"deno"}`))
+	request.RemoteAddr = "127.0.0.1:1234"
+	request.Header.Set("Content-Type", "application/json")
+	request.AddCookie(cookie)
+	request.Header.Set(csrfHeaderName, cookie.Value)
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	var result managedtools.Inventory
+	body := response.Body.String()
+	if response.Code != http.StatusOK || json.Unmarshal([]byte(body), &result) != nil || len(result.Tools) != 4 ||
+		strings.Contains(body, `"jobs":`) || strings.Contains(body, `"directory":`) || strings.Contains(body, "private-history") {
+		t.Fatalf("unexpected library response: %d %s", response.Code, body)
+	}
+	tools := map[string]managedtools.Tool{}
+	for _, tool := range result.Tools {
+		tools[tool.ID] = tool
+	}
+	if !tools["deno"].CanInstall || tools["deno"].CanRemove || !slices.Contains(tools["yt-dlp"].Helpers, "deno") {
+		t.Fatalf("stale helpers: %s", body)
+	}
+	if jobs := service.Snapshot().Jobs; len(jobs) != 1 || jobs[0].ID != "private-history" {
+		t.Fatalf("unexpected queue: %+v", jobs)
+	}
+}
 
 func TestMediaInstallExplainsUnsafeExistingFiles(t *testing.T) {
 	root := t.TempDir()

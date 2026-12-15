@@ -1028,7 +1028,7 @@
       "group": "publish",
       "title": "Extensions and setup",
       "documentTitle": "Extensions: Optional Tools & Setup | ProtoPeek",
-      "description": "Find optional networking tools and AI setup guides. Review host requirements and install verified CLI companions only when you need them.",
+      "description": "Find a built-in tool, install a verified CLI or media engine, or follow system setup instructions. Check what is installed and remove managed copies.",
       "question": "Which optional tool does this task need?",
       "section": "Released workbench",
       "sourcePath": "guides/extensions.md",
@@ -1036,35 +1036,35 @@
       "status": {
         "label": "Stable · v0.9.0",
         "tone": "stable",
-        "detail": "The 37 entries include six native workbenches and 20 managed companions. Managed setup availability depends on the host."
+        "detail": "v0.9.0 has 37 entries, six native workbenches and 20 managed companions. Current source adds Get and Remove in the library and a 21st managed tool, kubectl."
       },
       "highlights": [
-        "37 optional entries",
-        "Clear integration levels",
-        "No automatic checks or installs",
-        "20 managed companions"
+        "37 entries",
+        "Built-in tools",
+        "Verified downloads on demand",
+        "Host-specific setup"
       ],
       "visual": "extensions",
       "flow": [
         {
-          "verb": "Choose",
-          "title": "Open only the entry you need",
-          "detail": "Search and pin catalog IDs. Only selected detail content loads; opening the library runs no host checks."
+          "verb": "Find",
+          "title": "Search by tool or task",
+          "detail": "Try filter JSON to find jq, or gallery to find gallery-dl. Pin frequent tools. Current source checks local availability once when the library opens."
         },
         {
-          "verb": "Set up",
-          "title": "Follow official instructions",
-          "detail": "Use host-specific vendor guidance. Install separately; request one metadata-only host check when needed."
+          "verb": "Get",
+          "title": "Install only what you need",
+          "detail": "In v0.9.0, open a supported tool’s setup. In current source, choose Get beside the download size. System services and drivers have separate setup instructions."
         },
         {
           "verb": "Open",
-          "title": "Continue at the stated integration level",
-          "detail": "Open a native workbench, merge a client fragment or prepare an unsent draft. Guided entries do not execute vendors."
+          "title": "Use the tool",
+          "detail": "Open a workbench or copy a terminal command. For example, pp extensions run jq --version checks your managed jq without changing PATH."
         },
         {
-          "verb": "Install",
-          "title": "Add a supported CLI when you need it",
-          "detail": "Choose from grpcurl, Caddy, jq, yq, doggo, xh, rclone, Vegeta, NATS CLI, websocat, oha, dnslookup, grpc-health-probe and k6. These are standalone command-line tools; supported builds and architectures vary."
+          "verb": "Remove",
+          "title": "Free space when you’re done",
+          "detail": "In current source, filter by Installed and confirm removal. ProtoPeek verifies the managed files and keeps your downloads and external installations."
         }
       ],
       "sitemap": {
@@ -1093,7 +1093,11 @@
         "LM Studio",
         "ChatGPT web",
         "Headscale",
-        "WireGuard"
+        "WireGuard",
+        "jq",
+        "grpcurl",
+        "gallery-dl",
+        "yt-dlp"
       ]
     },
     {
@@ -1797,7 +1801,7 @@
       "id": "extension-library",
       "label": "Optional extension library",
       "guide": "extensions",
-      "summary": "v0.9.0 provides 37 entries and 20 managed companions with host-specific availability. Opening the library installs, downloads and executes nothing."
+      "summary": "v0.9.0 offers 20 managed companions. Current source adds kubectl, one-click Get and an Installed filter for removal. Opening the library never installs a tool."
     }
   ]
 }

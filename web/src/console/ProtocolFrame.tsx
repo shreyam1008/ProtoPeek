@@ -374,6 +374,16 @@ export function ProtocolFrame() {
           <CommandPalette
             open
             actions={actions}
+            onExtension={({ id, media }) => {
+              if (media)
+                void navigate({
+                  to: '/downloader',
+                  search: { mediaTool: media.id },
+                  // A second invocation of the same tool must reopen its setup.
+                  state: (current) => ({ mediaInvocation: !current.mediaInvocation }),
+                });
+              else void navigate({ to: '/extensions', search: { extension: id } });
+            }}
             onNavigate={(route, mode) => {
               void navigate({
                 to: route,

@@ -10,17 +10,73 @@ import (
 	"testing"
 
 	"github.com/shreyam1008/ProtoPeek/internal/communitytools"
+	"github.com/shreyam1008/ProtoPeek/internal/extensionstore"
+	"github.com/shreyam1008/ProtoPeek/internal/managedtools"
+	"github.com/shreyam1008/ProtoPeek/internal/media"
 	"github.com/shreyam1008/ProtoPeek/internal/transfer"
 )
 
+func TestLibraryReflectsMediaCapabilityWithoutOpeningQueue(t *testing.T) {
+	root := t.TempDir()
+	for _, key := range []string{"HOME", "XDG_CACHE_HOME", "XDG_CONFIG_HOME", "APPDATA", "LOCALAPPDATA", "PATH"} {
+		t.Setenv(key, root)
+	}
+	for _, enabled := range []bool{true, false} {
+		var options []HandlerOption
+		if enabled {
+			options = append(options, WithMediaServiceFactory(func() (*media.Service, error) {
+				t.Fatal("library opened the queue")
+				return nil, nil
+			}))
+		}
+		handler := Handler(nil, "", nil, nil, options...)
+		req := httptest.NewRequest(http.MethodGet, "/api/extensions/managed?view=library", nil)
+		req.RemoteAddr = "127.0.0.1:1234"
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, req)
+		var result struct {
+			managedtools.Inventory
+			Platform string `json:"platform"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &result); err != nil || result.SchemaVersion != 1 || result.Platform == "" || strings.Contains(w.Body.String(), `"jobs":`) || strings.Contains(w.Body.String(), `"directory":`) {
+			t.Fatalf("invalid library response: %s", w.Body)
+		}
+		seen := map[string]bool{}
+		for _, tool := range result.Tools {
+			if tool.SourceURL != "" || tool.Path != "" || tool.RecoveryPath != "" {
+				t.Fatalf("unexpected details in library row: %+v", tool)
+			}
+			if seen[tool.ID] || !extensionstore.IsKnown(tool.ID) {
+				t.Fatalf("unexpected tool %q", tool.ID)
+			}
+			seen[tool.ID] = true
+			if extensionstore.IsMedia(tool.ID) {
+				if enabled == strings.Contains(tool.Message, "disabled") || !enabled && (tool.CanInstall || tool.CanRemove || tool.Status != "unavailable") {
+					t.Fatalf("media enabled=%v: %+v", enabled, tool)
+				}
+			}
+		}
+		if len(seen) != 6+len(communitytools.IDs()) || !seen["kubectl"] {
+			t.Fatalf("incomplete library: %v", seen)
+		}
+	}
+	if entries, err := os.ReadDir(root); err != nil || len(entries) != 0 {
+		t.Fatalf("reading library changed storage: %v %v", entries, err)
+	}
+}
+
 func TestManagedExtensionInventoryReadAndGuards(t *testing.T) {
 	mux := http.NewServeMux()
-	registerManagedExtensions(mux)
+	registerManagedExtensions(mux, nil, false)
 	for _, tc := range []struct {
 		query, peer, site string
 		want              int
 	}{
 		{"", "127.0.0.1:1234", "same-origin", 200},
+		{"?view=library", "127.0.0.1:1234", "same-origin", 200},
+		{"?view=library&id=jq", "127.0.0.1:1234", "", 400},
+		{"?view=library", "127.0.0.1:1234", "cross-site", 403},
+		{"?view=library", "192.0.2.1:1234", "", 403},
 		{"?id=cloudflared", "127.0.0.1:1234", "", 200},
 		{"?id=yt-dlp", "127.0.0.1:1234", "", 200},
 		{"?id=gallery-dl", "127.0.0.1:1234", "", 200},
