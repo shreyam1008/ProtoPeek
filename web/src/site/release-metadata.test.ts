@@ -234,7 +234,7 @@ describe('release metadata', () => {
       /Current source: Downloads combines files and media.*Standard builds include aria2 1\.37\.0 on Windows x64 and Linux x64, arm64 and x86/
     );
     expect(llms).toContain(
-      'The 28 paired CLI/MCP tools include download_inspect and download_engine'
+      'The 29 paired CLI/MCP tools include download_inspect, download_engine and local_transfer_cancel'
     );
     expect(llms).toContain('Headscale HTTPS login-server flow and native NetBird');
     expect(llms).toContain(

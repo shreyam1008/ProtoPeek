@@ -60,20 +60,22 @@ func (s *Service) offer(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Invalid file details", http.StatusBadRequest)
 		return
 	}
-	ctx, cancel := context.WithCancel(context.Background())
 	host, _, _ := net.SplitHostPort(r.RemoteAddr)
-	j, err := s.newJob(in.Name, in.Sender+" ("+host+")", "receive", in.Size, cancel)
+	s.mu.Lock()
+	// Stop cancels the old listener's base context. An offer decoded before
+	// a restart must not enter the new receiver's approval list.
+	if r.Context().Err() != nil {
+		s.mu.Unlock()
+		return
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	j, err := s.newJobLocked(ctx, cancel, in.Name, in.Sender+" ("+host+")", "receive", in.Size)
+	s.mu.Unlock()
 	if err != nil {
 		cancel()
 		http.Error(w, err.Error(), http.StatusTooManyRequests)
 		return
 	}
-	s.update(j.ID, func(j *Job) {
-		if j.State != "cancelled" {
-			j.State = "pending"
-		}
-		j.ctx = ctx
-	})
 	timer := time.NewTimer(2 * time.Minute)
 	defer timer.Stop()
 	select {
@@ -113,6 +115,7 @@ func (s *Service) offer(w http.ResponseWriter, r *http.Request) {
 			j.State = "failed"
 			j.Error = "Sender did not start uploading"
 			j.cancel()
+			s.notifyLocked()
 		}
 	}()
 }
@@ -131,8 +134,12 @@ func (s *Service) upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	j.State = "receiving"
+	j.sampleAt = time.Now()
+	s.notifyLocked()
 	j.token = ""
 	directory := s.directory
+	s.uploads.Add(1)
+	defer s.uploads.Done()
 	s.mu.Unlock()
 	defer j.cancel()
 	var readDeadlineMu sync.Mutex
@@ -163,7 +170,7 @@ func (s *Service) upload(w http.ResponseWriter, r *http.Request) {
 	}
 	defer root.Remove(temp)
 	h := sha256.New()
-	reader := &progressReader{reader: io.LimitReader(r.Body, j.Size+1), service: s, id: j.ID, deadline: setReadDeadline}
+	reader := &progressReader{reader: io.LimitReader(r.Body, j.Size+1), advance: s.progress(j.ID), deadline: setReadDeadline}
 	n, err := io.CopyBuffer(io.MultiWriter(f, h), reader, make([]byte, 256<<10))
 	if err == nil && n != j.Size {
 		err = transferMessage("Incomplete file; partial data removed")
@@ -211,6 +218,7 @@ func (s *Service) upload(w http.ResponseWriter, r *http.Request) {
 		j.State = "completed"
 		j.SHA256 = digest
 		j.Path = filepath.Join(directory, name)
+		s.notifyLocked()
 	}
 	s.mu.Unlock()
 	if err != nil {
@@ -223,9 +231,20 @@ func (s *Service) upload(w http.ResponseWriter, r *http.Request) {
 
 type progressReader struct {
 	reader   io.Reader
-	service  *Service
-	id       string
+	advance  func(int64)
 	deadline func()
+}
+
+func (s *Service) progress(id string) func(int64) {
+	return func(n int64) {
+		s.update(id, func(j *Job) {
+			if n == 0 && j.State == "waiting" {
+				j.State, j.sampleAt = "sending", time.Now()
+			} else {
+				j.advance(n, time.Now())
+			}
+		})
+	}
 }
 
 func (p *progressReader) Read(b []byte) (int, error) {
@@ -234,17 +253,16 @@ func (p *progressReader) Read(b []byte) (int, error) {
 	}
 	n, err := p.reader.Read(b)
 	if n > 0 {
-		p.service.update(p.id, func(j *Job) { j.Bytes += int64(n) })
+		p.advance(int64(n))
 	}
 	return n, err
 }
 
-// Connect pins the certificate fingerprint supplied by the receiver's invitation.
 // IP literals keep discovery bounded and avoid DNS rebinding and proxy routing.
-func (s *Service) Connect(ctx context.Context, address, fingerprint string) (Peer, error) {
+func verifyPeer(ctx context.Context, address, fingerprint string) (Peer, error) {
 	host, port, err := net.SplitHostPort(address)
-	portNumber, portErr := strconv.Atoi(port)
-	if err != nil || net.ParseIP(host) == nil || portErr != nil || portNumber < 1 || portNumber > 65535 {
+	portNumber, portErr := strconv.ParseUint(port, 10, 16)
+	if err != nil || net.ParseIP(host) == nil || portErr != nil || portNumber == 0 {
 		return Peer{}, transferMessage("Use an IP address and port, for example 192.168.1.20:53318 or [fd00::20]:53318")
 	}
 	if len(fingerprint) != 64 {
@@ -255,7 +273,10 @@ func (s *Service) Connect(ctx context.Context, address, fingerprint string) (Pee
 	}
 	ctx, cancel := context.WithTimeout(ctx, 6*time.Second)
 	defer cancel()
-	req, _ := http.NewRequestWithContext(ctx, "GET", "https://"+address+"/protopeek-share/v1/info", nil)
+	req, err := http.NewRequestWithContext(ctx, "GET", "https://"+address+"/protopeek-share/v1/info", nil)
+	if err != nil {
+		return Peer{}, transferMessage("Invalid receiver address")
+	}
 	resp, err := client(strings.ToLower(fingerprint)).Do(req)
 	if err != nil {
 		return Peer{}, err
@@ -269,10 +290,24 @@ func (s *Service) Connect(ctx context.Context, address, fingerprint string) (Pee
 	if resp.StatusCode != 200 || json.NewDecoder(io.LimitReader(resp.Body, 8192)).Decode(&in) != nil || in.Protocol != protocol || len(in.Name) > 80 {
 		return Peer{}, transferMessage("This address is not a ProtoPeek transfer receiver")
 	}
-	p := Peer{ID: strings.ToLower(fingerprint), Name: in.Name, Address: address, Seen: time.Now(), Manual: true}
+	return Peer{ID: strings.ToLower(fingerprint), Name: in.Name, Address: address, Seen: time.Now(), Manual: true}, nil
+}
+
+// Connect pins the certificate fingerprint supplied by the receiver's invitation.
+func (s *Service) Connect(ctx context.Context, address, fingerprint string) (Peer, error) {
+	s.mu.Lock()
+	session := s.server
+	s.mu.Unlock()
+	if session == nil {
+		return Peer{}, errSharingOff
+	}
+	p, err := verifyPeer(ctx, address, fingerprint)
+	if err != nil {
+		return Peer{}, err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.server == nil {
+	if s.server != session {
 		return Peer{}, errSharingOff
 	}
 	s.prunePeers(p.Seen)
@@ -289,6 +324,7 @@ func (s *Service) Connect(ctx context.Context, address, fingerprint string) (Pee
 		delete(s.peers, oldest.ID)
 	}
 	s.peers[p.ID] = p
+	s.notifyLocked()
 	return p, nil
 }
 
@@ -297,84 +333,145 @@ func (s *Service) Send(ctx context.Context, peerID, name string, size int64, bod
 	if !validFile(name, size) {
 		return transferMessage("Invalid file name or size")
 	}
-	s.mu.Lock()
-	p, ok := s.peers[peerID]
-	sender := s.name
-	s.mu.Unlock()
-	if !ok {
-		return transferMessage("Connect to the receiver first")
-	}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
+	s.mu.Lock()
+	s.prunePeers(time.Now())
+	p, ok := s.peers[peerID]
+	if !ok {
+		s.mu.Unlock()
+		return transferMessage("Connect to the receiver first")
+	}
+	sender := s.name
+	j, err := s.newJobLocked(ctx, cancel, name, p.Name+" ("+p.Address+")", "send", size)
+	s.mu.Unlock()
+	if err != nil {
+		return err
+	}
 	if closer, ok := body.(io.ReadCloser); ok {
 		stop := context.AfterFunc(ctx, func() { _ = closer.Close() })
 		defer stop()
 	}
-	j, err := s.newJob(name, p.Name+" ("+p.Address+")", "send", size, cancel)
-	if err != nil {
-		return err
+	digest, err := transmit(ctx, p, offerRequest{Name: name, Size: size, Sender: sender}, body, s.progress(j.ID))
+	s.finish(j.ID, err, digest, "")
+	return err
+}
+
+// Sender is a one-way client. A command with an invitation needs neither a
+// listening socket nor a receive folder or an announcement on the LAN.
+type Sender struct {
+	peer Peer
+	name string
+}
+
+func DialSender(ctx context.Context, name, invitation string) (*Sender, error) {
+	name = strings.TrimSpace(name)
+	address, fingerprint, ok := strings.Cut(strings.TrimSpace(invitation), "#")
+	if !ok || name == "" || len(name) > 80 {
+		return nil, transferMessage("Provide a device name and the receiver's IP:port#fingerprint")
 	}
-	digest := ""
-	defer func() { s.finish(j.ID, err, digest, "") }()
+	p, err := verifyPeer(ctx, address, fingerprint)
+	if err != nil {
+		return nil, err
+	}
+	return &Sender{peer: p, name: name}, nil
+}
+
+func (s *Sender) Send(ctx context.Context, name string, size int64, body io.Reader, report func(Job)) (string, error) {
+	if !validFile(name, size) {
+		return "", transferMessage("Invalid file name or size")
+	}
+	j := Job{Name: name, Size: size, State: "sending", Direction: "send"}
+	return transmit(ctx, s.peer, offerRequest{Name: name, Size: size, Sender: s.name}, body, func(n int64) {
+		now := time.Now()
+		if n == 0 {
+			j.sampleAt = now
+		}
+		j.advance(n, now)
+		if report != nil && j.sampleAt == now {
+			report(j.observed(now))
+		}
+	})
+}
+
+// transmit only begins reading the local file after the receiver accepts.
+// advance(0) marks that transition for both CLI and browser rate measurements.
+func transmit(ctx context.Context, p Peer, offerFile offerRequest, body io.Reader, advance func(int64)) (string, error) {
 	c := client(p.ID)
-	data, _ := json.Marshal(offerRequest{Name: name, Size: size, Sender: sender})
+	data, _ := json.Marshal(offerFile)
 	req, _ := http.NewRequestWithContext(ctx, "POST", "https://"+p.Address+"/protopeek-share/v1/offer", bytes.NewReader(data))
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := c.Do(req)
 	if err != nil {
-		return err
+		return "", err
 	}
 	var offer offerResponse
 	if resp.StatusCode != 200 {
-		b, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
 		resp.Body.Close()
-		err = fmt.Errorf("Peer: %s", strings.TrimSpace(string(b)))
-		return err
+		switch resp.StatusCode {
+		case http.StatusForbidden:
+			return "", transferMessage("Receiver declined this file")
+		case http.StatusRequestTimeout:
+			return "", transferMessage("Receiver did not answer within two minutes")
+		case http.StatusTooManyRequests:
+			return "", transferMessage("Receiver is busy; retry shortly")
+		}
+		return "", transferMessage(fmt.Sprintf("Receiver rejected the offer (HTTP %d)", resp.StatusCode))
 	}
 	err = json.NewDecoder(io.LimitReader(resp.Body, 8192)).Decode(&offer)
 	resp.Body.Close()
 	if err != nil {
-		return err
+		return "", err
 	}
 	if len(offer.ID) != 48 || len(offer.Token) != 48 {
-		err = transferMessage("Invalid transfer session from peer")
-		return err
+		return "", transferMessage("Invalid transfer session from peer")
 	}
-	s.update(j.ID, func(j *Job) {
-		if j.State != "cancelled" {
-			j.State = "sending"
-		}
-	})
+	advance(0)
+	size := offerFile.Size
 	h := sha256.New()
-	reader := &progressReader{reader: io.TeeReader(io.LimitReader(body, size), h), service: s, id: j.ID}
+	// A peer may send a response before net/http finishes reading the body.
+	// Only compare the digest after the complete stream has passed the hash.
+	remaining := size
+	complete := make(chan struct{})
+	reader := &progressReader{reader: io.TeeReader(io.LimitReader(body, size), h), advance: func(n int64) {
+		advance(n)
+		remaining -= n
+		if remaining == 0 {
+			close(complete)
+		}
+	}}
 	req, err = http.NewRequestWithContext(ctx, "POST", "https://"+p.Address+"/protopeek-share/v1/upload?id="+url.QueryEscape(offer.ID), reader)
 	if err != nil {
-		return err
+		return "", err
 	}
 	req.ContentLength = size
 	// Go treats a zero content length and non-nil body as unknown/chunked.
 	if size == 0 {
 		req.Body = http.NoBody
+		close(complete)
 	}
 	req.Header.Set("Authorization", "Bearer "+offer.Token)
 	resp, err = c.Do(req)
 	if err != nil {
-		return err
+		return "", err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != 200 {
-		err = transferMessage(fmt.Sprintf("Receiver could not save the file (HTTP %d)", resp.StatusCode))
-		return err
+		return "", transferMessage(fmt.Sprintf("Receiver could not save the file (HTTP %d)", resp.StatusCode))
 	}
 	var result receipt
 	err = json.NewDecoder(io.LimitReader(resp.Body, 8192)).Decode(&result)
 	if err != nil {
-		return err
+		return "", err
 	}
-	digest = hex.EncodeToString(h.Sum(nil))
+	select {
+	case <-complete:
+	default:
+		return "", transferMessage("Receiver answered before upload completed")
+	}
+	digest := hex.EncodeToString(h.Sum(nil))
 	if digest != result.SHA256 {
-		err = transferMessage("Receiver checksum did not match the sent file")
-		return err
+		return "", transferMessage("Receiver checksum did not match the sent file")
 	}
-	return nil
+	return digest, nil
 }

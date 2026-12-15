@@ -1042,7 +1042,10 @@ func printLaunchBanner(url, target string) {
 
 const rootUsageFormat = `Usage:
 	%[1]s [flags] [address]
-	%[1]s download [flags] URL
+	%[1]s download [flags] URL [URL...]
+	%[1]s share nearby
+	%[1]s share receive [flags]
+	%[1]s share send -to CONNECTION FILE [FILE...]
 	%[1]s migrate-gobarry [flags]
 	%[1]s agent search WORDS
 	%[1]s agent schema NAME
@@ -1069,9 +1072,8 @@ explicit. Status and operation results are JSON. IDs: aria2, cloudflared,
 yt-dlp, gallery-dl, deno, ffmpeg and the listed standalone companions. Use
 "%[1]s extensions run ID [arguments...]" to run an installed standalone tool.
 
-The download command performs one local HTTP(S) transfer with the built-in
-engine or an available aria2c. Run "%[1]s download --help" for its bounded output-name
-and optional SHA-256 verification flags.
+Download files or media with "%[1]s download" or transfer files directly between
+devices with "%[1]s share". See "%[1]s download --help" and "%[1]s share --help" for details.
 
 The migrate-gobarry command previews, explicitly copies, or safely rolls back
 bounded state from the one known local GoBarryGo profile. Run

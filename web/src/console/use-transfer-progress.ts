@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 // pauses or stops the host engine; browser lifetime does not own a download.
 export function useTransferProgress(
   enabled: boolean,
-  refresh: (signal?: AbortSignal) => Promise<void>,
+  refresh: (signal?: AbortSignal, returning?: boolean) => Promise<void>,
   interval = 1500
 ) {
   useEffect(() => {
@@ -17,7 +17,7 @@ export function useTransferProgress(
       timer = setTimeout(async () => {
         const controller = new AbortController();
         pending = controller;
-        await refresh(controller.signal);
+        await refresh(controller.signal, delay === 0);
         if (pending === controller) pending = undefined;
         if (!controller.signal.aborted) schedule();
       }, delay);

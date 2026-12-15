@@ -129,6 +129,10 @@ func TestRootUsageListsEveryDevelopmentSubcommand(t *testing.T) {
 	output := rootUsageText("pp")
 	for _, expected := range []string{
 		"pp download [flags] URL",
+		"pp share nearby",
+		"pp share send -to",
+		"pp share receive",
+		"pp share --help",
 		"pp migrate-gobarry [flags]",
 		"pp agent search WORDS",
 		"pp agent schema NAME",

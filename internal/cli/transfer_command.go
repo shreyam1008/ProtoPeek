@@ -58,11 +58,14 @@ func dispatchSubcommand(arguments []string) (int, bool) {
 		defer stop()
 		return runManagedExtensions(ctx, arguments[1:], os.Stdout, os.Stderr), true
 	}
-	if arguments[0] != "download" {
+	if arguments[0] != "download" && arguments[0] != "share" {
 		return 0, false
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if arguments[0] == "share" {
+		return runShare(ctx, arguments[1:], os.Stdin, os.Stdout, os.Stderr), true
+	}
 	return runDownloadCommand(
 		ctx,
 		arguments[1:],
@@ -353,7 +356,8 @@ func waitForDownloads(
 			fmt.Fprintln(stderr, "Could not read progress from the local transfer engine.")
 			return 1
 		}
-		var speed, received, bytesLeft int64
+		var speed, received int64
+		var activity transfer.Activity
 		known := true
 		for i, id := range ids {
 			state := &pending[i]
@@ -378,11 +382,10 @@ func waitForDownloads(
 			state.missingSince = time.Time{}
 			received += job.CompletedBytes - state.bytes
 			state.bytes = job.CompletedBytes
+			activity.Include(&job)
 			if job.Status == transfer.JobDownloading {
 				speed += job.BytesPerSecond
-				bytesLeft += max(0, job.TotalBytes-job.CompletedBytes)
-				known = known && job.TotalBytes > 0
-			} else if job.Status == transfer.JobQueued || job.Status == transfer.JobPaused || job.Status == transfer.JobUnknown {
+			} else if job.Status == transfer.JobPaused || job.Status == transfer.JobUnknown {
 				known = false
 			}
 			bucket := int(job.ProgressPercent) / 10
@@ -431,8 +434,8 @@ func waitForDownloads(
 			lastLine = fmt.Sprintf("%d/%d finished  %s received", len(ids)-remaining, len(ids), humanBytes(received))
 			if remaining > 0 {
 				lastLine += "  " + humanBytes(speed) + "/s"
-				if known && bytesLeft > 0 && speed > 0 {
-					lastLine += "  ETA " + formatETA(1+(bytesLeft-1)/speed)
+				if known && activity.ETA > 0 {
+					lastLine += "  ETA " + formatETA(activity.ETA)
 				}
 			}
 			fmt.Fprintf(stderr, "\r%-96s", lastLine)

@@ -11,6 +11,15 @@ pp \- short executable name for ProtoPeek
 .RI [ --sha256 " 64_HEX" ]
 .I URL
 .br
+.B pp share nearby
+.br
+.B pp share receive
+.RI [ -dir " FOLDER" ] " " [ -name " NAME" ] " " [ -port " PORT" ]
+.br
+.B pp share send -to
+.I CONNECTION
+.RI [ -name " NAME" ] " FILE " [ FILE... ]
+.br
 .B pp migrate-gobarry
 .RI [ --apply ]
 .RI [ --preferences= bool ]
@@ -73,6 +82,19 @@ completed path to standard output. An interrupt returns status 130 and
 preserves partial data and any aria2 session. See
 .BR protopeek (1)
 for the complete lifecycle and flag constraints.
+.SH LOCAL TRANSFER (CURRENT SOURCE)
+Start a one-hour receiver with
+.BR "pp share receive" .
+Use an existing folder. Type accept N or decline N for each numbered offer,
+cancel N for an active transfer, or quit to stop.
+.B pp share nearby
+lists receivers. Compare the full fingerprint and give the receiver's
+IP:port#fingerprint to
+.BR "pp share send -to" .
+Each completed file prints a SHA-256 and local path.
+See
+.BR protopeek (1)
+for details.
 .SH GOBARRYGO MIGRATION COMMAND
 ProtoPeek v0.5.0 also ships
 .BR "pp migrate-gobarry" .

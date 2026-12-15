@@ -147,7 +147,7 @@ describe('feature registry', () => {
       'Open network history',
       'Open This Device',
       'Open Tailscale workbench',
-      'Open Downloader',
+      'Open Downloads',
       'Send files to a nearby device',
       'Open Extensions',
       'Share a local service',

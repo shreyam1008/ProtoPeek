@@ -22,6 +22,27 @@ afterEach(() => {
 });
 
 describe('transfer API', () => {
+  it('reuses only the preceding view’s history and recovers with a full snapshot on a stale patch', async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json({ historyRevision: 'a1', jobs: [{ id: 'live' }, { id: 'saved' }] })
+      )
+      .mockResolvedValueOnce(
+        Response.json({ historyRevision: 'a1', reuseHistory: 1, jobs: [{ id: 'new-live' }] })
+      )
+      .mockResolvedValueOnce(Response.json({ historyRevision: 'b2', reuseHistory: 1, jobs: [] }))
+      .mockResolvedValueOnce(Response.json({ jobs: [{ id: 'current' }] }));
+    vi.stubGlobal('fetch', fetcher);
+    const initial = await fetchTransferSnapshot(undefined, null);
+    const next = await fetchTransferSnapshot(undefined, initial);
+    expect(new Headers(fetcher.mock.calls[1][1].headers).get('X-ProtoPeek-History')).toBe('a1');
+    expect(next.jobs.map((job) => job.id)).toEqual(['new-live', 'saved']);
+    expect(next.jobs[1]).toBe(initial.jobs[1]);
+    const restored = await fetchTransferSnapshot(undefined, next);
+    expect(restored.jobs.map((job) => job.id)).toEqual(['current']);
+    expect(new Headers(fetcher.mock.calls[3][1].headers).has('X-ProtoPeek-History')).toBe(false);
+  });
   it('recognizes only the reported downloader engines', () => {
     for (const engine of ['native', 'aria2'] as const) {
       expect(normalizeTransferSnapshot({ health: { engine } }).health.engine).toBe(engine);

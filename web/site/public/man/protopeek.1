@@ -14,6 +14,15 @@ protopeek \- open the local ProtoPeek gRPC and HTTP workbench
 .RI [ --sha256 " 64_HEX" ]
 .I URL
 .br
+.B protopeek share nearby
+.br
+.B protopeek share receive
+.RI [ -dir " FOLDER" ] " " [ -name " NAME" ] " " [ -port " PORT" ]
+.br
+.B protopeek share send -to
+.I CONNECTION
+.RI [ -name " NAME" ] " FILE " [ FILE... ]
+.br
 .B protopeek migrate-gobarry
 .RI [ --apply ]
 .RI [ --preferences= bool ]
@@ -189,6 +198,28 @@ command refuses to start and explains how to retry.
 During downloads, progress is written to standard error and completed file
 paths or the media job directory to standard output. Interrupting the command
 returns status 130. Partial data and any aria2 session are kept for later use.
+.SH LOCAL TRANSFER (CURRENT SOURCE)
+.TP
+.B share nearby
+Ask for nearby receivers over IPv4 multicast for three seconds.
+Compare the full fingerprint with the receiving device.
+.TP
+.B share receive
+Enable reception for up to one hour. The existing destination defaults to
+~/Downloads. Use -dir for another folder, -port for a TCP port other than
+53318, and -name for the device name. Give the sender a printed
+IP:port#fingerprint connection. Type accept N or decline N for each numbered
+offer within two minutes. Use cancel N to interrupt a transfer. Type quit or
+close standard input to stop reception.
+.TP
+.B share send
+Use -to with the receiver's connection text and optionally -name for the
+sender. Stream up to 32 regular files in order over pinned TLS 1.3.
+Stop on the first unconfirmed delivery. No file listener is opened.
+.PP
+Progress and prompts go to standard error. Each completed file prints its
+SHA-256 and local path to standard output. The sender compares the receiver's
+digest before reporting success. Ctrl+C interrupts the command.
 .SH GOBARRYGO MIGRATION COMMAND
 The
 .B migrate-gobarry
@@ -269,6 +300,8 @@ id for a single job. Current source adds download_inspect for link counts
 and download_engine for direct engine controls. The local_transfer_status tool returns a bounded summary
 without file names, paths, peer identities or pairing data. Review and accept
 incoming offers in Files > Local transfer on the receiving machine.
+In current source, local_transfer_cancel requires write access and the exact
+48-hex job ID from local_transfer_status. It cancels one active workbench job.
 .PP
 HTTP write methods and download controls require explicit write access.
 At most two calls run concurrently, with a 60-second deadline. Ctrl+C or MCP

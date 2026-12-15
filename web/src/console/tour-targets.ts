@@ -83,8 +83,8 @@ export const tourTargets: Record<FeatureId, readonly string[]> = {
   downloader: ['#download-source', '.pp-transfer-queue'],
   'local-transfer': [
     '.pp-share-drop',
-    ':is(#share-directory, .pp-share-peers button, .pp-share-section-title button, .pp-share-incoming)',
-    '.pp-share-identity > button',
+    ':is(#share-directory, .pp-share-peers button, .pp-share-nearby .pp-files-title button, .pp-share-incoming)',
+    ':is(.pp-share-setup > button, .pp-share-identity > button)',
   ],
   security: ['.pp-security-website input', '.pp-security-website button[type="submit"]'],
   settings: ['#settings-tab-appearance', '[aria-label="Settings sections"]'],

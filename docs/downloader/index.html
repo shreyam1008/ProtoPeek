@@ -120,18 +120,19 @@
           <section class="pp-download-section" aria-labelledby="media-source-title">
             <div class="pp-download-section-heading">
               <h2 id="media-source-title">Media, galleries and webpages.</h2>
-              <p><strong>Current source:</strong> Paste a link in Downloads. Change <strong>Save as</strong> to choose a file, video, audio or webpage. <strong>Check link</strong> lets you pick individual images, videos or audio from a page. Choose a desktop folder, follow speed and ETA in one queue, then use <strong>Open folder</strong> to find the result. See <a href="/media-downloads/">media, galleries and webpage capture</a> for built-in formats and optional yt-dlp, FFmpeg and gallery-dl setup.</p>
+              <p><strong>Current source:</strong> Paste a link in Downloads and press Enter. Change <strong>Save as</strong> to choose a file, video, audio or webpage. <strong>Check link</strong> lets you pick individual images, videos or audio from a page. See <a href="/media-downloads/">media, galleries and webpage capture</a> for built-in formats and optional yt-dlp, FFmpeg and gallery-dl setup.</p>
+              <p>On desktop, choose a folder beside the searchable queue. On a phone the form folds down as work starts. Watch speed and time left for each transfer, then choose <strong>Open folder</strong> or <strong>Share</strong>. <a href="/download-and-share/">Follow the current-source walkthrough</a>.</p>
             </div>
           </section>
 
           <section class="pp-download-section" aria-labelledby="workflow-title">
             <div class="pp-download-section-heading">
               <h2 id="workflow-title">Download a file and check the result.</h2>
-              <p>Open Files → Downloader. The engine starts when you start a job or restore a saved queue.</p>
+              <p>Open Files → Downloads (Downloader in v0.9.0). The engine starts when you start a job or restore a saved queue.</p>
             </div>
             <ol class="pp-download-steps">
               <li><strong>Enter the URL.</strong><span>Use one URL to set an output name and expected SHA-256, or paste up to 32 independent URLs, one per line. The destination, bounded headers, and User-Agent apply to every URL in a batch.</span></li>
-              <li><strong>Check the engine.</strong><span>Look at the top of File downloads for the running engine. Pause or resume one job or the whole queue.</span></li>
+              <li><strong>Check the engine.</strong><span>Look beside New download for the running engine. For direct files, pause or resume one job or the whole queue.</span></li>
               <li><strong>Verify the file.</strong><span>Select the job and compare its destination and integrity result with your expected file. A completed job may have no checksum requested.</span></li>
             </ol>
           </section>
@@ -140,8 +141,11 @@
             <h2 id="local-transfer-title">Direct device-to-device transfer.</h2>
             <p>Files → Local transfer discovers nearby ProtoPeek devices and streams accepted files
             over encrypted LAN or existing VPN connections, with progress, cancellation, and SHA-256
-            verification. Both devices enable a temporary session. This is independent of Downloader
-            and Taildrop; VPN setup and internet relays remain outside this feature.</p>
+            verification. Enable a temporary session on both workbenches. Compare the receiver’s fingerprint
+            and approve each file on the receiving device.</p>
+            <p><strong>Current source:</strong> A receiver can also run <code>pp share receive</code>
+            and accept offers in the terminal. On the sending computer, use <code>pp share nearby</code>,
+            then <code>pp share send -to "$CONNECTION" build.zip</code> with the verified connection text.</p>
             <p><a href="/local-transfer/">Read the local transfer guide</a> or <a href="/file-checksums/">compare download and transfer checksums</a>.</p>
           </section>
 

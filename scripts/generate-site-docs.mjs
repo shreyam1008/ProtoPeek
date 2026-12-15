@@ -227,7 +227,7 @@ Repository: ${repoRootURL}
 - Stable Cloudflare Tunnel provides host/config inspection and guarded canonical service operations. Reviewed config writes and Windows/Linux publishing have separate native/provider prerequisites; account administration remains user-owned.
 - Built-in HTTP(S) downloads work without aria2. Safe resume requires a strong ETag. In v0.9.0, Windows x64 can add pinned aria2 1.37.0 as a verified separate companion or reuse its verified v0.7.0 cache.
 - Current source: Downloads combines files and media in one queue with Check link, Save as, speed, ETA and desktop folder actions. Standard builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86. ProtoPeek prepares it offline on first use unless built-in HTTP only is selected. Expand a completed row for the path and checksum, or use Share to select a file for local transfer.
-- Current source: pp download supports inspection, batches and media. The 28 paired CLI/MCP tools include download_inspect and download_engine. See ${siteRoot}/ai-agents/.
+- Current source: pp download supports inspection, batches and media. pp share nearby, receive and send work in a terminal. The 29 paired CLI/MCP tools include download_inspect, download_engine and local_transfer_cancel. See ${siteRoot}/ai-agents/.
 - The verified resolvers install latest stable from checksum-pinned archives. Homebrew and Scoop manifests identify their package versions and supply aria2 as a dependency.
 - Plain launches prefer http://127.0.0.1:8844/. Drafts, saved HTTP recipes, appearance and path snapshots use browser-origin storage. Host download settings, queue and bounded history use local files. Settings > Workspace data links to existing tools and exports. Closing the browser leaves jobs running while the server stays open.
 - Nmap, dumpcap, Tailscale and cloudflared require their respective installed tools. Cap’n Proto source compilation uses the optional capnp compiler; compiled schemas work without it.
@@ -422,18 +422,19 @@ async function writeDownloaderPage() {
           <section class="pp-download-section" aria-labelledby="media-source-title">
             <div class="pp-download-section-heading">
               <h2 id="media-source-title">Media, galleries and webpages.</h2>
-              <p><strong>Current source:</strong> Paste a link in Downloads. Change <strong>Save as</strong> to choose a file, video, audio or webpage. <strong>Check link</strong> lets you pick individual images, videos or audio from a page. Choose a desktop folder, follow speed and ETA in one queue, then use <strong>Open folder</strong> to find the result. See <a href="/media-downloads/">media, galleries and webpage capture</a> for built-in formats and optional yt-dlp, FFmpeg and gallery-dl setup.</p>
+              <p><strong>Current source:</strong> Paste a link in Downloads and press Enter. Change <strong>Save as</strong> to choose a file, video, audio or webpage. <strong>Check link</strong> lets you pick individual images, videos or audio from a page. See <a href="/media-downloads/">media, galleries and webpage capture</a> for built-in formats and optional yt-dlp, FFmpeg and gallery-dl setup.</p>
+              <p>On desktop, choose a folder beside the searchable queue. On a phone the form folds down as work starts. Watch speed and time left for each transfer, then choose <strong>Open folder</strong> or <strong>Share</strong>. <a href="/download-and-share/">Follow the current-source walkthrough</a>.</p>
             </div>
           </section>
 
           <section class="pp-download-section" aria-labelledby="workflow-title">
             <div class="pp-download-section-heading">
               <h2 id="workflow-title">Download a file and check the result.</h2>
-              <p>Open Files → Downloader. The engine starts when you start a job or restore a saved queue.</p>
+              <p>Open Files → Downloads (Downloader in v0.9.0). The engine starts when you start a job or restore a saved queue.</p>
             </div>
             <ol class="pp-download-steps">
               <li><strong>Enter the URL.</strong><span>Use one URL to set an output name and expected SHA-256, or paste up to 32 independent URLs, one per line. The destination, bounded headers, and User-Agent apply to every URL in a batch.</span></li>
-              <li><strong>Check the engine.</strong><span>Look at the top of File downloads for the running engine. Pause or resume one job or the whole queue.</span></li>
+              <li><strong>Check the engine.</strong><span>Look beside New download for the running engine. For direct files, pause or resume one job or the whole queue.</span></li>
               <li><strong>Verify the file.</strong><span>Select the job and compare its destination and integrity result with your expected file. A completed job may have no checksum requested.</span></li>
             </ol>
           </section>
@@ -442,8 +443,11 @@ async function writeDownloaderPage() {
             <h2 id="local-transfer-title">Direct device-to-device transfer.</h2>
             <p>Files → Local transfer discovers nearby ProtoPeek devices and streams accepted files
             over encrypted LAN or existing VPN connections, with progress, cancellation, and SHA-256
-            verification. Both devices enable a temporary session. This is independent of Downloader
-            and Taildrop; VPN setup and internet relays remain outside this feature.</p>
+            verification. Enable a temporary session on both workbenches. Compare the receiver’s fingerprint
+            and approve each file on the receiving device.</p>
+            <p><strong>Current source:</strong> A receiver can also run <code>pp share receive</code>
+            and accept offers in the terminal. On the sending computer, use <code>pp share nearby</code>,
+            then <code>pp share send -to "$CONNECTION" build.zip</code> with the verified connection text.</p>
             <p><a href="/local-transfer/">Read the local transfer guide</a> or <a href="/file-checksums/">compare download and transfer checksums</a>.</p>
           </section>
 
@@ -537,7 +541,7 @@ One URL per line creates independent jobs, not mirrors. File naming and expected
 
 The built-in engine uses one connection per download. Safe resume requires a strong ETag. A configured or installed aria2 enables advanced connection settings. Review [host settings](${siteRoot}/settings/#configure-downloader-on-the-host) before changing engines.
 
-Check the active engine at the top of File downloads. Select a job to review its destination and integrity result before [sending the file to another device](${siteRoot}/file-checksums/).
+Check the active engine beside New download in current source. Select a job to review its destination and integrity result before [sending the file to another device](${siteRoot}/file-checksums/).
 
 **Current source:** Paste a link in Downloads. Use Save as to choose the format, or Check link to pick specific page media. Choose a desktop folder, watch speed and ETA in one queue, then Open folder or Share. Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2. Choose Use built-in HTTP only to skip extraction.
 
@@ -551,7 +555,7 @@ This command runs its own HTTP(S) download session. It writes progress to stderr
 
 Current source adds \`pp download -inspect URL\`, \`-dir\`, \`-choose-folder\`, \`-open-folder\` and [media and webpage modes](${siteRoot}/media-downloads/) with \`-as\`. Use the [paired CLI or MCP](${siteRoot}/ai-agents/) to control a running queue.
 
-For [direct file sharing](${siteRoot}/local-transfer/) enable Local transfer on both devices and [compare the checksums](${siteRoot}/file-checksums/).`
+For [direct file sharing](${siteRoot}/local-transfer/) enable Local transfer on both devices and [compare the checksums](${siteRoot}/file-checksums/). In current source, run \`pp share receive\` on the receiver. On the sender, use \`pp share nearby\`, check the receiver's fingerprint, then run \`pp share send -to "$CONNECTION" build.zip\`. Approve each offer on the receiver.`
   );
 }
 

@@ -5,6 +5,8 @@ version source of truth.
 
 ## Unreleased
 
+- **Files** puts download setup beside a searchable queue on desktop and folds it down on phones. Press Enter for one link or Ctrl/⌘ + Enter for a batch. Active jobs stay above receipts. The queue skips unchanged history and estimates time remaining only when every active job has a usable estimate.
+- **Local transfer** shows session expiry, incoming offers, live speed and time remaining after approval. Find receivers with `pp share nearby`, send with `pp share send` or approve files in the terminal with `pp share receive`. Paired CLI and MCP can cancel one transfer with `local_transfer_cancel` when writes are enabled.
 - Find optional tools by task in **Extensions** or **Find anything**. Choose **Get** beside the download size, then open the workbench or copy a terminal command. Filter **Installed** to remove a verified copy. The 37 entries now include 21 managed companions on supported hosts, adding kubectl 1.37.4 to its existing guide.
 - **Downloads** brings files and media into one queue. Paste a link, override **Save as** or use **Check link** to choose specific page media. Watch combined and per-job speed, progress and ETA. Pick and open folders on the local desktop, or use **Share** to select files for local transfer.
 - **Downloads** and **Extensions** share in-progress installs. Video setup offers yt-dlp 2026.12.12, lists missing helpers and lets you manage Deno and FFmpeg individually.

@@ -36,12 +36,20 @@ for site support, audio, galleries and item ranges.
    publisher's 64-character **Expected SHA-256**. To queue several files instead,
    paste up to 32 links, one per line. Each is a separate job. Request headers and
    the User-Agent override apply to every link in that batch.
-3. Select **Download** (or **Queue** for several links), or press Ctrl/⌘ + Enter.
-   Check the engine beside **Options** and expand a row to see the path, progress, connection
+3. Press Enter for one link or Ctrl/⌘ + Enter for a batch. Shift + Enter adds
+   another line. You can also select **Download** or **Queue**.
+   Check the engine beside **New download** and expand a row to see the path, progress, connection
    count and **SHA-256** result. If only some links were queued, the others remain
    in the form. Re-enter any required headers before submitting them again.
 
-The graph shows the last 30 combined speed readings. Each active row reports its
+On a desktop the queue stays beside the form. On a phone the form folds down
+after submission. Tap **Paste a link** to bring back the format and folder controls.
+Use **Find file** to narrow the list by name, then filter by state. The totals
+above the filters still describe all work in progress.
+
+The graph shows the last 30 combined speed readings. The queue estimates time
+left from the slowest concurrent job. It omits that estimate while jobs are
+queued, processing, stalled or missing a reliable estimate. Each active row reports its
 own speed and estimated time left when known. For separate video and audio streams,
 Downloads counts both toward the current item, then shows **Processing** while
 merging or extracting. Some tools only report a final size. Keep ProtoPeek running
@@ -70,7 +78,9 @@ stay on that engine. When it starts, the label shows the actual engine.
 
 ## Recover a transfer
 
-**Live progress** refreshes active work about once a second while the view is visible. Use **Refresh
+**Live progress** refreshes active work about once a second while the view is visible.
+Unchanged history stays in the current view. Hidden tabs pause observation and
+refresh on return. Use **Refresh
 Downloader state** for a manual check. A read failure can leave the last known jobs
 visible; retry the connection before acting on them.
 

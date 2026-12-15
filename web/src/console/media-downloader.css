@@ -15,6 +15,9 @@
 .pp-media-setup strong {
   color: var(--pp-text);
 }
+.pp-media-setup strong select {
+  width: auto;
+}
 .pp-media-setup :is(input, select, button) {
   font-size: 12px;
   padding: 5px 8px;

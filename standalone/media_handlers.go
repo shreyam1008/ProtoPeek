@@ -5,7 +5,6 @@ import (
 	"math"
 	"net/http"
 	"net/url"
-	"slices"
 	"strings"
 	"time"
 
@@ -80,29 +79,6 @@ func mergeMediaQueue(queue *transfer.Snapshot, observe mediaObserver) {
 		jobs = append(jobs, job)
 	}
 	queue.Jobs = append(jobs, queue.Jobs...)
-	rank := func(job transfer.Job) int {
-		if job.Verification == "verifying" {
-			return 0
-		}
-		switch job.Status {
-		case transfer.JobDownloading, "processing", "cancelling":
-			return 0
-		case transfer.JobQueued:
-			return 1
-		case transfer.JobPaused:
-			return 2
-		case transfer.JobCompleted:
-			return 4
-		default:
-			return 3
-		}
-	}
-	slices.SortStableFunc(queue.Jobs, func(a, b transfer.Job) int {
-		if d := rank(a) - rank(b); d != 0 {
-			return d
-		}
-		return strings.Compare(b.CompletedAt, a.CompletedAt)
-	})
 }
 
 // WithMediaService shares one local queue across console handlers.

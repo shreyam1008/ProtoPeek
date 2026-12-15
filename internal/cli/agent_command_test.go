@@ -74,7 +74,7 @@ func TestAgentMCPDiscoveryResourceAndCall(t *testing.T) {
 			hints[tool.Name] = tool.Annotations.ReadOnlyHint
 		}
 	}
-	if !hints["local_transfer_status"] || !hints["download_queue"] || hints["download_add"] || hints["download_action"] || hints["download_start_engine"] {
+	if !hints["local_transfer_status"] || hints["local_transfer_cancel"] || !hints["download_queue"] || hints["download_add"] || hints["download_action"] || hints["download_start_engine"] {
 		t.Fatal("incorrect file permissions advertised by MCP")
 	}
 	guide, err := session.ReadResource(ctx, &mcp.ReadResourceParams{URI: "protopeek://agent-guide"})

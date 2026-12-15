@@ -261,6 +261,7 @@ type MediaEvidence struct {
 }
 
 type Metrics struct {
+	Activity
 	ActiveCount    int   `json:"activeCount"`
 	QueuedCount    int   `json:"queuedCount"`
 	PausedCount    int   `json:"pausedCount"`

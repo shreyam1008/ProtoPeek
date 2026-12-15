@@ -28,7 +28,8 @@ export const consoleBundleBudgets: BundleBudget[] = [
   {
     label: 'Local transfer JavaScript',
     pattern: /^LocalTransfer-.+\.js$/,
-    maxRawBytes: 12 * kibibyte,
+    // Includes event-driven offers, session expiry, live rates and saved-file actions.
+    maxRawBytes: 13 * kibibyte,
     maxGzipBytes: 5 * kibibyte,
   },
   {
@@ -422,23 +423,16 @@ export const consoleBundleBudgets: BundleBudget[] = [
   },
   {
     label: 'File downloader workspace JavaScript',
-    pattern: /^FileDownloader-.+\.js$/,
-    // Engine status, retry recovery and retained files: 27,156 raw / 8,355 gzip bytes.
+    pattern: /^Downloader-.+\.js$/,
+    // Route and file composer now load in one step, formerly 27 + 3 KiB.
     maxRawBytes: 27 * kibibyte,
-    maxGzipBytes: 8.25 * kibibyte,
+    maxGzipBytes: 9 * kibibyte,
   },
   {
     label: 'File downloader workspace CSS',
-    pattern: /^FileDownloader-.+\.css$/,
-    // Compact inline queue details replaced the permanent inspector.
+    pattern: /^Downloader-.+\.css$/,
     maxRawBytes: 10 * kibibyte,
     maxGzipBytes: 3 * kibibyte,
-  },
-  {
-    label: 'Downloader mode navigation JavaScript',
-    pattern: /^Downloader-.+\.js$/,
-    maxRawBytes: 3 * kibibyte,
-    maxGzipBytes: 2 * kibibyte,
   },
   {
     label: 'Media downloader JavaScript',
@@ -447,11 +441,21 @@ export const consoleBundleBudgets: BundleBudget[] = [
     maxGzipBytes: 6 * kibibyte,
   },
   {
-    label: 'Media and mode navigation CSS',
-    pattern: /^(?:MediaDownloader|Downloader)-.+\.css$/,
-    mode: 'aggregate',
-    requiredMembers: [/^MediaDownloader-.+\.css$/, /^Downloader-.+\.css$/],
+    label: 'Media downloader CSS',
+    pattern: /^MediaDownloader-.+\.css$/,
+    maxRawBytes: 3 * kibibyte,
+    maxGzipBytes: 2 * kibibyte,
+  },
+  {
+    label: 'Shared Files workflow JavaScript',
+    pattern: /^use-transfer-progress-.+\.js$/,
     maxRawBytes: 5 * kibibyte,
+    maxGzipBytes: 2 * kibibyte,
+  },
+  {
+    label: 'Shared Files layout CSS',
+    pattern: /^use-transfer-progress-.+\.css$/,
+    maxRawBytes: 6 * kibibyte,
     maxGzipBytes: 2 * kibibyte,
   },
   {

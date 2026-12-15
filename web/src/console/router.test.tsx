@@ -310,7 +310,7 @@ describe('protocol routes', () => {
     await act(async () => {
       await router.navigate({ to: '/downloader' });
     });
-    expect(await screen.findByRole('heading', { name: 'Downloader' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Downloads' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Open Files' })).toHaveClass('is-active');
 
     await act(async () => {

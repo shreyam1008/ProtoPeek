@@ -95,6 +95,84 @@ func TestEmptyFile(t *testing.T) {
 		t.Fatal("Empty file not saved", err)
 	}
 }
+
+func TestWatchJoinsAtPriorRevisionAndWakesForOffersAndStop(t *testing.T) {
+	s := New()
+	if err := s.Start("Receiver", t.TempDir(), 0); err != nil {
+		t.Fatal(err)
+	}
+	defer s.Stop()
+	state := s.Snapshot()
+	if state.Revision == 0 || state.ExpiresAt.Before(time.Now().Add(59*time.Minute)) {
+		t.Fatal("missing session evidence")
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	wait := func(after uint64) <-chan struct{} {
+		done := make(chan struct{})
+		go func() {
+			s.Watch(ctx, after)
+			close(done)
+		}()
+		return done
+	}
+	watch := wait(state.Revision)
+	sender, err := DialSender(ctx, "From CLI", fmt.Sprintf("127.0.0.1:%d#%s", s.port, state.Fingerprint))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sent := make(chan error, 1)
+	go func() {
+		_, err := sender.Send(ctx, "file", 4, strings.NewReader("data"), nil)
+		sent <- err
+	}()
+	<-watch
+	pending := s.Snapshot()
+	// Other receivers on the LAN can also wake the observer.
+	for len(pending.Jobs) == 0 && ctx.Err() == nil {
+		s.Watch(ctx, pending.Revision)
+		pending = s.Snapshot()
+	}
+	if ctx.Err() != nil || len(pending.Jobs) != 1 || pending.Jobs[0].State != "pending" || pending.Jobs[0].Bytes != 0 {
+		t.Fatalf("missed incoming file: %+v", pending)
+	}
+	if err := s.Decide(pending.Jobs[0].ID, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-sent; err != nil {
+		t.Fatal(err)
+	}
+	// The transition happened before this request, so it must return immediately.
+	s.Watch(ctx, pending.Revision)
+	complete := s.Snapshot()
+	if ctx.Err() != nil || complete.Jobs[0].Directory != state.Directory || complete.Jobs[0].SHA256 == "" {
+		t.Fatal("missing receipt")
+	}
+	stopping := wait(complete.Revision)
+	s.Stop()
+	<-stopping
+	if off := s.Snapshot(); ctx.Err() != nil || off.Running || off.Revision != 0 || off.Fingerprint != "" || len(off.Peers) != 0 {
+		t.Fatal("a stopped session retained its identity or observers")
+	}
+}
+
+func TestLocalRateExcludesApprovalAndExpiresWhenStalled(t *testing.T) {
+	start := time.Now()
+	j := Job{State: "receiving", Started: start.Add(-time.Minute), Size: 8193, sampleAt: start}
+	j.advance(2048, start.Add(time.Second))
+	live := j.observed(start.Add(time.Second))
+	if live.BytesPerSecond != 2048 || live.ETASeconds != 4 {
+		t.Fatalf("rate or ETA includes the approval wait: %+v", live)
+	}
+	if stalled := j.observed(start.Add(5 * time.Second)); stalled.BytesPerSecond != 0 || stalled.ETASeconds != 0 {
+		t.Fatal("stalled session kept stale speed")
+	}
+	j.State = "cancelled"
+	j.advance(300, start.Add(2*time.Second))
+	if cancelled := j.observed(start.Add(2 * time.Second)); cancelled.Bytes != 2048 || cancelled.BytesPerSecond != 0 {
+		t.Fatal("cancelled job changed")
+	}
+}
 func TestRejectAndCancelOffer(t *testing.T) {
 	for _, cancelOffer := range []bool{false, true} {
 		t.Run(fmt.Sprint(cancelOffer), func(t *testing.T) {
@@ -161,6 +239,35 @@ func TestCancelActiveUploadRemovesPartial(t *testing.T) {
 		time.Sleep(time.Millisecond)
 	}
 }
+func TestReceiverStopCleansUpBeforeReturning(t *testing.T) {
+	a, b, p := pair(t)
+	ctx, cancel := context.WithTimeout(t.Context(), 8*time.Second)
+	defer cancel()
+	reader, writer := io.Pipe()
+	defer reader.Close()
+	defer writer.Close()
+	done := make(chan error, 1)
+	go func() { done <- a.Send(ctx, p.ID, "incomplete.bin", 1<<30, reader) }()
+	if err := b.Decide(waitJob(t, b, "pending").ID, true); err != nil {
+		t.Fatal(err)
+	}
+	go func() { _, _ = writer.Write(make([]byte, 64<<10)) }()
+	for waitJob(t, b, "receiving").Bytes == 0 {
+		if ctx.Err() != nil {
+			t.Fatal("no bytes received")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	b.Stop()
+	if entries, err := os.ReadDir(b.directory); err != nil || len(entries) != 0 {
+		t.Fatalf("stop returned before cleanup: %v %v", entries, err)
+	}
+	writer.Close()
+	if err := <-done; err == nil {
+		t.Fatal("interrupted delivery was reported as successful")
+	}
+}
+
 func TestCertificatePinAndToken(t *testing.T) {
 	a, b, _ := pair(t)
 	if _, err := a.Connect(context.Background(), fmt.Sprintf("127.0.0.1:%d", b.port), strings.Repeat("0", 64)); err == nil {
@@ -185,9 +292,8 @@ func TestFileNamesAndPeerAddresses(t *testing.T) {
 	if !validFile("trace-你好.pcap", 0) || validFile("ok", -1) {
 		t.Fatal("Bad size/name validation")
 	}
-	s := New()
-	for _, address := range []string{"example.com:53318", "https://127.0.0.1:53318", "127.0.0.1", "127.0.0.1:53318/path", "127.0.0.1:bad", "127.0.0.1:0", "127.0.0.1:65536"} {
-		if _, err := s.Connect(context.Background(), address, strings.Repeat("0", 64)); err == nil {
+	for _, address := range []string{"example.com:53318", "https://127.0.0.1:53318", "127.0.0.1", "127.0.0.1:53318/path", "127.0.0.1:bad", "127.0.0.1:+1", "127.0.0.1:0", "127.0.0.1:65536"} {
+		if _, err := verifyPeer(t.Context(), address, strings.Repeat("0", 64)); err == nil {
 			t.Errorf("Accepted %q", address)
 		}
 	}

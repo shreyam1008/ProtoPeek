@@ -103,12 +103,14 @@ software that needs a system installer.
 Run `pp extensions status --json` to inspect versions or `pp agent search subnet` to discover an agent workflow.
 See the [extension guide](guides/extensions.md) for supported hosts.
 
-**Files in current source:** Paste a link in **Downloads** and select **Download**.
+**Files in current source:** Paste a link in **Downloads** and press Enter or select **Download**.
 Files, videos, audio and webpages share one queue. Change **Save as** to override
 the suggestion, or use **Check link** to pick individual images, videos or audio.
-Choose a real folder on this desktop and watch speed, progress and time remaining.
+Choose a folder on this desktop. Search the queue by name and watch speed, progress
+and time remaining. On phones, tap **Paste a link** to expand the download controls.
 Use **Open folder** to find the result or **Share** to select files for a nearby
-ProtoPeek device. The receiver approves each file.
+ProtoPeek device. The receiver approves each file. [Local transfer](guides/local-transfer.md)
+also works between terminals.
 
 Standard source builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86.
 The first download checks your configured executable, then PATH, then prepares the
@@ -454,8 +456,18 @@ pp download -as audio "$VIDEO"
 Install optional engines first, for example `pp extensions install yt-dlp`.
 `pp download` owns its session, writes progress to stderr and prints completed
 paths to stdout. To use a running workbench, pair it and run `pp agent search download`.
-The [28 current-source CLI/MCP tools](guides/ai-agents.md) include `download_inspect`
-and `download_engine`.
+To share directly, start a receiver, then run the other two commands on the sender:
+
+```sh
+pp share receive -dir "$HOME/Downloads"
+pp share nearby
+pp share send -to "$CONNECTION" build.zip
+```
+
+Use the receiver's `IP:port#fingerprint` for `CONNECTION`. Compare the fingerprint
+before sending, then type `accept 1` or `decline 1` for the first offer on the receiver.
+The [29 current-source CLI/MCP tools](guides/ai-agents.md) include `download_inspect`,
+`download_engine`, `local_transfer_status` and `local_transfer_cancel`.
 
 v0.5.0 also includes a read-first, non-destructive GoBarryGo state bridge:
 

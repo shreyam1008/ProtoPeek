@@ -49,35 +49,43 @@ type Peer struct {
 	Manual  bool      `json:"manual"`
 }
 type Job struct {
-	ID        string    `json:"id"`
-	Name      string    `json:"name"`
-	Peer      string    `json:"peer"`
-	Direction string    `json:"direction"`
-	Size      int64     `json:"size"`
-	Bytes     int64     `json:"bytes"`
-	State     string    `json:"state"`
-	Error     string    `json:"error,omitempty"`
-	Path      string    `json:"path,omitempty"`
-	SHA256    string    `json:"sha256,omitempty"`
-	Started   time.Time `json:"started"`
-	decision  chan bool
-	cancel    context.CancelFunc
-	token     string
-	ctx       context.Context
+	ID                string    `json:"id"`
+	Name              string    `json:"name"`
+	Peer              string    `json:"peer"`
+	Direction         string    `json:"direction"`
+	Size              int64     `json:"size"`
+	Bytes             int64     `json:"bytes"`
+	BytesPerSecond    int64     `json:"bytesPerSecond,omitempty"`
+	ETASeconds        int64     `json:"etaSeconds,omitempty"`
+	State             string    `json:"state"`
+	Error             string    `json:"error,omitempty"`
+	Path              string    `json:"path,omitempty"`
+	Directory         string    `json:"directory,omitempty"`
+	SHA256            string    `json:"sha256,omitempty"`
+	Started           time.Time `json:"started"`
+	decision          chan bool
+	cancel            context.CancelFunc
+	token             string
+	ctx               context.Context
+	sampleAt          time.Time
+	sampleBytes, rate int64
 }
 type Snapshot struct {
-	Running     bool     `json:"running"`
-	Name        string   `json:"name"`
-	Fingerprint string   `json:"fingerprint"`
-	Directory   string   `json:"directory"`
-	Addresses   []string `json:"addresses"`
-	Warning     string   `json:"warning"`
-	Peers       []Peer   `json:"peers"`
-	Jobs        []Job    `json:"jobs"`
+	Running     bool      `json:"running"`
+	Revision    uint64    `json:"revision,omitempty"`
+	ExpiresAt   time.Time `json:"expiresAt,omitzero"`
+	Name        string    `json:"name"`
+	Fingerprint string    `json:"fingerprint"`
+	Directory   string    `json:"directory"`
+	Addresses   []string  `json:"addresses"`
+	Warning     string    `json:"warning"`
+	Peers       []Peer    `json:"peers"`
+	Jobs        []Job     `json:"jobs"`
 }
 type Service struct {
 	mu                                    sync.Mutex
 	server                                *http.Server
+	uploads                               *sync.WaitGroup
 	udp                                   *net.UDPConn
 	stop                                  context.CancelFunc
 	name, fingerprint, directory, warning string
@@ -85,6 +93,9 @@ type Service struct {
 	peers                                 map[string]Peer
 	jobs                                  map[string]*Job
 	offers                                chan struct{}
+	expires                               time.Time
+	revision                              uint64
+	changed                               chan struct{}
 }
 
 func New() *Service {
@@ -137,7 +148,10 @@ func (s *Service) Start(name, directory string, port int) error {
 	mux.HandleFunc("POST /protopeek-share/v1/offer", s.offer)
 	mux.HandleFunc("POST /protopeek-share/v1/upload", s.upload)
 	s.server = &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 15 * time.Second, MaxHeaderBytes: 8192, BaseContext: func(net.Listener) context.Context { return ctx }}
+	s.uploads = new(sync.WaitGroup)
 	server := s.server
+	s.expires = time.Now().Add(time.Hour)
+	s.notifyLocked()
 	go func() {
 		_ = server.Serve(tls.NewListener(listener, &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS13}))
 	}()
@@ -147,14 +161,28 @@ func (s *Service) Start(name, directory string, port int) error {
 		select {
 		case <-ctx.Done():
 		case <-time.After(time.Hour):
-			s.Stop()
+			s.stopSession(server)
 		}
 	}()
 	return nil
 }
 
 func (s *Service) Stop() {
+	s.stopSession(nil)
+}
+
+func (s *Service) stopSession(session *http.Server) {
 	s.mu.Lock()
+	if session != nil && session != s.server {
+		s.mu.Unlock()
+		return
+	}
+	// Close interrupts reads but doesn't wait for HTTP handlers. In particular,
+	// a foreground receiver must remove its partial files before the CLI exits.
+	// Each session owns its own group, so a restart cannot delay this wait.
+	if s.uploads != nil {
+		defer s.uploads.Wait()
+	}
 	defer s.mu.Unlock()
 	if s.server == nil {
 		return
@@ -166,6 +194,8 @@ func (s *Service) Stop() {
 		s.udp = nil
 	}
 	s.server = nil
+	clear(s.peers)
+	s.notifyLocked()
 	for _, j := range s.jobs {
 		if active(j.State) {
 			j.State = "cancelled"
@@ -175,32 +205,112 @@ func (s *Service) Stop() {
 		}
 	}
 }
+
+// Watch is edge-triggered. A revision from the preceding snapshot closes the
+// gap between requests. Only state transitions wake waiters, never each read
+// of a file or each repeated announcement. Caller bounds the wait.
+func (s *Service) Watch(ctx context.Context, after uint64) {
+	s.mu.Lock()
+	if s.server == nil || s.revision != after || after == 0 {
+		s.mu.Unlock()
+		return
+	}
+	if s.changed == nil {
+		s.changed = make(chan struct{})
+	}
+	ch := s.changed
+	for _, job := range s.jobs {
+		if job.State == "sending" || job.State == "receiving" {
+			var cancel context.CancelFunc
+			ctx, cancel = context.WithTimeout(ctx, time.Second)
+			defer cancel()
+			break
+		}
+	}
+	s.mu.Unlock()
+	select {
+	case <-ctx.Done():
+	case <-ch:
+	}
+}
+
+func (s *Service) notifyLocked() {
+	s.revision++
+	if s.changed != nil {
+		close(s.changed)
+		s.changed = nil
+	}
+}
 func active(state string) bool {
 	return state == "pending" || state == "sending" || state == "receiving" || state == "waiting"
 }
 func (s *Service) Snapshot() Snapshot {
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	out := Snapshot{Running: s.server != nil, Name: s.name, Fingerprint: s.fingerprint, Directory: s.directory, Warning: s.warning, Addresses: []string{}, Peers: []Peer{}, Jobs: []Job{}}
+	now := time.Now()
+	s.prunePeers(now)
+	out := Snapshot{Running: s.server != nil, Name: s.name, Directory: s.directory, Addresses: []string{}, Peers: make([]Peer, 0, len(s.peers)), Jobs: make([]Job, 0, len(s.jobs))}
+	port := s.port
+	if out.Running {
+		out.Fingerprint, out.Warning, out.ExpiresAt, out.Revision = s.fingerprint, s.warning, s.expires, s.revision
+	}
+	for _, p := range s.peers {
+		out.Peers = append(out.Peers, p)
+	}
+	for _, j := range s.jobs {
+		out.Jobs = append(out.Jobs, j.observed(now))
+	}
+	s.mu.Unlock()
+	// Enumerating interfaces and ordering receipts must not block a file copy.
 	if out.Running {
 		addrs, _ := net.InterfaceAddrs()
 		for _, a := range addrs {
 			ip, _, err := net.ParseCIDR(a.String())
 			if err == nil && !ip.IsLoopback() && !ip.IsLinkLocalUnicast() {
-				out.Addresses = append(out.Addresses, net.JoinHostPort(ip.String(), fmt.Sprint(s.port)))
+				out.Addresses = append(out.Addresses, net.JoinHostPort(ip.String(), fmt.Sprint(port)))
 			}
 		}
 	}
-	s.prunePeers(time.Now())
-	for _, p := range s.peers {
-		out.Peers = append(out.Peers, p)
-	}
-	for _, j := range s.jobs {
-		out.Jobs = append(out.Jobs, *j)
-	}
-	sort.Slice(out.Peers, func(i, j int) bool { return out.Peers[i].Name < out.Peers[j].Name })
-	sort.Slice(out.Jobs, func(i, j int) bool { return out.Jobs[i].Started.After(out.Jobs[j].Started) })
+	sort.Slice(out.Peers, func(i, j int) bool {
+		if out.Peers[i].Name == out.Peers[j].Name {
+			return out.Peers[i].ID < out.Peers[j].ID
+		}
+		return out.Peers[i].Name < out.Peers[j].Name
+	})
+	sort.Slice(out.Jobs, func(i, j int) bool {
+		a, b := out.Jobs[i], out.Jobs[j]
+		if active(a.State) != active(b.State) {
+			return active(a.State)
+		}
+		return a.Started.After(b.Started)
+	})
 	return out
+}
+
+// Start measuring only after approval. The two-minute negotiation window
+// is not transfer time; neither stalled nor finished jobs have a live rate.
+func (j *Job) advance(n int64, now time.Time) {
+	if j.State != "sending" && j.State != "receiving" {
+		return
+	}
+	j.Bytes += n
+	if elapsed := now.Sub(j.sampleAt); elapsed >= 500*time.Millisecond {
+		j.rate = int64(float64(j.Bytes-j.sampleBytes) / elapsed.Seconds())
+		j.sampleAt, j.sampleBytes = now, j.Bytes
+	}
+}
+
+func (j Job) observed(now time.Time) Job {
+	j.ctx, j.cancel, j.decision, j.token = nil, nil, nil, ""
+	if j.Path != "" {
+		j.Directory = filepath.Dir(j.Path)
+	}
+	if (j.State == "sending" || j.State == "receiving") && j.rate > 0 && now.Sub(j.sampleAt) < 3*time.Second {
+		j.BytesPerSecond = j.rate
+		if j.Size > j.Bytes {
+			j.ETASeconds = 1 + (j.Size-j.Bytes-1)/j.rate
+		}
+	}
+	return j
 }
 
 // Caller holds mu. Manually pinned receivers remain until this session ends.
@@ -208,13 +318,12 @@ func (s *Service) prunePeers(now time.Time) {
 	for id, p := range s.peers {
 		if !p.Manual && now.Sub(p.Seen) > 3*time.Minute {
 			delete(s.peers, id)
+			s.notifyLocked()
 		}
 	}
 }
 
-func (s *Service) newJob(name, peer, direction string, size int64, cancel context.CancelFunc) (*Job, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+func (s *Service) newJobLocked(ctx context.Context, cancel context.CancelFunc, name, peer, direction string, size int64) (*Job, error) {
 	if s.server == nil {
 		return nil, errSharingOff
 	}
@@ -238,15 +347,24 @@ func (s *Service) newJob(name, peer, direction string, size int64, cancel contex
 			delete(s.jobs, oldest.ID)
 		}
 	}
-	j := &Job{ID: randomID(), Name: name, Peer: peer, Direction: direction, Size: size, State: "waiting", Started: time.Now(), cancel: cancel, decision: make(chan bool, 1)}
+	j := &Job{ID: randomID(), Name: name, Peer: peer, Direction: direction, Size: size, State: "waiting", Started: time.Now(), ctx: ctx, cancel: cancel}
+	if direction == "receive" {
+		j.State = "pending"
+		j.decision = make(chan bool, 1)
+	}
 	s.jobs[j.ID] = j
+	s.notifyLocked()
 	return j, nil
 }
 func (s *Service) update(id string, f func(*Job)) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if j := s.jobs[id]; j != nil {
+		before := j.State
 		f(j)
+		if j.State != before {
+			s.notifyLocked()
+		}
 	}
 }
 func (s *Service) finish(id string, err error, hash, path string) {
@@ -274,6 +392,7 @@ func (s *Service) Decide(id string, accept bool) error {
 	select {
 	case j.decision <- accept:
 		j.State = "waiting"
+		s.notifyLocked()
 		return nil
 	default:
 		return transferMessage("Already answered")
@@ -287,6 +406,7 @@ func (s *Service) Cancel(id string) error {
 		return transferMessage("Transfer is no longer active")
 	}
 	j.State = "cancelled"
+	s.notifyLocked()
 	if j.cancel != nil {
 		j.cancel()
 	}

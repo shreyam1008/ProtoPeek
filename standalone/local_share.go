@@ -28,7 +28,8 @@ type LocalShareService interface {
 func registerLocalShareHandlers(mux *http.ServeMux, service LocalShareService) {
 	controls := newAdmissionLimiter(4)
 	sends := newAdmissionLimiter(4)
-	for _, action := range []string{"snapshot", "start", "stop", "discover", "connect", "decide", "cancel", "send"} {
+	watches := newAdmissionLimiter(8)
+	for _, action := range []string{"snapshot", "watch", "start", "stop", "discover", "connect", "decide", "cancel", "send"} {
 		mux.HandleFunc("/api/local-share/"+action, func(w http.ResponseWriter, r *http.Request) {
 			// A network-facing transfer listener never exposes these host controls.
 			if !validateLoopbackAdmittedPOST(w, r) {
@@ -61,12 +62,27 @@ func registerLocalShareHandlers(mux *http.ServeMux, service LocalShareService) {
 					Fingerprint string `json:"fingerprint"`
 					ID          string `json:"id"`
 					Accept      bool   `json:"accept"`
+					After       uint64 `json:"after"`
 				}
 				if !decodeStrictTransferJSON(w, r, 8192, &input) {
 					return
 				}
 				var err error
 				switch action {
+				case "watch":
+					// Keep waits separate from admission for Stop, Accept and sends.
+					// Embedders without notifications continue using plain snapshots.
+					watcher, ok := service.(interface{ Watch(context.Context, uint64) })
+					if !ok || input.After == 0 {
+						http.Error(w, "A current local transfer revision is required", http.StatusBadRequest)
+						return
+					}
+					ctx, cancel := context.WithTimeout(r.Context(), 25*time.Second)
+					defer cancel()
+					watcher.Watch(ctx, input.After)
+					if r.Context().Err() != nil {
+						return
+					}
 				case "start":
 					err = service.Start(input.Name, input.Directory, localshare.DefaultPort)
 				case "stop":
@@ -99,6 +115,8 @@ func registerLocalShareHandlers(mux *http.ServeMux, service LocalShareService) {
 			})
 			if action == "send" {
 				sends.serveHTTP("send file", w, r, handler)
+			} else if action == "watch" {
+				watches.serveHTTP("watch local transfer", w, r, handler)
 			} else {
 				controls.serveHTTP("local transfer", w, r, handler)
 			}
