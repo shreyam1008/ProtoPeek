@@ -316,7 +316,7 @@ func TestAgentRevisionWaitIsCancelledByClient(t *testing.T) {
 
 func TestAgentEmptyBodyOperationsUseExistingHandlers(t *testing.T) {
 	mux, m := agentHarness(t)
-	registerTransferHandlers(mux, &fakeTransferService{startHealth: transfer.Health{Ready: true, Status: "running", Engine: "native"}})
+	registerTransferHandlers(mux, &fakeTransferService{startHealth: transfer.Health{Ready: true, Status: "running", Engine: "native"}}, nil)
 	mux.HandleFunc("/api/tailnet/inspect", func(w http.ResponseWriter, r *http.Request) {
 		if !requireEmptyTransferBody(w, r) {
 			return

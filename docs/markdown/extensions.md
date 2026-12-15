@@ -56,7 +56,7 @@ operating system and points to official installation instructions.
 
 ## Manage a local companion
 
-In **Media**, choose **Get** for yt-dlp, gallery-dl, Deno or FFmpeg where supported.
+In **Downloads**, choose a media format and use **Get** for yt-dlp, gallery-dl, Deno or FFmpeg where supported.
 Video setup lists the missing helpers included in its combined size. Installations continue
 as you filter or move between workbenches in the same tab. **Cancel download** stops the
 request. Refresh to see what finished, including helpers that installed first. Each helper
@@ -68,6 +68,7 @@ Tunnel is a separate action on Windows and Linux. Temporary publishing remains u
 
 Open **aria2** to inspect its cache. Stop Downloader before choosing **Remove cache**.
 Removing a verified extraction keeps the embedded copy available for next use.
+To skip extraction, choose [Use built-in HTTP only](https://protopeek.shreyam1008.com.np/aria2-downloads/#use-only-built-in-http).
 **Repair** quarantines changed files and prepares a verified copy. A
 lightweight Windows x64 build may download a replacement archive. Files offers
 **Repair setup** for partial media installations when the remaining files can be verified.

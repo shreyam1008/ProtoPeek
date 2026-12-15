@@ -59,6 +59,8 @@ type agentManager struct {
 	active         int
 	watchers       chan struct{}
 	mux            http.Handler
+	downloads      TransferService
+	observeMedia   mediaObserver
 	version        string
 	basePath       string
 	connectionPath func() (string, error)
@@ -412,23 +414,12 @@ func (m *agentManager) execute(ctx context.Context, tool agentlink.Tool, input j
 	if (tool.Method == http.MethodGet && tool.Name != "grpc_schema") || tool.Name == "tailnet_inspect" || tool.Name == "download_start_engine" {
 		input = nil // These existing endpoints require an absent body, not an empty JSON object.
 	}
-	if tool.Name == "download_add" {
-		var args struct {
-			URL        string `json:"url"`
-			OutputName string `json:"outputName"`
-			SHA256     string `json:"expectedSHA256"`
+	if tool.Name == "download_add" || tool.Name == "download_action" || tool.Name == "download_engine" {
+		var status int
+		endpoint, input, status = m.downloadRequest(ctx, tool, input)
+		if status != 0 {
+			return tool.TransferResult(arguments, agentlink.Result{Status: status})
 		}
-		_ = json.Unmarshal(input, &args)
-		input, _ = json.Marshal(map[string]any{"sources": []string{args.URL}, "outputName": args.OutputName, "sha256": args.SHA256})
-	}
-	if tool.Name == "download_action" {
-		var args struct {
-			ID     string `json:"id"`
-			Action string `json:"action"`
-		}
-		_ = json.Unmarshal(input, &args)
-		endpoint = "/api/transfers/" + args.Action
-		input, _ = json.Marshal(map[string]string{"id": args.ID})
 	}
 	request, err := agentProtocolRequest(ctx, tool, endpoint, input)
 	if err != nil {

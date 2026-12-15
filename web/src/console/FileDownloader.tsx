@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import {
   AlertTriangle,
   ArrowDownToLine,
@@ -8,21 +7,30 @@ import {
   LoaderCircle,
   Pause,
   Play,
-  Plus,
   RefreshCw,
   RotateCcw,
   ShieldCheck,
   SlidersHorizontal,
-  Trash2,
   X,
 } from 'lucide-react';
-import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type FormEvent,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { usePagination } from '@/shared/use-pagination';
 
 import { StatusFact } from './evidence/StatusFact';
 import { formatBytes, PickForTransfer } from './FilesToSend';
 import {
+  addMedia,
   addTransferBatch,
+  batchResultMessage,
   fetchTransferSnapshot,
   forgetPreservedPartial,
   mutateTransferJob,
@@ -30,42 +38,64 @@ import {
   saveTransferHostConfig,
   startTransferEngine,
   stopTransferEngine,
-  type TransferBatchFailureCode,
-  type TransferBatchResult,
   type TransferJob,
   type TransferJobStatus,
-  type TransferRequestHeader,
   type TransferSnapshot,
   transferHealthLabel,
 } from './transfer-api';
 import './downloader.css';
 import { recordOperationReceipt } from './app/operation-receipts';
-import { DirectoryPicker } from './DirectoryPicker';
-import { safeDownloadMessage, safeSourceLabel, validFileSource } from './download-source';
+import { pendingChange } from './companion-change';
+import { DirectoryPicker, OpenFolder } from './DirectoryPicker';
+import { publishDownloadMode } from './download-mode';
+import {
+  mediaEngine,
+  safeDownloadMessage,
+  safeSourceLabel,
+  suggestedSave,
+  validFileSource,
+} from './download-source';
+import type { FileOptions } from './downloader-advanced';
 import { useTransferProgress } from './use-transfer-progress';
 
+const MediaDownloader = lazy(() => import('./MediaDownloader'));
+const DownloadOptions = lazy(() => import('./downloader-advanced'));
 const filters = ['All', 'Active', 'Paused', 'Completed', 'Failed'] as const;
 type QueueFilter = (typeof filters)[number];
 type JobAction = Parameters<typeof mutateTransferJob>[0];
 const maxBatchJobs = 32;
 
-type HeaderDraft = TransferRequestHeader & { id: number };
-
-let nextHeaderID = 1;
+const defaults: FileOptions = { outputName: '', sha256: '', jobUserAgent: '', headers: [] };
 
 function checksumError(job: TransferJob) {
   return job.verificationStatus === 'mismatch' || job.verificationStatus === 'failed';
 }
 
-export function FileDownloader() {
+function toolMode(tool?: string) {
+  return tool === 'native-go'
+    ? 'media'
+    : tool === 'gallery-dl'
+      ? 'gallery'
+      : tool === 'archivebox'
+        ? 'archive'
+        : tool
+          ? 'video'
+          : 'auto';
+}
+
+export function FileDownloader({
+  initialTool,
+  selection = initialTool,
+}: {
+  initialTool?: string;
+  selection?: string;
+} = {}) {
   const [snapshot, setSnapshot] = useState<TransferSnapshot | null>(null);
   const [selectedID, setSelectedID] = useState('');
   const [source, setSource] = useState('');
-  const [outputName, setOutputName] = useState('');
-  const [sha256, setSha256] = useState('');
+  const [options, setOptions] = useState(defaults);
+  const { outputName, sha256, jobUserAgent, headers } = options;
   const [destinationDirectory, setDestinationDirectory] = useState<string>();
-  const [jobUserAgent, setJobUserAgent] = useState('');
-  const [headers, setHeaders] = useState<HeaderDraft[]>([]);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [engineOpen, setEngineOpen] = useState(false);
   const [filter, setFilter] = useState<QueueFilter>('All');
@@ -77,9 +107,14 @@ export function FileDownloader() {
   const [readError, setReadError] = useState('');
   const [warning, setWarning] = useState('');
   const [queuedNotice, setQueuedNotice] = useState('');
-  const [preservedCopyStatus, setPreservedCopyStatus] = useState('');
-  const [forgetPreservedPath, setForgetPreservedPath] = useState('');
   const [liveProgress, setLiveProgress] = useState(true);
+  const [mode, setMode] = useState(() => toolMode(initialTool));
+  const [setup, setSetup] = useState(initialTool);
+  const [ready, setReady] = useState('');
+  const [check, setCheck] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const [samples, setSamples] = useState<number[]>([]);
+  const peak = Math.max(1, ...samples);
   const mountedRef = useRef(true);
   const snapshotRevision = useRef(0);
 
@@ -89,6 +124,9 @@ export function FileDownloader() {
       const next = await fetchTransferSnapshot(signal);
       if (!mountedRef.current || signal?.aborted || revision !== snapshotRevision.current) return;
       setSnapshot(next);
+      setSamples((current) =>
+        next.metrics.activeCount ? [...current.slice(-29), next.metrics.bytesPerSecond] : []
+      );
       setReadError('');
       setSelectedID((current) => (next.jobs.some((job) => job.id === current) ? current : ''));
     } catch (cause) {
@@ -128,6 +166,8 @@ export function FileDownloader() {
       Active: All.filter(
         (job) =>
           job.status === 'downloading' ||
+          job.status === 'processing' ||
+          job.status === 'cancelling' ||
           job.status === 'queued' ||
           job.verificationStatus === 'verifying'
       ),
@@ -141,14 +181,12 @@ export function FileDownloader() {
       Failed: All.filter((job) => job.status === 'failed' || checksumError(job)),
     };
   }, [snapshot?.jobs]);
-  useTransferProgress(
-    liveProgress && !!health?.ready && queues.Active.length > 0 && !locked,
-    refresh
-  );
-
+  useTransferProgress(liveProgress && queues.Active.length > 0 && !busy, refresh, 1000);
   useEffect(() => {
-    if (advancedOpen) void import('./downloader-advanced.css');
-  }, [advancedOpen]);
+    if (!queuedNotice) return;
+    const timer = setTimeout(() => setQueuedNotice(''), 4000);
+    return () => clearTimeout(timer);
+  }, [queuedNotice]);
 
   const filteredJobs = queues[filter];
   const pageSize = 50;
@@ -170,28 +208,58 @@ export function FileDownloader() {
 
   const batchSources = useMemo(() => parseBatchSources(source), [source]);
   const batchCount = batchSources.length;
-
-  function addHeader() {
-    setHeaders((current) =>
-      current.length >= 16 ? current : [...current, { id: nextHeaderID++, name: '', value: '' }]
-    );
-  }
-
-  function updateHeader(id: number, field: 'name' | 'value', value: string) {
-    setHeaders((current) =>
-      current.map((header) => (header.id === id ? { ...header, [field]: value } : header))
-    );
-  }
-
-  function removeHeader(id: number) {
-    setHeaders((current) => current.filter((header) => header.id !== id));
+  const link = batchCount === 1 ? batchSources[0] : '';
+  const suggested = suggestedSave(link);
+  const saveAs = batchCount > 1 ? 'file' : mode === 'auto' ? suggested : mode;
+  const engine = mediaEngine(saveAs);
+  const directory = destinationDirectory?.trim() || snapshot?.config.downloadDirectory || '';
+  const mediaBlocked = !!engine && (!directory || (engine !== 'native-go' && ready !== engine));
+  const canSubmit =
+    batchCount > 0 && batchCount <= maxBatchJobs && !(engine ? busy || mediaBlocked : locked);
+  const choose = useCallback((next: string, tool?: string) => {
+    setMode(next);
+    setCheck(false);
+    setSetup(tool);
+    setError('');
+    setQueuedNotice('');
+    setAdvancedOpen(false);
+    setEngineOpen(false);
+  }, []);
+  useEffect(() => {
+    if (initialTool && selection) choose(toolMode(initialTool), initialTool);
+  }, [initialTool, selection, choose]);
+  useEffect(() => {
+    publishDownloadMode(engine ? 'media' : 'files');
+    return () => publishDownloadMode('files');
+  }, [engine]);
+  function refreshAll() {
+    void refresh();
+    setRevision((n) => n + 1);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (batchCount === 0 || batchCount > maxBatchJobs || locked) return;
+    if (!canSubmit) return;
     if (batchCount === 1 && !validFileSource(batchSources[0])) {
       setError('Enter an HTTP(S) URL without a username or password.');
+      return;
+    }
+    if (engine) {
+      const fields = new FormData(event.currentTarget);
+      await run('media', async () => {
+        try {
+          const { id } = await addMedia(link, engine, saveAs, directory, fields);
+          setSource('');
+          setOptions(defaults);
+          choose('auto');
+          setQueuedNotice('Queued 1 download.');
+          recordOperationReceipt({ operation: 'download', outcome: 'success', count: 1 });
+          return { id };
+        } catch (cause) {
+          recordOperationReceipt({ operation: 'download', outcome: 'failed' });
+          throw cause;
+        }
+      });
       return;
     }
     if (batchCount === 1 && sha256 && !/^[\da-f]{64}$/i.test(sha256)) {
@@ -202,73 +270,56 @@ export function FileDownloader() {
       setError('Complete or remove every request header row before queueing.');
       return;
     }
-    setBusy('add');
-    setError('');
-    setWarning('');
-    setQueuedNotice('');
-    let receiptQueued: number | undefined;
-    try {
-      if (!snapshot?.health.ready) await startTransferEngine();
-      const singleJob = batchCount === 1;
-      const result = await addTransferBatch(
-        batchSources.map((jobSource) => ({
-          source: jobSource,
-          outputName: singleJob ? outputName.trim() : undefined,
-          sha256: singleJob ? sha256.trim() : undefined,
-          destinationDirectory: destinationDirectory?.trim() ?? '',
-          userAgent: jobUserAgent.trim(),
-          headers: headers.map(({ name, value }) => ({ name: name.trim(), value })),
-        }))
-      );
-      receiptQueued = result.queuedCount;
-      if (result.queuedCount > 0) {
-        setQueuedNotice(
-          `Queued ${result.queuedCount} ${result.queuedCount === 1 ? 'download' : 'downloads'}.`
+    await run('add', async () => {
+      let receiptQueued: number | undefined;
+      try {
+        if (!snapshot?.health.ready) await startTransferEngine();
+        const singleJob = batchCount === 1;
+        const result = await addTransferBatch(
+          batchSources.map((jobSource) => ({
+            source: jobSource,
+            outputName: singleJob ? outputName.trim() : undefined,
+            sha256: singleJob ? sha256.trim() : undefined,
+            destinationDirectory: destinationDirectory?.trim() ?? '',
+            userAgent: jobUserAgent.trim(),
+            headers: headers.map(({ name, value }) => ({ name: name.trim(), value })),
+          }))
         );
-        const failedSources = result.results
-          .filter((item) => !item.queued)
-          .map((item) => batchSources[item.index])
-          .filter((item): item is string => Boolean(item));
-        setSource(failedSources.join('\n'));
-        setOutputName('');
-        setSha256('');
-        setHeaders([]);
+        receiptQueued = result.queuedCount;
+        if (result.queuedCount > 0) {
+          setQueuedNotice(
+            `Queued ${result.queuedCount} ${result.queuedCount === 1 ? 'download' : 'downloads'}.`
+          );
+          const failedSources = result.results
+            .filter((item) => !item.queued)
+            .map((item) => batchSources[item.index])
+            .filter((item): item is string => Boolean(item));
+          setSource(failedSources.join('\n'));
+          setCheck(false);
+          setMode(failedSources.length ? 'file' : 'auto');
+          setOptions({ ...defaults, jobUserAgent });
+        }
+        const summary = batchResultMessage(result);
+        if (!result.queuedCount) throw new Error(summary);
+        return {
+          id: result.results.find((item) => item.queued)?.id,
+          persistenceWarning: [summary, result.persistenceWarning].filter(Boolean).join(' '),
+        };
+      } finally {
+        recordOperationReceipt({
+          operation: 'download',
+          outcome: !receiptQueued ? 'failed' : receiptQueued === batchCount ? 'success' : 'partial',
+          count: receiptQueued,
+        });
       }
-      await refresh();
-      const firstQueued = result.results.find((item) => item.queued)?.id;
-      if (firstQueued) {
-        setFilter('All');
-        setRevealID(firstQueued);
-      }
-      const summary = batchResultMessage(result);
-      if (result.queuedCount === 0) {
-        setError(summary);
-      } else {
-        setWarning([summary, result.persistenceWarning].filter(Boolean).join(' '));
-      }
-    } catch (cause) {
-      await refresh();
-      setError(cause instanceof Error ? cause.message : 'The download could not be started.');
-    } finally {
-      recordOperationReceipt({
-        operation: 'download',
-        outcome:
-          receiptQueued === undefined || receiptQueued === 0
-            ? 'failed'
-            : receiptQueued === batchCount
-              ? 'success'
-              : 'partial',
-        count: receiptQueued,
-      });
-      setBusy('');
-    }
+    });
   }
 
   async function run(
     action: string,
     change: () => Promise<{ id?: string; persistenceWarning?: string }> | Promise<void>
   ) {
-    if (locked) return;
+    if (busy || (locked && action !== 'media')) return;
     setBusy(action);
     setError('');
     setWarning('');
@@ -292,15 +343,17 @@ export function FileDownloader() {
     }
   }
 
-  function runJobAction(action: JobAction, id: string) {
-    void run(`${action}:${id}`, () => mutateTransferJob(action, id));
+  function runJobAction(action: JobAction, job: TransferJob) {
+    void run(job.media ? 'media' : `${action}:${job.id}`, () =>
+      mutateTransferJob(action, job.id, undefined, !!job.media)
+    );
   }
 
   const config = snapshot?.config;
   const aria2Path = config?.aria2Path.trim();
   const engineLabel = readError
     ? 'Status unavailable'
-    : native
+    : native || config?.builtInOnly
       ? 'Built-in HTTP'
       : health?.engine === 'aria2'
         ? `aria2 ${health.engineVersion}`
@@ -346,69 +399,19 @@ export function FileDownloader() {
         )}
 
       {snapshot?.preservedPartials.length ? (
-        <details className="pp-panel pp-preserved-partials">
-          <summary>Preserved partial files ({snapshot.preservedPartials.length})</summary>
-          <p>
-            Retry kept these files in your download folders. ProtoPeek does not delete them. Check
-            hidden files or reconnect missing drives, then refresh. Limit: 64 files.
-          </p>
-          <ul>
-            {snapshot.preservedPartials.map((partial, index) => (
-              <li key={partial.path}>
-                <code>{partial.path}</code> · {formatBytes(partial.sizeBytes)}
-                <button
-                  type="button"
-                  aria-label={`Copy preserved file ${index + 1} path`}
-                  onClick={() =>
-                    void copyText(partial.path).then((copied) =>
-                      setPreservedCopyStatus(
-                        copied ? 'Path copied.' : 'Clipboard unavailable; select the path.'
-                      )
-                    )
-                  }
-                >
-                  Copy path
-                </button>
-                {forgetPreservedPath === partial.path ? (
-                  <fieldset>
-                    <legend>Forget this record?</legend>
-                    <p>The file stays on disk and may still occupy storage.</p>
-                    <button
-                      type="button"
-                      disabled={locked}
-                      onClick={() =>
-                        void run('forget-preserved', async () => {
-                          await forgetPreservedPartial(partial.path);
-                          setForgetPreservedPath('');
-                          setQueuedNotice('Record forgotten. The file remains on disk.');
-                        })
-                      }
-                    >
-                      Forget record only
-                    </button>
-                    <button
-                      type="button"
-                      disabled={Boolean(busy)}
-                      onClick={() => setForgetPreservedPath('')}
-                    >
-                      Cancel
-                    </button>
-                  </fieldset>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={Boolean(busy)}
-                    aria-label={`Forget preserved file ${index + 1} record`}
-                    onClick={() => setForgetPreservedPath(partial.path)}
-                  >
-                    Forget record
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-          {preservedCopyStatus ? <small role="status">{preservedCopyStatus}</small> : null}
-        </details>
+        <Suspense>
+          <DownloadOptions
+            partials={snapshot.preservedPartials}
+            disabled={locked}
+            copy={copyText}
+            forget={(path) =>
+              void run('forget-preserved', async () => {
+                await forgetPreservedPartial(path);
+                setQueuedNotice('Record forgotten. The file remains on disk.');
+              })
+            }
+          />
+        </Suspense>
       ) : null}
 
       <form className="pp-download-composer" onSubmit={submit}>
@@ -422,7 +425,7 @@ export function FileDownloader() {
             maxLength={maxBatchJobs * (8 * 1024 + 1)}
             rows={Math.min(5, source.split('\n').length)}
             aria-label="HTTP(S) URLs · one download per line"
-            placeholder="Paste a download link"
+            placeholder="Paste a link"
             onKeyDown={(event) => {
               if (
                 event.key === 'Enter' &&
@@ -433,10 +436,12 @@ export function FileDownloader() {
                 event.currentTarget.form?.requestSubmit();
               }
             }}
-            readOnly={busy === 'add'}
+            readOnly={busy === 'add' || busy === 'media'}
             value={source}
             onChange={(event) => {
               setSource(event.target.value);
+              setCheck(false);
+              setError('');
               setQueuedNotice('');
             }}
           />
@@ -451,7 +456,7 @@ export function FileDownloader() {
                 : 'Start download'
           }
           title="Start download (Ctrl/⌘ + Enter)"
-          disabled={batchCount === 0 || batchCount > maxBatchJobs || locked}
+          disabled={!canSubmit}
         >
           {busy === 'add' ? (
             <LoaderCircle className="is-spinning" aria-hidden="true" />
@@ -464,229 +469,147 @@ export function FileDownloader() {
           <span role="alert">Split this batch into groups of {maxBatchJobs} links or fewer.</span>
         )}
         <div className="pp-download-tools">
+          <select
+            id="download-mode"
+            aria-label="Save as"
+            value={batchCount > 1 ? 'file' : mode}
+            disabled={batchCount > 1 || !!busy}
+            onChange={(event) => choose(event.target.value)}
+          >
+            <option value="auto">
+              {link
+                ? `Auto · ${{ file: 'File', video: 'Video', audio: 'Audio' }[suggested]}`
+                : 'Auto detect'}
+            </option>
+            <option value="file">{batchCount > 1 ? 'Direct files' : 'Original file'}</option>
+            <optgroup label="Video & audio · yt-dlp">
+              <option value="video">Best video</option>
+              <option value="720">Video ≤ 720p</option>
+              <option value="audio">Audio only</option>
+            </optgroup>
+            <optgroup label="Webpage · built in">
+              <option value="media">Page media</option>
+              <option value="images">Page images</option>
+              <option value="video-links">Video links</option>
+              <option value="audio-links">Audio links</option>
+              <option value="page">Original HTML</option>
+            </optgroup>
+            <optgroup label="More tools">
+              <option value="gallery">Image gallery</option>
+              <option value="archive">Page archive</option>
+            </optgroup>
+          </select>
+          {link && (
+            <button
+              type="button"
+              disabled={!!busy || !validFileSource(link)}
+              title="Inspect the response and look for page media"
+              aria-expanded={!!check}
+              onClick={() => setCheck(!check)}
+            >
+              {check ? 'Close check' : 'Check link'}
+            </button>
+          )}
           <div className="pp-files-folder">
             <label htmlFor="download-destination">Save to</label>
-            <input
-              id="download-destination"
-              aria-label="Destination folder"
-              title={destinationDirectory || config?.downloadDirectory}
-              autoComplete="off"
-              spellCheck={false}
-              maxLength={4 * 1024}
-              placeholder={config?.downloadDirectory || 'Absolute folder path'}
-              value={destinationDirectory ?? config?.downloadDirectory ?? ''}
-              onChange={(event) => setDestinationDirectory(event.target.value)}
-            />
-            <DirectoryPicker
-              compact
-              initialPath={destinationDirectory || config?.downloadDirectory || ''}
-              onChoose={setDestinationDirectory}
-            />
+            <div className="pp-folder-path" title={directory}>
+              <input
+                id="download-destination"
+                aria-label="Destination folder"
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={4096}
+                placeholder={config?.downloadDirectory || 'Absolute folder path'}
+                value={destinationDirectory ?? config?.downloadDirectory ?? ''}
+                onChange={(event) => setDestinationDirectory(event.target.value)}
+              />
+              <span aria-hidden="true">
+                <bdi>{directory}</bdi>
+              </span>
+            </div>
+            <DirectoryPicker compact initialPath={directory} onChoose={setDestinationDirectory} />
+            <OpenFolder path={directory} onError={setError} />
           </div>
-          <button
-            type="button"
-            aria-expanded={advancedOpen}
-            title="Name, SHA-256, User-Agent and headers"
-            onClick={() => setAdvancedOpen(!advancedOpen)}
-          >
-            <SlidersHorizontal size={15} /> Options{optionsActive ? ' •' : ''}
-          </button>
+          {!engine && (
+            <button
+              type="button"
+              aria-expanded={advancedOpen}
+              title="Name, SHA-256, User-Agent and headers"
+              onClick={() => setAdvancedOpen(!advancedOpen)}
+            >
+              <SlidersHorizontal size={15} /> Options{optionsActive ? ' •' : ''}
+            </button>
+          )}
           <button
             type="button"
             className="pp-engine-state"
-            title="Choose engine"
+            title="Direct file engine and live progress"
             aria-label={`Choose engine: ${engineLabel}`}
             aria-expanded={engineOpen}
             onClick={() => setEngineOpen(!engineOpen)}
           >
             <i className={health?.ready && !readError ? 'is-ready' : ''} />
-            <span>{engineLabel}</span>
+            <span>{engine ? 'File engine' : engineLabel}</span>
             <ChevronDown size={14} />
           </button>
           <button
             type="button"
             disabled={!!busy}
-            onClick={() => void refresh()}
+            onClick={refreshAll}
             title="Refresh Downloader state"
             aria-label="Refresh Downloader state"
           >
             <RefreshCw size={15} />
           </button>
         </div>
-        {engineOpen && (
-          <section className="pp-engine-options" aria-label="Download engine">
-            <div>
-              <strong>
-                {transferHealthLabel(
-                  loading
-                    ? 'loading'
-                    : readError
-                      ? 'unavailable'
-                      : (health?.status ?? 'unavailable')
-                )}
-              </strong>
-              {snapshot && !readError && health?.status !== 'unavailable' && (
-                <span>
-                  {native
-                    ? 'Built-in engine · one connection per transfer'
-                    : health?.engine === 'aria2'
-                      ? `aria2 ${health.engineVersion} · up to ${config?.maxConnectionsPerHost} connections per host`
-                      : health?.ready
-                        ? 'Engine not reported'
-                        : aria2Path
-                          ? `aria2 configured · ${aria2Path}`
-                          : 'Automatic · New queues use aria2 when available, otherwise built-in HTTP(S).'}
-                </span>
-              )}
-              {health?.ready && queueControl}
-            </div>
-            {snapshot && !health?.ready && (
-              <EngineChoice
-                key={snapshot.configRevision}
-                path={aria2Path ?? ''}
-                disabled={locked || !snapshot.configRevision || health?.status === 'locked'}
-                save={(aria2Path) =>
-                  void run('config', async () => {
-                    const saved = await saveTransferHostConfig(snapshot.configRevision, {
-                      aria2Path,
-                    });
-                    setQueuedNotice('Engine preference saved for the next start.');
-                    return { persistenceWarning: saved.warning };
-                  })
-                }
-              />
-            )}
-            {health?.ready && (
-              <p>{health.binaryPath && `${health.binaryPath} · `}Stop before changing engines.</p>
-            )}
-            <div>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={liveProgress}
-                  onChange={(event) => setLiveProgress(event.target.checked)}
-                />{' '}
-                Live progress
-              </label>
-              <Link to="/settings" search={{ section: 'downloads' }}>
-                Download settings
-              </Link>
-              <Link to="/extensions" search={{ extension: 'aria2' }} target="_blank" rel="noopener">
-                Manage aria2 ↗
-              </Link>
-            </div>
-          </section>
+        {(engine || check || pendingChange) && (
+          <Suspense fallback={<span role="status">Checking tools…</span>}>
+            <MediaDownloader
+              engine={engine}
+              saveAs={saveAs}
+              inspect={check ? link : ''}
+              setup={setup}
+              selection={selection}
+              revision={revision}
+              available={setReady}
+              choose={choose}
+              refresh={refresh}
+              onLinks={(links) => {
+                setSource(links.join('\n'));
+                setOptions(defaults);
+                choose('file');
+              }}
+            />
+          </Suspense>
         )}
-        {advancedOpen ? (
-          <div className="pp-download-options pp-download-advanced-grid">
-            {batchCount > 1 && (
-              <p className="pp-advanced-note" role="status">
-                File name and checksum are for single links only.
-              </p>
-            )}
-            <div>
-              <label htmlFor="download-output-name">Output file name</label>
-              <input
-                id="download-output-name"
-                type="text"
-                autoComplete="off"
-                spellCheck={false}
-                maxLength={255}
-                disabled={batchCount > 1}
-                placeholder="artifact.tar.gz"
-                value={outputName}
-                onChange={(event) => setOutputName(event.target.value)}
-              />
-            </div>
-            <div>
-              <label htmlFor="download-sha256">Expected SHA-256</label>
-              <input
-                id="download-sha256"
-                type="text"
-                autoComplete="off"
-                spellCheck={false}
-                maxLength={64}
-                pattern="[0-9a-fA-F]{64}"
-                disabled={batchCount > 1}
-                placeholder="64 hexadecimal characters"
-                value={sha256}
-                onChange={(event) => setSha256(event.target.value)}
-              />
-            </div>
-            <div>
-              <label htmlFor="download-user-agent">User-Agent override</label>
-              <input
-                id="download-user-agent"
-                type="text"
-                autoComplete="off"
-                spellCheck={false}
-                maxLength={256}
-                placeholder={snapshot?.config.userAgent || 'ProtoPeek'}
-                value={jobUserAgent}
-                onChange={(event) => setJobUserAgent(event.target.value)}
-              />
-            </div>
-
-            <section className="pp-advanced-headers">
-              <div className="pp-advanced-heading">
-                <div>
-                  <strong>Request headers</strong>
-                  <small>Values are masked, then kept privately on this device for retries.</small>
-                </div>
-                <button
-                  type="button"
-                  className="pp-header-add"
-                  disabled={headers.length >= 16}
-                  onClick={addHeader}
-                >
-                  <Plus aria-hidden="true" /> Add header
-                </button>
-              </div>
-              {headers.length > 0 && (
-                <div className="pp-header-list">
-                  {headers.map((header, index) => (
-                    <div className="pp-header-row" key={header.id}>
-                      <label htmlFor={`download-header-name-${header.id}`}>
-                        Header {index + 1} name
-                      </label>
-                      <input
-                        id={`download-header-name-${header.id}`}
-                        type="text"
-                        autoComplete="off"
-                        spellCheck={false}
-                        maxLength={128}
-                        placeholder="Authorization"
-                        value={header.name}
-                        onChange={(event) => updateHeader(header.id, 'name', event.target.value)}
-                      />
-                      <label htmlFor={`download-header-value-${header.id}`}>
-                        Header {index + 1} value
-                      </label>
-                      <input
-                        id={`download-header-value-${header.id}`}
-                        type="password"
-                        autoComplete="new-password"
-                        spellCheck={false}
-                        maxLength={4 * 1024}
-                        placeholder="Masked value"
-                        value={header.value}
-                        onChange={(event) => updateHeader(header.id, 'value', event.target.value)}
-                      />
-                      <button
-                        type="button"
-                        className="pp-header-remove"
-                        onClick={() => removeHeader(header.id)}
-                        aria-label={`Remove header ${index + 1}`}
-                      >
-                        <Trash2 aria-hidden="true" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          </div>
-        ) : null}
+        <Suspense fallback={<span role="status">Loading options…</span>}>
+          {engineOpen && snapshot && (
+            <DownloadOptions
+              key={snapshot.configRevision}
+              snapshot={snapshot}
+              disabled={locked || !snapshot.configRevision || health?.status === 'locked'}
+              unavailable={!!readError}
+              live={liveProgress}
+              setLive={setLiveProgress}
+              queueControl={queueControl}
+              save={(patch) =>
+                void run('config', async () => {
+                  const saved = await saveTransferHostConfig(snapshot.configRevision, patch);
+                  setQueuedNotice('Engine preference saved for the next start.');
+                  return { persistenceWarning: saved.warning };
+                })
+              }
+            />
+          )}
+          {advancedOpen && !engine && (
+            <DownloadOptions
+              options={options}
+              set={setOptions}
+              multiple={batchCount > 1}
+              userAgent={config?.userAgent}
+            />
+          )}
+        </Suspense>
         {!hasJobs && queuedNotice && <span role="status">{queuedNotice}</span>}
       </form>
 
@@ -748,13 +671,35 @@ export function FileDownloader() {
                 ))}
               </nav>
               <div className="pp-transfer-queue-tools">
+                {queues.Active.length > 0 && liveProgress && snapshot && (
+                  <strong className="pp-speed" title="Combined download speed · last 30 readings">
+                    {samples.length > 1 && (
+                      <svg viewBox="0 0 92 24" aria-hidden="true">
+                        <polyline
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinejoin="round"
+                          strokeLinecap="round"
+                          points={samples
+                            .map(
+                              (v, i) =>
+                                `${2 + (88 * i) / (samples.length - 1)},${22 - (20 * v) / peak}`
+                            )
+                            .join(' ')}
+                        />
+                      </svg>
+                    )}
+                    ↓ {formatRate(snapshot.metrics.bytesPerSecond)}
+                  </strong>
+                )}
                 {!liveProgress && <span>Live updates off</span>}
                 {!health?.ready && queueControl}
                 {(['pause-all', 'resume-all'] as const).map((action) => {
                   const pause = action === 'pause-all';
                   if (
                     !(pause
-                      ? queues.Active.some((job) => job.status !== 'completed')
+                      ? queues.Active.some((job) => !job.media && job.status !== 'completed')
                       : queues.Paused.length)
                   )
                     return null;
@@ -768,6 +713,7 @@ export function FileDownloader() {
                     >
                       <Icon aria-hidden="true" />
                       {pause ? 'Pause all' : 'Resume all'}
+                      {queues.Active.some((job) => job.media) ? ' files' : ''}
                     </button>
                   );
                 })}
@@ -806,7 +752,9 @@ export function FileDownloader() {
                 </strong>
                 {filter === 'All' && snapshot && !readError && health?.status !== 'unavailable' && (
                   <>
-                    {!snapshot.hasSavedQueue && <p>Paste up to 32 links, one per line.</p>}
+                    {!snapshot.hasSavedQueue && (
+                      <p>Paste a link or up to 32 file links, one per line.</p>
+                    )}
                     {!health?.ready && queueControl}
                   </>
                 )}
@@ -817,8 +765,10 @@ export function FileDownloader() {
                 key={job.id}
                 job={job}
                 selected={job.id === selectedID}
-                busy={locked}
-                native={native}
+                busy={job.media ? !!busy || !!readError : locked}
+                native={native && !job.media}
+                onError={setError}
+                review={(tool) => choose(toolMode(tool), tool)}
                 onSelect={() => setSelectedID(job.id === selectedID ? '' : job.id)}
                 onAction={runJobAction}
               />
@@ -851,10 +801,10 @@ export function FileDownloader() {
                   </button>
                 </nav>
               )}
-              {health?.ready && snapshot && (
+              {queues.Active.length > 0 && (
                 <span>
-                  Active {snapshot.metrics.activeCount}/{snapshot.config.maxActiveJobs} · ↓{' '}
-                  {formatRate(snapshot.metrics.bytesPerSecond)}
+                  {queues.Active.length} active ·{' '}
+                  {formatBytes(queues.Active.reduce((n, j) => n + j.completedBytes, 0))} received
                 </span>
               )}
             </footer>
@@ -865,54 +815,13 @@ export function FileDownloader() {
   );
 }
 
-function EngineChoice({
-  path,
-  disabled,
-  save,
-}: {
-  path: string;
-  disabled: boolean;
-  save: (path: string) => void;
-}) {
-  const [draft, setDraft] = useState(path);
-  return (
-    <div>
-      <label htmlFor="aria2-executable">Custom aria2c</label>
-      <input
-        id="aria2-executable"
-        disabled={disabled}
-        value={draft}
-        placeholder="aria2c or full executable path"
-        maxLength={4096}
-        spellCheck={false}
-        autoComplete="off"
-        onChange={(event) => setDraft(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key !== 'Enter') return;
-          event.preventDefault();
-          if (!event.nativeEvent.isComposing && draft.trim() && draft.trim() !== path)
-            save(draft.trim());
-        }}
-      />
-      <button
-        type="button"
-        disabled={disabled || !draft.trim() || draft.trim() === path}
-        onClick={() => save(draft.trim())}
-      >
-        Require aria2
-      </button>
-      <button type="button" disabled={disabled || !path} onClick={() => save('')}>
-        Use automatic
-      </button>
-    </div>
-  );
-}
-
 type JobProps = {
   job: TransferJob;
   busy: boolean;
   native: boolean;
-  onAction: (action: JobAction, id: string) => void;
+  onAction: (action: JobAction, job: TransferJob) => void;
+  onError: (message: string) => void;
+  review: (tool: string) => void;
 };
 
 function JobActions({ job, busy, native, onAction, compact }: JobProps & { compact?: boolean }) {
@@ -924,7 +833,7 @@ function JobActions({ job, busy, native, onAction, compact }: JobProps & { compa
         disabled={busy || (id === 'retry' && !job.retryAvailable)}
         title={title ?? label}
         aria-label={compact ? `${label} ${job.name}` : undefined}
-        onClick={() => onAction(id, job.id)}
+        onClick={() => onAction(id, job)}
       >
         <Icon aria-hidden="true" />
         {!compact && label}
@@ -934,12 +843,13 @@ function JobActions({ job, busy, native, onAction, compact }: JobProps & { compa
   if (job.status === 'completed') {
     if (!compact) return action('forget', 'Remove history', X);
     return job.outputPath &&
+      (!job.media || job.media.files > 0) &&
       (job.verificationStatus === 'verified' ||
         (!job.expectedSha256 && job.verificationStatus === 'not_requested')) ? (
-      <PickForTransfer />
+      <PickForTransfer multiple={!!job.media} />
     ) : null;
   }
-  if (job.status === 'unknown') return null;
+  if (job.status === 'unknown' || job.status === 'cancelling') return null;
   const failed = job.status === 'failed' || job.status === 'cancelled';
   return (
     <>
@@ -954,10 +864,14 @@ function JobActions({ job, busy, native, onAction, compact }: JobProps & { compa
                 ? 'Resumes when safe; otherwise preserves the partial and starts over.'
                 : undefined
           )
-        : job.status === 'paused'
-          ? action('resume', 'Resume', Play)
-          : action('pause', 'Pause', Pause)}
-      {failed ? !compact && action('cancel', 'Remove job', X) : action('cancel', 'Cancel', X)}
+        : job.media
+          ? null
+          : job.status === 'paused'
+            ? action('resume', 'Resume', Play)
+            : action('pause', 'Pause', Pause)}
+      {failed
+        ? !compact && action(job.media ? 'forget' : 'cancel', 'Remove job', X)
+        : action('cancel', 'Cancel', X)}
     </>
   );
 }
@@ -985,19 +899,35 @@ function TransferRow({
         </span>
         <JobState job={job} />
         <span className="pp-transfer-progress">
-          <i
-            className="pp-progress-track"
-            style={{ '--pp-progress': `${job.progressPercent}%` } as React.CSSProperties}
+          <progress
+            aria-label={`Download progress for ${job.name}`}
+            max={100}
+            value={
+              job.status === 'completed'
+                ? 100
+                : job.totalBytes && job.status !== 'processing'
+                  ? job.progressPercent
+                  : undefined
+            }
           />
           <small>{transferProgressLabel(job)}</small>
         </span>
         <span>
-          {job.totalBytes ? formatBytes(job.totalBytes) : formatBytes(job.completedBytes)}
+          {job.status === 'downloading'
+            ? formatProgress(job.completedBytes, job.totalBytes)
+            : job.media?.files && (job.media.files > 1 || !job.completedBytes)
+              ? `${job.media.files} saved`
+              : formatBytes(job.totalBytes || job.completedBytes)}
         </span>
-        <span>{job.bytesPerSecond ? formatRate(job.bytesPerSecond) : '—'}</span>
-        <span>{formatETA(job.etaSeconds, job.status)}</span>
+        <span className="pp-rate">
+          {job.status === 'downloading' ? formatRate(job.bytesPerSecond) : '—'}
+        </span>
+        <span>{job.status === 'downloading' ? formatETA(job.etaSeconds, job.status) : '—'}</span>
       </button>
       <div className="pp-transfer-row-actions">
+        {job.status === 'completed' && job.directory && (
+          <OpenFolder path={job.directory} name={job.name} onError={props.onError} />
+        )}
         <JobActions {...props} compact />
       </div>
       {selected && <TransferInspector {...props} />}
@@ -1035,6 +965,12 @@ function TransferInspector(props: JobProps) {
       <header>
         <strong>{job.name}</strong>
         <small>{safeSourceLabel(job.source)}</small>
+        {job.media && (
+          <small>
+            {job.media.engine} · {job.media.format} · {job.media.files} saved ·{' '}
+            {formatBytes(job.completedBytes)} {safeDownloadMessage(job.media.notice)}
+          </small>
+        )}
       </header>
 
       {(job.errorMessage || checksumError(job)) && (
@@ -1042,7 +978,11 @@ function TransferInspector(props: JobProps) {
           <AlertTriangle aria-hidden="true" />
           <div>
             <strong>
-              {job.errorMessage ? 'Transfer failed' : 'Check integrity'}
+              {job.status === 'cancelled'
+                ? 'Cancelled'
+                : job.errorMessage
+                  ? 'Transfer failed'
+                  : 'Check integrity'}
               {job.errorCode && ` · ${safeDownloadMessage(job.errorCode)}`}
             </strong>
             <p>{safeDownloadMessage(job.errorMessage || integrityLabel(job))}</p>
@@ -1050,6 +990,11 @@ function TransferInspector(props: JobProps) {
         </section>
       )}
       {failed && actions}
+      {failed && job.media && !job.retryAvailable && (
+        <button type="button" onClick={() => props.review(job.media?.engine || '')}>
+          Review {job.media.engine} setup
+        </button>
+      )}
 
       {job.historical ? (
         <section>
@@ -1067,8 +1012,11 @@ function TransferInspector(props: JobProps) {
       <section>
         <dl>
           <StatusFact
-            label="File path"
-            value={job.outputPath || 'Assigned when the engine accepts the transfer.'}
+            label={job.media ? 'Folder' : 'File path'}
+            value={
+              (job.media ? job.directory : job.outputPath) ||
+              'Assigned when the engine accepts the transfer.'
+            }
           />
         </dl>
         {job.outputPath ? (
@@ -1089,13 +1037,15 @@ function TransferInspector(props: JobProps) {
         {copyStatus ? <small role="status">{copyStatus}</small> : null}
       </section>
 
-      <section>
-        <dl>
-          <StatusFact label="SHA-256" value={safeDownloadMessage(integrityLabel(job))} />
-          {job.expectedSha256 && <StatusFact label="Expected" value={job.expectedSha256} />}
-          {job.actualSha256 && <StatusFact label="Computed" value={job.actualSha256} />}
-        </dl>
-      </section>
+      {!job.media && (
+        <section>
+          <dl>
+            <StatusFact label="SHA-256" value={safeDownloadMessage(integrityLabel(job))} />
+            {job.expectedSha256 && <StatusFact label="Expected" value={job.expectedSha256} />}
+            {job.actualSha256 && <StatusFact label="Computed" value={job.actualSha256} />}
+          </dl>
+        </section>
+      )}
       {!completed && <JobProgress job={job} />}
       {completed && actions}
     </aside>
@@ -1109,7 +1059,7 @@ function JobProgress({ job }: { job: TransferJob }) {
         <StatusFact label="Downloaded" value={formatProgress(job.completedBytes, job.totalBytes)} />
         <StatusFact label="Speed" value={formatRate(job.bytesPerSecond)} />
         <StatusFact label="ETA" value={formatETA(job.etaSeconds, job.status)} />
-        <StatusFact label="Connections" value={job.connections} />
+        {!job.media && <StatusFact label="Connections" value={job.connections} />}
       </dl>
     </section>
   );
@@ -1138,38 +1088,12 @@ export function parseBatchSources(value: string) {
 
 export function transferProgressLabel(job: TransferJob) {
   if (job.status === 'completed') return '100%';
+  if (job.status === 'processing') return 'Processing…';
   if (job.totalBytes <= 0) return 'Size unknown';
-  return `${Math.round(job.progressPercent)}%`;
+  return `${Math.min(99, Math.round(job.progressPercent))}%`;
 }
 
-export function batchResultMessage(result: TransferBatchResult) {
-  if (result.failedCount === 0) return '';
-  const counts = new Map<TransferBatchFailureCode | '', number>();
-  for (const item of result.results) {
-    if (item.queued) continue;
-    counts.set(item.failureCode, (counts.get(item.failureCode) ?? 0) + 1);
-  }
-  const reasons = Array.from(counts.entries())
-    .map(([code, count]) => `${batchFailureLabel(code)} (${count})`)
-    .join(', ');
-  if (result.queuedCount === 0) {
-    return `No downloads were queued. ${reasons || 'The local engine rejected the batch.'}`;
-  }
-  return `Queued ${result.queuedCount} of ${result.requestedCount} independent downloads. ${result.failedCount} not queued: ${reasons || 'engine rejected'}.`;
-}
-
-function batchFailureLabel(code: TransferBatchFailureCode | '') {
-  if (code === 'invalid_request') return 'invalid job options';
-  if (code === 'managed_header')
-    return 'remove Range, If-Range and Accept-Encoding headers for the built-in engine';
-  if (code === 'engine_stopped') return 'engine stopped';
-  if (code === 'queue_full') return 'queue capacity reached';
-  if (code === 'insufficient_disk') return 'free-space reserve reached';
-  if (code === 'cancelled') return 'request cancelled';
-  return 'The downloader rejected the job';
-}
-
-export { safeSourceLabel };
+export { batchResultMessage, safeSourceLabel };
 
 function formatProgress(completed: number, total: number) {
   if (!total) return `${formatBytes(completed)} / unknown`;

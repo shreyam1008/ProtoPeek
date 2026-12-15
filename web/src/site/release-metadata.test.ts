@@ -230,8 +230,11 @@ describe('release metadata', () => {
     expect(llms).toContain(
       'Windows x64 can add pinned aria2 1.37.0 as a verified separate companion'
     );
+    expect(llms).toMatch(
+      /Current source: Downloads combines files and media.*Standard builds include aria2 1\.37\.0 on Windows x64 and Linux x64, arm64 and x86/
+    );
     expect(llms).toContain(
-      'Current source: standard builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86'
+      'The 28 paired CLI/MCP tools include download_inspect and download_engine'
     );
     expect(llms).toContain('Headscale HTTPS login-server flow and native NetBird');
     expect(llms).toContain(
@@ -340,8 +343,10 @@ describe('release metadata', () => {
     expect(consolidation).toContain('GoBarryGo PR `#3` merged as `144c725c`');
     expect(consolidation).toContain('The permanent redirect remains disabled');
     expect(consolidation).toContain('pp download [--output NAME] [--sha256 64_HEX] URL');
-    expect(consolidation).toContain('`download --ui`, `downloads list`, job-action subcommands');
-    expect(consolidation).toContain('are ideas only. They\nare not implemented');
+    expect(consolidation).toContain(
+      'Current source adds [inspection, batches and media](downloader.md)'
+    );
+    expect(consolidation).toContain('actions via [paired CLI and MCP](ai-agents.md)');
     expect(consolidation).toContain('canonical browser route is `/downloader`');
     expect(consolidation).toContain('## Implemented GoBarryGo state bridge');
     expect(consolidation).toContain(

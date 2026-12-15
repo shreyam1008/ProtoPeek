@@ -23,10 +23,19 @@ before the included engine takes over; files stay in place.
 | One archive with a published SHA-256 | Either engine. Enter a single URL and its [expected checksum](file-checksums.md). |
 | Several separate files | Enter one URL per line, up to 32 jobs. These are independent downloads, not mirrors of one file. |
 | Several connections for one file | Use aria2 and review **Connections per host**. Server support and limits still apply. |
-| A page containing media links | Choose [Media](media-downloads.md). Installing aria2 does not add a site extractor. |
+| A page containing media links | Use **Check link** or choose [Page media](media-downloads.md) under **Save as**. |
 
 Only HTTP(S) URLs are accepted for these file jobs. Other protocols supported by a standalone
 aria2 installation do not become Downloader inputs.
+
+## Use only built-in HTTP
+
+Finish or remove any unfinished aria2 jobs, then use **Save queue and stop**.
+Select **Use built-in HTTP only** or run `pp download -engine built-in`. This
+skips lookup and extraction even if aria2 is installed. It keeps the custom path.
+Use `pp download -engine allow-aria2` to restore the prior preference or **Use
+automatic** to clear the custom path. Removing the extracted cache in Extensions
+alone does not turn off the included engine.
 
 ## Use an installed aria2c
 

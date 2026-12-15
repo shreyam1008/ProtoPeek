@@ -172,6 +172,15 @@ export function ManagedExtension({ id, name = id }: { id: string; name?: string 
           <p>
             {tool.message} {tool.canInstall && !tool.installBytes && 'No download is needed.'}
           </p>
+          {id === 'aria2' && included(tool) && (
+            <p>
+              Included in ProtoPeek. No cache to remove yet. After first use, stop Downloads to
+              remove the extracted copy.{' '}
+              <Link to="/settings" search={{ section: 'downloads' }}>
+                Use built-in HTTP only
+              </Link>
+            </p>
+          )}
           {tool.path && (
             <>
               <p>Run in a terminal on this host. PATH stays unchanged.</p>

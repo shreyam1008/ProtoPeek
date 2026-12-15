@@ -1,11 +1,30 @@
 export function validFileSource(source: string) {
-  if (!/^https?:\/\/[^/]/i.test(source)) return false;
+  if (source.length > 8192 || !/^https?:\/\/[^/]/i.test(source)) return false;
   try {
     const url = new URL(source);
     return !url.username && !url.password;
   } catch {
     return false;
   }
+}
+
+// Hints only. Pasting a signed URL must not make a request or consume it.
+export function suggestedSave(source: string) {
+  if (!validFileSource(source)) return 'file';
+  const { hostname, pathname } = new URL(source);
+  if (/(^|\.)soundcloud\.com\.?$/i.test(hostname)) return 'audio';
+  return /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com|vimeo\.com|tiktok\.com|twitch\.tv)\.?$/i.test(
+    hostname
+  ) || /\.(m3u8|mpd)$/i.test(pathname)
+    ? 'video'
+    : 'file';
+}
+
+export function mediaEngine(mode: string) {
+  if (mode === 'file') return '';
+  if (mode === 'gallery') return 'gallery-dl';
+  if (mode === 'archive') return 'archivebox';
+  return ['video', '720', 'audio'].includes(mode) ? 'yt-dlp' : 'native-go';
 }
 
 export function safeSourceLabel(source: string) {

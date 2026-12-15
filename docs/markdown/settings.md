@@ -51,8 +51,10 @@ Supported controls cover the aria2 executable, download directory, active jobs, 
 
 Host settings live in the private transfer configuration, not browser localStorage. A strict revisioned patch preserves hidden fields and refuses writes unless the engine is stopped and the cooperative process lock is held.
 
-The folder picker lists local directories only, on request, and is shared by Downloader and
-Taildrop. Queued and paused downloads reserve their output names before creating files. The
+Current source adds **Use built-in HTTP only** to skip aria2 lookup and extraction.
+The shared folder picker opens the system chooser on the computer running ProtoPeek
+and falls back to listing local directories on request. Queued and paused downloads
+reserve their output names before creating files. The
 auto-rename policy chooses a free name; overwrite cannot assign another active job's destination.
 Explicit retry retains the chosen output name and partial-download behavior.
 

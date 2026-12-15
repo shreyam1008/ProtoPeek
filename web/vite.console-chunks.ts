@@ -31,6 +31,19 @@ const sharedLucideIcons = new Set([
   'upload',
 ]);
 
+// Shared only by lazy workspaces. Keep these out of startup and avoid separate
+// module requests for each Files action (download, retry, warnings, removal).
+const workspaceIcons = new Set([
+  'arrow-down-to-line',
+  'box',
+  'pin',
+  'radio',
+  'rotate-ccw',
+  'terminal',
+  'trash',
+  'triangle-exclamation-point',
+]);
+
 function normalizeModuleID(moduleID: string) {
   return moduleID.replace(pathSeparatorPattern, '/');
 }
@@ -39,10 +52,17 @@ function normalizeModuleID(moduleID: string) {
 // Store dependency joins core through its imports, without hoisting Table's Store.
 const routerPackagePattern = /\/node_modules\/@tanstack\/(?:history|react-router|router-core)\//;
 
-export function isSharedLucideIconModule(moduleID: string) {
+function iconName(moduleID: string) {
   const id = normalizeModuleID(moduleID);
-  const icon = id.match(/\/node_modules\/lucide-react\/dist\/esm\/icons\/([^/]+)\.m?js$/)?.[1];
-  return Boolean(icon && sharedLucideIcons.has(icon));
+  return id.match(/\/node_modules\/lucide-react\/dist\/esm\/icons\/([^/]+)\.m?js$/)?.[1] ?? '';
+}
+
+export function isSharedLucideIconModule(moduleID: string) {
+  return sharedLucideIcons.has(iconName(moduleID));
+}
+
+export function isWorkspaceIconModule(moduleID: string) {
+  return workspaceIcons.has(iconName(moduleID));
 }
 
 const eagerlyLoadedChunkPattern = /(?:^|\/)(?:console-core|rolldown-runtime)-[^/]+\.js$/;

@@ -72,6 +72,10 @@ func nativeGet(ctx context.Context, raw string) (*http.Response, error) {
 // Inspect reads at most 4 MiB of HTML and never executes scripts. Direct files
 // are identified from response headers without downloading their bodies.
 func (s *Service) Inspect(ctx context.Context, raw string) (Preview, error) {
+	return Inspect(ctx, raw)
+}
+
+func Inspect(ctx context.Context, raw string) (Preview, error) {
 	ctx, cancel := context.WithTimeout(ctx, 45*time.Second)
 	defer cancel()
 	resp, err := nativeGet(ctx, raw)
@@ -86,7 +90,8 @@ func inspectResponse(resp *http.Response) (Preview, error) {
 	base := resp.Request.URL
 	p := Preview{URL: base.String(), Title: path.Base(base.Path), Items: []MediaItem{}}
 	contentType, _, _ := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-	if contentType != "text/html" && contentType != "application/xhtml+xml" {
+	disposition, _, _ := mime.ParseMediaType(resp.Header.Get("Content-Disposition"))
+	if disposition == "attachment" || (contentType != "text/html" && contentType != "application/xhtml+xml") {
 		kind := "file"
 		for _, candidate := range []string{"video", "audio", "image"} {
 			if strings.HasPrefix(contentType, candidate+"/") {
@@ -106,8 +111,9 @@ func inspectResponse(resp *http.Response) (Preview, error) {
 	}
 	seen := map[string]bool{}
 	add := func(raw, kind string) {
-		u, err := base.Parse(strings.TrimSpace(raw))
-		if err != nil || raw == "" {
+		raw = strings.TrimSpace(raw)
+		u, err := base.Parse(raw)
+		if err != nil || raw == "" || strings.HasPrefix(raw, "#") {
 			return
 		}
 		u.Fragment = ""
@@ -123,6 +129,7 @@ func inspectResponse(resp *http.Response) (Preview, error) {
 	}
 	z := html.NewTokenizer(strings.NewReader(string(data)))
 	inTitle := false
+	parentKind := ""
 	for {
 		t := z.Next()
 		if t == html.ErrorToken {
@@ -133,8 +140,12 @@ func inspectResponse(resp *http.Response) (Preview, error) {
 			continue
 		}
 		if t == html.EndTagToken {
-			if name, _ := z.TagName(); string(name) == "title" {
+			name, _ := z.TagName()
+			switch string(name) {
+			case "title":
 				inTitle = false
+			case "audio", "video", "picture":
+				parentKind = ""
 			}
 			continue
 		}
@@ -157,13 +168,23 @@ func inspectResponse(resp *http.Response) (Preview, error) {
 			add(attrs["src"], "image")
 			add(attrs["data-src"], "image")
 		case "video", "audio":
+			parentKind = token.Data
 			add(attrs["src"], token.Data)
+		case "picture":
+			parentKind = "image"
 		case "source":
-			kind := "video"
-			if strings.HasPrefix(attrs["type"], "audio/") {
+			kind := parentKind
+			switch strings.ToLower(strings.SplitN(attrs["type"], "/", 2)[0]) {
+			case "audio":
 				kind = "audio"
+			case "image":
+				kind = "image"
+			case "video":
+				kind = "video"
 			}
-			add(attrs["src"], kind)
+			if kind != "" {
+				add(attrs["src"], kind)
+			}
 		case "meta":
 			key := attrs["property"]
 			if key == "" {
@@ -219,7 +240,7 @@ func (s *Service) nativeDownload(ctx context.Context, j Job) error {
 	}
 	items := []MediaItem{}
 	for _, item := range p.Items {
-		if !p.IsPage || j.Request.Format == "auto" || (j.Request.Format == "images" && item.Kind == "image") || item.Kind == j.Request.Format {
+		if j.Request.Format == "auto" || (j.Request.Format == "images" && item.Kind == "image") || item.Kind == j.Request.Format {
 			items = append(items, item)
 		}
 	}
@@ -254,6 +275,11 @@ func (s *Service) nativeDownload(ctx context.Context, j Job) error {
 }
 
 func (s *Service) nativeFile(ctx context.Context, j Job, raw, name string) error {
+	dest := filepath.Join(j.Directory, name)
+	if info, err := os.Lstat(dest); err == nil && info.Mode().IsRegular() {
+		s.recordNativeFile(j.ID, info.Size())
+		return nil
+	}
 	resp, err := nativeGet(ctx, raw)
 	if err != nil {
 		return err
@@ -263,16 +289,12 @@ func (s *Service) nativeFile(ctx context.Context, j Job, raw, name string) error
 	if name != "page.html" && strings.Contains(resp.Header.Get("Content-Type"), "text/html") {
 		return errors.New("media URL returned a webpage; the source may require authentication or a site-specific extractor")
 	}
-	dest := filepath.Join(j.Directory, name)
-	if info, err := os.Stat(dest); err == nil && info.Mode().IsRegular() {
-		return nil
-	}
 	f, err := os.OpenFile(dest+".part", os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0600)
 	if err != nil {
 		return err
 	}
-	started, last := time.Now(), time.Now()
-	var downloaded int64
+	last := time.Now()
+	var downloaded, sampled int64
 	buf := make([]byte, 128<<10)
 	for {
 		n, readErr := resp.Body.Read(buf)
@@ -281,20 +303,25 @@ func (s *Service) nativeFile(ctx context.Context, j Job, raw, name string) error
 				break
 			}
 			downloaded += int64(n)
-			if time.Since(last) >= 250*time.Millisecond || readErr == io.EOF {
+			if elapsed := time.Since(last); elapsed >= 500*time.Millisecond {
 				s.mu.Lock()
 				for _, job := range s.jobs {
 					if job.ID == j.ID {
-						job.Bytes = float64(downloaded)
-						job.Total = float64(max(0, resp.ContentLength))
-						job.Speed = float64(downloaded) / time.Since(started).Seconds()
-						if job.Total > job.Bytes {
+						job.Bytes = float64(job.savedBytes + downloaded)
+						job.Total = 0
+						if resp.ContentLength > 0 {
+							job.Total = float64(job.savedBytes) + float64(resp.ContentLength)
+						}
+						job.lastProgress = time.Now()
+						job.Speed = float64(downloaded-sampled) / elapsed.Seconds()
+						job.ETA = 0
+						if job.Total > job.Bytes && job.Speed > 0 {
 							job.ETA = (job.Total - job.Bytes) / job.Speed
 						}
 					}
 				}
 				s.mu.Unlock()
-				last = time.Now()
+				last, sampled = time.Now(), downloaded
 			}
 		}
 		if readErr != nil {
@@ -316,14 +343,20 @@ func (s *Service) nativeFile(ctx context.Context, j Job, raw, name string) error
 	if err = os.Rename(dest+".part", dest); err != nil {
 		return err
 	}
+	s.recordNativeFile(j.ID, downloaded)
+	return nil
+}
+
+func (s *Service) recordNativeFile(id string, size int64) {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	for _, job := range s.jobs {
-		if job.ID == j.ID {
+		if job.ID == id {
 			job.Files++
-			job.Bytes = float64(downloaded)
-			job.Total = float64(max(0, resp.ContentLength))
+			job.Speed, job.ETA = 0, 0
+			job.savedBytes += size
+			job.Bytes, job.Total = float64(job.savedBytes), float64(job.savedBytes)
+			return
 		}
 	}
-	s.mu.Unlock()
-	return nil
 }

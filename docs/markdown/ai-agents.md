@@ -7,6 +7,7 @@
 **Stable · v0.9.0.** Inspect the 26 local CLI and MCP tools before pairing. Read-only access includes single-job download evidence and bounded peer-transfer status.
 
 **ProtoPeek v0.9.0** has 26 local tools available through MCP over stdio and `pp agent`.
+**Current source** has 28, adding `download_inspect` and `download_engine`.
 Use `local_transfer_status` to check receiver decisions and transfer progress. Use `download_queue`
 for engine status, job progress and verification evidence, with optional lookup by job ID.
 Older builds can return download settings, paths and source details. Check the version before
@@ -112,7 +113,8 @@ echo '{}' | pp agent call local_transfer_status
 **Downloads.** Read `data.health` first. `data.metrics` covers the queue snapshot; `data.jobs`
 lists up to 32 tracked jobs. `omittedJobs` counts additional rows left out of that list. To
 check one job, replace the example ID below with `data.jobs[].id` or `data.id` from `download_add`.
-This accepts 16-hex aria2 IDs and 32-hex built-in IDs. The outer `id` identifies the agent call.
+This accepts 16-hex aria2 IDs, 32-hex built-in IDs and, in current source,
+24-hex media IDs. The outer `id` identifies the agent call.
 
 ```sh
 echo '{"id":"0123456789abcdef"}' | pp agent call download_queue
@@ -135,11 +137,32 @@ These checks omit filenames, paths, source URLs, hashes, device identities, addr
 raw errors from agent output and activity. The model can still see job states and sizes.
 Each call is a single observation. A `completed` call means the observation succeeded.
 
-**When you explicitly want a download**, permit writes, inspect `download_queue`, then authorize
-starting the engine if needed. Starting it may resume saved jobs. Use `download_add` with one
-HTTP(S) URL and, when available, the trusted `expectedSHA256`. Your client sees the inputs:
-keep private URLs and credentials in the workbench. Jobs continue after the tool returns.
+**When you explicitly want a download**, permit writes and inspect `download_queue`.
+Direct files need a ready engine. Starting it with `download_start_engine` can resume
+saved jobs. Use `download_add` with one HTTP(S) URL and, for a file, the trusted
+`expectedSHA256` if available. Your client sees the inputs: keep private URLs and
+credentials in the workbench. Jobs continue after the tool returns.
 Cancelling the call cannot undo a request or delete a file.
+
+### Inspect and save media in current source
+
+```sh
+echo '{"url":"https://example.org/page"}' | pp agent call download_inspect
+echo '{"url":"https://example.org/page","saveAs":"images","start":1,"end":3}' | pp agent call download_add
+```
+
+The first call makes a GET and returns only the response kind, counts of image,
+video and audio links, and whether the results were truncated. The second requests
+the first three matching images. See [all save modes](https://protopeek.shreyam1008.com.np/media-downloads/).
+Media jobs use their own workers without starting the file engine. Choose the
+destination and install any required tool on the host first.
+
+`download_queue` reports combined speed, per-job speed and ETA when available.
+`data.health` describes the **file** engine, so media can run while it is stopped.
+Use `download_action` with the returned job ID to cancel, retry, forget a finished
+record, or `open-folder` for a completed job. Only files support pause and resume.
+`download_engine` accepts `stop`, `built-in` or `allow-aria2`. Change preferences
+while stopped. Agents cannot supply a destination or executable path.
 
 ## CLI and agent instructions
 
@@ -202,10 +225,12 @@ during initialization and by `workbench_info`. Ctrl+C or MCP cancellation stops 
 | `extensions_list` | The 20 IDs and integration levels; no host lookup | Inspection |
 | `extension_inspect` | One selected entry’s CLI-location evidence; ChatGPT web remains external | Inspection, explicit host lookup for detectable entries |
 | `download_queue` | Engine health, counts and job evidence, optionally by `id` | Inspection |
+| `download_inspect` | Current source: check one URL for response kind and media counts | Inspection with one explicit GET |
 | `local_transfer_status` | Local session and bounded peer transfer receipts | Inspection |
 | `download_start_engine` | Start the configured downloader (built-in or aria2); may resume saved jobs | Writes |
-| `download_add` | Queue one URL in the configured directory | Writes |
-| `download_action` | Pause, resume or cancel a known 16-hex job ID; use Files → Downloader for 32-hex IDs | Writes |
+| `download_engine` | Current source: stop the file engine or save its aria2 preference | Writes |
+| `download_add` | Queue one URL in the configured directory; current source also accepts `saveAs` and a media range | Writes |
+| `download_action` | v0.9.0: pause, resume or cancel an aria2 job. Current source supports built-in and media jobs plus retry, forget and open-folder | Writes |
 | `grpc_connect` | Reflection-backed session; explicit host:port, plaintext or verified TLS | Writes |
 | `grpc_schema` | Request schema for one discovered method and known session | Inspection |
 | `grpc_call` | Unary/streaming JSON invocation, metadata and native gRPC evidence | Writes |

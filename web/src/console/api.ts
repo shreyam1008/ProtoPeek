@@ -44,7 +44,7 @@ export async function fetchJSON<T>(path: string, init?: RequestInit) {
     throw new Error(await boundedResponseError(response));
   }
 
-  return (await response.json()) as T;
+  return (response.status === 204 ? null : await response.json()) as T;
 }
 
 async function boundedResponseError(response: Response, limit = 8 * 1024) {

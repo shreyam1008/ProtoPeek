@@ -103,16 +103,19 @@ software that needs a system installer.
 Run `pp extensions status --json` to inspect versions or `pp agent search subnet` to discover an agent workflow.
 See the [extension guide](guides/extensions.md) for supported hosts.
 
-**Files in current source:** Paste a link in **Downloads**, check **Save to** and select
-**Download**. Use **Options** for a name or SHA-256. Expand a row for details or use
-**Share** to choose a file, select a nearby ProtoPeek device and send it after review.
-The receiver approves each file. **Media** has its own queue.
+**Files in current source:** Paste a link in **Downloads** and select **Download**.
+Files, videos, audio and webpages share one queue. Change **Save as** to override
+the suggestion, or use **Check link** to pick individual images, videos or audio.
+Choose a real folder on this desktop and watch speed, progress and time remaining.
+Use **Open folder** to find the result or **Share** to select files for a nearby
+ProtoPeek device. The receiver approves each file.
 
 Standard source builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86.
 The first download checks your configured executable, then PATH, then prepares the
 [included engine](internal/bundledaria2/README.md) offline. Unfinished built-in jobs
 keep their engine. The built-in HTTP(S) fallback uses one connection per download and
-requires a strong ETag for safe resume.
+requires a strong ETag for safe resume. Choose **Use built-in HTTP only** to skip
+aria2 entirely. See the [Downloads guide](guides/downloader.md).
 
 ## Stable, Nightly and source
 
@@ -433,18 +436,26 @@ ArchiveBox is an optional separate application for richer webpage captures; it i
 and native Windows is unavailable. See [media downloads](guides/media-downloads.md) for exact
 capabilities, dependencies and limitations. Older v0.6.1 does not include this workspace.
 
-The CLI contract remains deliberately smaller:
+The published v0.9.0 CLI takes one direct file:
 
 ```sh
 pp download [--output NAME] [--sha256 64_HEX] URL
 ```
 
-It accepts exactly one absolute HTTP(S) URL and uses the same automatic engine selection
-as the browser queue.
-The command owns its local engine session, writes progress to stderr, prints only the completed
-path to stdout, and preserves partial data and resumable state when interrupted. It does not attach
-to an already-running ProtoPeek process. The command
-ships in v0.5.0 and is available through the release installers, Homebrew, and Scoop.
+Current source also accepts up to 32 direct links or one media request:
+
+```sh
+pp download -inspect "$URL"
+pp download -choose-folder -open-folder "$URL"
+pp download -as images -start 1 -end 5 "$PAGE"
+pp download -as audio "$VIDEO"
+```
+
+Install optional engines first, for example `pp extensions install yt-dlp`.
+`pp download` owns its session, writes progress to stderr and prints completed
+paths to stdout. To use a running workbench, pair it and run `pp agent search download`.
+The [28 current-source CLI/MCP tools](guides/ai-agents.md) include `download_inspect`
+and `download_engine`.
 
 v0.5.0 also includes a read-first, non-destructive GoBarryGo state bridge:
 

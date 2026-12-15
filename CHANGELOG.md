@@ -6,8 +6,10 @@ version source of truth.
 ## Unreleased
 
 - Find optional tools by task in **Extensions** or **Find anything**. Choose **Get** beside the download size, then open the workbench or copy a terminal command. Filter **Installed** to remove a verified copy. The 37 entries now include 21 managed companions on supported hosts, adding kubectl 1.37.4 to its existing guide.
-- **Files → Media** and **Extensions** share in-progress installs. Video setup lists the missing helpers included in the download and lets you manage Deno and FFmpeg individually.
-- Paste a link in **Downloads** or queue up to 32 at once. Browse the destination, expand a row for its path and SHA-256, or use **Share** to select a file for local transfer. Media keeps its own queue and optional engines.
+- **Downloads** brings files and media into one queue. Paste a link, override **Save as** or use **Check link** to choose specific page media. Watch combined and per-job speed, progress and ETA. Pick and open folders on the local desktop, or use **Share** to select files for local transfer.
+- **Downloads** and **Extensions** share in-progress installs. Video setup offers yt-dlp 2026.12.12, lists missing helpers and lets you manage Deno and FFmpeg individually.
+- `pp download` adds media modes, inspection, item ranges, up to 32 direct links, destination and desktop folder options. Paired CLI and MCP add `download_inspect` and `download_engine` plus media jobs, retry, history removal and opening a completed job’s folder.
+- Choose **Use built-in HTTP only** or `pp download -engine built-in` to skip aria2 lookup and extraction. Existing aria2 jobs require their original engine.
 - Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2 1.37.0. Downloads prepare it offline on first use, after checking the configured executable and PATH. Unfinished built-in downloads keep their engine.
 - In **Local transfer**, select files before enabling sharing. Review the suggested device name and receive folder, choose a nearby device or connect manually, then send. The receiver approves each file.
 

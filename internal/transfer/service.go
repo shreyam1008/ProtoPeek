@@ -414,6 +414,8 @@ func (service *Service) Start(ctx context.Context) (Health, error) {
 			message = companionMessage
 		} else if errors.Is(err, ErrNativeUnsupportedConfig) {
 			message = ErrNativeUnsupportedConfig.Error()
+		} else if errors.Is(err, ErrAriaQueuePending) {
+			message = ErrAriaQueuePending.Error()
 		} else if errors.Is(err, ErrNativeQueuePending) {
 			message = ErrNativeQueuePending.Error()
 		} else if errors.Is(err, ErrNativeHistoryFull) {

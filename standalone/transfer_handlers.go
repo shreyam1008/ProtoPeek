@@ -75,7 +75,7 @@ type transferPreservedService interface {
 	ForgetPreserved(context.Context, string) error
 }
 
-func registerTransferHandlers(mux *http.ServeMux, service TransferService) {
+func registerTransferHandlers(mux *http.ServeMux, service TransferService, observe mediaObserver) {
 	admission := newAdmissionLimiter(maxConcurrentTransferOps)
 	// Taildrop and settings share the folder picker, including in embedders
 	// that do not supply a downloader service.
@@ -132,6 +132,9 @@ func registerTransferHandlers(mux *http.ServeMux, service TransferService) {
 		if err != nil && snapshot.Health.Status != "unavailable" {
 			writeTransferError(writer, err, http.StatusServiceUnavailable)
 			return
+		}
+		if observe != nil && localMediaRead(request) {
+			mergeMediaQueue(&snapshot, observe)
 		}
 		writeTransferJSON(writer, http.StatusOK, snapshot)
 	})
@@ -559,6 +562,9 @@ func writeTransferError(writer http.ResponseWriter, err error, fallbackStatus in
 	case errors.Is(err, transfer.ErrPreservedNotFound):
 		status = http.StatusConflict
 		message = "This preserved partial is no longer listed; refresh the downloader"
+	case errors.Is(err, transfer.ErrAriaQueuePending):
+		status = http.StatusConflict
+		message = transfer.ErrAriaQueuePending.Error()
 	case errors.Is(err, transfer.ErrNativeQueuePending):
 		status = http.StatusConflict
 		message = transfer.ErrNativeQueuePending.Error()

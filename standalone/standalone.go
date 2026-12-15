@@ -123,7 +123,8 @@ func Handler(ch grpcdynamic.Channel, target string, methods []*desc.MethodDescri
 	staticServer := http.FileServer(http.FS(staticFS))
 
 	var mux http.ServeMux
-	registerAgentLink(&mux, uiOpts.version, uiOpts.basePath)
+	agent := registerAgentLink(&mux, uiOpts.version, uiOpts.basePath)
+	agent.downloads, agent.observeMedia = uiOpts.transferService, uiOpts.mediaObserver
 	registerUpdates(&mux, uiOpts.version)
 
 	// Add optional resources to mux
@@ -175,11 +176,12 @@ func Handler(ch grpcdynamic.Channel, target string, methods []*desc.MethodDescri
 	if err != nil {
 		panic(err)
 	}
-	registerTransferHandlers(&mux, uiOpts.transferService)
+	registerDesktopFolders(&mux, uiOpts.desktopFolders)
+	registerTransferHandlers(&mux, uiOpts.transferService, uiOpts.mediaObserver)
 	registerExtensions(&mux, uiOpts.transferService)
 	registerManagedExtensions(&mux, uiOpts.mediaService, uiOpts.mediaServiceFactory != nil)
 	registerLocalShareHandlers(&mux, uiOpts.localShareService)
-	registerMediaHandlers(&mux, uiOpts.mediaService, uiOpts.mediaServiceFactory)
+	registerMediaHandlers(&mux, uiOpts.mediaService, uiOpts.mediaServiceFactory, uiOpts.mediaObserver)
 	registerThisPCHandlers(&mux, uiOpts.thisPCService)
 	registerTunnelHandlers(&mux, uiOpts.tunnelService)
 	if uiOpts.networkDiagnostics {

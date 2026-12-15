@@ -720,6 +720,7 @@ function HostSettingsPanel({
                 aria2 executable/path
                 <input
                   id="host-aria2-path"
+                  disabled={draft.builtInOnly}
                   type="text"
                   autoComplete="off"
                   spellCheck={false}
@@ -728,6 +729,14 @@ function HostSettingsPanel({
                   onChange={(event) => onChange('aria2Path', event.target.value)}
                 />
                 <small>Leave blank to choose the available local engine automatically.</small>
+              </label>
+              <label className="pp-host-settings-wide">
+                <input
+                  type="checkbox"
+                  checked={!!draft.builtInOnly}
+                  onChange={(event) => onChange('builtInOnly', event.target.checked)}
+                />
+                Use built-in HTTP only · skip aria2
               </label>
 
               <div className="pp-host-settings-wide">
@@ -974,6 +983,7 @@ function bytesFromMiB(value: string) {
 
 const hostPatchFields: Array<keyof TransferHostConfigPatch> = [
   'aria2Path',
+  'builtInOnly',
   'downloadDirectory',
   'maxActiveJobs',
   'maxConnectionsPerHost',

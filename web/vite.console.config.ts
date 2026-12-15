@@ -5,6 +5,7 @@ import {
   consolePreloadDependencies,
   isConsoleCoreModule,
   isSharedLucideIconModule,
+  isWorkspaceIconModule,
 } from './vite.console-chunks.ts';
 import { sharedViteConfig } from './vite.shared.ts';
 
@@ -35,6 +36,11 @@ export default mergeConfig(sharedViteConfig(), {
             {
               name: 'console-icons',
               test: isSharedLucideIconModule,
+              priority: 1,
+            },
+            {
+              name: 'workspace-icons',
+              test: isWorkspaceIconModule,
               priority: 1,
             },
           ],

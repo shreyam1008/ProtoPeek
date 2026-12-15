@@ -120,7 +120,7 @@
           <section class="pp-download-section" aria-labelledby="media-source-title">
             <div class="pp-download-section-heading">
               <h2 id="media-source-title">Media, galleries and webpages.</h2>
-              <p>Native Go saves direct files, discovers media links in HTML and saves original HTML snapshots. Optional yt-dlp and gallery-dl engines install with verified checksums for supported sites. See <a href="/media-downloads/">media, galleries and webpage capture</a> for supported formats and setup.</p>
+              <p><strong>Current source:</strong> Paste a link in Downloads. Change <strong>Save as</strong> to choose a file, video, audio or webpage. <strong>Check link</strong> lets you pick individual images, videos or audio from a page. Choose a desktop folder, follow speed and ETA in one queue, then use <strong>Open folder</strong> to find the result. See <a href="/media-downloads/">media, galleries and webpage capture</a> for built-in formats and optional yt-dlp, FFmpeg and gallery-dl setup.</p>
             </div>
           </section>
 
@@ -168,7 +168,9 @@
               <pre tabindex="0" role="group" aria-labelledby="cli-title"><code>pp download [--output NAME] [--sha256 64_HEX] URL</code></pre>
               <p class="pp-download-note">
                 It does not attach to an already-running ProtoPeek browser process. URL support is
-                limited to HTTP and HTTPS.
+                limited to HTTP and HTTPS. Current source adds <code>pp download -inspect URL</code>,
+                <code>-as</code>, <code>-dir</code>, <code>-choose-folder</code> and <code>-open-folder</code>.
+                Use the <a href="/ai-agents/">paired CLI or MCP</a> to control a running queue.
               </p>
               <div class="pp-download-link-list" aria-label="Downloader documentation">
                 <a href="/man/pp.1">Read the pp(1) manual</a>

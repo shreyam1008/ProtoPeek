@@ -102,8 +102,8 @@ and one optional exact SHA-256 digest. It owns a local engine session, writes pr
 prints the completed path to stdout, returns 130 on interruption, and preserves partial data plus
 the aria2 session. It does not attach to an already-running ProtoPeek process.
 
-`download --ui`, `downloads list`, job-action subcommands, and JSON CLI output are ideas only. They
-are not implemented and are not current contracts. The canonical browser route is `/downloader`;
+Current source adds [inspection, batches and media](downloader.md) and exposes queue
+actions via [paired CLI and MCP](ai-agents.md). The canonical browser route is `/downloader`;
 `/downloads` exists only as a compatibility redirect inside the local app.
 
 Resource controls must be truthful. Concurrency, connection, queue, bandwidth, response, evidence,

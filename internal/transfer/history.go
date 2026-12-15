@@ -189,8 +189,15 @@ func (service *Service) rememberCompleted(jobs []Job) error {
 
 func (service *Service) appendHistory(snapshot *Snapshot) {
 	seen := make(map[string]bool, len(snapshot.Jobs))
-	for _, job := range snapshot.Jobs {
+	completed := make(map[string]string, len(service.completed))
+	for _, job := range service.completed {
+		completed[job.ID] = job.CompletedAt
+	}
+	for i, job := range snapshot.Jobs {
 		seen[job.ID] = true
+		if job.Status == JobCompleted {
+			snapshot.Jobs[i].CompletedAt = completed[job.ID]
+		}
 	}
 	for _, job := range service.completed {
 		if len(snapshot.Jobs) >= snapshot.Config.MaxTrackedJobs {

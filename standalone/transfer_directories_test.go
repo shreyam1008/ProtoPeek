@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -20,6 +21,64 @@ func realTransferTestDirectory(t *testing.T) string {
 		t.Fatal(err)
 	}
 	return root
+}
+
+func TestDesktopFolderAdmissionFallbackAndCancellation(t *testing.T) {
+	root := realTransferTestDirectory(t)
+	handler := Handler(nil, "", nil, nil, WithDesktopFolders())
+	cookie := handlerCSRFCookie(t, handler)
+	request := func(action, path, site string, csrf bool, want int) string {
+		t.Helper()
+		data, _ := json.Marshal(map[string]string{"action": action, "path": path})
+		r := httptest.NewRequest("POST", "/api/transfers/folder", strings.NewReader(string(data)))
+		r.RemoteAddr = "127.0.0.1:1234"
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set("Sec-Fetch-Site", site)
+		if csrf {
+			r.AddCookie(cookie)
+			r.Header.Set(csrfHeaderName, cookie.Value)
+		}
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, r)
+		if w.Code != want {
+			t.Fatalf("%s got %d (%s)", action, w.Code, w.Body)
+		}
+		return w.Body.String()
+	}
+	request("choose", root, "same-origin", false, 401)
+	request("choose", root, "cross-site", true, 403)
+	request("open", "relative", "same-origin", true, 400)
+	request("open", `\\server\folder`, "same-origin", true, 400)
+	request("execute", root, "same-origin", true, 400)
+	if runtime.GOOS != "linux" {
+		return
+	}
+	t.Setenv("DISPLAY", ":local")
+	t.Setenv("PATH", root)
+	if got := request("choose", root, "same-origin", true, 200); !strings.Contains(got, `"browse":true`) {
+		t.Fatal(got)
+	}
+	script := func(name, code string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(root, name), []byte("#!/bin/sh\n"+code+"\n"), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	script("zenity", "exit 1")
+	if got := request("choose", root, "same-origin", true, 200); !strings.Contains(got, `"path":""`) {
+		t.Fatal(got)
+	}
+	target := filepath.Join(root, "selected ' folder")
+	if err := os.Mkdir(target, 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("SELECTED", target)
+	script("zenity", `echo "$SELECTED"`)
+	if got := request("choose", root, "same-origin", true, 200); !strings.Contains(got, target) {
+		t.Fatal(got)
+	}
+	script("xdg-open", `test "$#" = 1 && test "$1" = "$SELECTED"`)
+	request("open", target, "same-origin", true, 204)
 }
 
 func TestTransferDirectoryListing(t *testing.T) {

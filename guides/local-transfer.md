@@ -23,7 +23,7 @@ The workbench controls require a direct loopback browser connection.
    against the receiver's streamed digest. Incoming files show their saved path.
 
 You can also start from a completed file or [media download](media-downloads.md).
-Choose **Share** in Downloads or Media and select the
+Choose **Share** on the completed row in Downloads and select the
 actual files in your browser. The selection stays in that tab for review. Navigating
 to Local transfer does not start sharing, choose a peer or send any bytes.
 

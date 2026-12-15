@@ -8,9 +8,11 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/shreyam1008/ProtoPeek/internal/agentlink"
 	"github.com/shreyam1008/ProtoPeek/internal/localshare"
+	"github.com/shreyam1008/ProtoPeek/internal/media"
 	"github.com/shreyam1008/ProtoPeek/internal/transfer"
 )
 
@@ -54,7 +56,7 @@ func TestAgentDownloadQueueFiltersBeforeLimitingAndRetaining(t *testing.T) {
 		ID: id, Status: transfer.JobCompleted, Historical: true, TotalBytes: 12, CompletedBytes: 12, Verification: "verified",
 		CompletedAt: "2026-12-11T12:00:00Z",
 	})
-	registerTransferHandlers(mux, service)
+	registerTransferHandlers(mux, service, nil)
 	token := agentEnable(t, mux, m, false)
 	result := callAgentProtocol(t, mux, token, "download_queue", json.RawMessage(`{}`))
 	checkAgentTransferReceipt(t, mux, result, "private", "token", "config", strings.Repeat("a", 64), id)
@@ -83,6 +85,9 @@ func TestAgentDownloadQueueFiltersBeforeLimitingAndRetaining(t *testing.T) {
 		`{"name":"download_start_engine"}`,
 		`{"name":"download_add","arguments":{"url":"https://example.test/file"}}`,
 		`{"name":"download_action","arguments":{"id":"0123456789abcdef","action":"pause"}}`,
+		`{"name":"download_engine","arguments":{"action":"built-in"}}`,
+		`{"name":"download_action","arguments":{"id":"0123456789abcdef01234567","action":"open-folder"}}`,
+		`{"name":"download_add","arguments":{"url":"https://example.test/path","saveAs":"page"}}`,
 	} {
 		if resp := agentRequest(mux, "/api/agent/call", call, token, false); resp.Code != http.StatusForbidden {
 			t.Fatalf("unexpected write response: %d", resp.Code)
@@ -93,13 +98,90 @@ func TestAgentDownloadQueueFiltersBeforeLimitingAndRetaining(t *testing.T) {
 	}
 }
 
+func TestAgentMediaAndPreferenceReceipts(t *testing.T) {
+	mux, m := agentHarness(t)
+	folder := realTransferTestDirectory(t)
+	service := &fakeTransferService{snapshot: transfer.Snapshot{
+		ConfigRevision: strings.Repeat("d", 64), Config: transfer.HostConfig{DownloadDirectory: folder},
+		Health: transfer.Health{Status: "stopped"},
+	}}
+	queue, err := media.NewAt(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer queue.Close()
+	m.downloads, m.observeMedia = service, queue.Observe
+	registerTransferHandlers(mux, service, queue.Observe)
+	registerMediaHandlers(mux, queue, nil, queue.Observe)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/page" {
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte(`<title>private</title><img src="/one.jpg"><img src="/two.jpg?private">`))
+			return
+		}
+		if r.URL.Path != "/two.jpg" {
+			t.Error("unexpected selection", r.URL.Path)
+		}
+		w.Header().Set("Content-Type", "image/jpeg")
+		_, _ = w.Write([]byte("data"))
+	}))
+	defer server.Close()
+	token := agentEnable(t, mux, m, false)
+	call := func(name, body string, want int) agentlink.Result {
+		t.Helper()
+		result := callAgentProtocol(t, mux, token, name, json.RawMessage(body))
+		checkAgentTransferReceipt(t, mux, result, "private", folder, server.URL, ".jpg", "configRevision")
+		if result.Status != want {
+			t.Fatalf("%s: %+v", name, result)
+		}
+		return result
+	}
+	url := server.URL + "/page?private"
+	result := call("download_inspect", `{"url":"`+url+`"}`, 200)
+	if !strings.Contains(string(result.Data), `"images":2`) || len(queue.Snapshot().Jobs) != 0 {
+		t.Fatalf("unexpected inspection: %s", result.Data)
+	}
+	token = agentEnable(t, mux, m, true)
+	result = call("download_engine", `{"action":"built-in"}`, 200)
+	if !service.lastHostConfig.BuiltInOnly || !strings.Contains(string(result.Data), `"builtInOnly":true`) {
+		t.Fatalf("preference was not applied: %s", result.Data)
+	}
+	call("download_engine", `{"action":"stop"}`, 204)
+	call("download_add", `{"url":"`+url+`","saveAs":"images","outputName":"x"}`, 400)
+	result = call("download_add", `{"url":"`+url+`","saveAs":"images","start":2}`, 200)
+	var job media.Job
+	if json.Unmarshal(result.Data, &job) != nil || len(job.ID) != 24 {
+		t.Fatalf("invalid receipt: %s", result.Data)
+	}
+	id := `{"id":"` + job.ID + `"`
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		saved, ok := queue.Job(job.ID)
+		if ok && saved.Status == "completed" && saved.Files == 1 && saved.Request.Directory == folder {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("job did not complete: %+v", saved)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	result = call("download_queue", id+`}`, 200)
+	var current transfer.Snapshot
+	if json.Unmarshal(result.Data, &current) != nil || len(current.Jobs) != 1 || current.Jobs[0].Media == nil || current.Jobs[0].Media.Files != 1 || current.Jobs[0].CompletedBytes != 4 || current.Metrics.CompletedCount != 1 || current.Health.Ready {
+		t.Fatalf("lost media evidence: %s", result.Data)
+	}
+	call("download_action", id+`,"action":"pause"}`, 400)
+	call("download_action", id+`,"action":"forget"}`, 204)
+	call("download_queue", id+`}`, 422)
+}
+
 func TestAgentDownloadUnavailableAndWriteReceipts(t *testing.T) {
 	mux, m := agentHarness(t)
 	service := &fakeTransferService{
 		snapshot:    transfer.Snapshot{Health: transfer.Health{Status: "unavailable", Message: "private"}},
 		startHealth: transfer.Health{Status: "running", Ready: true, Engine: "aria2", BinaryPath: "/private", Message: "private"},
 	}
-	registerTransferHandlers(mux, service)
+	registerTransferHandlers(mux, service, nil)
 	token := agentEnable(t, mux, m, true)
 	result := callAgentProtocol(t, mux, token, "download_queue", json.RawMessage(`{}`))
 	if result.Status != 503 || result.State != "failed" || len(result.Data) != 0 {

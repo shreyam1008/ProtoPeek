@@ -28,6 +28,7 @@ const (
 type HostConfig struct {
 	Version                     int    `json:"version"`
 	Aria2Path                   string `json:"aria2Path,omitempty"`
+	BuiltInOnly                 bool   `json:"builtInOnly,omitempty"`
 	DownloadDirectory           string `json:"downloadDirectory"`
 	MaxActiveJobs               int    `json:"maxActiveJobs"`
 	MaxQueuedJobs               int    `json:"maxQueuedJobs"`
@@ -53,6 +54,7 @@ type HostConfig struct {
 // configuration when a patch is applied.
 type HostConfigPatch struct {
 	Aria2Path                   *string `json:"aria2Path,omitempty"`
+	BuiltInOnly                 *bool   `json:"builtInOnly,omitempty"`
 	DownloadDirectory           *string `json:"downloadDirectory,omitempty"`
 	MaxActiveJobs               *int    `json:"maxActiveJobs,omitempty"`
 	MaxConnectionsPerHost       *int    `json:"maxConnectionsPerHost,omitempty"`
@@ -96,6 +98,8 @@ func (request *HostConfigPatchRequest) UnmarshalJSON(data []byte) error {
 			destination = &request.ExpectedRevision
 		case "aria2Path":
 			destination = &request.Aria2Path
+		case "builtInOnly":
+			destination = &request.BuiltInOnly
 		case "downloadDirectory":
 			destination = &request.DownloadDirectory
 		case "maxActiveJobs":
@@ -130,6 +134,7 @@ func (request *HostConfigPatchRequest) UnmarshalJSON(data []byte) error {
 
 func (patch HostConfigPatch) Empty() bool {
 	return patch.Aria2Path == nil &&
+		patch.BuiltInOnly == nil &&
 		patch.DownloadDirectory == nil &&
 		patch.MaxActiveJobs == nil &&
 		patch.MaxConnectionsPerHost == nil &&
@@ -146,6 +151,9 @@ func (patch HostConfigPatch) Empty() bool {
 func (patch HostConfigPatch) Apply(config HostConfig) HostConfig {
 	if patch.Aria2Path != nil {
 		config.Aria2Path = *patch.Aria2Path
+	}
+	if patch.BuiltInOnly != nil {
+		config.BuiltInOnly = *patch.BuiltInOnly
 	}
 	if patch.DownloadDirectory != nil {
 		config.DownloadDirectory = *patch.DownloadDirectory
@@ -217,29 +225,39 @@ const (
 )
 
 type Job struct {
-	Historical      bool      `json:"historical,omitempty"`
-	CompletedAt     string    `json:"completedAt,omitempty"`
-	ID              string    `json:"id"`
-	Name            string    `json:"name"`
-	Status          JobStatus `json:"status"`
-	Directory       string    `json:"directory,omitempty"`
-	OutputPath      string    `json:"outputPath,omitempty"`
-	Source          string    `json:"source,omitempty"`
-	TotalBytes      int64     `json:"totalBytes"`
-	CompletedBytes  int64     `json:"completedBytes"`
-	ProgressPercent float64   `json:"progressPercent"`
-	BytesPerSecond  int64     `json:"bytesPerSecond"`
-	Connections     int       `json:"connections"`
-	ETASeconds      int64     `json:"etaSeconds"`
-	ErrorCode       string    `json:"errorCode,omitempty"`
-	ErrorMessage    string    `json:"errorMessage,omitempty"`
-	ExpectedSHA256  string    `json:"expectedSha256,omitempty"`
-	ActualSHA256    string    `json:"actualSha256,omitempty"`
-	VerifiedBytes   int64     `json:"verifiedBytes,omitempty"`
-	Verification    string    `json:"verificationStatus"`
-	VerifyMessage   string    `json:"verificationMessage,omitempty"`
-	RetryAvailable  bool      `json:"retryAvailable"`
-	RetryReason     string    `json:"retryUnavailableReason,omitempty"`
+	// Media is populated only by the combined Files snapshot, never by a
+	// direct engine or its session/history stores.
+	Media           *MediaEvidence `json:"media,omitempty"`
+	Historical      bool           `json:"historical,omitempty"`
+	CompletedAt     string         `json:"completedAt,omitempty"`
+	ID              string         `json:"id"`
+	Name            string         `json:"name"`
+	Status          JobStatus      `json:"status"`
+	Directory       string         `json:"directory,omitempty"`
+	OutputPath      string         `json:"outputPath,omitempty"`
+	Source          string         `json:"source,omitempty"`
+	TotalBytes      int64          `json:"totalBytes"`
+	CompletedBytes  int64          `json:"completedBytes"`
+	ProgressPercent float64        `json:"progressPercent"`
+	BytesPerSecond  int64          `json:"bytesPerSecond"`
+	Connections     int            `json:"connections"`
+	ETASeconds      int64          `json:"etaSeconds"`
+	ErrorCode       string         `json:"errorCode,omitempty"`
+	ErrorMessage    string         `json:"errorMessage,omitempty"`
+	ExpectedSHA256  string         `json:"expectedSha256,omitempty"`
+	ActualSHA256    string         `json:"actualSha256,omitempty"`
+	VerifiedBytes   int64          `json:"verifiedBytes,omitempty"`
+	Verification    string         `json:"verificationStatus"`
+	VerifyMessage   string         `json:"verificationMessage,omitempty"`
+	RetryAvailable  bool           `json:"retryAvailable"`
+	RetryReason     string         `json:"retryUnavailableReason,omitempty"`
+}
+
+type MediaEvidence struct {
+	Engine string `json:"engine"`
+	Format string `json:"format"`
+	Files  int    `json:"files"`
+	Notice string `json:"notice,omitempty"`
 }
 
 type Metrics struct {

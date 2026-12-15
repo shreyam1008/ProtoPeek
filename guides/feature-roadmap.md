@@ -18,8 +18,11 @@ actually supplies. The versions below describe the order of work, not release da
 - [Extensions](extensions.md) shows download sizes and **Get** beside supported tools.
   The existing kubectl guide now offers a verified client, bringing managed companions to 21.
   Filter **Installed** to remove a copy.
-- [Files](downloader.md) adds a compact queue, included aria2 on supported builds,
-  direct sharing from a completed row and file-first [Local transfer](local-transfer.md).
+- [Files](downloader.md) combines files and media in one queue with link inspection,
+  speed, ETA, desktop folders and sharing to [Local transfer](local-transfer.md).
+  Supported builds include aria2 and let you choose built-in HTTP only.
+- `pp download` adds media, ranges, batches and desktop folders. [Paired CLI and MCP](ai-agents.md)
+  add `download_inspect` and `download_engine` for 28 tools in current source.
 
 <a id="v0-9-0-connected-workbench-in-development"></a>
 ## v0.9.0 · Connected workbench

@@ -112,9 +112,6 @@ it.each([
   expect(router.state.location.pathname).toBe('/downloader');
   expect(screen.getByRole('region', { name: 'Engine setup' })).toHaveFocus();
   expect(router.state.location.search).toEqual({ mediaTool: 'gallery-dl' });
-  expect(screen.getByRole('button', { name: /Images & galleries/ })).toHaveAttribute(
-    'aria-pressed',
-    'true'
-  );
+  expect(screen.getByLabelText('Save as')).toHaveValue('gallery');
   expect(fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
 });

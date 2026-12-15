@@ -707,6 +707,8 @@ func Run() {
 			handlerOpts = append(handlerOpts, standalone.WithNetBirdService(processNetBirdService))
 		}
 		if !*unsafeAllowRemote {
+			handlerOpts = append(handlerOpts, standalone.WithMediaObserver(processMediaService.Observe))
+			handlerOpts = append(handlerOpts, standalone.WithDesktopFolders())
 			handlerOpts = append(handlerOpts, standalone.WithNetworkDiagnostics())
 		}
 		if processPublishService != nil {
@@ -871,6 +873,8 @@ func Run() {
 			handlerOpts = append(handlerOpts, standalone.WithNetBirdService(processNetBirdService))
 		}
 		if !*unsafeAllowRemote {
+			handlerOpts = append(handlerOpts, standalone.WithMediaObserver(processMediaService.Observe))
+			handlerOpts = append(handlerOpts, standalone.WithDesktopFolders())
 			handlerOpts = append(handlerOpts, standalone.WithNetworkDiagnostics())
 		}
 		if processPublishService != nil {

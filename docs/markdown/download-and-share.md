@@ -8,16 +8,30 @@ Overview: [Downloader](https://protopeek.shreyam1008.com.np/downloader/)
 
 **Stable · v0.9.0.** Select the saved file in your browser and confirm the intended device. The recipient must approve the transfer.
 
-Open **Files → Downloader → Downloads** for an HTTP or HTTPS file.
-These steps describe current source. In v0.9.0, **Downloads** is called **File downloads**,
-**Options** is **Advanced per-job options** and **Download** is **Start download**.
-Opening the queue reads local state. Starting a download or restoring a saved queue starts the engine.
+In current source, open **Files → Downloads**, paste an HTTP(S) link and select
+**Download**. Files, videos, audio, galleries and webpages share the same destination
+control and queue. Opening Downloads reads local state. In v0.9.0, use the separate
+**File downloads** and **Media, galleries & webpages** views.
+
+## Choose what to save
+
+**Auto detect** suggests video for sites such as YouTube and for `.m3u8` or
+`.mpd` manifests, and audio for SoundCloud. Other URLs default to the original file.
+Pasting a link does not contact the site. **Save as** overrides the suggestion.
+
+**Check link** fetches the response once. For an HTML page, select the links you
+want and choose **Use … selected** to put them in the form. This resets custom
+file options. Review the links before starting the download. To capture the
+page itself, choose **Save HTML**. See [media options and limits](https://protopeek.shreyam1008.com.np/media-downloads/)
+for site support, audio, galleries and item ranges.
 
 ## Save a file
 
 1. Paste a direct link without a username or password. Check **Save to**.
-   Keep the default, enter an absolute path, or **Browse folders**
-   on the machine running ProtoPeek.
+   Keep the default, enter an absolute path, or use **Browse folders** to pick a
+   directory on the computer running ProtoPeek. If the system picker is unavailable,
+   the workbench lists local folders. **Open folder** opens the destination in the
+   desktop file manager. On a completed row it opens that job’s folder.
 2. For a single file, open **Options** to rename it or enter the
    publisher's 64-character **Expected SHA-256**. To queue several files instead,
    paste up to 32 links, one per line. Each is a separate job. Request headers and
@@ -27,9 +41,11 @@ Opening the queue reads local state. Starting a download or restoring a saved qu
    count and **SHA-256** result. If only some links were queued, the others remain
    in the form. Re-enter any required headers before submitting them again.
 
-For a video, gallery or webpage, switch to [Media](https://protopeek.shreyam1008.com.np/media-downloads/).
-The two views have separate queues. Drafts survive switching between them while you
-stay in Downloader. Keep ProtoPeek running for downloads to continue after you leave.
+The graph shows the last 30 combined speed readings. Each active row reports its
+own speed and estimated time left when known. For separate video and audio streams,
+Downloads counts both toward the current item, then shows **Processing** while
+merging or extracting. Some tools only report a final size. Keep ProtoPeek running
+for work to continue after you leave.
 
 ## Use aria2 or automatic selection
 
@@ -41,6 +57,8 @@ stay on that engine. When it starts, the label shows the actual engine.
 
 - Select the engine label, then **Manage aria2** to inspect or repair the cache.
   Use **Download settings** to limit connections per host. The server can also limit connections.
+- **Use built-in HTTP only** skips aria2 lookup and extraction. Stop the file engine
+  first and finish any saved aria2 jobs before switching. This preserves your custom path.
 - To require an installed executable, finish or remove unfinished built-in jobs.
   Open the engine label and choose **Save queue and stop** if running. Use `aria2c` on
   the host's PATH or enter its full executable path and choose **Require aria2**.
@@ -52,7 +70,7 @@ stay on that engine. When it starts, the label shows the actual engine.
 
 ## Recover a transfer
 
-**Live progress** refreshes moving jobs while the view is visible. Use **Refresh
+**Live progress** refreshes active work about once a second while the view is visible. Use **Refresh
 Downloader state** for a manual check. A read failure can leave the last known jobs
 visible; retry the connection before acting on them.
 
@@ -61,6 +79,31 @@ Filter by **Paused** to resume jobs or **Failed** to review errors. A built-in
 options are unavailable, enter a new link and any required headers. **Remove job**
 removes a failed job from the queue. **Remove history** on a completed job and
 **Forget record only** under **Preserved partial files** keep files on disk.
+
+## Download from a terminal
+
+These examples use the current-source `pp` alias. Replace the variables with your links.
+
+```sh
+pp download -inspect "$PAGE"
+pp download -dir "$HOME/Downloads" "$URL1" "$URL2"
+pp download -choose-folder -open-folder -output build.zip -sha256 "$DIGEST" "$URL"
+pp download -as images -start 2 -end 5 "$PAGE"
+pp download -as audio "$VIDEO"
+pp download -engine built-in
+pp download -engine allow-aria2
+```
+
+`-inspect` reports the response kind and link counts as JSON. `-dir` takes an
+existing absolute directory. `-choose-folder` opens the desktop picker and
+`-open-folder` opens the result. `-engine` saves a preference without starting
+the engine. `allow-aria2` respects any configured executable.
+
+Downloads report progress on stderr and write a path per completed file or
+media job folder to stdout. A batch uses direct file mode. Use `-output` and
+`-sha256` with a single file only. Install any required extractor separately.
+If the workbench owns the queue, use the [paired CLI or MCP](https://protopeek.shreyam1008.com.np/ai-agents/)
+to control it. A standalone command needs its own session.
 
 ## Send the result
 

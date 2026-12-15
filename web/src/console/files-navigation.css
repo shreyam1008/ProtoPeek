@@ -60,6 +60,36 @@
   gap: 4px;
   color: var(--pp-text-muted);
 }
+.pp-folder-path {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+.pp-folder-path > * {
+  grid-area: 1 / 1;
+  font-size: 12px;
+  color: var(--pp-text-muted);
+}
+/* Keep the selected folder visible when the parent path is long. Only
+   truncate the preview; editing and copying use the full, original path. */
+.pp-folder-path span {
+  margin-inline: 7px;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  direction: rtl;
+  text-align: left;
+}
+.pp-folder-path input:is(:focus, :placeholder-shown) + span {
+  display: none;
+}
+.pp-folder-path input:not(:focus, :placeholder-shown) {
+  color: transparent;
+}
+.pp-folder-path input,
 .pp-files-folder > input {
   min-width: 0;
   flex: 1;
@@ -67,6 +97,7 @@
   padding: 5px 6px;
   border: 1px solid transparent;
 }
+.pp-folder-path input:hover,
 .pp-files-folder > input:hover {
   border-color: var(--pp-stroke);
 }

@@ -102,7 +102,7 @@ describe('Downloader', () => {
     vi.stubGlobal('fetch', fetcher);
     render(<Downloader />);
     fireEvent.click(await screen.findByRole('button', { name: 'Choose engine: Automatic' }));
-    expect(screen.getByText(/Automatic · New queues/)).toBeVisible();
+    expect(await screen.findByText(/Automatic · New queues/)).toBeVisible();
     fireEvent.change(screen.getByLabelText('Custom aria2c'), {
       target: { value: ' /opt/aria2c ' },
     });

@@ -16,6 +16,12 @@ func TestTransferCatalogBoundsAndPermissions(t *testing.T) {
 	}{
 		{"download_queue", `{}`, false},
 		{"download_queue", `{"id":"1234567890abcdef"}`, false},
+		{"download_queue", `{"id":"1234567890abcdef12345678"}`, false},
+		{"download_inspect", `{"url":"https://example.test/page"}`, false},
+		{"download_add", `{"url":"https://example.test/page","saveAs":"images","start":2,"end":8}`, true},
+		{"download_action", `{"id":"1234567890abcdef","action":"retry"}`, true},
+		{"download_action", `{"id":"1234567890abcdef1234567890abcdef","action":"pause"}`, true},
+		{"download_engine", `{"action":"built-in"}`, true},
 		{"download_queue", `{"id":"1234567890abcdef1234567890abcdef"}`, false},
 		{"local_transfer_status", `{}`, false},
 		{"download_action", `{"id":"1234567890abcdef","action":"cancel"}`, true},
@@ -39,15 +45,16 @@ func TestTransferCatalogBoundsAndPermissions(t *testing.T) {
 		{"local_transfer_send", `{}`},
 		{"local_transfer_decide", `{}`},
 		{"download_queue", `{"id":"private"}`},
-		{"download_queue", `{"id":"1234567890abcdef12345678"}`},
+		{"download_queue", `{"id":"1234567890abcdef1234567"}`},
 		{"download_queue", `{"id":null}`},
 		{"download_queue", `{"recheck":true}`},
 		{"download_queue", `{"path":"private"}`},
 		{"download_start_engine", `{"path":"private"}`},
 		{"download_add", `{"url":"https://private.test/?token=private","headers":[]}`},
 		{"download_add", `{"url":"https://private.test/","expectedSHA256":"private"}`},
-		{"download_action", `{"id":"1234567890abcdef","action":"retry"}`},
-		{"download_action", `{"id":"1234567890abcdef1234567890abcdef","action":"pause"}`},
+		{"download_action", `{"id":"1234567890abcdef","action":"open-folder","path":"private"}`},
+		{"download_engine", `{"action":"built-in","aria2Path":"private"}`},
+		{"download_add", `{"url":"https://private.test/","directory":"private"}`},
 	} {
 		if _, err := Lookup(test.name, json.RawMessage(test.args)); err == nil || strings.Contains(err.Error(), "private") {
 			t.Errorf("%s accepted unsupported arguments or echoed private data: %v", test.name, err)
