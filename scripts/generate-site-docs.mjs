@@ -226,7 +226,8 @@ Repository: ${repoRootURL}
 - Stable Inspect provides gRPC, HTTP saved requests, WebSocket/SSE, Cap’n Proto bootstrap RPC and bounded capability plans and explicit website/TLS/header/path evidence. Stable Network includes bounded diagnostics, Linux/Windows/macOS paths, TCP port scans, private discovery, Nmap input, packet metadata with opt-in TCP payload evidence, snapshots and device evidence. See each guide for platform and local-tool requirements.
 - Stable Cloudflare Tunnel provides host/config inspection and guarded canonical service operations. Reviewed config writes and Windows/Linux publishing have separate native/provider prerequisites; account administration remains user-owned.
 - Built-in HTTP(S) downloads work without aria2. Safe resume requires a strong ETag. In v0.9.0, Windows x64 can add pinned aria2 1.37.0 as a verified separate companion or reuse its verified v0.7.0 cache.
-- Current source: standard builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86. ProtoPeek prepares it offline on first use. Expand a completed row for the path and checksum, or use Share to select a file for local transfer.
+- Current source: Downloads combines files and media in one queue with Check link, Save as, speed, ETA and desktop folder actions. Standard builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86. ProtoPeek prepares it offline on first use unless built-in HTTP only is selected. Expand a completed row for the path and checksum, or use Share to select a file for local transfer.
+- Current source: pp download supports inspection, batches and media. The 28 paired CLI/MCP tools include download_inspect and download_engine. See ${siteRoot}/ai-agents/.
 - The verified resolvers install latest stable from checksum-pinned archives. Homebrew and Scoop manifests identify their package versions and supply aria2 as a dependency.
 - Plain launches prefer http://127.0.0.1:8844/. Drafts, saved HTTP recipes, appearance and path snapshots use browser-origin storage. Host download settings, queue and bounded history use local files. Settings > Workspace data links to existing tools and exports. Closing the browser leaves jobs running while the server stays open.
 - Nmap, dumpcap, Tailscale and cloudflared require their respective installed tools. Cap’n Proto source compilation uses the optional capnp compiler; compiled schemas work without it.
@@ -421,7 +422,7 @@ async function writeDownloaderPage() {
           <section class="pp-download-section" aria-labelledby="media-source-title">
             <div class="pp-download-section-heading">
               <h2 id="media-source-title">Media, galleries and webpages.</h2>
-              <p>Native Go saves direct files, discovers media links in HTML and saves original HTML snapshots. Optional yt-dlp and gallery-dl engines install with verified checksums for supported sites. See <a href="/media-downloads/">media, galleries and webpage capture</a> for supported formats and setup.</p>
+              <p><strong>Current source:</strong> Paste a link in Downloads. Change <strong>Save as</strong> to choose a file, video, audio or webpage. <strong>Check link</strong> lets you pick individual images, videos or audio from a page. Choose a desktop folder, follow speed and ETA in one queue, then use <strong>Open folder</strong> to find the result. See <a href="/media-downloads/">media, galleries and webpage capture</a> for built-in formats and optional yt-dlp, FFmpeg and gallery-dl setup.</p>
             </div>
           </section>
 
@@ -469,7 +470,9 @@ async function writeDownloaderPage() {
               <pre tabindex="0" role="group" aria-labelledby="cli-title"><code>pp download [--output NAME] [--sha256 64_HEX] URL</code></pre>
               <p class="pp-download-note">
                 It does not attach to an already-running ProtoPeek browser process. URL support is
-                limited to HTTP and HTTPS.
+                limited to HTTP and HTTPS. Current source adds <code>pp download -inspect URL</code>,
+                <code>-as</code>, <code>-dir</code>, <code>-choose-folder</code> and <code>-open-folder</code>.
+                Use the <a href="/ai-agents/">paired CLI or MCP</a> to control a running queue.
               </p>
               <div class="pp-download-link-list" aria-label="Downloader documentation">
                 <a href="${siteBase}/man/pp.1">Read the pp(1) manual</a>
@@ -536,7 +539,7 @@ The built-in engine uses one connection per download. Safe resume requires a str
 
 Check the active engine at the top of File downloads. Select a job to review its destination and integrity result before [sending the file to another device](${siteRoot}/file-checksums/).
 
-**Current source:** Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2. Paste a link in Downloads, check Save to and select Download. Use Share to choose the file and review the recipient.
+**Current source:** Paste a link in Downloads. Use Save as to choose the format, or Check link to pick specific page media. Choose a desktop folder, watch speed and ETA in one queue, then Open folder or Share. Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2. Choose Use built-in HTTP only to skip extraction.
 
 ## One-shot CLI
 
@@ -546,7 +549,9 @@ pp download [--output NAME] [--sha256 64_HEX] URL
 
 This command runs its own HTTP(S) download session. It writes progress to stderr and the completed path to stdout. See the [pp manual](${siteRoot}/man/pp.1).
 
-For [media and webpages](${siteRoot}/media-downloads/) choose the media view. For [direct file sharing](${siteRoot}/local-transfer/) enable Local transfer on both devices and [compare the checksums](${siteRoot}/file-checksums/).`
+Current source adds \`pp download -inspect URL\`, \`-dir\`, \`-choose-folder\`, \`-open-folder\` and [media and webpage modes](${siteRoot}/media-downloads/) with \`-as\`. Use the [paired CLI or MCP](${siteRoot}/ai-agents/) to control a running queue.
+
+For [direct file sharing](${siteRoot}/local-transfer/) enable Local transfer on both devices and [compare the checksums](${siteRoot}/file-checksums/).`
   );
 }
 

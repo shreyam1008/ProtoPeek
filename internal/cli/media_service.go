@@ -17,6 +17,18 @@ type mediaServiceOwner struct {
 	service *media.Service
 }
 
+func (owner *mediaServiceOwner) Observe(withTools bool) (media.Snapshot, error) {
+	owner.mu.Lock()
+	defer owner.mu.Unlock()
+	if owner.closed || !owner.enabled {
+		return media.Snapshot{}, media.ErrLocalUnavailable
+	}
+	if owner.service != nil {
+		return owner.service.Observe(withTools)
+	}
+	return media.ReadSaved(withTools)
+}
+
 func (owner *mediaServiceOwner) Get() (*media.Service, error) {
 	owner.mu.Lock()
 	defer owner.mu.Unlock()

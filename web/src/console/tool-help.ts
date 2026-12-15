@@ -4,9 +4,9 @@ type ToolHelp = { steps: readonly string[]; boundary: string };
 
 export const mediaDownloadHelp: ToolHelp = {
   steps: [
-    'Choose the media type for your link.',
+    'Use Save as to choose video, audio, a gallery, page links or HTML.',
     'Choose Get if you need an engine. Check the size and included helpers.',
-    'Paste the link. Check Save to and expand Item 1 for a range. Use Find media to preview page links.',
+    'Paste the link. Check Save to and expand Item 1 for a range. Check link previews direct media.',
     'Select Download when the engine is available.',
     'Review queue status and actions.',
   ],
@@ -183,8 +183,8 @@ export const toolHelp: Record<FeatureId, ToolHelp> = {
   },
   downloader: {
     steps: [
-      'Paste a link or one per line. Check Save to and use Options for a name, SHA-256 or headers.',
-      'Select Download. Expand a row for its path and checksum, or use Share to choose a file for local transfer.',
+      'Paste a link or one file per line. Change Save as or use Check link to pick page media. Options adds a name, checksum or headers to file downloads.',
+      'Choose a folder and select Download. Expand rows for details, open a saved folder or use Share to choose files for local transfer.',
     ],
     boundary:
       'New queues use aria2 automatically when available. Keep ProtoPeek running during downloads.',

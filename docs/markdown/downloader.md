@@ -18,7 +18,7 @@ The built-in engine uses one connection per download. Safe resume requires a str
 
 Check the active engine at the top of File downloads. Select a job to review its destination and integrity result before [sending the file to another device](https://protopeek.shreyam1008.com.np/file-checksums/).
 
-**Current source:** Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2. Paste a link in Downloads, check Save to and select Download. Use Share to choose the file and review the recipient.
+**Current source:** Paste a link in Downloads. Use Save as to choose the format, or Check link to pick specific page media. Choose a desktop folder, watch speed and ETA in one queue, then Open folder or Share. Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2. Choose Use built-in HTTP only to skip extraction.
 
 ## One-shot CLI
 
@@ -28,7 +28,9 @@ pp download [--output NAME] [--sha256 64_HEX] URL
 
 This command runs its own HTTP(S) download session. It writes progress to stderr and the completed path to stdout. See the [pp manual](https://protopeek.shreyam1008.com.np/man/pp.1).
 
-For [media and webpages](https://protopeek.shreyam1008.com.np/media-downloads/) choose the media view. For [direct file sharing](https://protopeek.shreyam1008.com.np/local-transfer/) enable Local transfer on both devices and [compare the checksums](https://protopeek.shreyam1008.com.np/file-checksums/).
+Current source adds `pp download -inspect URL`, `-dir`, `-choose-folder`, `-open-folder` and [media and webpage modes](https://protopeek.shreyam1008.com.np/media-downloads/) with `-as`. Use the [paired CLI or MCP](https://protopeek.shreyam1008.com.np/ai-agents/) to control a running queue.
+
+For [direct file sharing](https://protopeek.shreyam1008.com.np/local-transfer/) enable Local transfer on both devices and [compare the checksums](https://protopeek.shreyam1008.com.np/file-checksums/).
 
 ## Task guides
 

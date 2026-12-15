@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -35,7 +36,12 @@ func (engine *fakeEngine) Snapshot(context.Context, int) (EngineSnapshot, error)
 	engine.mu.Lock()
 	defer engine.mu.Unlock()
 	engine.calls = append(engine.calls, "snapshot")
-	return engine.snapshot, engine.snapshotErr
+	// Real engines return independent rows. The service annotates them with
+	// history while the next engine update may already be in progress.
+	snapshot := engine.snapshot
+	snapshot.Jobs = slices.Clone(snapshot.Jobs)
+	snapshot.PreservedPartials = slices.Clone(snapshot.PreservedPartials)
+	return snapshot, engine.snapshotErr
 }
 
 func (engine *fakeEngine) Add(_ context.Context, request AddRequest, config HostConfig) (string, error) {

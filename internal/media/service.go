@@ -32,18 +32,24 @@ type Request struct {
 }
 
 type Job struct {
-	ID        string    `json:"id"`
-	Request   Request   `json:"request"`
-	Status    string    `json:"status"`
-	Message   string    `json:"message"`
-	Warning   string    `json:"warning,omitempty"`
-	Directory string    `json:"directory"`
-	Bytes     float64   `json:"bytes"`
-	Total     float64   `json:"total"`
-	Speed     float64   `json:"speed"`
-	ETA       float64   `json:"eta"`
-	Files     int       `json:"files"`
-	Created   time.Time `json:"created"`
+	ID             string    `json:"id"`
+	Request        Request   `json:"request"`
+	Status         string    `json:"status"`
+	Message        string    `json:"message"`
+	Warning        string    `json:"warning,omitempty"`
+	Directory      string    `json:"directory"`
+	DisplayName    string    `json:"displayName,omitempty"`
+	Bytes          float64   `json:"bytes"`
+	Total          float64   `json:"total"`
+	Speed          float64   `json:"speed"`
+	ETA            float64   `json:"eta"`
+	Files          int       `json:"files"`
+	Created        time.Time `json:"created"`
+	Completed      time.Time `json:"completed,omitzero"`
+	Historical     bool      `json:"-"`
+	RetryAvailable bool      `json:"retryAvailable,omitempty"`
+	lastProgress   time.Time
+	savedBytes     int64
 }
 
 type Snapshot struct {
@@ -129,39 +135,12 @@ func NewAt(root string) (*Service, error) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	s := &Service{lease: lease, root: root, ctx: ctx, cancel: cancel, cancels: make(map[string]context.CancelFunc), wake: make(chan struct{}, 1)}
-	// History is deliberately bounded. Interrupted work requires explicit retry.
-	historyRead := false
-	if f, err := os.Open(filepath.Join(root, "jobs.json")); err == nil {
-		if info, err := f.Stat(); err == nil && info.Size() <= 2<<20 {
-			decoder := json.NewDecoder(f)
-			historyRead = decoder.Decode(&s.jobs) == nil && decoder.Decode(new(json.RawMessage)) == io.EOF
-		}
-		_ = f.Close()
+	if err := s.readJobs(); err != nil {
+		cancel()
+		_ = lease.Release()
+		return nil, errors.New("cannot read saved media history; check jobs.json before retrying")
 	}
-	validJobs := s.jobs[:0]
-	for _, j := range s.jobs {
-		if j != nil {
-			validJobs = append(validJobs, j)
-		}
-	}
-	s.jobs = validJobs
-	if len(s.jobs) > 128 {
-		s.jobs = s.jobs[len(s.jobs)-128:]
-	}
-	redacted := false
-	for _, j := range s.jobs {
-		if j.Status == "completed" {
-			if source := savedSourceURL(j.Request.URL); source != j.Request.URL {
-				j.Request.URL = source
-				redacted = true
-			}
-		}
-		if j.Status == "queued" || j.Status == "downloading" || j.Status == "processing" || j.Status == "cancelling" {
-			j.Status, j.Message = "cancelled", "Interrupted when ProtoPeek stopped. Retry to restart unfinished work."
-		}
-	}
-	// Never replace a damaged history file as part of the automatic cleanup.
-	if historyRead && redacted {
+	if s.prepareHistory() {
 		if err := s.saveLocked(); err != nil {
 			cancel()
 			_ = lease.Release()
@@ -175,23 +154,137 @@ func NewAt(root string) (*Service, error) {
 	return s, nil
 }
 
+func (s *Service) readJobs() error {
+	if err := checkExistingAncestors(s.root); err != nil {
+		return ErrLocalUnavailable
+	}
+	path := filepath.Join(s.root, "jobs.json")
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil || !info.Mode().IsRegular() || info.Size() > 2<<20 {
+		return ErrLocalUnavailable
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	decoder := json.NewDecoder(io.LimitReader(f, (2<<20)+1))
+	if decoder.Decode(&s.jobs) != nil || decoder.Decode(new(json.RawMessage)) != io.EOF {
+		return ErrLocalUnavailable
+	}
+	return nil
+}
+
+// History is deliberately bounded. Interrupted work requires explicit retry.
+func (s *Service) prepareHistory() bool {
+	validJobs := s.jobs[:0]
+	for _, j := range s.jobs {
+		if j != nil {
+			validJobs = append(validJobs, j)
+		}
+	}
+	s.jobs = validJobs
+	if len(s.jobs) > 128 {
+		s.jobs = s.jobs[len(s.jobs)-128:]
+	}
+	redacted := false
+	var checked, external bool
+	for _, j := range s.jobs {
+		j.RetryAvailable = false
+		if j.Status == "completed" {
+			j.Historical = true
+			if source := savedSourceURL(j.Request.URL); source != j.Request.URL {
+				j.Request.URL = source
+				redacted = true
+			}
+		}
+		if j.Status == "queued" || j.Status == "downloading" || j.Status == "processing" || j.Status == "cancelling" {
+			if s.lease == nil && !checked {
+				held, err := (transfer.FileLocker{}).HasWriter(filepath.Join(s.root, "queue.lock"))
+				checked, external = true, held || err != nil
+			}
+			if external {
+				j.Status, j.Warning = "unknown", "Saved state only. Check the process running this download, then refresh."
+				continue
+			}
+			j.Status, j.Message = "cancelled", "Interrupted when ProtoPeek stopped. Retry to restart unfinished work."
+			redacted = true
+		}
+	}
+	return redacted
+}
+
 func (s *Service) Close() { s.cancel(); s.wg.Wait(); _ = s.lease.Release() }
 
+// ReadSaved observes an atomic history snapshot without taking ownership,
+// writing history, creating directories, starting workers or executing tools.
+func ReadSaved(withTools bool) (Snapshot, error) {
+	root, err := configDirectory()
+	if err != nil {
+		return Snapshot{}, err
+	}
+	s := &Service{root: root}
+	if err := s.readJobs(); err != nil {
+		return Snapshot{}, err
+	}
+	s.prepareHistory()
+	return s.Observe(withTools)
+}
+
 func (s *Service) Snapshot() Snapshot {
+	snapshot, _ := s.Observe(true)
+	return snapshot
+}
+
+// Job reads one live job without rechecking the tool inventory or history.
+func (s *Service) Job(id string) (Job, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, job := range s.jobs {
+		if job.ID == id {
+			return job.observation(), true
+		}
+	}
+	return Job{}, false
+}
+
+func (j Job) observation() Job {
+	j.Request.URL = savedSourceURL(j.Request.URL)
+	if j.Status != "downloading" || time.Since(j.lastProgress) > 3*time.Second {
+		j.Speed, j.ETA = 0, 0
+	}
+	return j
+}
+
+func (s *Service) Observe(withTools bool) (Snapshot, error) {
 	home, _ := os.UserHomeDir()
 	result := Snapshot{Jobs: []Job{}, Directory: filepath.Join(home, "Downloads")}
 	tools := make(map[string]Tool)
-	for _, name := range []string{"native-go", "yt-dlp", "gallery-dl", "archivebox", "ffmpeg", "deno", "node"} {
-		result.Tools = append(result.Tools, s.inspectTool(name, tools))
-	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	for i := len(s.jobs) - 1; i >= 0; i-- {
-		if s.jobs[i] != nil {
-			result.Jobs = append(result.Jobs, *s.jobs[i])
+	if withTools {
+		for _, name := range []string{"native-go", "yt-dlp", "gallery-dl", "archivebox", "ffmpeg", "deno", "node"} {
+			result.Tools = append(result.Tools, s.inspectTool(name, tools))
 		}
 	}
-	return result
+	s.mu.Lock()
+	for i := len(s.jobs) - 1; i >= 0; i-- {
+		if s.jobs[i] != nil {
+			result.Jobs = append(result.Jobs, s.jobs[i].observation())
+		}
+	}
+	s.mu.Unlock()
+	for i := range result.Jobs {
+		j := &result.Jobs[i]
+		if j.Status == "failed" || j.Status == "cancelled" {
+			switch j.Request.Engine {
+			case "yt-dlp", "native-go", "gallery-dl", "archivebox":
+				j.RetryAvailable = s.inspectTool(j.Request.Engine, tools).Path != ""
+			}
+		}
+	}
+	return result, nil
 }
 
 func validateRequest(r *Request) error {
@@ -259,7 +352,7 @@ func (s *Service) Add(r Request) (Job, error) {
 		return Job{}, err
 	}
 	s.signal()
-	return *j, nil
+	return j.observation(), nil
 }
 
 func (s *Service) Action(id, action string) error {
@@ -292,7 +385,8 @@ func (s *Service) Action(id, action string) error {
 				return fmt.Errorf("install %s before retrying this job", j.Request.Engine)
 			}
 			j.Status, j.Message, j.Speed, j.ETA = "queued", "", 0, 0
-			j.Warning = ""
+			j.Bytes, j.Total, j.Files, j.savedBytes = 0, 0, 0, 0
+			j.Warning, j.DisplayName = "", ""
 			s.signal()
 		case "forget":
 			if _, running := s.cancels[id]; running || j.Status == "queued" {
@@ -369,6 +463,7 @@ func (s *Service) worker() {
 				job.Status, job.Message = "failed", err.Error()
 			} else {
 				job.Status, job.Message = "completed", "Saved to the destination folder."
+				job.Completed = time.Now().UTC()
 				job.Request.URL = savedSourceURL(job.Request.URL)
 				if job.Request.Engine == "archivebox" {
 					job.Message = "ArchiveBox finished. Open index.html in the destination folder to inspect which formats succeeded."
@@ -376,7 +471,7 @@ func (s *Service) worker() {
 			}
 			job.Speed, job.ETA = 0, 0
 			if err := s.saveLocked(); err != nil {
-				job.Message += " History could not be saved: " + err.Error()
+				job.Warning = strings.TrimSpace(job.Warning + " History could not be saved. Check the local media directory.")
 			}
 			s.mu.Unlock()
 			cancel()
@@ -426,7 +521,18 @@ func (s *Service) args(j Job, tools selectedMediaTools) []string {
 	if r.Engine == "gallery-dl" {
 		return []string{"--config-ignore", "--no-input", "--no-postprocessors", "--no-colors", "--windows-filenames", "--retries", "3", "--http-timeout", "20", "--range", fmt.Sprintf("%d-%d", r.Start, r.End), "--directory", j.Directory, "--", r.URL}
 	}
-	args := []string{"--ignore-config", "--no-plugin-dirs", "--no-remote-components", "--no-js-runtimes", "--newline", "--no-colors", "--no-overwrites", "--windows-filenames", "--trim-filenames", "180", "--socket-timeout", "20", "--retries", "3", "--fragment-retries", "3", "--concurrent-fragments", "4", "--playlist-start", strconv.Itoa(r.Start), "--playlist-end", strconv.Itoa(r.End), "--progress", "--progress-delta", "0.5", "--progress-template", "download:PP_PROGRESS:%(progress)j", "--print", "after_move:PP_FILE:%(filepath)j", "--paths", j.Directory, "--output", "%(title).120B [%(id)s].%(ext)s"}
+	// A full yt-dlp progress object can contain the entire format list and
+	// signed URLs. Stream only the counters the queue actually uses.
+	args := []string{
+		"--ignore-config", "--no-plugin-dirs", "--no-remote-components", "--no-js-runtimes",
+		"--newline", "--no-colors", "--no-overwrites", "--windows-filenames", "--trim-filenames", "180",
+		"--socket-timeout", "20", "--retries", "3", "--fragment-retries", "3", "--concurrent-fragments", "4",
+		"--playlist-start", strconv.Itoa(r.Start), "--playlist-end", strconv.Itoa(r.End),
+		"--progress", "--progress-delta", "0.5",
+		"--progress-template", "download:PP_PROGRESS:%(progress.{status,downloaded_bytes,total_bytes,total_bytes_estimate,speed,eta})j",
+		"--print", "before_dl:PP_NAME:%(filename)j", "--print", "after_move:PP_FILE:%(filepath)j",
+		"--paths", j.Directory, "--output", "%(title).120B [%(id)s].%(ext)s",
+	}
 	if tools.runtimePath != "" {
 		args = append(args, "--js-runtimes", tools.runtimeName+":"+tools.runtimePath)
 	}
@@ -442,6 +548,12 @@ func (s *Service) args(j Job, tools selectedMediaTools) []string {
 	}
 	if r.Format == "audio" {
 		format = "bestaudio"
+		if tools.ffmpeg != "" {
+			// A direct or generic URL often has no codec metadata. Let
+			// FFmpeg inspect the combined file and extract its audio.
+			format = "bestaudio/best"
+			args = append(args, "--extract-audio")
+		}
 	}
 	return append(args, "--format", format, "--", r.URL)
 }
@@ -500,9 +612,15 @@ func (s *Service) download(ctx context.Context, j Job) error {
 	}
 	// A successful extractor exit may still mean no matching media was found.
 	count := 0
+	var size int64
+	var filename string
 	_ = filepath.WalkDir(j.Directory, func(p string, d os.DirEntry, err error) error {
 		if err == nil && !d.IsDir() && d.Type().IsRegular() && !strings.HasSuffix(p, ".part") && !strings.HasSuffix(p, ".ytdl") {
 			count++
+			filename = d.Name()
+			if info, err := d.Info(); err == nil {
+				size += info.Size()
+			}
 		}
 		if count > 10000 {
 			return filepath.SkipAll
@@ -513,6 +631,13 @@ func (s *Service) download(ctx context.Context, j Job) error {
 	for _, job := range s.jobs {
 		if job.ID == j.ID {
 			job.Files = count
+			job.Bytes, job.Total = float64(size), float64(size)
+			// Use the real post-merge or extracted name, not a temporary
+			// stream extension. A multi-file job keeps the source label.
+			job.DisplayName = ""
+			if count == 1 {
+				job.DisplayName = filename
+			}
 		}
 	}
 	s.mu.Unlock()
@@ -529,9 +654,17 @@ func (s *Service) progress(id, line string) {
 		if j == nil || j.ID != id || j.Status == "cancelled" || j.Status == "cancelling" {
 			continue
 		}
+		if raw, ok := strings.CutPrefix(line, "PP_NAME:"); ok {
+			var path string
+			if json.Unmarshal([]byte(raw), &path) == nil && path != "" && filepath.Dir(path) == j.Directory {
+				name := filepath.Base(path)
+				j.DisplayName = strings.TrimSuffix(name, filepath.Ext(name))
+			}
+			return
+		}
 		if strings.HasPrefix(line, "PP_FILE:") {
 			j.Files++
-			j.Bytes, j.Total = 0, 0
+			j.Bytes, j.Total, j.Speed, j.ETA = 0, 0, 0, 0
 			return
 		}
 		if !strings.HasPrefix(line, "PP_PROGRESS:") {
@@ -548,6 +681,7 @@ func (s *Service) progress(id, line string) {
 		if json.Unmarshal([]byte(strings.TrimPrefix(line, "PP_PROGRESS:")), &p) != nil {
 			return
 		}
+		j.lastProgress = time.Now()
 		j.Bytes, j.Total, j.Speed, j.ETA = p.Bytes, p.Total, p.Speed, p.ETA
 		if j.Total == 0 {
 			j.Total = p.Estimate
@@ -555,6 +689,9 @@ func (s *Service) progress(id, line string) {
 		j.Status = "downloading"
 		if p.Status == "finished" {
 			j.Status = "processing"
+			j.Speed, j.ETA = 0, 0
+		} else if j.ETA <= 0 && j.Total > j.Bytes && j.Speed > 0 {
+			j.ETA = (j.Total - j.Bytes) / j.Speed
 		}
 		return
 	}

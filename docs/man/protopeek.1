@@ -134,13 +134,44 @@ The
 .B download
 subcommand is available through release archives, Homebrew and Scoop.
 .PP
-It accepts exactly one absolute HTTP(S) URL without user information.
+In v0.9.0 it accepts one absolute HTTP(S) URL without user information.
+Current source also accepts up to 32 direct URLs or a single media job.
+Output name and SHA-256 are for one direct file only.
 It can use an explicitly configured or system-installed
 .BR aria2c ,
 then the included engine, or the built-in HTTP(S) engine when aria2 is unavailable.
 Standard source builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86.
 In v0.9.0, Windows x64 offers pinned aria2 1.37.0 as a separate companion.
 URL fragments are ignored.
+.PP
+Additional options in current source:
+.TP
+.B --inspect
+Fetch one URL and print the response kind and counts of direct media links
+as JSON without saving. HTML inspection is limited to 4 MiB and 100 links.
+.TP
+.BI --as " MODE"
+auto, file, video, 720, audio, media, images, video-links, audio-links, page,
+gallery or archive. Automatic selection suggests video for known video
+sites and manifests, audio for SoundCloud, otherwise the original file.
+Install optional extractors separately.
+.TP
+.BI "--start N --end" " N"
+Inclusive media range, up to 100 items, positions 1 through 10000.
+Start defaults to 1 and end defaults to start.
+.TP
+.BI --dir " DIRECTORY"
+Existing absolute destination directory.
+.TP
+.B --choose-folder
+Choose a destination with the desktop picker.
+.TP
+.B --open-folder
+Open the saved directory in the desktop file manager.
+.TP
+.BI --engine " PREFERENCE"
+Without a URL, save built-in to skip aria2 or allow-aria2 to restore
+configured selection. The file engine must be stopped.
 .TP
 .BI --output " NAME"
 Use one safe output filename, at most 255 characters, with no directory
@@ -155,10 +186,9 @@ browser UI, but owns a separate local engine process and does not attach to an
 already-running ProtoPeek process. If another process owns the engine lock, the
 command refuses to start and explains how to retry.
 .PP
-Progress is written to standard error and only the completed output path is
-written to standard output. Interrupting the command returns status 130 and
-preserves partial data plus the aria2 session for later resumption. Shutdown is
-bounded to five seconds.
+During downloads, progress is written to standard error and completed file
+paths or the media job directory to standard output. Interrupting the command
+returns status 130. Partial data and any aria2 session are kept for later use.
 .SH GOBARRYGO MIGRATION COMMAND
 The
 .B migrate-gobarry
@@ -235,7 +265,8 @@ reads one JSON arguments object from stdin and returns a JSON result and receipt
 Calls share the running UI services and appear in AI agent activity.
 .PP
 The read-only download_queue tool accepts an empty object for the queue or an
-id for a single job. The local_transfer_status tool returns a bounded summary
+id for a single job. Current source adds download_inspect for link counts
+and download_engine for direct engine controls. The local_transfer_status tool returns a bounded summary
 without file names, paths, peer identities or pairing data. Review and accept
 incoming offers in Files > Local transfer on the receiving machine.
 .PP

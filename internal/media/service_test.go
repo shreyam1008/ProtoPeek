@@ -179,12 +179,15 @@ func TestZipExtractionIgnoresUnrelatedPaths(t *testing.T) {
 
 func TestProgressPhases(t *testing.T) {
 	s := testService(t)
+	dir := t.TempDir()
 	s.mu.Lock()
-	s.jobs = []*Job{{ID: "test", Status: "downloading"}}
+	s.jobs = []*Job{{ID: "test", Status: "downloading", Directory: dir}}
 	s.mu.Unlock()
-	s.progress("test", `PP_PROGRESS:{"status":"downloading","downloaded_bytes":100,"total_bytes":200,"speed":10,"eta":10}`)
+	path, _ := json.Marshal(filepath.Join(dir, "Recording [1].mp4"))
+	s.progress("test", "PP_NAME:"+string(path))
+	s.progress("test", `PP_PROGRESS:{"status":"downloading","downloaded_bytes":100,"total_bytes":200,"speed":10}`)
 	j := s.Snapshot().Jobs[0]
-	if j.Bytes != 100 || j.Total != 200 || j.Status != "downloading" {
+	if j.DisplayName != "Recording [1]" || j.Bytes != 100 || j.Total != 200 || j.ETA != 10 || j.Status != "downloading" {
 		t.Fatalf("wrong progress: %+v", j)
 	}
 	s.progress("test", `PP_PROGRESS:{"status":"finished","downloaded_bytes":200,"total_bytes":200}`)

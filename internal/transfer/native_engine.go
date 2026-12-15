@@ -41,6 +41,7 @@ type nativeRecord struct {
 	CommitSHA256       string             `json:"commitSha256,omitempty"`
 	Running            bool               `json:"-"`
 	Cancel             context.CancelFunc `json:"-"`
+	lastProgress       time.Time
 }
 
 type nativeState struct {
@@ -416,8 +417,19 @@ func (e *nativeEngine) Snapshot(ctx context.Context, maxTracked int) (EngineSnap
 		e.persistenceErr = nil
 	}
 	all := make([]Job, 0, len(e.state.Jobs))
+	now := time.Now()
 	for _, r := range e.state.Jobs {
-		all = append(all, r.Job)
+		job := r.Job
+		job.ETASeconds = 0
+		if job.Status != JobDownloading || now.Sub(r.lastProgress) > 3*time.Second {
+			job.BytesPerSecond = 0
+		}
+		if job.BytesPerSecond > 0 {
+			if remaining := job.TotalBytes - job.CompletedBytes; remaining > 0 {
+				job.ETASeconds = 1 + (remaining-1)/job.BytesPerSecond
+			}
+		}
+		all = append(all, job)
 	}
 	m := metricsForJobs(all)
 	pending := m.QueuedCount + m.PausedCount
@@ -925,6 +937,7 @@ func (e *nativeEngine) download(ctx context.Context, r *nativeRecord) error {
 	}
 	buf := make([]byte, 64<<10)
 	start := time.Now()
+	sampled := offset
 	written := offset
 	for {
 		n, readErr := response.Body.Read(buf)
@@ -942,8 +955,11 @@ func (e *nativeEngine) download(ctx context.Context, r *nativeRecord) error {
 			if total > 0 {
 				r.Job.ProgressPercent = float64(written) * 100 / float64(total)
 			}
-			if elapsed := time.Since(start).Seconds(); elapsed > 0 {
-				r.Job.BytesPerSecond = int64(float64(written-offset) / elapsed)
+			now := time.Now()
+			r.lastProgress = now
+			if elapsed := now.Sub(start); elapsed >= 500*time.Millisecond {
+				r.Job.BytesPerSecond = int64(float64(written-sampled) / elapsed.Seconds())
+				sampled, start = written, now
 			}
 			e.mu.Unlock()
 			if writeErr != nil || m != n {

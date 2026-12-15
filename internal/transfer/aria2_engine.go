@@ -73,10 +73,14 @@ func (engine *aria2Engine) Snapshot(ctx context.Context, maxTracked int) (Engine
 		jobs = append(jobs, mapAria2Status(status))
 	}
 	metrics := metricsForJobs(jobs)
-	metrics.BytesPerSecond = parseInt64(global.DownloadSpeed)
 	globalActive := parseInt(global.NumActive)
 	globalPending := parseInt(global.NumWaiting)
 	globalStopped := parseInt(global.NumStopped)
+	// Prefer the same samples as the visible rows. aria2's global rate is
+	// averaged on a different clock; use it when some active rows are omitted.
+	if globalActive > metrics.ActiveCount {
+		metrics.BytesPerSecond = parseInt64(global.DownloadSpeed)
+	}
 	metrics.ActiveCount = max(metrics.ActiveCount, globalActive)
 	if metrics.ActiveCount == 0 {
 		metrics.BytesPerSecond = 0
@@ -274,7 +278,7 @@ func mapAria2Status(status aria2Status) Job {
 	}
 	eta := int64(0)
 	if speed > 0 && total > completed {
-		eta = (total - completed) / speed
+		eta = 1 + (total-completed-1)/speed
 	}
 	output := firstOutputPath(status)
 	name := status.GID
@@ -385,6 +389,7 @@ func metricsForJobs(jobs []Job) Metrics {
 		switch job.Status {
 		case JobDownloading:
 			metrics.ActiveCount++
+			metrics.BytesPerSecond += job.BytesPerSecond
 		case JobQueued:
 			metrics.QueuedCount++
 		case JobPaused:

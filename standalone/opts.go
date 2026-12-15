@@ -353,9 +353,11 @@ type handlerOptions struct {
 	pathCapabilitiesHandler http.Handler
 	pathTraceHandler        http.Handler
 	transferService         TransferService
+	desktopFolders          bool
 	localShareService       LocalShareService
 	mediaService            *media.Service
 	mediaServiceFactory     func() (*media.Service, error)
+	mediaObserver           mediaObserver
 	thisPCService           ThisPCService
 	tunnelService           TunnelService
 	netbirdService          NetBirdService

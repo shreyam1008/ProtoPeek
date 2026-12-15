@@ -1,3 +1,5 @@
+import { fetchJSON as requestJSON } from './api';
+
 export type TransferHealthStatus =
   | 'stopped'
   | 'starting'
@@ -9,6 +11,8 @@ export type TransferHealthStatus =
   | 'unavailable';
 
 export type TransferJobStatus =
+  | 'processing'
+  | 'cancelling'
   | 'queued'
   | 'downloading'
   | 'paused'
@@ -35,6 +39,7 @@ export type TransferHealth = {
 export type TransferHostConfig = {
   version: number;
   aria2Path: string;
+  builtInOnly?: boolean;
   downloadDirectory: string;
   maxActiveJobs: number;
   maxQueuedJobs: number;
@@ -57,6 +62,7 @@ export type TransferHostConfigPatch = Partial<
   Pick<
     TransferHostConfig,
     | 'aria2Path'
+    | 'builtInOnly'
     | 'downloadDirectory'
     | 'maxActiveJobs'
     | 'maxConnectionsPerHost'
@@ -77,6 +83,7 @@ export type TransferHostConfigSaveResult = TransferHostConfig & {
 };
 
 export type TransferJob = {
+  media?: { engine: string; format: string; files: number; notice: string };
   historical?: boolean;
   completedAt?: string;
   id: string;
@@ -234,6 +241,8 @@ const healthStatuses = new Set<TransferHealthStatus>([
 ]);
 
 const jobStatuses = new Set<TransferJobStatus>([
+  'processing',
+  'cancelling',
   'queued',
   'downloading',
   'paused',
@@ -243,73 +252,33 @@ const jobStatuses = new Set<TransferJobStatus>([
   'unknown',
 ]);
 
-const batchFailureCodes = new Set<TransferBatchFailureCode>([
-  'invalid_request',
-  'managed_header',
-  'engine_stopped',
-  'queue_full',
-  'insufficient_disk',
-  'cancelled',
-  'engine_rejected',
-]);
+const batchFailures: Record<TransferBatchFailureCode, string> = {
+  invalid_request: 'invalid job options',
+  managed_header: 'remove Range, If-Range and Accept-Encoding headers for the built-in engine',
+  engine_stopped: 'engine stopped',
+  queue_full: 'queue capacity reached',
+  insufficient_disk: 'free-space reserve reached',
+  cancelled: 'request cancelled',
+  engine_rejected: 'The downloader rejected the job',
+};
 
-function urlFor(path: string) {
-  return new URL(path, window.location.href).toString();
-}
-
-function csrfToken() {
-  return document.cookie.match(/(?:^|;\s*)_protopeek_csrf_token=([^;]+)/)?.[1] ?? '';
-}
-
-async function boundedError(response: Response, limit = 8 * 1024) {
-  if (!response.body) {
-    const text = (await response.text()).slice(0, limit).trim();
-    return text || `${response.status} ${response.statusText}`.trim() || 'Transfer request failed.';
+export function batchResultMessage({
+  failedCount,
+  queuedCount,
+  requestedCount,
+  results,
+}: TransferBatchResult) {
+  if (!failedCount) return '';
+  const counts = new Map<TransferBatchFailureCode, number>();
+  for (const item of results) {
+    if (item.queued) continue;
+    const code = item.failureCode || 'engine_rejected';
+    counts.set(code, (counts.get(code) ?? 0) + 1);
   }
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let length = 0;
-  let truncated = false;
-  try {
-    while (length < limit) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      const remaining = limit - length;
-      chunks.push(value.subarray(0, remaining));
-      length += Math.min(value.length, remaining);
-      if (value.length > remaining) {
-        truncated = true;
-        break;
-      }
-    }
-    if (length === limit) truncated = true;
-  } finally {
-    if (truncated) await reader.cancel().catch(() => undefined);
-    reader.releaseLock();
-  }
-  const joined = new Uint8Array(length);
-  let offset = 0;
-  for (const chunk of chunks) {
-    joined.set(chunk, offset);
-    offset += chunk.length;
-  }
-  const text = new TextDecoder().decode(joined).trim();
-  const fallback = `${response.status} ${response.statusText}`.trim() || 'Transfer request failed.';
-  return `${text || fallback}${truncated ? '…' : ''}`;
-}
-
-async function requestJSON(path: string, init?: RequestInit) {
-  const response = await fetch(urlFor(path), {
-    ...init,
-    credentials: 'same-origin',
-    headers: {
-      ...(init?.method && init.method !== 'GET' ? { 'x-protopeek-csrf-token': csrfToken() } : {}),
-      ...(init?.headers ?? {}),
-    },
-  });
-  if (!response.ok) throw new Error(await boundedError(response));
-  if (response.status === 204) return null;
-  return response.json() as Promise<unknown>;
+  const reasons = Array.from(counts, ([code, n]) => `${batchFailures[code]} (${n})`).join(', ');
+  return queuedCount
+    ? `Queued ${queuedCount} of ${requestedCount} independent downloads. ${failedCount} not queued: ${reasons}.`
+    : `No downloads were queued. ${reasons || batchFailures.engine_rejected}`;
 }
 
 function record(value: unknown): Record<string, unknown> {
@@ -356,6 +325,7 @@ function normalizeConfig(input: unknown): TransferHostConfig {
   return {
     version: boundedInteger(value.version, 64),
     aria2Path: boundedString(value.aria2Path, 4 * 1024),
+    builtInOnly: boundedBoolean(value.builtInOnly),
     downloadDirectory: boundedString(value.downloadDirectory, 4 * 1024),
     maxActiveJobs: boundedInteger(value.maxActiveJobs, 16),
     maxQueuedJobs: boundedInteger(value.maxQueuedJobs, 4096),
@@ -394,8 +364,17 @@ function normalizeJob(input: unknown): TransferJob | null {
   if (!id) return null;
   const status = boundedString(value.status, 32) as TransferJobStatus;
   const verification = boundedString(value.verificationStatus, 32);
+  const media = record(value.media);
   return {
     id,
+    media: media.engine
+      ? {
+          engine: boundedString(media.engine, 32),
+          format: boundedString(media.format, 32),
+          files: boundedInteger(media.files),
+          notice: boundedString(media.notice, 2048),
+        }
+      : undefined,
     historical: boundedBoolean(value.historical),
     completedAt: boundedString(value.completedAt, 128),
     name: boundedString(value.name, 2 * 1024) || 'Unnamed transfer',
@@ -473,7 +452,7 @@ export function normalizeTransferBatchResult(input: unknown): TransferBatchResul
       queued,
       id: queued ? id : '',
       failureCode:
-        !queued && batchFailureCodes.has(rawFailureCode) ? rawFailureCode : ('' as const),
+        !queued && Object.hasOwn(batchFailures, rawFailureCode) ? rawFailureCode : ('' as const),
       persistenceWarning: queued ? boundedString(candidate.persistenceWarning, 2 * 1024) : '',
     } satisfies TransferBatchItemResult;
   });
@@ -567,7 +546,7 @@ export function normalizeGoBarryRollbackResult(input: unknown): GoBarryRollbackR
 
 export function normalizeTransferSnapshot(input: unknown): TransferSnapshot {
   const value = record(input);
-  const rawJobs = Array.isArray(value.jobs) ? value.jobs.slice(0, 4096) : [];
+  const rawJobs = Array.isArray(value.jobs) ? value.jobs.slice(0, 4096 + 128) : [];
   const jobs = rawJobs.map(normalizeJob).filter((job): job is TransferJob => job !== null);
   const rawObservedAt = boundedString(value.observedAt, 128);
   const preservedPartials = Array.isArray(value.preservedPartials)
@@ -623,14 +602,40 @@ export async function saveTransferHostConfig(
   );
 }
 
-async function mutateTransfer(path: string, body?: unknown, signal?: AbortSignal) {
-  const input = await requestJSON(path, {
+function mutateTransfer(path: string, body?: unknown, signal?: AbortSignal) {
+  return requestJSON(path, {
     method: 'POST',
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
     signal,
   });
-  return input;
+}
+
+export async function addMedia(
+  url: string,
+  engine: string,
+  mode: string,
+  directory: string,
+  fields: FormData
+) {
+  const format =
+    mode === 'media'
+      ? 'auto'
+      : mode === 'archive'
+        ? 'page'
+        : mode === 'gallery'
+          ? 'images'
+          : mode.replace('-links', '');
+  return normalizeMutationResult(
+    await mutateTransfer('api/media/add', {
+      url,
+      engine,
+      format,
+      directory,
+      start: Number(fields.get('start') || 1),
+      end: Number(fields.get('end') || 1),
+    })
+  );
 }
 
 export async function startTransferEngine(signal?: AbortSignal) {
@@ -676,8 +681,13 @@ export async function addTransferBatch(jobs: TransferBatchJob[], signal?: AbortS
 export async function mutateTransferJob(
   action: 'pause' | 'resume' | 'retry' | 'cancel' | 'forget',
   id: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  media = false
 ) {
+  if (media) {
+    await mutateTransfer('api/media/action?view=receipt', { id, action }, signal);
+    return { id: action === 'retry' ? id : '', persistenceWarning: '' };
+  }
   const input = await mutateTransfer(`api/transfers/${action}`, { id }, signal);
   return normalizeMutationResult(input, action === 'retry');
 }

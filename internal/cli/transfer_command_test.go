@@ -161,6 +161,13 @@ func TestDownloadCommandRejectsUnsafeInputsBeforeLoadingService(t *testing.T) {
 		{name: "invalid digest", args: []string{"--sha256", "deadbeef", "https://example.com/artifact.bin"}},
 		{name: "credentials", args: []string{"https://user:secret@example.com/artifact.bin"}},
 		{name: "unsupported scheme", args: []string{"ftp://example.com/artifact.bin"}},
+		{name: "video checksum", args: []string{"-sha256", strings.Repeat("a", 64), "https://youtu.be/1"}},
+		{name: "mixed batch", args: []string{"-as", "media", "https://example.com", "https://example.com/b"}},
+		{name: "range", args: []string{"-as", "images", "-end", "101", "https://example.com"}},
+		{name: "bad second link", args: []string{"https://example.com", "ftp://example.com"}},
+		{name: "invalid save mode", args: []string{"-as", "wrong", "https://example.com"}},
+		{name: "inspection with side effects", args: []string{"-inspect", "-open-folder", "https://example.com"}},
+		{name: "preference with URL", args: []string{"-engine", "built-in", "https://example.com"}},
 	}
 	for _, test := range tests {
 		test := test
@@ -234,6 +241,45 @@ func TestDownloadCommandCompletesAndReportsVerifiedOutput(t *testing.T) {
 	}
 	if got := service.lastAdd.Sources; len(got) != 1 || got[0] != "https://example.com/artifact.bin" {
 		t.Fatalf("sources = %#v", got)
+	}
+}
+
+func TestBatchTracksEachJobAndReportsPartialSuccess(t *testing.T) {
+	t.Parallel()
+	service := &fakeDownloadService{snapshots: []transfer.Snapshot{
+		{Jobs: []transfer.Job{
+			{ID: "old", Status: transfer.JobCompleted, OutputPath: "other-session"},
+			{ID: "first", Status: transfer.JobDownloading, BytesPerSecond: 4096},
+			{ID: "second", Status: transfer.JobCompleted, OutputPath: "result"},
+		}},
+		{Jobs: []transfer.Job{{ID: "first", Status: transfer.JobFailed, ErrorMessage: "transfer stopped"}}},
+	}}
+	var stdout, stderr bytes.Buffer
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+	defer cancel()
+	code := waitForDownloads(ctx, service, []string{"first", "second"}, &stdout, &stderr, false, true, false)
+	if code != 1 || stdout.String() != "result\n" || !strings.Contains(stderr.String(), "[second] completed") || !strings.Contains(stderr.String(), "4.0 KiB/s") || service.recordedCalls() != "snapshot,snapshot" {
+		t.Fatalf("code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestInteractiveBatchEstimatesOnlyKnownWork(t *testing.T) {
+	t.Parallel()
+	active := transfer.Job{ID: "first", Status: transfer.JobDownloading, CompletedBytes: 1024, TotalBytes: 5121, BytesPerSecond: 4096}
+	done := transfer.Job{ID: "second", Status: transfer.JobCompleted, CompletedBytes: 1024, OutputPath: "second"}
+	service := &fakeDownloadService{snapshots: []transfer.Snapshot{
+		{Jobs: []transfer.Job{active, {ID: "second", Status: transfer.JobQueued}}},
+		{Jobs: []transfer.Job{active, done, {ID: "other", Status: transfer.JobDownloading, BytesPerSecond: 100000}}},
+		{Jobs: []transfer.Job{{ID: "first", Status: transfer.JobCompleted, CompletedBytes: 5121, OutputPath: "first"}}},
+	}}
+	var stdout, stderr bytes.Buffer
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+	defer cancel()
+	code := waitForDownloads(ctx, service, []string{"first", "second"}, &stdout, &stderr, true, true, false)
+	output := stderr.String()
+	if code != 0 || stdout.String() != "second\nfirst\n" || strings.Count(output, "ETA") != 1 ||
+		!strings.Contains(output, "1/2 finished  2.0 KiB received  4.0 KiB/s  ETA 2s") || !strings.Contains(output, "2/2 finished  6.0 KiB received") {
+		t.Fatalf("code=%d stdout=%q stderr=%q", code, stdout.String(), output)
 	}
 }
 
@@ -383,6 +429,48 @@ func TestExitCleanupLayersPreserveOrderAndCode(t *testing.T) {
 	}
 	if exitCode != 7 {
 		t.Fatalf("exit code = %d", exitCode)
+	}
+}
+
+func TestDownloadInspectAndCaptureDoNotStartDirectEngine(t *testing.T) {
+	home := t.TempDir()
+	for _, name := range []string{"HOME", "USERPROFILE", "XDG_CONFIG_HOME", "APPDATA"} {
+		t.Setenv(name, home)
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/page" {
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte(`<title>private</title><img src="one.jpg"><img src="two.jpg?private">`))
+			return
+		}
+		w.Header().Set("Content-Type", "image/jpeg")
+		_, _ = w.Write([]byte(r.URL.Path))
+	}))
+	defer server.Close()
+	run := func(args ...string) string {
+		t.Helper()
+		var stdout, stderr bytes.Buffer
+		ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+		defer cancel()
+		code := runDownloadCommand(ctx, args, &stdout, &stderr, func() (downloadCommandService, error) { t.Fatal("started direct service"); return nil, nil }, false)
+		if code != 0 || strings.Contains(stdout.String()+stderr.String(), "private") {
+			t.Fatalf("unexpected output: %d %q %q", code, stdout.String(), stderr.String())
+		}
+		return strings.TrimSpace(stdout.String())
+	}
+	url := server.URL + "/page?private"
+	if evidence := run("-inspect", url); !strings.Contains(evidence, `"images":2`) {
+		t.Fatal(evidence)
+	}
+	if files, err := os.ReadDir(home); err != nil || len(files) > 0 {
+		t.Fatal("inspection wrote to disk", err)
+	}
+	dir := run("-dir", home, "-as", "images", "-start", "2", url)
+	if data, err := os.ReadFile(filepath.Join(dir, "002.jpg")); err != nil || string(data) != "/two.jpg" {
+		t.Fatalf("unexpected saved data %q: %v", data, err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "001.jpg")); !os.IsNotExist(err) {
+		t.Fatal("saved out-of-range item")
 	}
 }
 

@@ -15,11 +15,15 @@ func (t Tool) IsTransfer() bool {
 func (t Tool) transferInputHelp() string {
 	switch t.Name {
 	case "download_queue":
-		return `pass {} or {"id":"..."} with the full 16- or 32-hex job ID, not the call receipt ID`
+		return `pass {} or {"id":"..."} with the full 16-, 24- or 32-hex job ID, not the call receipt ID`
+	case "download_inspect":
+		return "provide one authorized HTTP(S) url without credentials"
+	case "download_engine":
+		return "use stop, built-in or allow-aria2"
 	case "download_add":
-		return "provide one HTTP(S) url without credentials, optional outputName (no path) and optional 64-hex expectedSHA256"
+		return "provide one HTTP(S) url, saveAs and optional media range or file-only outputName and expectedSHA256; check the destination and required tools in Files"
 	case "download_action":
-		return "use pause, resume or cancel and a 16-hex job id from download_queue; control built-in jobs in Files > Downloader"
+		return "use a job id from download_queue with a supported action; only direct files support pause and resume"
 	case "local_transfer_status":
 		return "pass {} for status only; review offers and control sharing in Files > Local transfer"
 	default:
@@ -41,7 +45,7 @@ func (t Tool) TransferResult(input json.RawMessage, result Result) Result {
 	}
 	switch result.Status {
 	case http.StatusNoContent:
-		if t.Name == "download_action" {
+		if t.Name == "download_action" || t.Name == "download_engine" {
 			return result
 		}
 	case http.StatusOK, http.StatusCreated:
@@ -115,21 +119,29 @@ func (h *downloadHealth) normalize() {
 }
 
 type downloadJob struct {
-	ID             string    `json:"id,omitempty"`
-	Status         string    `json:"status"`
-	TotalBytes     int64     `json:"totalBytes"`
-	CompletedBytes int64     `json:"completedBytes"`
-	BytesPerSecond int64     `json:"bytesPerSecond"`
-	Historical     bool      `json:"historical"`
-	CompletedAt    time.Time `json:"completedAt,omitzero"`
-	Verification   string    `json:"verificationStatus"`
-	VerifiedBytes  int64     `json:"verifiedBytes,omitempty"`
+	ID             string `json:"id,omitempty"`
+	Status         string `json:"status"`
+	TotalBytes     int64  `json:"totalBytes"`
+	CompletedBytes int64  `json:"completedBytes"`
+	BytesPerSecond int64  `json:"bytesPerSecond"`
+	ETASeconds     int64  `json:"etaSeconds,omitempty"`
+	Media          *struct {
+		Engine string `json:"engine"`
+		Format string `json:"format"`
+		Files  int    `json:"files"`
+	} `json:"media,omitempty"`
+	Historical    bool      `json:"historical"`
+	CompletedAt   time.Time `json:"completedAt,omitzero"`
+	Verification  string    `json:"verificationStatus"`
+	VerifiedBytes int64     `json:"verifiedBytes,omitempty"`
 }
 
 type downloadQueue struct {
-	ObservedAt time.Time      `json:"observedAt,omitzero"`
-	Health     downloadHealth `json:"health"`
-	Metrics    struct {
+	BuiltInOnly   bool           `json:"builtInOnly"`
+	HasSavedQueue bool           `json:"hasSavedQueue"`
+	ObservedAt    time.Time      `json:"observedAt,omitzero"`
+	Health        downloadHealth `json:"health"`
+	Metrics       struct {
 		Active         int   `json:"activeCount"`
 		Queued         int   `json:"queuedCount"`
 		Paused         int   `json:"pausedCount"`
@@ -154,6 +166,29 @@ type localReceipt struct {
 
 func (t Tool) transferEvidence(input, raw json.RawMessage, status int) (any, int) {
 	switch t.Name {
+	case "download_inspect":
+		var evidence struct {
+			Kind      string `json:"kind"`
+			Images    int    `json:"images"`
+			Videos    int    `json:"videos"`
+			Audio     int    `json:"audio"`
+			Truncated bool   `json:"truncated"`
+		}
+		if json.Unmarshal(raw, &evidence) != nil || knownValue(evidence.Kind, "file", "image", "video", "audio", "page") == "unknown" ||
+			evidence.Images < 0 || evidence.Videos < 0 || evidence.Audio < 0 || evidence.Images > 100 || evidence.Videos > 100 || evidence.Audio > 100 || evidence.Images+evidence.Videos+evidence.Audio > 100 {
+			break
+		}
+		return evidence, status
+	case "download_engine":
+		var preference struct {
+			BuiltInOnly bool   `json:"builtInOnly"`
+			Warning     string `json:"warning,omitempty"`
+		}
+		if json.Unmarshal(raw, &preference) != nil {
+			break
+		}
+		preference.Warning = persistenceWarning(preference.Warning)
+		return preference, status
 	case "download_queue":
 		var filter struct {
 			ID string `json:"id"`
@@ -163,6 +198,15 @@ func (t Tool) transferEvidence(input, raw json.RawMessage, status int) (any, int
 			break
 		}
 		queue.Health.normalize()
+		var host struct {
+			Config struct {
+				BuiltInOnly bool `json:"builtInOnly"`
+			} `json:"config"`
+		}
+		if json.Unmarshal(raw, &host) != nil {
+			break
+		}
+		queue.BuiltInOnly = queue.BuiltInOnly || host.Config.BuiltInOnly
 		if queue.Health.Status == "unavailable" {
 			// The browser represents failed observations with empty rows and
 			// zero metrics. Those aren't evidence of an empty queue.
@@ -187,7 +231,11 @@ func (t Tool) transferEvidence(input, raw json.RawMessage, status int) (any, int
 			if !downloadID(job.ID) {
 				job.ID = ""
 			}
-			job.Status = knownValue(job.Status, "queued", "downloading", "paused", "completed", "failed", "cancelled")
+			job.Status = knownValue(job.Status, "queued", "downloading", "processing", "cancelling", "paused", "completed", "failed", "cancelled")
+			if job.Media != nil {
+				job.Media.Engine = knownValue(job.Media.Engine, "native-go", "yt-dlp", "gallery-dl", "archivebox")
+				job.Media.Format = knownValue(job.Media.Format, "auto", "images", "video", "audio", "720", "page")
+			}
 			job.Verification = verificationStatus(job.Verification)
 		}
 		return queue, status
@@ -206,7 +254,7 @@ func (t Tool) transferEvidence(input, raw json.RawMessage, status int) (any, int
 		if json.Unmarshal(raw, &mutation) != nil {
 			break
 		}
-		if t.Name == "download_add" {
+		if t.Name == "download_add" || mutation.ID != "" {
 			if !downloadID(mutation.ID) {
 				break
 			}
@@ -250,11 +298,11 @@ func knownValue(value string, allowed ...string) string {
 }
 
 func verificationStatus(value string) string {
-	return knownValue(value, "not_requested", "pending", "verifying", "verified", "failed")
+	return knownValue(value, "not_requested", "pending", "verifying", "verified", "failed", "mismatch", "unavailable")
 }
 
 func downloadID(value string) bool {
-	return (len(value) == 16 || len(value) == 32) && isHex(value)
+	return (len(value) == 16 || len(value) == 24 || len(value) == 32) && isHex(value)
 }
 
 func isHex(value string) bool {

@@ -22,6 +22,20 @@ import (
 	"github.com/shreyam1008/ProtoPeek/internal/safepromote"
 )
 
+func TestNativeSnapshotReportsOnlyCurrentSpeedAndRoundsETAUp(t *testing.T) {
+	now := time.Now()
+	e := &nativeEngine{state: nativeState{Jobs: []*nativeRecord{
+		{Job: Job{Status: JobDownloading, CompletedBytes: 20, TotalBytes: 101, BytesPerSecond: 40}, lastProgress: now},
+		{Job: Job{Status: JobDownloading, BytesPerSecond: 300}, lastProgress: now.Add(-5 * time.Second)},
+		{Job: Job{Status: JobPaused, BytesPerSecond: 10}, lastProgress: now},
+		{Job: Job{Status: JobDownloading, BytesPerSecond: 80}, lastProgress: now},
+	}}}
+	snapshot, err := e.Snapshot(t.Context(), 3)
+	if err != nil || snapshot.Metrics.BytesPerSecond != 120 || snapshot.Jobs[0].ETASeconds != 3 || snapshot.Jobs[1].BytesPerSecond != 0 || snapshot.Jobs[2].BytesPerSecond != 0 {
+		t.Fatalf("speed, stall or ETA: %+v, %v", snapshot, err)
+	}
+}
+
 func nativeFixture(t *testing.T) (HostConfig, Paths) {
 	t.Helper()
 	root := t.TempDir()
@@ -496,6 +510,37 @@ func TestNativePromotionCheckpointRecovery(t *testing.T) {
 				t.Fatal("recovered session retained secrets")
 			}
 		})
+	}
+}
+
+func TestBuiltInOnlySkipsAriaWithoutHidingItsQueue(t *testing.T) {
+	c, p := nativeFixture(t)
+	if err := os.MkdirAll(p.StateDirectory, 0700); err != nil {
+		t.Fatal(err)
+	}
+	c.Aria2Path = "configured"
+	var patch HostConfigPatchRequest
+	if err := json.Unmarshal([]byte(`{"builtInOnly":true}`), &patch); err != nil || patch.Empty() {
+		t.Fatal(err)
+	}
+	c = patch.Apply(c)
+	l := &adaptiveLauncher{aria: NewAria2Launcher()}
+	l.aria.resolve = func(string) (string, error) { t.Fatal("resolved aria2"); return "", nil }
+	engine, err := l.Start(t.Context(), c, p)
+	if err != nil || engine.EngineName != "native" {
+		t.Fatalf("engine: %+v %v", engine, err)
+	}
+	if err := engine.Stop(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p.SessionFile, []byte("https://example.test/pending\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := l.Start(t.Context(), c, p); !errors.Is(err, ErrAriaQueuePending) {
+		t.Fatalf("saved session: %v", err)
+	}
+	if c.Aria2Path != "configured" {
+		t.Fatal("lost the custom engine preference")
 	}
 }
 

@@ -1,3 +1,9 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ManagedExtension } from './ManagedExtension';
@@ -81,13 +87,21 @@ describe('managed companion', () => {
         Response.json({ ...available, id: 'aria2', installBytes: 0, sourceUrl: undefined })
       );
     vi.stubGlobal('fetch', fetch);
-    render(<ManagedExtension id="aria2" />);
+    const router = createRouter({
+      routeTree: createRootRoute({ component: () => <ManagedExtension id="aria2" /> }),
+      history: createMemoryHistory(),
+    });
+    render(<RouterProvider router={router} />);
     await screen.findByRole('button', { name: 'Get aria2' });
     expect(screen.getByText(/Download 2.4 MiB/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Refresh status' }));
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
     await screen.findByRole('button', { name: 'Prepare aria2' });
     expect(screen.getByText(/no download is needed/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Use built-in HTTP only' })).toHaveAttribute(
+      'href',
+      '/settings?section=downloads'
+    );
   });
   it('offers explicit repair only for the recoverable managed aria2 archive', async () => {
     const fetch = vi.fn().mockResolvedValueOnce(

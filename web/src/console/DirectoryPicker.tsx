@@ -1,4 +1,4 @@
-import { FolderOpen } from 'lucide-react';
+import { FolderOpen, FolderSearch } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { fetchJSON } from './api';
 import './directory-picker.css';
@@ -9,6 +9,48 @@ type Listing = {
   directories: { name: string; path: string }[];
   truncated: boolean;
 };
+
+function folder(action: 'open' | 'choose', path: string, signal?: AbortSignal) {
+  return fetchJSON<{ path?: string; browse?: boolean }>('api/transfers/folder', {
+    method: 'POST',
+    signal,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, path }),
+  });
+}
+
+export function OpenFolder({
+  path,
+  name,
+  onError,
+}: {
+  path: string;
+  name?: string;
+  onError: (error: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <button
+      type="button"
+      disabled={!path || busy}
+      title={`Open folder · ${path}`}
+      aria-label={name ? `Open folder for ${name}` : 'Open folder'}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          await folder('open', path);
+        } catch (cause) {
+          onError(cause instanceof Error ? cause.message : 'Cannot open folder.');
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <FolderOpen size={16} aria-hidden="true" />
+      {!name && <span>Open folder</span>}
+    </button>
+  );
+}
 
 export function DirectoryPicker({
   initialPath,
@@ -28,6 +70,25 @@ export function DirectoryPicker({
   const request = useRef<AbortController | null>(null);
   const toggle = useRef<HTMLButtonElement | null>(null);
   useEffect(() => () => request.current?.abort(), []);
+  async function choose() {
+    const controller = new AbortController();
+    request.current = controller;
+    setBusy(true);
+    try {
+      const result = await folder('choose', initialPath, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!result.browse) {
+        setBusy(false);
+        if (result.path) onChoose(result.path);
+        return;
+      }
+    } catch {
+      if (controller.signal.aborted) return;
+    }
+    setOpen(true);
+    setPath(initialPath);
+    void browse(initialPath);
+  }
   async function browse(nextPath: string) {
     request.current?.abort();
     const controller = new AbortController();
@@ -63,19 +124,21 @@ export function DirectoryPicker({
       <button
         ref={toggle}
         type="button"
-        aria-label="Browse folders"
-        title="Browse folders"
+        aria-label={busy && !open ? 'Cancel folder selection' : 'Browse folders'}
+        title="Choose a folder on this computer"
         aria-expanded={open}
         onClick={() => {
-          if (open) close();
-          else {
-            setOpen(true);
-            setPath(initialPath);
-            void browse(initialPath);
-          }
+          if (open || busy) close();
+          else void choose();
         }}
       >
-        {compact ? <FolderOpen size={17} aria-hidden="true" /> : 'Browse folders'}
+        {busy && !open ? (
+          'Cancel'
+        ) : compact ? (
+          <FolderSearch size={17} aria-hidden="true" />
+        ) : (
+          'Browse folders'
+        )}
       </button>
       {open ? (
         <section
@@ -153,7 +216,7 @@ export function DirectoryPicker({
               ) : null}
               <button
                 type="button"
-                disabled={busy || !!error}
+                disabled={busy || !!error || path !== listing.path}
                 onClick={() => {
                   onChoose(listing.path);
                   close();

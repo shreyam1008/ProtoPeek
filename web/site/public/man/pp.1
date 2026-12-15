@@ -50,13 +50,19 @@ making calls. Only the receiving device can approve a peer transfer.
 .SH DOWNLOADER COMMAND
 ProtoPeek provides
 .BR "pp download" .
-It accepts exactly one absolute HTTP(S) URL without user information, an
+In v0.9.0 it accepts one absolute HTTP(S) URL without user information, an
 optional safe output filename with no directory components, and an optional
 exact 64-hexadecimal-character SHA-256 digest. It can use a configured or system
 .BR aria2c ,
 then the included engine, or the built-in HTTP(S) engine when aria2 is unavailable.
 Standard source builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86.
 The v0.9.0 Windows x64 package offers aria2 1.37.0 as a separate companion.
+.PP
+Current source accepts up to 32 direct files or one media job.
+Use --inspect for a JSON summary, --as for the save mode, --start and --end
+for media ranges, --dir for an absolute directory, --choose-folder to select
+one on this desktop and --open-folder to open the result.
+Use --engine built-in or --engine allow-aria2 without a URL to save a preference.
 .PP
 Homebrew and Scoop declare aria2 as a package dependency and provide both
 Downloader and migration commands.

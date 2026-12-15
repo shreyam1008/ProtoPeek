@@ -1,0 +1,1 @@
+function e(e){if(e<1024)return`${Math.round(e)} B`;let t=[`B`,`KiB`,`MiB`,`GiB`,`TiB`],n=Math.min(Math.floor(Math.log(e)/Math.log(1024)),t.length-1),r=e/1024**n;return`${r.toFixed(r>=100?0:1)} ${t[n]}`}export{e as t};

@@ -15,7 +15,7 @@ const source = 'https://example.test/files/app.zip?token=file-secret';
 const movie = 'https://example.test/watch?token=media-secret';
 const peer = { id: 'c'.repeat(64), name: 'Laptop', address: '192.168.1.5:53318' };
 
-function openFiles() {
+function openFiles(media = false) {
   let queued = false;
   const fetcher = vi.fn(async (url: string, _init?: RequestInit) => {
     if (url.endsWith('/transfers/snapshot')) {
@@ -26,18 +26,30 @@ function openFiles() {
           ? { status: 'running', ready: true, engine: 'native', message: 'Downloader is ready.' }
           : { status: 'stopped' },
         config: { downloadDirectory: directory, maxActiveJobs: 2 },
-        jobs: queued
+        jobs: media
           ? [
               {
-                id: 'a1',
-                name: 'app.zip',
-                source,
+                id: 'a'.repeat(24),
+                name: 'example.test/watch',
+                source: movie,
                 status: 'completed',
-                outputPath: `${directory}/app.zip`,
-                verificationStatus: 'verified',
+                directory,
+                outputPath: directory,
+                media: { engine: 'native-go', files: 2 },
               },
             ]
-          : [],
+          : queued
+            ? [
+                {
+                  id: 'a1',
+                  name: 'app.zip',
+                  source,
+                  status: 'completed',
+                  outputPath: `${directory}/app.zip`,
+                  verificationStatus: 'verified',
+                },
+              ]
+            : [],
       });
     }
     if (url.endsWith('/transfers/start')) return new Response(null, { status: 204 });
@@ -95,7 +107,7 @@ it('keeps drafts in Files and stages only browser-selected bytes for a separate 
   expect(screen.queryByRole('button', { name: 'Restore saved queue' })).not.toBeInTheDocument();
   const engine = screen.getByRole('button', { name: 'Choose engine: aria2 included' });
   fireEvent.click(engine);
-  expect(screen.getByRole('link', { name: /Manage aria2/ })).toHaveAttribute(
+  expect(await screen.findByRole('link', { name: /Manage aria2/ })).toHaveAttribute(
     'href',
     expect.stringContaining('/extensions?extension=aria2')
   );
@@ -105,9 +117,9 @@ it('keeps drafts in Files and stages only browser-selected bytes for a separate 
   );
   fireEvent.click(engine);
   fireEvent.change(screen.getByLabelText(/HTTP\(S\) URLs/), { target: { value: source } });
-  fireEvent.click(screen.getByRole('button', { name: /Media, galleries/ }));
-  fireEvent.change(await screen.findByLabelText('Link to save'), { target: { value: movie } });
-  fireEvent.click(screen.getByRole('button', { name: 'File downloads' }));
+  fireEvent.change(screen.getByLabelText('Save as'), { target: { value: 'images' } });
+  expect(screen.getByLabelText(/HTTP\(S\) URLs/)).toHaveValue(source);
+  fireEvent.change(screen.getByLabelText('Save as'), { target: { value: 'file' } });
   const start = await screen.findByRole('button', { name: 'Start download' });
   await waitFor(() => expect(start).toBeEnabled());
   expect(screen.getByLabelText(/HTTP\(S\) URLs/)).toHaveValue(source);
@@ -139,7 +151,7 @@ it('keeps drafts in Files and stages only browser-selected bytes for a separate 
   expect(sends()[0][0]).toContain(`?peer=${peer.id}&name=chosen.zip`);
 });
 
-it('reopens the same helper from search after changing views, keeping both Files drafts', async () => {
+it('reopens the same helper from search after changing save intent, keeping the shared draft', async () => {
   const { requests } = openFiles();
   fireEvent.change(await screen.findByLabelText(/HTTP\(S\) URLs/), { target: { value: source } });
   async function openDeno() {
@@ -152,25 +164,24 @@ it('reopens the same helper from search after changing views, keeping both Files
     );
   }
   await openDeno();
-  fireEvent.change(screen.getByLabelText('Link to save'), { target: { value: movie } });
-  fireEvent.change(screen.getByLabelText('Video tool'), { target: { value: 'ffmpeg' } });
-  fireEvent.click(screen.getByRole('button', { name: 'File downloads' }));
   expect(screen.getByLabelText(/HTTP\(S\) URLs/)).toHaveValue(source);
+  fireEvent.change(screen.getByLabelText(/HTTP\(S\) URLs/), { target: { value: movie } });
+  fireEvent.change(screen.getByLabelText('Video tool'), { target: { value: 'ffmpeg' } });
+  fireEvent.change(screen.getByLabelText('Save as'), { target: { value: 'file' } });
   await openDeno();
-  expect(screen.getByLabelText('Link to save')).toHaveValue(movie);
+  expect(screen.getByLabelText(/HTTP\(S\) URLs/)).toHaveValue(movie);
   expect(requests()).not.toContain('/api/media/install');
 });
 
-it('carries a media selection once and lets Local transfer reopen Media without URL data', async () => {
-  const { router, sends } = openFiles();
-  fireEvent.click(await screen.findByRole('button', { name: /Media, galleries/ }));
+it('carries a media selection once and lets Local transfer reopen Downloads without URL data', async () => {
+  const { router, sends } = openFiles(true);
   const picker = await screen.findByLabelText('Share · Choose files for local transfer…');
   const files = [new File(['a'], 'first.jpg'), new File(['b'], 'second.jpg')];
   fireEvent.change(picker, { target: { files } });
   await screen.findByRole('button', { name: 'Send 2 files' });
   const nav = () => within(screen.getByRole('navigation', { name: 'Files workflows' }));
-  fireEvent.click(nav().getByRole('link', { name: /Media, galleries/ }));
-  expect(await screen.findByRole('heading', { name: 'Media downloader' })).toBeVisible();
+  fireEvent.click(nav().getByRole('link', { name: 'Downloads' }));
+  expect(await screen.findByRole('heading', { name: 'Downloader' })).toBeVisible();
   expect(router.state.location.href).toBe('/downloader');
   fireEvent.click(nav().getByRole('link', { name: /Local transfer/ }));
   expect(await screen.findByRole('button', { name: 'Send files' })).toBeDisabled();

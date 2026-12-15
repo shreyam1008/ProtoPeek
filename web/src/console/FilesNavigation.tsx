@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowDownToLine, Play, Send } from 'lucide-react';
+import { ArrowDownToLine, Send } from 'lucide-react';
 import './files-navigation.css';
 
 declare module '@tanstack/history' {
@@ -9,49 +9,12 @@ declare module '@tanstack/history' {
   }
 }
 
-type View = 'files' | 'media';
-
-export function FilesNavigation({
-  mode,
-  onSelect,
-}: {
-  mode?: View;
-  onSelect?: (view: View) => void;
-}) {
+export function FilesNavigation() {
   return (
     <nav className="pp-download-modes" aria-label="Files workflows">
-      {(['files', 'media'] as const).map((view) => {
-        const files = view === 'files';
-        const label = files ? 'File downloads' : 'Media, galleries & webpages';
-        const Icon = files ? ArrowDownToLine : Play;
-        const content = (
-          <>
-            <Icon size={16} aria-hidden="true" />
-            {files ? 'Downloads' : 'Media'}
-          </>
-        );
-        return onSelect ? (
-          <button
-            type="button"
-            key={view}
-            aria-label={label}
-            aria-pressed={mode === view}
-            onClick={() => onSelect(view)}
-          >
-            {content}
-          </button>
-        ) : (
-          <Link
-            key={view}
-            aria-label={label}
-            to="/downloader"
-            state={{ openMedia: !files }}
-            preload={false}
-          >
-            {content}
-          </Link>
-        );
-      })}
+      <Link to="/downloader" preload={false}>
+        <ArrowDownToLine size={16} aria-hidden="true" /> Downloads
+      </Link>
       <Link to="/files/local" preload={false}>
         <Send size={16} aria-hidden="true" /> Local transfer
       </Link>

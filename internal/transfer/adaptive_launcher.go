@@ -36,6 +36,7 @@ func nonemptyRegular(path string) (bool, error) {
 }
 
 var ErrNativeQueuePending = errors.New("built-in downloads remain: clear the configured aria2 path in Settings, start the downloader, and finish or remove those jobs before selecting aria2 again")
+var ErrAriaQueuePending = errors.New("saved aria2 jobs remain: use automatic or your configured aria2, restore the queue and finish or remove those jobs before switching to built-in HTTP")
 var ErrNativeHistoryFull = errors.New("download history is full: remove old completed history before switching engines")
 
 func nativeSessionState(path string) (bool, bool, error) {
@@ -168,6 +169,14 @@ func (l *adaptiveLauncher) Start(ctx context.Context, config HostConfig, paths P
 	legacy, err := nonemptyRegular(paths.SessionFile)
 	if err != nil {
 		return nil, err
+	}
+	// Never resolve, extract or launch aria2 in built-in-only mode. Preserve
+	// the configured path for later and don't strand an existing session.
+	if config.BuiltInOnly {
+		if legacy && !unfinished {
+			return nil, ErrAriaQueuePending
+		}
+		return newNativeLauncher().Start(ctx, config, paths)
 	}
 	explicit := strings.TrimSpace(config.Aria2Path) != ""
 	if native && unfinished {

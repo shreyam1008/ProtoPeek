@@ -1,11 +1,11 @@
 import type { FeatureId } from './app/feature-registry';
 
 export const mediaTourTargets = [
-  '.pp-media-types button[aria-pressed="true"]',
+  '#download-mode',
   '[aria-label="Engine setup"]',
-  '#media-url',
-  '.pp-media-composer button[type="submit"]',
-  '[aria-label="Media queue"]',
+  '#download-source',
+  '.pp-download-composer button[type="submit"]',
+  '.pp-transfer-queue',
 ] as const;
 export const mediaTourHints = [
   '',

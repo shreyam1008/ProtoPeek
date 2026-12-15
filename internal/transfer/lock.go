@@ -13,6 +13,30 @@ var ErrLockHeld = errors.New("transfer engine is already owned by another ProtoP
 
 type FileLocker struct{}
 
+// HasWriter checks an existing lease without creating a file or replacing the
+// owner's PID. Only use the observation as a hint, never to authorize a write.
+func (FileLocker) HasWriter(path string) (bool, error) {
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return false, nil
+	}
+	if err != nil || !info.Mode().IsRegular() {
+		return false, errors.New("cannot observe the queue lock")
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return false, err
+	}
+	defer f.Close()
+	if err := trySharedLock(f); err != nil {
+		if isFileLockHeld(err) {
+			return true, nil
+		}
+		return false, err
+	}
+	return false, unlockFile(f)
+}
+
 func (FileLocker) TryLock(path string) (Lock, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, fmt.Errorf("create transfer lock directory: %w", err)
