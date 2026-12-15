@@ -182,8 +182,11 @@ export function useCompanions(detail?: string | null) {
 
   useEffect(() => {
     if (detail === null) return;
-    const running = pendingChange;
-    if (running) {
+    if (pendingChange) {
+      // Share the request and its cancel control, not the observer identity.
+      // The same library instance can leave for a detail and return before
+      // the original await completes. Only this visit may refresh its rows.
+      const running = { ...pendingChange };
       active.current = running;
       setBusy(running);
       const refresh = (cause?: unknown) => {

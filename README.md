@@ -746,10 +746,10 @@ make install                      # install protopeek and pp locally
 make docker-smoke                 # build/probe the guarded scratch image
 ```
 
-Plain Go builds use the checked-in console. Release packaging runs `bun scripts/pack-console.mjs`
-after the web build and uses `-tags protopeek_lite,protopeek_packed` for both archive commands.
-After changing the console, rebuild it before packing. See the
-[performance checks and build tradeoffs](guides/feature-roadmap.md#size-and-delivery-in-v090-source).
+Plain Go builds use the checked-in console. After changing it, run `bun run build:app` before
+`bun scripts/pack-console.mjs`. Current release recipes use `-tags protopeek_packed` for both
+`protopeek` and `pp`. Add `protopeek_lite` to omit the [embedded aria2 package](internal/bundledaria2/README.md).
+See the [performance checks and build tradeoffs](guides/feature-roadmap.md#size-and-delivery-in-v0-9-0-source).
 
 ## Docker
 

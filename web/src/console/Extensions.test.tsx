@@ -111,6 +111,33 @@ afterEach(() => {
 });
 
 describe('optional extension library', () => {
+  it('refreshes the returning library if an install fails after visiting another tool', async () => {
+    let finish!: (response: Response) => void;
+    const pending = new Promise<Response>((resolve) => {
+      finish = resolve;
+    });
+    const fetch = vi.fn(async (_url: string, init: RequestInit) =>
+      init.method === 'POST' ? pending : Response.json(inventory)
+    );
+    vi.stubGlobal('fetch', fetch);
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Get jq' }));
+    fireEvent.click(screen.getByRole('link', { name: 'grpcurl' }));
+    await screen.findByRole('heading', { level: 1, name: 'grpcurl' });
+    expect(screen.getByRole('button', { name: 'Cancel download' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('link', { name: /Extension library/ }));
+    await screen.findByRole('searchbox');
+    await act(async () => finish(new Response('Package unavailable', { status: 502 })));
+    expect(await screen.findByRole('alert')).toHaveTextContent('jq: Package unavailable');
+    expect(screen.getByRole('button', { name: 'Installed (0)' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Get jq' })).toBeEnabled();
+    expect(fetch.mock.calls.map(([, init]) => init.method ?? 'GET')).toEqual([
+      'GET',
+      'POST',
+      'GET',
+    ]);
+  });
+
   it('keeps unrelated operations usable after cancellation and ignores the late install result', async () => {
     let finish!: (response: Response) => void;
     let signal: AbortSignal | null | undefined;
