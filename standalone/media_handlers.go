@@ -41,15 +41,15 @@ func mergeMediaQueue(queue *transfer.Snapshot, observe mediaObserver) {
 		if item.DisplayName != "" {
 			job.Name = item.DisplayName
 		}
+		if item.Total > 0 {
+			job.ProgressPercent = min(99.9, 100*item.Bytes/item.Total)
+		}
 		queue.Metrics.TotalCount++
 		switch job.Status {
 		case transfer.JobDownloading:
 			queue.Metrics.ActiveCount++
 			job.BytesPerSecond, job.ETASeconds = int64(item.Speed), int64(math.Ceil(item.ETA))
 			queue.Metrics.BytesPerSecond += job.BytesPerSecond
-			if item.Total > 0 {
-				job.ProgressPercent = min(99.9, 100*item.Bytes/item.Total)
-			}
 		case "processing", "cancelling":
 			queue.Metrics.ActiveCount++
 			job.TotalBytes = 0

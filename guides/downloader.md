@@ -34,9 +34,10 @@ for site support, audio, galleries and item ranges.
    in the form. Re-enter any required headers before submitting them again.
 
 The graph shows the last 30 combined speed readings. Each active row reports its
-own speed and estimated time left when known. Media tools can report the current
-stream, then switch to processing while merging or extracting. Some tools only
-report a final size. Keep ProtoPeek running for work to continue after you leave.
+own speed and estimated time left when known. For separate video and audio streams,
+Downloads counts both toward the current item, then shows **Processing** while
+merging or extracting. Some tools only report a final size. Keep ProtoPeek running
+for work to continue after you leave.
 
 ## Use aria2 or automatic selection
 

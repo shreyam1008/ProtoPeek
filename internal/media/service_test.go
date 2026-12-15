@@ -178,21 +178,45 @@ func TestZipExtractionIgnoresUnrelatedPaths(t *testing.T) {
 }
 
 func TestProgressPhases(t *testing.T) {
-	s := testService(t)
-	dir := t.TempDir()
-	s.mu.Lock()
-	s.jobs = []*Job{{ID: "test", Status: "downloading", Directory: dir}}
-	s.mu.Unlock()
-	path, _ := json.Marshal(filepath.Join(dir, "Recording [1].mp4"))
-	s.progress("test", "PP_NAME:"+string(path))
-	s.progress("test", `PP_PROGRESS:{"status":"downloading","downloaded_bytes":100,"total_bytes":200,"speed":10}`)
-	j := s.Snapshot().Jobs[0]
+	j := Job{Directory: t.TempDir()}
+	var progress extractorProgress
+	path, _ := json.Marshal(filepath.Join(j.Directory, "Recording [1].mp4"))
+	progress.update(&j, "PP_NAME:"+string(path))
+	progress.update(&j, `PP_PROGRESS:{"status":"downloading","downloaded_bytes":100,"total_bytes":200,"speed":10}`)
 	if j.DisplayName != "Recording [1]" || j.Bytes != 100 || j.Total != 200 || j.ETA != 10 || j.Status != "downloading" {
 		t.Fatalf("wrong progress: %+v", j)
 	}
-	s.progress("test", `PP_PROGRESS:{"status":"finished","downloaded_bytes":200,"total_bytes":200}`)
-	if s.Snapshot().Jobs[0].Status != "processing" {
+	progress.update(&j, `PP_PROGRESS:{"status":"finished","downloaded_bytes":200,"total_bytes":200}`)
+	if j.Status != "processing" {
 		t.Error("merge marked as complete")
+	}
+}
+
+func TestSplitMediaKeepsOneProgressCounter(t *testing.T) {
+	var j Job
+	var progress extractorProgress
+	progress.update(&j, `PP_STREAMS:[{"ext":"mp4","filesize":800},{"ext":"m4a","filesize_approx":200}]`)
+	progress.update(&j, `PP_PROGRESS:{"status":"downloading","downloaded_bytes":700,"total_bytes":800,"speed":100,"eta":1}`)
+	if j.Bytes != 700 || j.Total != 1000 || j.ETA != 3 {
+		t.Fatalf("audio missing from estimate: %+v", j)
+	}
+	progress.update(&j, `PP_PROGRESS:{"status":"finished","downloaded_bytes":800,"total_bytes":800}`)
+	if j.Status != "downloading" || j.Speed != 0 || j.ETA != 0 {
+		t.Fatalf("processing before audio: %+v", j)
+	}
+	progress.update(&j, `PP_PROGRESS:{"status":"downloading","downloaded_bytes":10,"total_bytes":210,"speed":100}`)
+	if j.Bytes != 810 || j.Total != 1010 || j.ETA != 2 {
+		t.Fatalf("second stream reset the counter: %+v", j)
+	}
+	progress.update(&j, `PP_PROGRESS:{"status":"finished","downloaded_bytes":210,"total_bytes":210}`)
+	progress.update(&j, `PP_FILE:"recording.mp4"`)
+	if j.Bytes != 1010 || j.Status != "processing" || j.Files != 1 {
+		t.Fatalf("lost progress at merge: %+v", j)
+	}
+	progress.update(&j, `PP_STREAMS:[{"ext":"mp4"},{"ext":"m4a"}]`)
+	progress.update(&j, `PP_PROGRESS:{"status":"downloading","downloaded_bytes":20,"total_bytes":800,"speed":100,"eta":7}`)
+	if j.Bytes != 1030 || j.Total != 0 || j.ETA != 0 {
+		t.Fatalf("next item reported a partial estimate: %+v", j)
 	}
 }
 

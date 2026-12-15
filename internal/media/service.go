@@ -530,6 +530,8 @@ func (s *Service) args(j Job, tools selectedMediaTools) []string {
 		"--playlist-start", strconv.Itoa(r.Start), "--playlist-end", strconv.Itoa(r.End),
 		"--progress", "--progress-delta", "0.5",
 		"--progress-template", "download:PP_PROGRESS:%(progress.{status,downloaded_bytes,total_bytes,total_bytes_estimate,speed,eta})j",
+		// ext keeps a stream in the list even when both sizes are missing.
+		"--print", "before_dl:PP_STREAMS:%(requested_formats.:.{ext,filesize,filesize_approx})j",
 		"--print", "before_dl:PP_NAME:%(filename)j", "--print", "after_move:PP_FILE:%(filepath)j",
 		"--paths", j.Directory, "--output", "%(title).120B [%(id)s].%(ext)s",
 	}
@@ -597,8 +599,9 @@ func (s *Service) download(ctx context.Context, j Job) error {
 	}
 	scanner := bufio.NewScanner(stdout)
 	scanner.Buffer(make([]byte, 8192), 512<<10)
+	var progress extractorProgress
 	for scanner.Scan() {
-		s.progress(j.ID, scanner.Text())
+		s.progress(j.ID, scanner.Text(), &progress)
 	}
 	if scanner.Err() != nil {
 		_ = cmd.Cancel()
@@ -647,53 +650,103 @@ func (s *Service) download(ctx context.Context, j Job) error {
 	return nil
 }
 
-func (s *Service) progress(id, line string) {
+func (s *Service) progress(id, line string, progress *extractorProgress) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for _, j := range s.jobs {
-		if j == nil || j.ID != id || j.Status == "cancelled" || j.Status == "cancelling" {
-			continue
-		}
-		if raw, ok := strings.CutPrefix(line, "PP_NAME:"); ok {
-			var path string
-			if json.Unmarshal([]byte(raw), &path) == nil && path != "" && filepath.Dir(path) == j.Directory {
-				name := filepath.Base(path)
-				j.DisplayName = strings.TrimSuffix(name, filepath.Ext(name))
-			}
+		if j != nil && j.ID == id && j.Status != "cancelled" && j.Status != "cancelling" {
+			progress.update(j, line)
 			return
 		}
-		if strings.HasPrefix(line, "PP_FILE:") {
-			j.Files++
-			j.Bytes, j.Total, j.Speed, j.ETA = 0, 0, 0, 0
-			return
-		}
-		if !strings.HasPrefix(line, "PP_PROGRESS:") {
-			return
-		}
-		var p struct {
-			Status   string  `json:"status"`
-			Bytes    float64 `json:"downloaded_bytes"`
-			Total    float64 `json:"total_bytes"`
-			Estimate float64 `json:"total_bytes_estimate"`
-			Speed    float64 `json:"speed"`
-			ETA      float64 `json:"eta"`
-		}
-		if json.Unmarshal([]byte(strings.TrimPrefix(line, "PP_PROGRESS:")), &p) != nil {
-			return
-		}
-		j.lastProgress = time.Now()
-		j.Bytes, j.Total, j.Speed, j.ETA = p.Bytes, p.Total, p.Speed, p.ETA
-		if j.Total == 0 {
-			j.Total = p.Estimate
-		}
-		j.Status = "downloading"
-		if p.Status == "finished" {
-			j.Status = "processing"
-			j.Speed, j.ETA = 0, 0
-		} else if j.ETA <= 0 && j.Total > j.Bytes && j.Speed > 0 {
-			j.ETA = (j.Total - j.Bytes) / j.Speed
+	}
+}
+
+// yt-dlp starts a new byte counter for each stream and a new stream list
+// for each playlist item. Keep this state local to one extractor invocation.
+type extractorProgress struct {
+	finishedBytes float64
+	streams       []struct {
+		Size     float64 `json:"filesize"`
+		Estimate float64 `json:"filesize_approx"`
+	}
+}
+
+func (e *extractorProgress) update(j *Job, line string) {
+	if raw, ok := strings.CutPrefix(line, "PP_STREAMS:"); ok {
+		e.streams = nil
+		if json.Unmarshal([]byte(raw), &e.streams) != nil {
+			e.streams = nil
 		}
 		return
+	}
+	if raw, ok := strings.CutPrefix(line, "PP_NAME:"); ok {
+		var path string
+		if json.Unmarshal([]byte(raw), &path) == nil && path != "" && filepath.Dir(path) == j.Directory {
+			name := filepath.Base(path)
+			j.DisplayName = strings.TrimSuffix(name, filepath.Ext(name))
+		}
+		return
+	}
+	if strings.HasPrefix(line, "PP_FILE:") {
+		j.Files++
+		j.Speed, j.ETA = 0, 0
+		return
+	}
+	raw, ok := strings.CutPrefix(line, "PP_PROGRESS:")
+	if !ok {
+		return
+	}
+	var p struct {
+		Status   string  `json:"status"`
+		Bytes    float64 `json:"downloaded_bytes"`
+		Total    float64 `json:"total_bytes"`
+		Estimate float64 `json:"total_bytes_estimate"`
+		Speed    float64 `json:"speed"`
+		ETA      float64 `json:"eta"`
+	}
+	if json.Unmarshal([]byte(raw), &p) != nil {
+		return
+	}
+	j.lastProgress = time.Now()
+	j.Status = "downloading"
+	j.Bytes, j.Speed, j.ETA = e.finishedBytes+p.Bytes, p.Speed, p.ETA
+	total := p.Total
+	if total == 0 {
+		total = p.Estimate
+	}
+	for i, stream := range e.streams {
+		if i == 0 && total > 0 {
+			continue
+		}
+		size := stream.Size
+		if size == 0 {
+			size = stream.Estimate
+		}
+		if size <= 0 {
+			total = 0
+			break
+		}
+		total += size
+	}
+	j.Total = 0
+	if total > 0 {
+		j.Total = e.finishedBytes + total
+	}
+	if p.Status == "finished" {
+		e.finishedBytes = j.Bytes
+		if len(e.streams) > 0 {
+			e.streams = e.streams[1:]
+		}
+		j.Speed, j.ETA = 0, 0
+		if len(e.streams) == 0 {
+			j.Status = "processing"
+		}
+	} else if len(e.streams) > 1 || j.ETA <= 0 {
+		// An ETA for video alone would count down to zero before audio.
+		j.ETA = 0
+		if j.Total > j.Bytes && j.Speed > 0 {
+			j.ETA = (j.Total - j.Bytes) / j.Speed
+		}
 	}
 }
 

@@ -182,6 +182,11 @@ export function FileDownloader({
     };
   }, [snapshot?.jobs]);
   useTransferProgress(liveProgress && queues.Active.length > 0 && !busy, refresh, 1000);
+  useEffect(() => {
+    if (!queuedNotice) return;
+    const timer = setTimeout(() => setQueuedNotice(''), 4000);
+    return () => clearTimeout(timer);
+  }, [queuedNotice]);
 
   const filteredJobs = queues[filter];
   const pageSize = 50;
@@ -910,7 +915,7 @@ function TransferRow({
         <span>
           {job.status === 'downloading'
             ? formatProgress(job.completedBytes, job.totalBytes)
-            : job.media?.files
+            : job.media?.files && (job.media.files > 1 || !job.completedBytes)
               ? `${job.media.files} saved`
               : formatBytes(job.totalBytes || job.completedBytes)}
         </span>
