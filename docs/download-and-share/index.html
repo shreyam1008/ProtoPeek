@@ -69,7 +69,7 @@
               <p>How do I move a saved download from the queue to Local transfer?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.9.0
+      <i aria-hidden="true"></i>Stable · v0.10.0
     </span>
 
 
@@ -84,7 +84,7 @@
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p>In current source, open <strong>Files → Downloads</strong>, paste an HTTP(S) link and press Enter. Files, videos, audio, galleries and webpages share the same destination control and queue. Opening Downloads reads local state. In v0.9.0, use the separate <strong>File downloads</strong> and <strong>Media, galleries &amp; webpages</strong> views.</p>
+                <p>Open <strong>Files → Downloads</strong>, paste an HTTP(S) link and press Enter. Files, videos, audio, galleries and webpages share the same destination control and queue. Opening Downloads reads local state. In v0.9.0, use the separate <strong>File downloads</strong> and <strong>Media, galleries &amp; webpages</strong> views.</p>
 <h2 id="choose-what-to-save">Choose what to save</h2>
 <p>Pasting does not contact the site. Direct files start on Enter, including images, video and audio. <strong>Auto detect</strong> suggests video for supported sites and <code>.m3u8</code> or <code>.mpd</code> streams, audio for music links, and gallery for recognized albums. Change <strong>Save as</strong> to override it. For a one-use link, choose <strong>Original file</strong> and download directly: checking a link makes a separate GET.</p>
 <p>For obvious HTML or directory links, Enter runs <strong>Check link</strong>. For other pages, choose it yourself. Filter by type, tick the files you want, then choose <strong>Download … selected</strong>. Selected links use the destination folder but do not inherit custom headers, User-Agent, name or checksum. <strong>Use video</strong> opens a stream in video setup. <strong>Use HTML</strong> switches to saving the page itself.</p>
@@ -94,13 +94,13 @@
 <p>On a desktop the queue stays beside the form. On a phone the form folds down after submission. Tap <strong>Paste a link</strong> to bring back the format and folder controls. Use <strong>Find file</strong> to narrow the list by name, then filter by state. The totals above the filters still describe all work in progress.</p>
 <p>The graph shows the last 30 combined speed readings. The queue estimates time left from the slowest concurrent job. It omits that estimate while jobs are queued, processing, stalled or missing a reliable estimate. Each active row reports its own speed and estimated time left when known. For separate video and audio streams, Downloads counts both toward the current item, then shows <strong>Processing</strong> while merging or extracting. Some tools only report a final size. Keep ProtoPeek running for work to continue after you leave.</p>
 <h2 id="use-aria2-or-automatic-selection">Use aria2 or automatic selection</h2>
-<p>Standard current-source builds for Windows x64 and Linux x64, arm64 and x86 include aria2. <strong>aria2 included</strong> means it is available, not running. Automatic selection checks your configured executable, then PATH, then the embedded copy. If none is available, a new queue uses built-in HTTP(S) with one connection per transfer. Unfinished built-in jobs stay on that engine. When it starts, the label shows the actual engine.</p>
+<p>Standard v0.10.0 builds for Windows x64 and Linux x64, arm64 and x86 include aria2. <strong>aria2 included</strong> means it is available, not running. Automatic selection checks your configured executable, then PATH, then the embedded copy. If none is available, a new queue uses built-in HTTP(S) with one connection per transfer. Unfinished built-in jobs stay on that engine. When it starts, the label shows the actual engine.</p>
 <ul><li>Select the engine label, then <strong>Manage aria2</strong> to inspect or repair the cache. Use <strong>Download settings</strong> to limit connections per host. The server can also limit connections.</li><li><strong>Use built-in HTTP only</strong> skips aria2 lookup and extraction. Stop the file engine first and finish any saved aria2 jobs before switching. This preserves your custom path.</li><li>To require an installed executable, finish or remove unfinished built-in jobs. Open the engine label and choose <strong>Save queue and stop</strong> if running. Use <code>aria2c</code> on the host&#39;s PATH or enter its full executable path and choose <strong>Require aria2</strong>. Saving the preference alone does not launch it.</li><li><strong>Use automatic</strong> clears the explicit path. It does not force the built-in engine. An existing aria2 session still needs aria2. If the explicit path conflicts with unfinished built-in jobs, switch back to automatic and <strong>Restore saved queue</strong> to finish them first.</li></ul>
 <h2 id="recover-a-transfer">Recover a transfer</h2>
 <p><strong>Live progress</strong> refreshes active work about once a second while the view is visible. Unchanged history stays in the current view. Hidden tabs pause observation and refresh on return. Use <strong>Refresh Downloader state</strong> for a manual check. A read failure can leave the last known jobs visible; retry the connection before acting on them.</p>
 <p>Filter by <strong>Paused</strong> to resume jobs or <strong>Failed</strong> to review errors. A built-in <strong>Retry</strong> can resume when safe or preserve the old partial and start over. If exact options are unavailable, enter a new link and any required headers. <strong>Remove job</strong> removes a failed job from the queue. <strong>Remove history</strong> on a completed job and <strong>Forget record only</strong> under <strong>Preserved partial files</strong> keep files on disk.</p>
 <h2 id="download-from-a-terminal">Download from a terminal</h2>
-<p>These examples use the current-source <code>pp</code> alias. Replace the variables with your links.</p>
+<p>Use <code>pp</code> or <code>protopeek</code>. Replace the variables with your links and expected checksum.</p>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="download-from-a-terminal"><code data-lang="sh">pp download -inspect &quot;$PAGE&quot;
 pp download -as file-links -start 1 -end 3 &quot;$PAGE&quot;
 pp download -dir &quot;$HOME/Downloads&quot; &quot;$URL1&quot; &quot;$URL2&quot;
@@ -161,7 +161,7 @@ pp download -engine allow-aria2</code></pre>
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

@@ -1,7 +1,7 @@
 # Media, gallery and webpage downloads
 
-In current source, paste a link in **Files → Downloads**. The [same queue](downloader.md)
-shows ordinary files and media. In v0.9.0, open **Media, galleries & webpages**.
+Paste a link in **Files → Downloads**. The [same queue](downloader.md)
+shows ordinary files and media.
 The aria2 file engine does not install media tools.
 Direct exchange between ProtoPeek devices has its own [Local transfer](local-transfer.md) workspace.
 
@@ -81,8 +81,8 @@ an interrupted job shown after restart does not prove those helpers were stopped
 
 ## One-click setup
 
-In current source, choose **Get** in **Extensions** or **Files → Downloads**. In v0.9.0,
-open the companion's setup in Files and choose **Install**. ProtoPeek fetches the pinned upstream distribution, checks its exact byte
+Choose **Get** in **Extensions** or **Files → Downloads**.
+ProtoPeek fetches the pinned upstream distribution, checks its exact byte
 count and SHA-256 digest, and stores it with license notices and a provenance receipt
 in the private ProtoPeek media tools directory. No terminal, separate Python setup
 or administrator prompt is needed for a supported managed build. Installed engines

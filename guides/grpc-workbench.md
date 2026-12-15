@@ -81,7 +81,7 @@ retry. Leaving this tool cancels its active call.
 **Escape** clears it. Tab to the selected message and use **Up**, **Down**, **Home** or
 **End** to inspect the visible messages. Timing gaps still use consecutive messages in the
 original stream. A final RPC error leaves earlier messages available. Choose **View status**
-to inspect its code, message and any structured error details. In v0.9.0, standard
+to inspect its code, message and any structured error details. Since v0.9.0, standard
 `google.rpc` details such as `ErrorInfo` decode even when the service schema does not import them.
 For example, check `reason` and `domain` alongside the status message. An unknown custom type
 retains its type URL and base64 `@value` when no descriptor is available.

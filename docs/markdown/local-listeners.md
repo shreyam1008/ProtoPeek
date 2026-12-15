@@ -6,7 +6,7 @@
 
 Overview: [This Device evidence](https://protopeek.shreyam1008.com.np/this-pc/)
 
-**Stable · v0.9.0.** Linux and Windows owner details depend on permissions. macOS socket ownership is unavailable in this release.
+**Stable · v0.10.0.** Linux and Windows owner details depend on permissions. macOS socket ownership is unavailable in this release.
 
 If your development server reports "address already in use", check the local socket table
 on the machine where it tried to start. A TCP connection from another device cannot identify

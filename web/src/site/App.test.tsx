@@ -126,7 +126,7 @@ describe('public site', () => {
       'href',
       '/local-transfer/'
     );
-    expect(within(product).getByRole('link', { name: /meet downloader/i })).toHaveAttribute(
+    expect(within(product).getByRole('link', { name: /explore downloads/i })).toHaveAttribute(
       'href',
       '/downloader/'
     );
@@ -217,8 +217,8 @@ describe('public site', () => {
     }
     const images = Array.from(page.querySelectorAll('img'), (image) => image.getAttribute('src'));
     expect(images).toEqual(
-      ['http', 'home', 'activity', 'extensions'].map(
-        (name) => `/assets/protopeek-v${publishedVersion}-${name}-20261213.webp`
+      ['http', 'downloads', 'home', 'activity', 'extensions'].map(
+        (name) => `/assets/protopeek-v${publishedVersion}-${name}-20261215.webp`
       )
     );
     expect(page.querySelectorAll('script, iframe, video, audio, object, embed')).toHaveLength(0);
@@ -233,6 +233,8 @@ describe('public site', () => {
     ['NetBird', '/netbird-connection/'],
     ['request monitoring', '/session-activity/'],
     ['gallery-dl', '/media-downloads/'],
+    ['browser extension', '/media-downloads/'],
+    ['download images', '/downloader/'],
     ['FFmpeg', '/media-downloads/'],
     ['cloudflared', '/cloudflare-tunnels/'],
     ['Codex', '/ai-agents/'],
@@ -295,8 +297,11 @@ describe('public site', () => {
     render(<App />);
 
     const evidence = screen.getByRole('region', { name: 'One workbench. Real evidence.' });
-    expect(within(evidence).getAllByRole('img')).toHaveLength(3);
-    expect(evidence).toHaveTextContent('published v0.9.0 Linux package on 13 December 2026');
+    expect(within(evidence).getAllByRole('img')).toHaveLength(4);
+    expect(
+      within(evidence).getByRole('img', { name: /Downloads with selected page links/ })
+    ).toHaveAttribute('loading', 'lazy');
+    expect(evidence).toHaveTextContent('published v0.10.0 Linux package on 15 December 2026');
     for (const image of within(evidence).getAllByRole('img')) {
       expect(image).toHaveAttribute('width', '1440');
       expect(image).toHaveAttribute('height', '900');

@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/settings/)
 
-**Stable · v0.9.0.** Workspace data links to browser exports and the host queue. Updates are manual; managed installs use their package manager.
+**Stable · v0.10.0.** Workspace data links to browser exports and the host queue. Updates are manual; managed installs use their package manager.
 
 ProtoPeek separates browser-only preferences from private host configuration. Stable v0.5.0 includes appearance, local interface preferences, and the reversible GoBarryGo bridge; Downloader host controls are included in v0.6.1 and v0.7.0.
 
@@ -51,7 +51,7 @@ Supported controls cover the aria2 executable, download directory, active jobs, 
 
 Host settings live in the private transfer configuration, not browser localStorage. A strict revisioned patch preserves hidden fields and refuses writes unless the engine is stopped and the cooperative process lock is held.
 
-Current source adds **Use built-in HTTP only** to skip aria2 lookup and extraction.
+Choose **Use built-in HTTP only** to skip aria2 lookup and extraction.
 The shared folder picker opens the system chooser on the computer running ProtoPeek
 and falls back to listing local directories on request. Queued and paused downloads
 reserve their output names before creating files. The
@@ -73,7 +73,7 @@ local MCP/CLI agent and watching its actual calls. Access starts off; write acti
 choice. The private pairing file belongs to the host and activity results stay in memory.
 See the [local AI agent guide](https://protopeek.shreyam1008.com.np/ai-agents/). Older v0.6.1 binaries do not include this workspace.
 
-- [Use Downloader and inspect its external aria2 boundary](https://protopeek.shreyam1008.com.np/downloader/).
+- [Download files and media with built-in HTTP(S), aria2 or optional tools](https://protopeek.shreyam1008.com.np/downloader/).
 - [Read the GoBarryGo consolidation record](https://github.com/shreyam1008/ProtoPeek/blob/master/guides/gobarrygo-consolidation.md).
 - [Install stable ProtoPeek](https://protopeek.shreyam1008.com.np/install/).
 

@@ -19,13 +19,13 @@ describe('Downloader public landing page', () => {
     const downloader = parseHtml('docs/downloader/index.html');
     const homepage = parseHtml('docs/index.html');
 
-    expect(downloader.title).toBe('ProtoPeek Downloader | Local HTTP(S) and aria2 Transfers');
+    expect(downloader.title).toBe('ProtoPeek Downloader | Save Files, Images, Video and Audio');
     expect(downloader.title).not.toBe(homepage.title);
     expect(downloader.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       'https://protopeek.shreyam1008.com.np/downloader/'
     );
     expect(downloader.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(
-      'Queue HTTP(S) downloads locally with resume and SHA-256 checks. Use the built-in engine or add aria2 for advanced transfer options.'
+      'Paste a link to download a file, choose media from a page or capture links from Chrome or Edge. Track progress and verify SHA-256 in one local queue.'
     );
     expect(downloader.querySelector('meta[name="description"]')?.getAttribute('content')).not.toBe(
       homepage.querySelector('meta[name="description"]')?.getAttribute('content')
@@ -66,16 +66,18 @@ describe('Downloader public landing page', () => {
         softwareVersion: product.latestRelease.version,
       })
     );
-    expect(structuredData.softwareRequirements).toMatch(/separate verified aria2 companion/i);
+    expect(structuredData.softwareRequirements).toMatch(
+      /Windows x64 and Linux x64, arm64 and x86 builds include aria2/
+    );
     expect(structuredData.screenshot).toEqual([
-      'https://protopeek.shreyam1008.com.np/assets/protopeek-downloader-development.jpg',
-      'https://protopeek.shreyam1008.com.np/assets/protopeek-downloader-development-mobile.jpg',
+      'https://protopeek.shreyam1008.com.np/assets/protopeek-v0.10.0-downloads-20261215.webp',
+      'https://protopeek.shreyam1008.com.np/assets/protopeek-v0.10.0-downloads-mobile-20261215.webp',
     ]);
     expect(structuredData.additionalProperty).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           name: 'Release status',
-          value: expect.stringMatching(/shipped in ProtoPeek v0\.5\.0/i),
+          value: `Stable ProtoPeek v${product.latestRelease.version}`,
         }),
         expect.objectContaining({
           name: 'Package-manager status',
@@ -93,18 +95,28 @@ describe('Downloader public landing page', () => {
       screenshots: Array<{ file: string; releaseStatus?: string }>;
     };
     const releaseScreenshotFiles = screenshotManifest.screenshots
-      .filter((entry) => entry.releaseStatus === 'released-v0.5.0')
+      .filter(
+        (entry) =>
+          entry.releaseStatus === `published-v${product.latestRelease.version}` &&
+          entry.file.includes('-downloads-')
+      )
       .map((entry) => entry.file.replace('../web/site/public', ''));
 
     expect(screenshots.map((image) => image.getAttribute('src'))).toEqual(releaseScreenshotFiles);
     expect(renderedText).toContain(`Stable ProtoPeek v${product.latestRelease.version}`);
     expect(renderedText).toMatch(/Homebrew and Scoop/i);
-    expect(renderedText).toMatch(/Built-in HTTP\(S\); optional aria2/i);
+    expect(renderedText).toContain('Built-in HTTP(S) or aria2');
+    expect(renderedText).toContain('Pasting stays local');
+    expect(
+      downloader.querySelector('a[href="/media-downloads/#capture-from-a-tab"]')
+    ).not.toBeNull();
     expect(downloader.querySelector(`main a[href="${product.latestRelease.url}"]`)).not.toBeNull();
     expect(renderedText).toMatch(/up to 32 independent jobs/i);
     expect(renderedText).toMatch(/pause or resume one job or the whole queue/i);
     expect(renderedText).toMatch(/bounded headers, and User-Agent/i);
-    expect(renderedText).toContain('pp download [--output NAME] [--sha256 64_HEX] URL');
+    expect(renderedText).toContain('pp download -inspect "$PAGE"');
+    expect(renderedText).toContain('pp download -as images -start 1 -end 3 "$PAGE"');
+    expect(renderedText).toContain('download_add');
     expect(downloader.querySelector('a[href="/man/pp.1"]')).not.toBeNull();
     expect(downloader.querySelector('a[href="/man/protopeek.1"]')).not.toBeNull();
     expect(downloader.querySelector('a[href$="/blob/master/README.md"]')).not.toBeNull();

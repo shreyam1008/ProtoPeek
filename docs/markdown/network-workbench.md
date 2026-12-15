@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/network-workbench/)
 
-**Stable · v0.9.0.** Carry a destination between Diagnostics, Next hop and Network path. Compare the kernel’s choice with measured replies and the service response.
+**Stable · v0.10.0.** Carry a destination between Diagnostics, Next hop and Network path. Compare the kernel’s choice with measured replies and the service response.
 
 Follow one service from a local listener or private peer to a connection check, route and
 response. Each tool answers a different question. For example, a selected route tells you
@@ -624,6 +624,6 @@ sampling, access grants, and consequential install/rollback confirmations remain
 
 ## Task guides
 
-- [Next hop vs network path](https://protopeek.shreyam1008.com.np/route-evidence/) — Stable · v0.9.0
-- [Read a PCAP or PCAPNG file](https://protopeek.shreyam1008.com.np/pcap-reader/) — Stable · v0.9.0
-- [Compare network snapshots](https://protopeek.shreyam1008.com.np/network-snapshots/) — Stable · v0.9.0
+- [Next hop vs network path](https://protopeek.shreyam1008.com.np/route-evidence/) — Stable · v0.10.0
+- [Read a PCAP or PCAPNG file](https://protopeek.shreyam1008.com.np/pcap-reader/) — Stable · v0.10.0
+- [Compare network snapshots](https://protopeek.shreyam1008.com.np/network-snapshots/) — Stable · v0.10.0

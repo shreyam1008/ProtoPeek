@@ -6,7 +6,7 @@
 
 Overview: [HTTP workbench](https://protopeek.shreyam1008.com.np/http-workbench/)
 
-**Stable · v0.9.0.** The importer parses one bash/POSIX cURL command. Preview and Load do not send it.
+**Stable · v0.10.0.** The importer parses one bash/POSIX cURL command. Preview and Load do not send it.
 
 To reproduce a request from your development browser, copy it as **cURL (bash)** and open
 **Inspect → HTTP → Request tools → Import cURL**. Paste the text into the importer. You can

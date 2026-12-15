@@ -16,7 +16,7 @@ const roadmap: Milestone[] = [
   {
     state: 'New in this build',
     slug: 'new',
-    version: 'Current source · after v0.9.0',
+    version: 'v0.10.0 · Downloads and sharing',
     items: [
       [
         'Optional extension library',
@@ -25,8 +25,13 @@ const roadmap: Milestone[] = [
       ],
       [
         'Downloads and sharing',
-        'Start a download, check the file and share it with a nearby device. Standard Windows x64 and Linux builds include aria2.',
+        'Paste a link or choose files and media from a page. Capture links from a browser tab with the optional Chrome or Edge helper.',
         '/downloader',
+      ],
+      [
+        'Terminal and agent controls',
+        'Use pp download for files and media or pp share for local transfers. Paired CLI and MCP clients have 29 tools, including link inspection and transfer cancellation.',
+        '/agents',
       ],
     ],
   },
@@ -222,7 +227,7 @@ const roadmap: Milestone[] = [
   {
     state: 'Next',
     slug: 'next',
-    version: 'v0.10 · Proposed',
+    version: 'Proposed · No release assigned',
     items: [
       [
         'Repeat a connection check',
@@ -330,7 +335,7 @@ export function Roadmap() {
       <PageHeader className="pp-evidence-hero">
         <div>
           <h1>Product roadmap</h1>
-          <p>Current source, published releases and proposals.</p>
+          <p>Published releases, proposals and remaining checks.</p>
         </div>
         <input
           aria-label="Search roadmap"

@@ -4,17 +4,15 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/extensions/)
 
-**Stable · v0.9.0.** v0.9.0 has 37 entries, six native workbenches and 20 managed companions. Current source adds Get and Remove in the library and a 21st managed tool, kubectl.
+**Stable · v0.10.0.** Find 37 entries, six native workbenches and 21 managed companions. Install verified tools on demand or get the optional Chrome and Edge helper.
 
-**Published v0.9.0** has 37 entries, six native workbenches and 20 managed companions.
-Open a tool's setup to install it. **Current source** adds **Get** and **Remove** in the
-library and makes kubectl available from its existing entry. This brings the total to
-**21 managed companions** across the same **37 entries**. Availability depends on the host
+**ProtoPeek v0.10.0** has **37 entries**, six native workbenches and
+**21 managed companions**, including kubectl. Availability depends on the host
 operating system and architecture. Native-client/account acceptance remains separate.
 
 ## Start with what you need
 
-In current source, open **Extensions** or use **Find anything**. Try `filter JSON`, `gallery album`
+Open **Extensions** or use **Find anything**. Try `filter JSON`, `gallery album`
 or `get kubectl`. Search results take you to a tool without installing it.
 
 For a webpage that loads files after opening, search for `browser` in **Extensions**.
@@ -47,11 +45,10 @@ scan, capture, sign-in flow, model download or service. Cancelling a slow check 
 an OS filesystem lookup already waiting may still finish.
 
 Choose **Guide** to walk through the controls and prerequisites of the selected tool.
-Standard current-source builds include aria2 on Windows x64 and Linux x64, arm64 and x86.
-Start a download to prepare it offline. Published v0.9.0 on Windows x64 can install
-aria2 on demand, use its offline ZIP or reuse a verified v0.7.0 cache.
-The Store package builder pairs a lightweight
-Windows release with its verified offline ZIP inside the MSIX. See the
+Standard v0.10.0 builds include aria2 on Windows x64 and Linux x64, arm64 and x86.
+Start a download to prepare it offline. For earlier lightweight Windows
+releases such as v0.9.0, the Store package builder included the verified
+offline ZIP inside the MSIX. See the
 [offline build instructions](https://github.com/shreyam1008/ProtoPeek/blob/master/internal/bundledaria2/README.md#optional-windows-x64-lightweight-local-preview).
 
 Setup applies to the **machine running ProtoPeek**, which may differ from the machine displaying
@@ -87,7 +84,7 @@ pp extensions run jq --version
 pp extensions remove jq
 ```
 
-Current source offers 15 standalone tools: grpcurl, Caddy, jq, yq, doggo, k6, xh, rclone,
+The library offers 15 standalone tools: grpcurl, Caddy, jq, yq, doggo, k6, xh, rclone,
 Vegeta, NATS CLI, websocat, oha, dnslookup, gRPC health probe and kubectl. The other six
 managed companions are aria2, cloudflared and the four media tools.
 
@@ -239,7 +236,7 @@ Advanced downloads use [aria2](https://aria2.github.io/) from a configured execu
 when available, then the included engine. Lightweight builds on Windows x64 can install a verified companion or use its adjacent offline ZIP.
 [Official aria2 releases](https://github.com/aria2/aria2/releases).
 
-Check **Files → Downloader** for the selected engine. The built-in HTTP(S) engine uses one
+Check **Files → Downloads** for the selected engine. The built-in HTTP(S) engine uses one
 connection per download and cannot overwrite existing files. Safe resume requires a strong ETag;
 when unavailable, partial data is preserved. Existing aria2 sessions remain separate, with their
 advanced connection and allocation options.
@@ -261,6 +258,6 @@ entry does not require a new ProtoPeek plugin or background service.
 
 ## Task guides
 
-- [Add a Headscale account in Tailscale](https://protopeek.shreyam1008.com.np/tailscale-headscale/) — Stable · v0.9.0
-- [Check a NetBird peer connection](https://protopeek.shreyam1008.com.np/netbird-connection/) — Stable · v0.9.0
-- [From a private peer to a service](https://protopeek.shreyam1008.com.np/private-networks/) — Stable · v0.9.0
+- [Add a Headscale account in Tailscale](https://protopeek.shreyam1008.com.np/tailscale-headscale/) — Stable · v0.10.0
+- [Check a NetBird peer connection](https://protopeek.shreyam1008.com.np/netbird-connection/) — Stable · v0.10.0
+- [From a private peer to a service](https://protopeek.shreyam1008.com.np/private-networks/) — Stable · v0.10.0

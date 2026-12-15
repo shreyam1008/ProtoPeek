@@ -7,13 +7,10 @@ Your browser is the interface. No ProtoPeek account or database is required.
 
 [Website](https://protopeek.shreyam1008.com.np/) · [Guides](https://protopeek.shreyam1008.com.np/docs/) · [Releases](https://github.com/shreyam1008/ProtoPeek/releases) · [Issues](https://github.com/shreyam1008/ProtoPeek/issues)
 
-> **[New in v0.9.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0):**
-> [Monitor running requests](guides/session-activity.md), [open a service from a private peer](guides/private-networks.md)
-> or [send a verified download to another device](guides/downloader.md).
-> The installers select the latest stable archive and verify its SHA-256 checksum.
-
-**Preparing v0.10.0:** [Downloads](guides/downloader.md) now handles files and media together.
-Paste a link and press Enter, or [pick links from a browser tab](guides/media-downloads.md#capture-from-a-tab).
+> **[New in v0.10.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0):**
+> Paste a link in [Files → Downloads](guides/downloader.md) and press Enter.
+> Save a file, pick images and media from a page or [capture links from a browser tab](guides/media-downloads.md#capture-from-a-tab).
+> Use `pp download` from a terminal or control a running queue with [CLI and MCP](guides/ai-agents.md).
 
 <a id="install"></a>
 
@@ -52,9 +49,9 @@ and management tools.
 
 [Homebrew, Scoop, APT, pinned installs and uninstall](guides/INSTALLING.md) · [HTTP guide](guides/http-workbench.md) · [gRPC guide](guides/grpc-workbench.md)
 
-![ProtoPeek v0.9.0 HTTP workbench showing a 200 response from a local example service](web/site/public/assets/protopeek-v0.9.0-http-20261213.webp)
+![ProtoPeek v0.10.0 Downloads with selected page links beside a live audio download and three completed files](web/site/public/assets/protopeek-v0.10.0-downloads-20261215.webp)
 
-*Published Linux v0.9.0, calling a loopback example service. [Screenshot record](guides/screenshots.json).*
+*Published Linux v0.10.0, downloading from a local example page. [Screenshot record](guides/screenshots.json).*
 
 ## Start with a question
 
@@ -94,10 +91,9 @@ TCP port scans and bounded private-network discovery are built in. Nmap, live ca
 dumpcap, and provider access/publishing integrations use separately installed tools.
 They remain optional: opening the workbench does not download them or start their work.
 
-Choose **Guide** for an interactive tour of the active workbench. Published v0.9.0 offers 20 managed
-companions on supported hosts.
+Choose **Guide** for an interactive tour of the active workbench.
 
-**Extensions in current source:** Search by task or tool in **Extensions** or **Find anything**.
+**Extensions:** Search by task or tool in **Extensions** or **Find anything**.
 Choose **Get** beside the download size. **Installed → Remove** deletes a verified managed copy
 after confirmation. The library has 37 entries and 21 managed companions, including kubectl.
 Use **Open** for a workbench, **Use in terminal** for a standalone command or **Set up** for
@@ -106,7 +102,8 @@ software that needs a system installer.
 Run `pp extensions status --json` to inspect versions or `pp agent search subnet` to discover an agent workflow.
 See the [extension guide](guides/extensions.md) for supported hosts.
 
-**Files in current source:** Paste a link in **Downloads** and press Enter.
+**Files:** Paste a link in **Downloads** and press Enter. For up to 32 links,
+paste one per line and press Ctrl/⌘ + Enter. Pasting alone never contacts the site.
 Direct links start downloading. On a webpage, use **Check link** to pick images,
 video, audio or files and download your selection. **Save as** overrides the suggestion.
 For media loaded by the browser, open **Extensions → Capture from a tab**.
@@ -116,7 +113,7 @@ Use **Open folder** to find the result or **Share** to select files for a nearby
 ProtoPeek device. The receiver approves each file. [Local transfer](guides/local-transfer.md)
 also works between terminals.
 
-Standard source builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86.
+Standard builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86.
 The first download checks your configured executable, then PATH, then prepares the
 [included engine](internal/bundledaria2/README.md) offline. Unfinished built-in jobs
 keep their engine. The built-in HTTP(S) fallback uses one connection per download and
@@ -130,7 +127,7 @@ aria2 entirely. See the [Downloads guide](guides/downloader.md).
 | **Stable** | Default installers select the [latest published stable archive](https://github.com/shreyam1008/ProtoPeek/releases/latest), never a draft or prerelease. |
 | **Package channels** | Homebrew, Scoop and APT pin independently promoted versions. Check the installed version and the channel's current manifest. |
 | **Nightly** | Manually refreshed opt-in preview from main/master; read the [release page](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly) for the archive’s source. Stable/package promotion is separate. |
-| **v0.9.0 build** | 29 workbenches, 37 extension entries and 26 local CLI/MCP tools. Run `pp -version` and `pp agent tools` to check your installation. |
+| **v0.10.0 build** | 29 workbenches, 37 extension entries and 29 local CLI/MCP tools. Run `pp -version` and `pp agent tools` to check your installation. |
 | **Source** | Check the [versioned roadmap](guides/feature-roadmap.md) for proposals and the checks required before they ship. |
 | **Legacy Edge** | Older manual preview archives and dated screenshots, retained as historical evidence. It is not the recommended rolling channel. |
 
@@ -140,15 +137,17 @@ Extensions. The [roadmap](guides/feature-roadmap.md) separates shipped features,
 and external acceptance. The [workspace guide](guides/ui-overhaul-2026-09.md) explains navigation.
 
 <details>
-<summary>Home, Session activity and Extensions · published Linux v0.9.0</summary>
+<summary>Home, HTTP, Session activity and Extensions · published Linux v0.10.0</summary>
 
-![ProtoPeek v0.9.0 Home with HTTP or gRPC draft entry](web/site/public/assets/protopeek-v0.9.0-home-20261213.webp)
+![ProtoPeek v0.10.0 Home with HTTP or gRPC draft entry](web/site/public/assets/protopeek-v0.10.0-home-20261215.webp)
 
-![ProtoPeek v0.9.0 Session activity comparing a 200 and a 503 response](web/site/public/assets/protopeek-v0.9.0-activity-20261213.webp)
+![ProtoPeek v0.10.0 HTTP workbench showing a 200 response from a local example service](web/site/public/assets/protopeek-v0.10.0-http-20261215.webp)
 
-![ProtoPeek v0.9.0 Extensions with 37 entries](web/site/public/assets/protopeek-v0.9.0-extensions-20261213.webp)
+![ProtoPeek v0.10.0 Session activity comparing a 200 and a 503 response](web/site/public/assets/protopeek-v0.10.0-activity-20261215.webp)
 
-Captured on 13 December 2026 with isolated storage. The two HTTP responses came from a local
+![ProtoPeek v0.10.0 Extensions with 37 entries](web/site/public/assets/protopeek-v0.10.0-extensions-20261215.webp)
+
+Captured on 15 December 2026 with isolated storage. The two HTTP responses came from a local
 example service. Opening Extensions did not install any tools.
 </details>
 
@@ -218,8 +217,7 @@ Windows PowerShell, per user:
 irm https://raw.githubusercontent.com/shreyam1008/ProtoPeek/master/install.ps1 | iex
 ```
 
-The installers verify the SHA-256 of the selected stable archive. In v0.9.0, Windows x64 offers pinned
-aria2 1.37.0 as a separate companion; the archive includes its notices. Homebrew and Scoop supply
+The installers verify the SHA-256 of the selected stable archive. Homebrew and Scoop supply
 aria2 as a dependency. Without aria2, use the built-in engine for standard HTTP(S) downloads.
 The [install guide](guides/INSTALLING.md) covers updates, pinned releases, PATH, rollback and uninstall.
 
@@ -243,13 +241,13 @@ go install github.com/shreyam1008/ProtoPeek/cmd/pp@latest
 
 ## Distribution status
 
-GitHub Releases, signed APT, Homebrew and Scoop provide **v0.9.0**. The public installers
-passed fresh installs and upgrades from v0.8.0 on Linux x64 and Windows x64. Homebrew passed
+GitHub Releases, signed APT, Homebrew and Scoop provide **v0.10.0**. The public installers
+passed fresh installs and upgrades from v0.9.0 on Linux x64 and Windows x64. Homebrew passed
 on macOS and Linux. The separate macOS direct installer and upgrade checks are pending.
 
 The GitHub Snap passed installation and removal on hosted Ubuntu. Snap Store publication is
 pending. The [Microsoft Store](https://apps.microsoft.com/detail/9MXQ75XW900Q) last delivered
-v0.7.0.0 in our checks; [v0.9.0.0 is a package candidate](guides/microsoft-store.md).
+v0.7.0.0 in our checks; [v0.10.0.0 is a package candidate](guides/microsoft-store.md).
 See the [distribution log](guides/distribution-log.md) for the checks behind each channel and
 the [distribution tracker](https://shreyam1008.com.np/projects/#distribution-protopeek) for links.
 
@@ -299,7 +297,7 @@ acceptance. This release does not automatically promote package channels or a ne
   boundary](guides/cloudflare-tunnels.md#temporary-sharing-with-an-explicit-audience).
 
 [Local AI agents](guides/ai-agents.md) attach through `protopeek mcp` or the JSON CLI, using your
-own model. The 26-tool catalog includes bounded gRPC/Cap’n Proto, receive-only events, caller-shared
+own model. The 29-tool catalog includes bounded gRPC/Cap’n Proto, receive-only events, caller-shared
 packet metadata and read-only file status. Pair from **Settings → AI agents**; RPC mutations,
 connections, capture and downloads require write actions. Sanitized session activity keeps at most
 40 receipts in this tab’s memory and resumes endpoints as unsent manual drafts.
@@ -423,7 +421,7 @@ bounded OpenAPI 3.x or Swagger 2.0 JSON definition by file or URL, including a S
 page that exposes its linked JSON definition. Light is the first-run theme; dark mode and local
 histories are stored only in the browser profile.
 
-v0.5.0 adds a local Downloader surface plus one explicit one-shot transfer command. The browser
+**Files → Downloads** and `pp download` use local storage. The browser
 queues one URL or up to 32 independent jobs, reports partial batch success
 without retrying jobs that already started, supports per-job destination, bounded request headers
 and User-Agent, and exposes job and whole-queue pause/resume controls. Output naming and expected
@@ -434,7 +432,7 @@ after queueing and queue/API results never return them, but ProtoPeek and aria2c
 values in private local host state (mode 0600 where supported). Do not use credentials on a machine
 whose local account or transfer-state directory you do not trust.
 
-The v0.7.0 build adds **Media, galleries & webpages** inside Downloader. Go handles direct files,
+Choose **Save as** for media, galleries and webpages. Go handles direct files,
 HTML media discovery and original HTML snapshots without installing another engine. YouTube and
 supported social sites use optional one-click, SHA-256-verified yt-dlp or gallery-dl installation.
 The local media queue supports bounded playlist/gallery ranges, progress, cancellation and retry.
@@ -442,16 +440,13 @@ ArchiveBox is an optional separate application for richer webpage captures; it i
 and native Windows is unavailable. See [media downloads](guides/media-downloads.md) for exact
 capabilities, dependencies and limitations. Older v0.6.1 does not include this workspace.
 
-The published v0.9.0 CLI takes one direct file:
+The CLI accepts up to 32 direct links or one media request. Use a name and checksum for a single file:
 
 ```sh
-pp download [--output NAME] [--sha256 64_HEX] URL
-```
-
-Current source also accepts up to 32 direct links or one media request:
-
-```sh
-pp download -inspect "$URL"
+pp download --output build.zip --sha256 "$DIGEST" "$URL"
+pp download "$URL1" "$URL2"
+pp download -inspect "$PAGE"
+pp download -as file-links -start 1 -end 3 "$PAGE"
 pp download -choose-folder -open-folder "$URL"
 pp download -as images -start 1 -end 5 "$PAGE"
 pp download -as audio "$VIDEO"
@@ -470,7 +465,7 @@ pp share send -to "$CONNECTION" build.zip
 
 Use the receiver's `IP:port#fingerprint` for `CONNECTION`. Compare the fingerprint
 before sending, then type `accept 1` or `decline 1` for the first offer on the receiver.
-The [29 current-source CLI/MCP tools](guides/ai-agents.md) include `download_inspect`,
+The [29 paired CLI/MCP tools](guides/ai-agents.md) include `download_inspect`,
 `download_engine`, `local_transfer_status` and `local_transfer_cancel`.
 
 v0.5.0 also includes a read-first, non-destructive GoBarryGo state bridge:

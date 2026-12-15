@@ -1,7 +1,7 @@
 # From a private peer to a service
 
 Use the installed Tailscale or NetBird client to find a device, then check a specific service
-on that device. In **v0.9.0**, you can filter the peer list and carry a selected address
+on that device. You can filter the peer list and carry a selected address
 into a connection check, HTTP request or gRPC connection without retyping it.
 
 ## Find the right peer

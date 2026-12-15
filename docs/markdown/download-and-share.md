@@ -6,9 +6,9 @@
 
 Overview: [Downloader](https://protopeek.shreyam1008.com.np/downloader/)
 
-**Stable · v0.9.0.** Select the saved file in your browser and confirm the intended device. The recipient must approve the transfer.
+**Stable · v0.10.0.** Select the saved file in your browser and confirm the intended device. The recipient must approve the transfer.
 
-In current source, open **Files → Downloads**, paste an HTTP(S) link and press
+Open **Files → Downloads**, paste an HTTP(S) link and press
 Enter. Files, videos, audio, galleries and webpages share the same destination
 control and queue. Opening Downloads reads local state. In v0.9.0, use the separate
 **File downloads** and **Media, galleries & webpages** views.
@@ -63,7 +63,7 @@ for work to continue after you leave.
 
 ## Use aria2 or automatic selection
 
-Standard current-source builds for Windows x64 and Linux x64, arm64 and x86 include
+Standard v0.10.0 builds for Windows x64 and Linux x64, arm64 and x86 include
 aria2. **aria2 included** means it is available, not running. Automatic selection checks
 your configured executable, then PATH, then the embedded copy. If none is available,
 a new queue uses built-in HTTP(S) with one connection per transfer. Unfinished built-in jobs
@@ -98,7 +98,7 @@ removes a failed job from the queue. **Remove history** on a completed job and
 
 ## Download from a terminal
 
-These examples use the current-source `pp` alias. Replace the variables with your links.
+Use `pp` or `protopeek`. Replace the variables with your links and expected checksum.
 
 ```sh
 pp download -inspect "$PAGE"

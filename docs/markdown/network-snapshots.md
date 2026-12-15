@@ -6,7 +6,7 @@
 
 Overview: [Network workbench](https://protopeek.shreyam1008.com.np/network-workbench/)
 
-**Stable · v0.9.0.** Snapshots are browser-local. A missing observation does not prove an outage, and map lines do not establish physical links.
+**Stable · v0.10.0.** Snapshots are browser-local. A missing observation does not prove an outage, and map lines do not establish physical links.
 
 To investigate a change, keep the **editable map** separate from the **saved observations**.
 Moving a node or correcting a device label on today's map does not rewrite the snapshot

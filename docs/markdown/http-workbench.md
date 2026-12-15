@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/http-workbench/)
 
-**Stable · v0.9.0.** Load cURL or OpenAPI into an unsent draft. Restore a replaced draft, find text in the response or check the outcome in Session activity.
+**Stable · v0.10.0.** Load cURL or OpenAPI into an unsent draft. Restore a replaced draft, find text in the response or check the outcome in Session activity.
 
 v0.7.0 places request settings and response evidence in vertical tabs beside the editors.
 Request and response remain visible together at desktop widths; narrow screens expose a pane
@@ -168,6 +168,6 @@ ProtoPeek does not currently provide automatic OpenAPI endpoint discovery, OpenA
 
 ## Task guides
 
-- [Import a cURL request](https://protopeek.shreyam1008.com.np/curl-import/) — Stable · v0.9.0
-- [Import OpenAPI or Swagger JSON](https://protopeek.shreyam1008.com.np/openapi-import/) — Stable · v0.9.0
-- [Monitor requests in Session activity](https://protopeek.shreyam1008.com.np/session-activity/) — Stable · v0.9.0
+- [Import a cURL request](https://protopeek.shreyam1008.com.np/curl-import/) — Stable · v0.10.0
+- [Import OpenAPI or Swagger JSON](https://protopeek.shreyam1008.com.np/openapi-import/) — Stable · v0.10.0
+- [Monitor requests in Session activity](https://protopeek.shreyam1008.com.np/session-activity/) — Stable · v0.10.0

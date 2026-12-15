@@ -1,5 +1,31 @@
 # ProtoPeek distribution log
 
+## v0.10.0 release checkpoint — 15 December 2026
+
+Stable [v0.10.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0) was published from
+`5520cec941e00399fb1909a25f8ff09ef7053b5b` (release `483628499`). All 25 public files matched the verified
+draft: 22 entries in `checksums.txt`, the separate Snap and its checksum, and the
+manifest itself. Verified 23 GitHub attestations against this commit, tag and
+release workflow on hosted runners. Each of the eight archives has an SPDX inventory.
+
+| Channel | Verification |
+| --- | --- |
+| Source | [PR #43](https://github.com/shreyam1008/ProtoPeek/pull/43) and [master CI](https://github.com/shreyam1008/ProtoPeek/actions/runs/49601145851) passed nine jobs each. Native macOS CI was deferred. |
+| Packaging | The [release workflow](https://github.com/shreyam1008/ProtoPeek/actions/runs/49602039505) checked the exact source, embedded aria2, archives, checksums, Snap lifecycle and Store package contract. |
+| Direct installers | [Draft](https://github.com/shreyam1008/ProtoPeek/actions/runs/49604729005) and [public](https://github.com/shreyam1008/ProtoPeek/actions/runs/49605594024) installs and v0.9.0 upgrades passed on Linux x64 and Windows x64. Both commands started with embedded assets. The public check also tested default stable resolution and the Windows shortcut. |
+| macOS | Both commands in the Intel and Apple Silicon archives matched the source, architecture and manual version. Native direct installer and upgrade checks are pending. |
+| Homebrew | [Formula](https://github.com/shreyam1008/homebrew-tap/pull/8) pins four archives. [Main CI](https://github.com/shreyam1008/homebrew-tap/actions/runs/49607792668) verified installation, commands, manuals and linkage on Linux and macOS. |
+| Scoop | [Manifest](https://github.com/shreyam1008/scoop-bucket/pull/16) pins three Windows archives. [Main CI](https://github.com/shreyam1008/scoop-bucket/actions/runs/49606481722) verified installation, both commands, update, removal and autoupdate. |
+| Signed APT | [Publication](https://github.com/shreyam1008/ProtoPeek/actions/runs/49605538076) and [Ubuntu amd64 acceptance](https://github.com/shreyam1008/ProtoPeek/actions/runs/49606538075) passed install, v0.9.0 upgrade and removal. Verified both signatures, all six indexes and all three package hashes. Each Debian package uses the matching archive executable with a `pp` symlink. |
+| Microsoft Store | The [x64 MSIX candidate](https://github.com/shreyam1008/ProtoPeek/actions/runs/49605538370) matches the Windows archive, including embedded aria2. [Store delivery](microsoft-store.md) remains at v0.7.0.0 pending submission and certification. |
+| Snap | The attached amd64 classic Snap passed installation, both commands and removal on Ubuntu. Snap Store publication requires desktop acceptance, credentials and approval. |
+
+Chromium opened all 29 workbenches from the public Linux x64 package at 1440,
+393 and 320 pixels. An upgrade from v0.9.0 kept a saved HTTP request and a completed
+download without replaying either. A page check and a live queue at desktop and
+phone widths used real CSV, PNG, MP4 and WAV files. All four matched the originals.
+The [six screenshots](screenshots.json) record the binary and image hashes.
+
 ## v0.9.0 release checkpoint — 13 December 2026
 
 Stable [v0.9.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0) was published

@@ -10,17 +10,17 @@ Repository: https://github.com/shreyam1008/ProtoPeek
 
 - Downloader product page: https://protopeek.shreyam1008.com.np/downloader/
 
-- v0.9.0 is the current stable release with Home, Inspect, Network, Extensions, Files and Settings. Release notes: https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0
-- v0.9.0 direct installs and upgrades from v0.8.0 passed on Linux x64 and Windows x64. Homebrew passed on Linux and macOS. Native macOS direct installer and upgrade checks are pending. See https://protopeek.shreyam1008.com.np/install/.
+- v0.10.0 is the current stable release with Home, Inspect, Network, Extensions, Files and Settings. Release notes: https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0
+- v0.10.0 direct installs and upgrades from v0.9.0 passed on Linux x64 and Windows x64. Homebrew passed on Linux and macOS. Native macOS direct installer and upgrade checks are pending. See https://protopeek.shreyam1008.com.np/install/.
 - See https://protopeek.shreyam1008.com.np/feature-roadmap/ for the release history, proposed changes and remaining platform checks.
 - Nightly is the opt-in rolling preview built from main/master, not a stable promotion. Read its release page for the source in the current archive: https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly. Source guides can describe changes that have not reached a published archive.
 - Stable builds since v0.7.0 and compatible Nightly builds include pp update and protopeek update for verified direct installs on Windows, macOS and Linux. Settings > Updates provides manual checks, confirmation, cancellation and restart guidance. Managed installs show their package-manager commands. Older binaries, including v0.6.1, need one installer upgrade first.
 - Legacy Edge (v0.0.0-edge) is an older manual prerelease retained with dated browser evidence. It is not the rolling preview channel; stable installers do not select it. Historical acceptance: https://protopeek.shreyam1008.com.np/workspace-ui/.
 - Stable Inspect provides gRPC, HTTP saved requests, WebSocket/SSE, Cap’n Proto bootstrap RPC and bounded capability plans and explicit website/TLS/header/path evidence. Stable Network includes bounded diagnostics, Linux/Windows/macOS paths, TCP port scans, private discovery, Nmap input, packet metadata with opt-in TCP payload evidence, snapshots and device evidence. See each guide for platform and local-tool requirements.
 - Stable Cloudflare Tunnel provides host/config inspection and guarded canonical service operations. Reviewed config writes and Windows/Linux publishing have separate native/provider prerequisites; account administration remains user-owned.
-- Built-in HTTP(S) downloads work without aria2. Safe resume requires a strong ETag. In v0.9.0, Windows x64 can add pinned aria2 1.37.0 as a verified separate companion or reuse its verified v0.7.0 cache.
-- Current source: Downloads combines files and media in one queue with Check link, Save as, speed, ETA and desktop folder actions. Pick images, video, audio, documents or archives from a page. Extensions offers an optional Chrome and Edge helper for links loaded in a tab. Standard builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86. ProtoPeek prepares it offline on first use unless built-in HTTP only is selected. Expand a completed row for the path and checksum, or use Share to select a file for local transfer.
-- Current source: pp download supports inspection, batches and media. pp share nearby, receive and send work in a terminal. The 29 paired CLI/MCP tools include download_inspect, download_engine and local_transfer_cancel. See https://protopeek.shreyam1008.com.np/ai-agents/.
+- Downloads combines files and media in one local queue. Press Enter for one direct file, or Ctrl/Command + Enter for up to 32 links. Pasting alone makes no request. Check link requests a page and lets you select images, video, audio, documents or archives. Extensions offers an optional Chrome and Edge helper for links loaded in a tab. See https://protopeek.shreyam1008.com.np/media-downloads/#capture-from-a-tab.
+- Built-in HTTP(S) downloads work without aria2. Safe resume requires a strong ETag. Standard builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86. ProtoPeek prepares it offline on first use unless built-in HTTP only is selected. Expand a completed row for the path and checksum, or use Share to select a file for local transfer.
+- pp download supports inspection, batches and media. pp share nearby, receive and send work in a terminal. The 29 paired CLI/MCP tools include download_inspect, download_engine and local_transfer_cancel. See https://protopeek.shreyam1008.com.np/ai-agents/.
 - The verified resolvers install latest stable from checksum-pinned archives. Homebrew and Scoop manifests identify their package versions and supply aria2 as a dependency.
 - Plain launches prefer http://127.0.0.1:8844/. Drafts, saved HTTP recipes, appearance and path snapshots use browser-origin storage. Host download settings, queue and bounded history use local files. Settings > Workspace data links to existing tools and exports. Closing the browser leaves jobs running while the server stays open.
 - Nmap, dumpcap, Tailscale and cloudflared require their respective installed tools. Cap’n Proto source compilation uses the optional capnp compiler; compiled schemas work without it.
@@ -31,11 +31,11 @@ Repository: https://github.com/shreyam1008/ProtoPeek
 
 Home prepares unsent HTTP, gRPC, Next hop and Network path drafts. Discovery is a separate action. Choose Guide for a tour of the current workbench, or Search tools to open the command palette. Check native-client availability, provider access and package versions on the user's machine.
 
-- Session activity: v0.9.0 counts explicit requests in this tab and keeps up to 40 sanitized receipts in memory. Reopening an endpoint prepares a draft without replaying the call. Guide: https://protopeek.shreyam1008.com.np/session-activity/
-- Private peer shortcuts: v0.9.0 carries a selected Tailscale, Headscale or NetBird address into a service or network draft. Peer presence, the selected route, measured hops and a service response are separate observations. Guide: https://protopeek.shreyam1008.com.np/private-networks/
-- Offline website review: v0.9.0 interprets pasted response headers and package.json in the browser. Declared dependencies do not establish what runs in production. Guide: https://protopeek.shreyam1008.com.np/offline-security-review/
-- Download and share: v0.9.0 shows the selected engine and checksum result. Pick the saved file, review the recipient and wait for approval before transferring bytes. Guide: https://protopeek.shreyam1008.com.np/download-and-share/
-- Local CLI and MCP: v0.9.0 provides 26 local tools. Inspect one download_queue job or use local_transfer_status with read-only pairing. Neither tool can approve a peer transfer. Guide: https://protopeek.shreyam1008.com.np/ai-agents/
+- Session activity: ProtoPeek counts explicit requests in this tab and keeps up to 40 sanitized receipts in memory. Reopening an endpoint prepares a draft without replaying the call. Guide: https://protopeek.shreyam1008.com.np/session-activity/
+- Private peer shortcuts: Carry a selected Tailscale, Headscale or NetBird address into a service or network draft. Peer presence, the selected route, measured hops and a service response are separate observations. Guide: https://protopeek.shreyam1008.com.np/private-networks/
+- Offline website review: ProtoPeek interprets pasted response headers and package.json in the browser. Declared dependencies do not establish what runs in production. Guide: https://protopeek.shreyam1008.com.np/offline-security-review/
+- Download and share: Paste one link, queue up to 32 or choose files from a page. Check the saved path and checksum, select the file and wait for recipient approval before sharing. Guide: https://protopeek.shreyam1008.com.np/download-and-share/
+- Local CLI and MCP: v0.10.0 provides 29 local tools. Inspect a link with download_inspect or check one download_queue job. With writes enabled, download_add supports files and media ranges. Guide: https://protopeek.shreyam1008.com.np/ai-agents/
 - Media and webpages: v0.7.0 adds native direct files, HTML media discovery and original HTML snapshots, plus explicit optional site engines with verified installation. Media remains inside the lazy Files workflow. Guide: https://protopeek.shreyam1008.com.np/media-downloads/
 - Local transfer: v0.7.0 adds direct TLS 1.3 transfers between ProtoPeek devices with receiver approval, cancellation and SHA-256 receipts. Existing LAN/VPN routes carry traffic; VPN provisioning and relays are not included. Guide: https://protopeek.shreyam1008.com.np/local-transfer/
 - HTTP recipes: v0.7.0 adds environment templates, session-only secrets, request-library import and reviewed cURL import. Loading prepares an unsent editor. Guide: https://protopeek.shreyam1008.com.np/http-workbench/
@@ -46,9 +46,9 @@ Home prepares unsent HTTP, gRPC, Next hop and Network path drafts. Discovery is 
 - macOS native evidence: v0.7.0 implements native unprivileged ICMP and aggregate interface counters with native CI fixtures. Real runtime/intermediate-hop acceptance is separate; socket/process ownership remains unavailable. Guide: https://protopeek.shreyam1008.com.np/this-pc/
 - Private access: v0.7.0 adds a separate Headscale HTTPS login-server flow and native NetBird evidence/actions. Installed tools, accounts, permissions and real-provider acceptance remain explicit prerequisites. Guide: https://protopeek.shreyam1008.com.np/extensions/
 - Reviewed publishing: v0.7.0 implements guarded canonical-user-config writes and owned temporary publishing on Windows/Linux. Linux requires a direct native vendor Go command. Foreground publishing remains unavailable on macOS; provider/account and cleanup acceptance stay separate. Guide: https://protopeek.shreyam1008.com.np/cloudflare-tunnels/
-- Optional extension library: v0.9.0 offers 20 managed companions. Current source adds kubectl, one-click Get and an Installed filter for removal. Opening the library never installs a tool. Guide: https://protopeek.shreyam1008.com.np/extensions/
+- Optional extension library: v0.10.0 offers 21 managed companions including kubectl. Choose Get to install one, or filter by Installed to remove a verified copy. Opening the library never installs a tool. Guide: https://protopeek.shreyam1008.com.np/extensions/
 
-Extensions in v0.9.0 contains 37 entries, including six native workbenches and 20 managed companions. Current source adds managed kubectl (21 managed companions in the same 37 entries). Search by task or tool, choose Get beside the download size, then open the workbench or copy a terminal command. Filter by Installed to remove a verified copy. Opening the library reads local availability once without polling, opening the media queue, installing tools or signing in. Drivers, services and accounts use separate setup. Pins and setup-platform choices stay in this browser. ChatGPT web has no direct ProtoPeek stdio connector or hosted relay; local Codex setup is separate. Guide: https://protopeek.shreyam1008.com.np/extensions/.
+Extensions has 37 entries, including six native workbenches and 21 managed companions. Search by task or tool, choose Get beside the download size, then open the workbench or copy a terminal command. Filter by Installed to remove a verified copy. Opening the library reads local availability once without polling, opening the media queue, installing tools or signing in. Drivers, services and accounts use separate setup. Pins and setup-platform choices stay in this browser. ChatGPT web has no direct ProtoPeek stdio connector or hosted relay; local Codex setup is separate. Guide: https://protopeek.shreyam1008.com.np/extensions/.
 
 Native macOS socket/process ownership and foreground publishing remain unavailable. Integrated sign-in/elevation and provider administration remain user-owned. Local AI setup and activity: https://protopeek.shreyam1008.com.np/ai-agents/.
 
@@ -57,50 +57,50 @@ Native macOS socket/process ownership and foreground publishing remain unavailab
 [Find a guide by workbench](https://protopeek.shreyam1008.com.np/docs/#tools), [browse all guides in Markdown](https://protopeek.shreyam1008.com.np/markdown/docs.md), or send `Accept: text/markdown`
 to a guide’s canonical URL to read its Markdown version.
 
-- Install ProtoPeek: https://protopeek.shreyam1008.com.np/install/ — Stable · v0.9.0
-- Open a service from Home: https://protopeek.shreyam1008.com.np/open-a-service/ — Stable · v0.9.0
-- Workspace navigation and design: https://protopeek.shreyam1008.com.np/workspace-ui/ — Stable · v0.9.0
-- HTTP workbench: https://protopeek.shreyam1008.com.np/http-workbench/ — Stable · v0.9.0
-- gRPC workbench: https://protopeek.shreyam1008.com.np/grpc-workbench/ — Stable · v0.9.0
-- WebSocket and SSE workbench: https://protopeek.shreyam1008.com.np/event-streams/ — Stable · v0.9.0
-- Cap’n Proto workbench: https://protopeek.shreyam1008.com.np/capnp-workbench/ — Stable · v0.9.0
-- Website security evidence: https://protopeek.shreyam1008.com.np/security/ — Stable · v0.9.0
-- Import a cURL request: https://protopeek.shreyam1008.com.np/curl-import/ — Stable · v0.9.0
-- Import OpenAPI or Swagger JSON: https://protopeek.shreyam1008.com.np/openapi-import/ — Stable · v0.9.0
-- Monitor requests in Session activity: https://protopeek.shreyam1008.com.np/session-activity/ — Stable · v0.9.0
-- Use gRPC without reflection: https://protopeek.shreyam1008.com.np/grpc-reflection/ — Stable · v0.9.0
-- WebSocket vs SSE: https://protopeek.shreyam1008.com.np/websocket-vs-sse/ — Stable · v0.9.0
-- Review your own website offline: https://protopeek.shreyam1008.com.np/offline-security-review/ — Stable · v0.9.0
-- Learn gRPC: https://protopeek.shreyam1008.com.np/learn-grpc/ — Stable · v0.9.0
-- Network diagnostics: https://protopeek.shreyam1008.com.np/network-diagnostics/ — Stable · v0.9.0
-- Check IPv4 and IPv6 connectivity: https://protopeek.shreyam1008.com.np/connection-check/ — Stable · v0.9.0
-- Look up DNS records and compare resolvers: https://protopeek.shreyam1008.com.np/dns-lookup/ — Stable · v0.9.0
-- Check a TLS certificate chain: https://protopeek.shreyam1008.com.np/tls-certificate-check/ — Stable · v0.9.0
-- Check HTTP/3 over QUIC: https://protopeek.shreyam1008.com.np/http3-check/ — Stable · v0.9.0
-- Compare TCP and UDP replies: https://protopeek.shreyam1008.com.np/tcp-udp-exchange/ — Stable · v0.9.0
-- Test HTTP CONNECT and SOCKS5 proxies: https://protopeek.shreyam1008.com.np/proxy-check/ — Stable · v0.9.0
-- Calculate an IPv4 or IPv6 subnet: https://protopeek.shreyam1008.com.np/subnet-calculator/ — Stable · v0.9.0
-- Network workbench: https://protopeek.shreyam1008.com.np/network-workbench/ — Stable · v0.9.0
-- Next hop vs network path: https://protopeek.shreyam1008.com.np/route-evidence/ — Stable · v0.9.0
-- Read a PCAP or PCAPNG file: https://protopeek.shreyam1008.com.np/pcap-reader/ — Stable · v0.9.0
-- Compare network snapshots: https://protopeek.shreyam1008.com.np/network-snapshots/ — Stable · v0.9.0
-- Network evidence boundaries: https://protopeek.shreyam1008.com.np/route-and-nmap-evidence/ — Stable · v0.9.0
-- This Device evidence: https://protopeek.shreyam1008.com.np/this-pc/ — Stable · v0.9.0
-- Find the process using a local port: https://protopeek.shreyam1008.com.np/local-listeners/ — Stable · v0.9.0
-- Extensions and setup: https://protopeek.shreyam1008.com.np/extensions/ — Stable · v0.9.0
-- Add a Headscale account in Tailscale: https://protopeek.shreyam1008.com.np/tailscale-headscale/ — Stable · v0.9.0
-- Check a NetBird peer connection: https://protopeek.shreyam1008.com.np/netbird-connection/ — Stable · v0.9.0
-- From a private peer to a service: https://protopeek.shreyam1008.com.np/private-networks/ — Stable · v0.9.0
-- Manage Cloudflare Tunnel locally: https://protopeek.shreyam1008.com.np/cloudflare-tunnels/ — Stable · v0.9.0
-- Share a local service temporarily: https://protopeek.shreyam1008.com.np/share-local-service/ — Stable · v0.9.0
-- Downloader: https://protopeek.shreyam1008.com.np/downloader/ — Stable · v0.9.0
-- Choose aria2 or built-in downloads: https://protopeek.shreyam1008.com.np/aria2-downloads/ — Stable · v0.9.0
-- Send a completed download to another device: https://protopeek.shreyam1008.com.np/download-and-share/ — Stable · v0.9.0
-- Media and webpages: https://protopeek.shreyam1008.com.np/media-downloads/ — Stable · v0.9.0
-- Local transfer: https://protopeek.shreyam1008.com.np/local-transfer/ — Stable · v0.9.0
-- Verify SHA-256 when sharing files: https://protopeek.shreyam1008.com.np/file-checksums/ — Stable · v0.9.0
-- Local AI agents: https://protopeek.shreyam1008.com.np/ai-agents/ — Stable · v0.9.0
-- Settings: https://protopeek.shreyam1008.com.np/settings/ — Stable · v0.9.0
+- Install ProtoPeek: https://protopeek.shreyam1008.com.np/install/ — Stable · v0.10.0
+- Open a service from Home: https://protopeek.shreyam1008.com.np/open-a-service/ — Stable · v0.10.0
+- Workspace navigation and design: https://protopeek.shreyam1008.com.np/workspace-ui/ — Stable · v0.10.0
+- HTTP workbench: https://protopeek.shreyam1008.com.np/http-workbench/ — Stable · v0.10.0
+- gRPC workbench: https://protopeek.shreyam1008.com.np/grpc-workbench/ — Stable · v0.10.0
+- WebSocket and SSE workbench: https://protopeek.shreyam1008.com.np/event-streams/ — Stable · v0.10.0
+- Cap’n Proto workbench: https://protopeek.shreyam1008.com.np/capnp-workbench/ — Stable · v0.10.0
+- Website security evidence: https://protopeek.shreyam1008.com.np/security/ — Stable · v0.10.0
+- Import a cURL request: https://protopeek.shreyam1008.com.np/curl-import/ — Stable · v0.10.0
+- Import OpenAPI or Swagger JSON: https://protopeek.shreyam1008.com.np/openapi-import/ — Stable · v0.10.0
+- Monitor requests in Session activity: https://protopeek.shreyam1008.com.np/session-activity/ — Stable · v0.10.0
+- Use gRPC without reflection: https://protopeek.shreyam1008.com.np/grpc-reflection/ — Stable · v0.10.0
+- WebSocket vs SSE: https://protopeek.shreyam1008.com.np/websocket-vs-sse/ — Stable · v0.10.0
+- Review your own website offline: https://protopeek.shreyam1008.com.np/offline-security-review/ — Stable · v0.10.0
+- Learn gRPC: https://protopeek.shreyam1008.com.np/learn-grpc/ — Stable · v0.10.0
+- Network diagnostics: https://protopeek.shreyam1008.com.np/network-diagnostics/ — Stable · v0.10.0
+- Check IPv4 and IPv6 connectivity: https://protopeek.shreyam1008.com.np/connection-check/ — Stable · v0.10.0
+- Look up DNS records and compare resolvers: https://protopeek.shreyam1008.com.np/dns-lookup/ — Stable · v0.10.0
+- Check a TLS certificate chain: https://protopeek.shreyam1008.com.np/tls-certificate-check/ — Stable · v0.10.0
+- Check HTTP/3 over QUIC: https://protopeek.shreyam1008.com.np/http3-check/ — Stable · v0.10.0
+- Compare TCP and UDP replies: https://protopeek.shreyam1008.com.np/tcp-udp-exchange/ — Stable · v0.10.0
+- Test HTTP CONNECT and SOCKS5 proxies: https://protopeek.shreyam1008.com.np/proxy-check/ — Stable · v0.10.0
+- Calculate an IPv4 or IPv6 subnet: https://protopeek.shreyam1008.com.np/subnet-calculator/ — Stable · v0.10.0
+- Network workbench: https://protopeek.shreyam1008.com.np/network-workbench/ — Stable · v0.10.0
+- Next hop vs network path: https://protopeek.shreyam1008.com.np/route-evidence/ — Stable · v0.10.0
+- Read a PCAP or PCAPNG file: https://protopeek.shreyam1008.com.np/pcap-reader/ — Stable · v0.10.0
+- Compare network snapshots: https://protopeek.shreyam1008.com.np/network-snapshots/ — Stable · v0.10.0
+- Network evidence boundaries: https://protopeek.shreyam1008.com.np/route-and-nmap-evidence/ — Stable · v0.10.0
+- This Device evidence: https://protopeek.shreyam1008.com.np/this-pc/ — Stable · v0.10.0
+- Find the process using a local port: https://protopeek.shreyam1008.com.np/local-listeners/ — Stable · v0.10.0
+- Extensions and setup: https://protopeek.shreyam1008.com.np/extensions/ — Stable · v0.10.0
+- Add a Headscale account in Tailscale: https://protopeek.shreyam1008.com.np/tailscale-headscale/ — Stable · v0.10.0
+- Check a NetBird peer connection: https://protopeek.shreyam1008.com.np/netbird-connection/ — Stable · v0.10.0
+- From a private peer to a service: https://protopeek.shreyam1008.com.np/private-networks/ — Stable · v0.10.0
+- Manage Cloudflare Tunnel locally: https://protopeek.shreyam1008.com.np/cloudflare-tunnels/ — Stable · v0.10.0
+- Share a local service temporarily: https://protopeek.shreyam1008.com.np/share-local-service/ — Stable · v0.10.0
+- Downloader: https://protopeek.shreyam1008.com.np/downloader/ — Stable · v0.10.0
+- Choose aria2 or built-in downloads: https://protopeek.shreyam1008.com.np/aria2-downloads/ — Stable · v0.10.0
+- Send a completed download to another device: https://protopeek.shreyam1008.com.np/download-and-share/ — Stable · v0.10.0
+- Media and webpages: https://protopeek.shreyam1008.com.np/media-downloads/ — Stable · v0.10.0
+- Local transfer: https://protopeek.shreyam1008.com.np/local-transfer/ — Stable · v0.10.0
+- Verify SHA-256 when sharing files: https://protopeek.shreyam1008.com.np/file-checksums/ — Stable · v0.10.0
+- Local AI agents: https://protopeek.shreyam1008.com.np/ai-agents/ — Stable · v0.10.0
+- Settings: https://protopeek.shreyam1008.com.np/settings/ — Stable · v0.10.0
 - Feature roadmap: https://protopeek.shreyam1008.com.np/feature-roadmap/ — Stable + proposals
 - Transport boundaries: https://protopeek.shreyam1008.com.np/transport-boundaries/ — Architecture guide
 - Competitive workflow decisions: https://protopeek.shreyam1008.com.np/competitive-landscape/ — Research record

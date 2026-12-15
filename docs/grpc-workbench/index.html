@@ -33,7 +33,7 @@
     <meta name="twitter:description" content="Use ProtoPeek’s local gRPC workbench for reflection, proto files, streaming RPCs, metadata, trailers, Health checks, repeat runs, and saved requests." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"gRPC workbench","description":"Use ProtoPeek’s local gRPC workbench for reflection, proto files, streaming RPCs, metadata, trailers, Health checks, repeat runs, and saved requests.","url":"https://protopeek.shreyam1008.com.np/grpc-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/grpc-workbench/","dateModified":"2026-12-13","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/grpc-workbench.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"gRPC workbench","item":"https://protopeek.shreyam1008.com.np/grpc-workbench/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"gRPC workbench","description":"Use ProtoPeek’s local gRPC workbench for reflection, proto files, streaming RPCs, metadata, trailers, Health checks, repeat runs, and saved requests.","url":"https://protopeek.shreyam1008.com.np/grpc-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/grpc-workbench/","dateModified":"2026-12-15","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/grpc-workbench.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"gRPC workbench","item":"https://protopeek.shreyam1008.com.np/grpc-workbench/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,7 +69,7 @@
               <p>What happened inside this gRPC call?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.9.0
+      <i aria-hidden="true"></i>Stable · v0.10.0
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
@@ -167,7 +167,7 @@
 <p>Those timings are not packet arrival, server processing time, or universal TTFB. If a local response limit ends the call, retained messages remain visible and the unobserved server status is not invented.</p>
 <p>v0.7.0 puts request/metadata and response-evidence tabs beside the editors. Arrow Up/Down navigates those lists. Copy actions report success or failure, and changing the displayed response invalidates pending clipboard feedback.</p>
 <p>On narrow screens, invoking reveals Response immediately with cancellation still available. Later messages do not move focus. A failed method-schema load keeps the method navigator and target controls available, with Retry and a way to reconnect. Startup failures have a separate retry. Leaving this tool cancels its active call.</p>
-<p><strong>Filter responses</strong> searches messages and shows the matching count. <strong>Escape</strong> clears it. Tab to the selected message and use <strong>Up</strong>, <strong>Down</strong>, <strong>Home</strong> or <strong>End</strong> to inspect the visible messages. Timing gaps still use consecutive messages in the original stream. A final RPC error leaves earlier messages available. Choose <strong>View status</strong> to inspect its code, message and any structured error details. In v0.9.0, standard <code>google.rpc</code> details such as <code>ErrorInfo</code> decode even when the service schema does not import them. For example, check <code>reason</code> and <code>domain</code> alongside the status message. An unknown custom type retains its type URL and base64 <code>@value</code> when no descriptor is available.</p>
+<p><strong>Filter responses</strong> searches messages and shows the matching count. <strong>Escape</strong> clears it. Tab to the selected message and use <strong>Up</strong>, <strong>Down</strong>, <strong>Home</strong> or <strong>End</strong> to inspect the visible messages. Timing gaps still use consecutive messages in the original stream. A final RPC error leaves earlier messages available. Choose <strong>View status</strong> to inspect its code, message and any structured error details. Since v0.9.0, standard <code>google.rpc</code> details such as <code>ErrorInfo</code> decode even when the service schema does not import them. For example, check <code>reason</code> and <code>domain</code> alongside the status message. An unknown custom type retains its type URL and base64 <code>@value</code> when no descriptor is available.</p>
 <h2 id="reuse-a-request-carefully">Reuse a request carefully</h2>
 <p>Saved requests, environments, assertions, recent calls, and workspace import/export stay in local browser storage. Default exports redact sensitive metadata, but saved request bodies are deliberate workspace data and must be reviewed before sharing.</p>
 <p>Unary Repeat runs 2–50 sequential real RPCs with cancellation, explicit deadlines, partial evidence, and separate transport versus gRPC-status outcomes. It is a diagnostic aid, not a load generator; every call may change server data.</p>
@@ -222,7 +222,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

@@ -20,7 +20,13 @@ describe('Roadmap', () => {
       '/network/tailnet'
     );
     expect(screen.queryByText(/Through v0.8.0/)).toBeNull();
-    fireEvent.change(field, { target: { value: '0.10 recovery' } });
+    fireEvent.change(field, { target: { value: '0.10 capture' } });
+    expect(screen.getByRole('link', { name: 'Downloads and sharing' })).toHaveAttribute(
+      'href',
+      '/downloader'
+    );
+    expect(screen.queryByText('Transfer recovery')).toBeNull();
+    fireEvent.change(field, { target: { value: 'proposed recovery' } });
     expect(screen.getByText('Transfer recovery')).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Transfer recovery' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Gated/ }));

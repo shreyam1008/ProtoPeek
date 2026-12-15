@@ -69,7 +69,7 @@
               <p>Which optional tool does this task need?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.9.0
+      <i aria-hidden="true"></i>Stable · v0.10.0
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
@@ -122,13 +122,13 @@
             <article>
               <span>01 · Find</span>
               <h2>Search by tool or task</h2>
-              <p>Try filter JSON to find jq, or gallery to find gallery-dl. Pin frequent tools. Current source checks local availability once when the library opens.</p>
+              <p>Try filter JSON to find jq, gallery to find gallery-dl or browser to find the capture helper. Pin frequent tools.</p>
             </article>
 
             <article>
               <span>02 · Get</span>
               <h2>Install only what you need</h2>
-              <p>In v0.9.0, open a supported tool’s setup. In current source, choose Get beside the download size. System services and drivers have separate setup instructions.</p>
+              <p>Choose Get beside the download size. System services and drivers have separate setup instructions.</p>
             </article>
 
             <article>
@@ -140,7 +140,7 @@
             <article>
               <span>04 · Remove</span>
               <h2>Free space when you’re done</h2>
-              <p>In current source, filter by Installed and confirm removal. ProtoPeek verifies the managed files and keeps your downloads and external installations.</p>
+              <p>Filter by Installed and confirm removal. ProtoPeek verifies the managed files and keeps your downloads and external installations.</p>
             </article>
 
     </section>
@@ -149,14 +149,14 @@
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p><strong>Published v0.9.0</strong> has 37 entries, six native workbenches and 20 managed companions. Open a tool&#39;s setup to install it. <strong>Current source</strong> adds <strong>Get</strong> and <strong>Remove</strong> in the library and makes kubectl available from its existing entry. This brings the total to <strong>21 managed companions</strong> across the same <strong>37 entries</strong>. Availability depends on the host operating system and architecture. Native-client/account acceptance remains separate.</p>
+                <p><strong>ProtoPeek v0.10.0</strong> has <strong>37 entries</strong>, six native workbenches and <strong>21 managed companions</strong>, including kubectl. Availability depends on the host operating system and architecture. Native-client/account acceptance remains separate.</p>
 <h2 id="start-with-what-you-need">Start with what you need</h2>
-<p>In current source, open <strong>Extensions</strong> or use <strong>Find anything</strong>. Try <code>filter JSON</code>, <code>gallery album</code> or <code>get kubectl</code>. Search results take you to a tool without installing it.</p>
+<p>Open <strong>Extensions</strong> or use <strong>Find anything</strong>. Try <code>filter JSON</code>, <code>gallery album</code> or <code>get kubectl</code>. Search results take you to a tool without installing it.</p>
 <p>For a webpage that loads files after opening, search for <code>browser</code> in <strong>Extensions</strong>. Expand <strong>Capture from a tab</strong> to get the optional <a href="/media-downloads/#capture-from-a-tab">Chrome or Edge helper</a>. The browser manages this helper separately from the host&#39;s tool inventory.</p>
 <ol><li><div class="pp-doc-list-title"><strong>Built-in tools</strong> opens shortcuts to tasks that work straight away. <strong>Included</strong> means</div><p>a companion is already supplied. For example, start a download to prepare included aria2 offline.</p></li><li><div class="pp-doc-list-title">Filter by <strong>Managed</strong> and check the size next to <strong>Get</strong>. Select <strong>Get</strong> once to download</div><p>and verify that package on the ProtoPeek host. <strong>Details</strong> shows its version and source.</p></li><li><div class="pp-doc-list-title">Choose <strong>Open</strong> or <strong>Open in Files</strong> to use a workbench. For a standalone CLI, choose</div><p><strong>Use in terminal</strong> and copy the command. ProtoPeek keeps your PATH unchanged.</p></li><li><div class="pp-doc-list-title">To free space, select <strong>Installed</strong>, choose <strong>Remove</strong> and <strong>Confirm remove</strong>. This checks</div><p>the managed copy before deleting it. Stop jobs using the tool first. Downloads and external installations stay in place.</p></li></ol>
 <p>Use <strong>Setup</strong> for tools with an external installer, daemon, driver or account. Pin the entries you use to keep them at the top. Pins and manual setup-platform choices store only catalog and platform IDs in this browser, without addresses, credentials, pairing data or results.</p>
 <p>The current library makes <strong>one local inventory request</strong>. It reads installation metadata, checks the aria2 cache when present and looks for supported helpers on PATH. It does not open the media queue, poll, fetch packages or load every guide. Use <strong>Refresh local status</strong> after changing tools outside the app. An <strong>Installed</strong> row shows presence; opening a standalone tool&#39;s details verifies the executable. Use <strong>Check PATH</strong> to look for a separate Caddy or kubectl installation. Choose <strong>Check this host</strong> on a guided entry for a local availability observation. It checks this process’s PATH and reviewed fixed locations without executing the selected tool. aria2 may also read and verify an existing cached bundle checksum. Detection does not start a process, scan, capture, sign-in flow, model download or service. Cancelling a slow check detaches the browser; an OS filesystem lookup already waiting may still finish.</p>
-<p>Choose <strong>Guide</strong> to walk through the controls and prerequisites of the selected tool. Standard current-source builds include aria2 on Windows x64 and Linux x64, arm64 and x86. Start a download to prepare it offline. Published v0.9.0 on Windows x64 can install aria2 on demand, use its offline ZIP or reuse a verified v0.7.0 cache. The Store package builder pairs a lightweight Windows release with its verified offline ZIP inside the MSIX. See the <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/internal/bundledaria2/README.md#optional-windows-x64-lightweight-local-preview" rel="noreferrer" target="_blank">offline build instructions</a>.</p>
+<p>Choose <strong>Guide</strong> to walk through the controls and prerequisites of the selected tool. Standard v0.10.0 builds include aria2 on Windows x64 and Linux x64, arm64 and x86. Start a download to prepare it offline. For earlier lightweight Windows releases such as v0.9.0, the Store package builder included the verified offline ZIP inside the MSIX. See the <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/internal/bundledaria2/README.md#optional-windows-x64-lightweight-local-preview" rel="noreferrer" target="_blank">offline build instructions</a>.</p>
 <p>Setup applies to the <strong>machine running ProtoPeek</strong>, which may differ from the machine displaying your browser. A remote server or container needs its own accessible tools. Guidance uses the host operating system and points to official installation instructions.</p>
 <h2 id="manage-a-local-companion">Manage a local companion</h2>
 <p>In <strong>Downloads</strong>, choose a media format and use <strong>Get</strong> for yt-dlp, gallery-dl, Deno or FFmpeg where supported. Video setup lists the missing helpers included in its combined size. Installations continue as you filter or move between workbenches in the same tab. <strong>Cancel download</strong> stops the request. Refresh to see what finished, including helpers that installed first. Each helper has its own <strong>Remove</strong> action. See <a href="/media-downloads/">Media downloads</a>.</p>
@@ -168,7 +168,7 @@ pp extensions status jq
 pp extensions install jq
 pp extensions run jq --version
 pp extensions remove jq</code></pre>
-<p>Current source offers 15 standalone tools: grpcurl, Caddy, jq, yq, doggo, k6, xh, rclone, Vegeta, NATS CLI, websocat, oha, dnslookup, gRPC health probe and kubectl. The other six managed companions are aria2, cloudflared and the four media tools.</p>
+<p>The library offers 15 standalone tools: grpcurl, Caddy, jq, yq, doggo, k6, xh, rclone, Vegeta, NATS CLI, websocat, oha, dnslookup, gRPC health probe and kubectl. The other six managed companions are aria2, cloudflared and the four media tools.</p>
 <p>For Kubernetes, <strong>Get</strong> installs only the pinned kubectl client (1.37.4). <code>pp extensions run kubectl version --client</code> checks its version without a cluster. Choose a version compatible with your cluster and configure access separately.</p>
 <p>Inventory covers all managed companions. Run a standalone tool with <code>pp extensions run grpcurl --help</code>, replacing <code>grpcurl</code> with its ID. This forwards the companion&#39;s input, output and exit status. Media installs can add missing supported helpers for yt-dlp. CLI media changes require the Files queue to be free. If the workbench owns the queue, use Files there or close the workbench before the CLI operation. A paired agent can inspect this inventory with <code>managed_tools</code>.</p>
 <p>To contribute a standalone companion, submit a pull request to the <a href="https://github.com/shreyam1008/ProtoPeek/tree/master/internal/communitytools" rel="noreferrer" target="_blank">community catalog</a>. Its JSON Schema defines the entry format, and the contribution guide explains pinned packages, licensing and platform verification.</p>
@@ -198,7 +198,7 @@ pp extensions remove jq</code></pre>
 <h2 id="nmap-and-aria2">Nmap and aria2</h2>
 <p>Use the <a href="https://nmap.org/download.html" rel="noreferrer" target="_blank">official Nmap download and installation guide</a>, then open its workbench and review the target and ports. ProtoPeek supports bounded TCP connect and light service detection. These modes use ordinary TCP sockets; executable detection does not run a scan. See <a href="/network-workbench/#installed-nmap-in-current-source">Nmap scope and evidence limits</a>.</p>
 <p>Advanced downloads use <a href="https://aria2.github.io/" rel="noreferrer" target="_blank">aria2</a> from a configured executable or PATH when available, then the included engine. Lightweight builds on Windows x64 can install a verified companion or use its adjacent offline ZIP. <a href="https://github.com/aria2/aria2/releases" rel="noreferrer" target="_blank">Official aria2 releases</a>.</p>
-<p>Check <strong>Files → Downloader</strong> for the selected engine. The built-in HTTP(S) engine uses one connection per download and cannot overwrite existing files. Safe resume requires a strong ETag; when unavailable, partial data is preserved. Existing aria2 sessions remain separate, with their advanced connection and allocation options.</p>
+<p>Check <strong>Files → Downloads</strong> for the selected engine. The built-in HTTP(S) engine uses one connection per download and cannot overwrite existing files. Safe resume requires a strong ETag; when unavailable, partial data is preserved. Existing aria2 sessions remain separate, with their advanced connection and allocation options.</p>
 <h3 id="recovering-interrupted-or-changed-files">Recovering interrupted or changed files</h3>
 <p>Stop active jobs and close other ProtoPeek processes before repairing or removing a companion. If a media file fails verification, Files and the CLI give the affected version folder. Move that folder to a location you control after inspecting its contents, then retry setup. Repair keeps modified aria2 data in a separate quarantine location. An interrupted install can leave staging files in the tool&#39;s cache or configuration folder. You can review these manually after closing ProtoPeek. Keep unknown files until you identify them.</p>
 <h2 id="what-stays-in-the-core">What stays in the core</h2>
@@ -224,7 +224,7 @@ pp extensions remove jq</code></pre>
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
                     <div class="pp-doc-side-label">Scope</div>
-                    <p>v0.9.0 has 37 entries, six native workbenches and 20 managed companions. Current source adds Get and Remove in the library and a 21st managed tool, kubectl.</p>
+                    <p>Find 37 entries, six native workbenches and 21 managed companions. Install verified tools on demand or get the optional Chrome and Edge helper.</p>
                   </section>
             </aside>
           </div>
@@ -251,7 +251,7 @@ pp extensions remove jq</code></pre>
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

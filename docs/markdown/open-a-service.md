@@ -6,7 +6,7 @@
 
 Overview: [Workspace navigation and design](https://protopeek.shreyam1008.com.np/workspace-ui/)
 
-**Stable · v0.9.0.** Choose HTTP, gRPC, Next hop or Network path. Opening the draft does not connect, resolve a name or send a probe.
+**Stable · v0.10.0.** Choose HTTP, gRPC, Next hop or Network path. Opening the draft does not connect, resolve a name or send a probe.
 
 Start with the address your application actually uses. If you already know the protocol,
 **Home → Open a service** can fill the HTTP or gRPC editor without contacting that address.

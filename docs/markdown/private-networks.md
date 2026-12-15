@@ -6,10 +6,10 @@
 
 Overview: [Extensions and setup](https://protopeek.shreyam1008.com.np/extensions/)
 
-**Stable · v0.9.0.** Filter peers and choose an address to prepare a connection or route draft. Sign-in stays with the installed client.
+**Stable · v0.10.0.** Filter peers and choose an address to prepare a connection or route draft. Sign-in stays with the installed client.
 
 Use the installed Tailscale or NetBird client to find a device, then check a specific service
-on that device. In **v0.9.0**, you can filter the peer list and carry a selected address
+on that device. You can filter the peer list and carry a selected address
 into a connection check, HTTP request or gRPC connection without retyping it.
 
 ## Find the right peer

@@ -80,12 +80,12 @@ const taskTracks = [
   {
     title: 'Move files',
     destination: 'Files',
-    summary: 'Queue downloads with built-in HTTP(S) or aria2. Send files directly over LAN or VPN.',
+    summary: 'Save files and media from a link. Send them directly over LAN or VPN.',
     questions: [
       {
         question: 'Can I manage this download locally?',
-        answer: 'Queue, pause, resume, and verify HTTP(S) transfers.',
-        action: 'Meet Downloader',
+        answer: 'Paste a URL or pick images, video, audio and files from a page.',
+        action: 'Explore Downloads',
         href: publicPagePath('downloader'),
       },
       {
@@ -145,31 +145,38 @@ const networkJourneys = [
 ] as const;
 
 const requestScreenshot = {
-  src: '/assets/protopeek-v0.9.0-http-20261213.webp',
-  alt: 'ProtoPeek v0.9.0 HTTP workbench showing a 200 response from a local example service',
+  src: '/assets/protopeek-v0.10.0-http-20261215.webp',
+  alt: 'ProtoPeek v0.10.0 HTTP workbench showing a 200 response from a local example service',
   width: 1440,
   height: 900,
-  label: 'v0.9.0 Linux · HTTP request and response',
+  label: 'v0.10.0 Linux · HTTP request and response',
 } as const;
 
 const verifiedScreenshots = [
   {
-    src: '/assets/protopeek-v0.9.0-home-20261213.webp',
-    alt: 'ProtoPeek v0.9.0 Home with unsent HTTP and gRPC drafts and quick starts',
+    src: '/assets/protopeek-v0.10.0-downloads-20261215.webp',
+    alt: 'ProtoPeek v0.10.0 Downloads with selected page links beside a live audio download and three completed files',
+    width: 1440,
+    height: 900,
+    label: 'Downloads · Pick files from a page',
+  },
+  {
+    src: '/assets/protopeek-v0.10.0-home-20261215.webp',
+    alt: 'ProtoPeek v0.10.0 Home with unsent HTTP and gRPC drafts and quick starts',
     width: 1440,
     height: 900,
     label: 'Home · Start with an address',
   },
   {
-    src: '/assets/protopeek-v0.9.0-activity-20261213.webp',
-    alt: 'ProtoPeek v0.9.0 Session activity showing a successful HTTP request and a 503 response',
+    src: '/assets/protopeek-v0.10.0-activity-20261215.webp',
+    alt: 'ProtoPeek v0.10.0 Session activity showing a successful HTTP request and a 503 response',
     width: 1440,
     height: 900,
     label: 'Session activity · Compare outcomes',
   },
   {
-    src: '/assets/protopeek-v0.9.0-extensions-20261213.webp',
-    alt: 'ProtoPeek v0.9.0 Extensions showing Tailscale, NetBird, Cloudflare Tunnel and aria2 among 37 entries',
+    src: '/assets/protopeek-v0.10.0-extensions-20261215.webp',
+    alt: 'ProtoPeek v0.10.0 Extensions with search, filters, browser capture setup and optional tools',
     width: 1440,
     height: 900,
     label: 'Extensions · Check requirements',
@@ -349,7 +356,7 @@ function Hero() {
                 <span className="size-1.5 shrink-0 rounded-full bg-ok" />
                 <span className="truncate">Inspect · HTTP</span>
               </span>
-              <span className="shrink-0">v0.9.0 · Linux</span>
+              <span className="shrink-0">v0.10.0 · Linux</span>
             </p>
             <a
               href={requestScreenshot.src}
@@ -551,13 +558,14 @@ function ProductTasks() {
               ['gRPC without reflection', 'grpc-reflection'],
               ['Compare DNS', 'dns-lookup'],
               ['Check TLS', 'tls-certificate-check'],
+              ['Capture from a tab', 'media-downloads', '#capture-from-a-tab'],
               ['Choose aria2', 'aria2-downloads'],
               ['Verify a file', 'file-checksums'],
-            ].map(([label, id]) => (
+            ].map(([label, id, section = '']) => (
               <a
                 className="site-link rounded-lg border border-black/10 bg-white px-3"
                 key={id}
-                href={publicPagePath(id)}
+                href={`${publicPagePath(id)}${section}`}
               >
                 {label}
               </a>
@@ -700,12 +708,12 @@ function Evidence() {
             </h2>
           </div>
           <p className="max-w-xl text-base leading-relaxed text-neutral-400 lg:justify-self-end">
-            Open a draft, compare two responses or check which tools need setup. Captured from the
-            published v0.9.0 Linux package on 13 December 2026.
+            Pick files from a page, start a request or check a result. Captured from the published
+            v0.10.0 Linux package on 15 December 2026.
           </p>
         </div>
 
-        <div className="mt-10 grid items-start gap-8 lg:grid-cols-3">
+        <div className="mt-10 grid items-start gap-8 md:grid-cols-2">
           {verifiedScreenshots.map((screenshot) => (
             <figure key={screenshot.src} className="min-w-0">
               <a
@@ -808,12 +816,12 @@ function Install() {
               <p className="mt-4 text-xs leading-relaxed text-neutral-400">
                 <span role="status" />
                 <span data-note="windows" hidden>
-                  Installs the stable GitHub release and adds a Start-menu shortcut. Windows x64 can
-                  add aria2 on demand.
+                  Installs the stable GitHub release and adds a Start-menu shortcut. Windows x64
+                  includes aria2.
                 </span>
                 <span data-note="unix">
                   Tested on Linux x64. Homebrew passed on macOS. The macOS direct installer and
-                  upgrade checks for v0.9.0 are pending.
+                  upgrade checks for v0.10.0 are pending.
                 </span>
               </p>
               <noscript>

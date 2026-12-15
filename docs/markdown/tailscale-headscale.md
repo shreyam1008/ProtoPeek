@@ -6,7 +6,7 @@
 
 Overview: [Extensions and setup](https://protopeek.shreyam1008.com.np/extensions/)
 
-**Stable · v0.9.0.** The installed Tailscale client handles login and account switching. ProtoPeek does not administer the Headscale server.
+**Stable · v0.10.0.** The installed Tailscale client handles login and account switching. ProtoPeek does not administer the Headscale server.
 
 Use the installed Tailscale client to join a Headscale network while keeping your existing
 account. The separate login flow is available from v0.7.0 onward.
