@@ -72,7 +72,7 @@ jobs:
             '.version == $version and .commit == $sha' dist/metadata.json
           go run ./scripts/releasecheck dist
           bash scripts/stage-release-extras.sh
-          test "$(wc -l < dist/checksums.txt)" -eq 20
+          test "$(wc -l < dist/checksums.txt)" -eq 19
           (cd dist && sha256sum --strict --check checksums.txt)
 
       - name: Attest the verified preview files

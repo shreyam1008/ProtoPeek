@@ -20,8 +20,10 @@ scan, capture, sign-in flow, model download or service. Cancelling a slow check 
 an OS filesystem lookup already waiting may still finish.
 
 Choose **Guide** to walk through the controls and prerequisites of the selected tool.
-On Windows x64, ProtoPeek can install aria2 on demand, use its verified offline ZIP beside the
-executable, or reuse a verified v0.7.0 cache. The Store package builder pairs a lightweight
+Standard current-source builds include aria2 on Windows x64 and Linux x64, arm64 and x86.
+Start a download to prepare it offline. Published v0.9.0 on Windows x64 can install
+aria2 on demand, use its offline ZIP or reuse a verified v0.7.0 cache.
+The Store package builder pairs a lightweight
 Windows release with its verified offline ZIP inside the MSIX. See the
 [offline build instructions](https://github.com/shreyam1008/ProtoPeek/blob/master/internal/bundledaria2/README.md#optional-windows-x64-lightweight-local-preview).
 
@@ -35,7 +37,13 @@ operating system and points to official installation instructions.
 
 The **Media** filter opens yt-dlp, gallery-dl, Deno or FFmpeg directly in its Files setup. Standalone companions open their own setup, where you can review the source and download size, install, and copy a command to run them. Video setup shows its selected helpers and combined download size. Stop active media jobs before removal.
 
-Open **Cloudflare Tunnel** or **aria2** in Extensions and check the companion status. Review the version and install size, then confirm installation. Cloudflared downloads on request from its pinned release on Windows x64, Linux amd64/arm64 and macOS amd64/arm64. Its local binary can inspect a connector; on Windows and Linux it can also power an explicitly started Quick Tunnel. Temporary publishing remains unavailable on macOS. Publishing a service is a separate action. On Windows x64, aria2 prepares the archive for Downloader. Lightweight builds can download the pinned archive on request or use a sidecar supplied for offline setup. Once installed, open the associated workbench. Stop active use before choosing **Remove companion**. If a cached aria2 archive changes, **Repair companion** preserves it in quarantine and downloads a verified replacement. Files offers **Repair setup** for a partial media installation when its remaining files can be verified.
+Open **Cloudflare Tunnel** in Extensions and check the companion status. Review the version and install size, then confirm installation. Cloudflared downloads on request from its pinned release on Windows x64, Linux amd64/arm64 and macOS amd64/arm64. Its local binary can inspect a connector; on Windows and Linux it can also power an explicitly started Quick Tunnel. Temporary publishing remains unavailable on macOS. Publishing a service is a separate action.
+
+Open **aria2** to inspect its cache. Stop Downloader before choosing **Remove companion**.
+Removing a verified extraction keeps the embedded copy available for next use.
+**Repair companion** quarantines changed files and prepares a verified copy. A
+lightweight Windows x64 build may download a replacement archive. Files offers
+**Repair setup** for partial media installations when the remaining files can be verified.
 
 The terminal uses the same local installation; status, install and remove return JSON:
 
@@ -184,7 +192,7 @@ service detection. These modes use ordinary TCP sockets; executable detection do
 See [Nmap scope and evidence limits](network-workbench.md#installed-nmap-in-current-source).
 
 Advanced downloads use [aria2](https://aria2.github.io/) from a configured executable or PATH
-when available. Windows x64 can install a verified companion or use its adjacent offline ZIP.
+when available, then the included engine. Lightweight builds on Windows x64 can install a verified companion or use its adjacent offline ZIP.
 [Official aria2 releases](https://github.com/aria2/aria2/releases).
 
 Check **Files → Downloader** for the selected engine. The built-in HTTP(S) engine uses one

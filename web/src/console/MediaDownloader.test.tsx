@@ -400,6 +400,10 @@ describe('Media downloader', () => {
     vi.stubGlobal('fetch', fetcher);
     render(<MediaDownloader />);
     fireEvent.click(screen.getByRole('button', { name: /Video & audio/ }));
+    fireEvent.change(screen.getByLabelText('Link to save'), {
+      target: { value: 'https://example.org/watch' },
+    });
+    expect(screen.getByRole('button', { name: 'Queue download' })).toBeDisabled();
     fireEvent.click(await screen.findByRole('button', { name: 'Install yt-dlp · 20.0 MiB' }));
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Queue download' })).toBeEnabled()
@@ -417,6 +421,7 @@ describe('Media downloader', () => {
       target: { value: 'https://example.org/album' },
     });
     fireEvent.change(screen.getByLabelText('Save as'), { target: { value: 'images' } });
+    fireEvent.click(screen.getByText('Item 1'));
     fireEvent.change(screen.getByLabelText('Last item'), { target: { value: '10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Queue download' }));
     await screen.findByText(/Queued. Downloads continue/);

@@ -1,9 +1,11 @@
-// releasecheck validates actual packaged Windows binaries, not just build recipes.
+// releasecheck validates embedded engines in packaged binaries, not just build recipes.
 package main
 
 import (
+	"archive/tar"
 	"archive/zip"
 	"bytes"
+	"compress/gzip"
 	"crypto/sha256"
 	"debug/buildinfo"
 	"fmt"
@@ -23,7 +25,7 @@ func main() {
 		os.Exit(2)
 	}
 	if err := verifyRelease(os.Args[1]); err != nil {
-		fmt.Fprintln(os.Stderr, "Windows lightweight release contract:", err)
+		fmt.Fprintln(os.Stderr, "Embedded engine release contract:", err)
 		os.Exit(1)
 	}
 }
@@ -45,8 +47,8 @@ func verifyRelease(dist string) error {
 	if err != nil {
 		return err
 	}
-	if err := verifyExtraChecksum(manifest, bundledaria2.CompanionFilename, bytes.NewReader(companion)); err != nil {
-		return err
+	if bytes.Contains(manifest, []byte(bundledaria2.CompanionFilename)) {
+		return fmt.Errorf("unexpected separate Windows companion")
 	}
 	for _, source := range []string{"install.sh", "install.ps1", filepath.Join(".local", "aria2-"+bundledaria2.EngineVersion+"-companion-sources.tar.gz")} {
 		file, err := os.Open(source)
@@ -85,21 +87,88 @@ func verifyRelease(dist string) error {
 		if readErr != nil || closeErr != nil || uint64(len(data)) != entry.UncompressedSize64 {
 			return fmt.Errorf("read %s: %v %v", name, readErr, closeErr)
 		}
-		info, err := buildinfo.Read(bytes.NewReader(data))
-		if err != nil {
-			return fmt.Errorf("%s: invalid Go build metadata: %w", name, err)
-		}
-		if err := verifyBinary(info, data, companion, strings.TrimSuffix(name, ".exe")); err != nil {
-			return fmt.Errorf("%s: %w", name, err)
+		if err := verifyPackaged(data, companion, strings.TrimSuffix(name, ".exe"), "windows", "amd64"); err != nil {
+			return err
 		}
 		wanted[name] = true
-		fmt.Printf("verified %s: windows/amd64, protopeek_lite, no embedded aria2 archive, SHA-256 %x\n", name, sha256.Sum256(data))
 	}
 	for name, found := range wanted {
 		if !found {
 			return fmt.Errorf("release archive missing %s", name)
 		}
 	}
+	for arch, suffix := range map[string]string{"amd64": "x86_64", "386": "x86_32", "arm64": "arm64"} {
+		if err := verifyLinux(dist, arch, suffix); err != nil {
+			return fmt.Errorf("linux/%s: %w", arch, err)
+		}
+	}
+	return nil
+}
+
+func verifyLinux(dist, arch, suffix string) error {
+	archives, err := filepath.Glob(filepath.Join(dist, "protopeek_*_linux_"+suffix+".tar.gz"))
+	if err != nil || len(archives) != 1 {
+		return fmt.Errorf("expected one release archive, found %d", len(archives))
+	}
+	companion, err := os.ReadFile(filepath.Join("internal", "bundledaria2", "assets", "aria2-"+bundledaria2.EngineVersion+"-linux-"+arch+".zip"))
+	if err != nil {
+		return err
+	}
+	file, err := os.Open(archives[0])
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	compressed, err := gzip.NewReader(file)
+	if err != nil {
+		return err
+	}
+	defer compressed.Close()
+	reader := tar.NewReader(compressed)
+	wanted := map[string]bool{"pp": false, "protopeek": false}
+	notices := false
+	for {
+		entry, err := reader.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return err
+		}
+		name := path.Base(entry.Name)
+		if entry.Typeflag == tar.TypeReg && entry.Size > 0 && strings.HasSuffix(entry.Name, "aria2-notices/LICENSE.linux") {
+			notices = true
+		}
+		if _, ok := wanted[name]; !ok {
+			continue
+		}
+		if wanted[name] || entry.Typeflag != tar.TypeReg || entry.Size <= 0 || entry.Size > 256<<20 {
+			return fmt.Errorf("invalid or duplicate %s", name)
+		}
+		data, err := io.ReadAll(reader)
+		if err != nil {
+			return err
+		}
+		if err := verifyPackaged(data, companion, name, "linux", arch); err != nil {
+			return err
+		}
+		wanted[name] = true
+	}
+	if !wanted["pp"] || !wanted["protopeek"] || !notices {
+		return fmt.Errorf("missing command or Linux notices")
+	}
+	return nil
+}
+
+func verifyPackaged(data, companion []byte, name, goos, goarch string) error {
+	info, err := buildinfo.Read(bytes.NewReader(data))
+	if err != nil {
+		return fmt.Errorf("%s: invalid Go build metadata: %w", name, err)
+	}
+	if err := verifyBinary(info, data, companion, name, goos, goarch); err != nil {
+		return fmt.Errorf("%s: %w", name, err)
+	}
+	fmt.Printf("verified %s: %s/%s, embedded aria2, SHA-256 %x\n", name, goos, goarch, sha256.Sum256(data))
 	return nil
 }
 
@@ -125,7 +194,7 @@ func verifyExtraChecksum(manifest []byte, name string, contents io.Reader) error
 	return nil
 }
 
-func verifyBinary(info *debug.BuildInfo, binary, companion []byte, command string) error {
+func verifyBinary(info *debug.BuildInfo, binary, companion []byte, command, goos, goarch string) error {
 	if info == nil || info.Path != "github.com/shreyam1008/ProtoPeek/cmd/"+command {
 		return fmt.Errorf("unexpected Go command identity")
 	}
@@ -133,20 +202,16 @@ func verifyBinary(info *debug.BuildInfo, binary, companion []byte, command strin
 	for _, item := range info.Settings {
 		settings[item.Key] = item.Value
 	}
-	if settings["GOOS"] != "windows" || settings["GOARCH"] != "amd64" {
+	if settings["GOOS"] != goos || settings["GOARCH"] != goarch {
 		return fmt.Errorf("incorrect target platform")
 	}
-	containsTag := false
 	for _, tag := range strings.FieldsFunc(settings["-tags"], func(r rune) bool { return r == ',' || r == ' ' }) {
 		if tag == "protopeek_lite" {
-			containsTag = true
+			return fmt.Errorf("unexpected protopeek_lite release")
 		}
 	}
-	if !containsTag {
-		return fmt.Errorf("protopeek_lite build tag missing")
-	}
-	if len(companion) == 0 || bytes.Contains(binary, companion) {
-		return fmt.Errorf("aria2 archive is embedded or reference is empty")
+	if len(companion) == 0 || bytes.Count(binary, companion) != 1 {
+		return fmt.Errorf("expected one embedded copy of the pinned aria2 archive")
 	}
 	return nil
 }

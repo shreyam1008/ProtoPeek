@@ -1,40 +1,97 @@
 .pp-download-modes {
   display: flex;
   flex: none;
-  gap: 6px;
-  padding: 8px var(--pp-workspace-gutter);
+  gap: 16px;
+  padding: 0 var(--pp-workspace-gutter);
   border-bottom: 1px solid var(--pp-stroke);
-  background: var(--pp-canvas);
+  background: var(--pp-surface);
 }
 .pp-download-modes > * {
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  padding: 8px 12px;
+  gap: 7px;
+  padding: 0 6px;
+  min-height: 44px;
   font: inherit;
+  font-size: 13px;
   font-weight: 600;
   color: var(--pp-text-muted);
   text-decoration: none;
   text-align: center;
 }
 .pp-download-modes > :hover {
-  background: var(--pp-color-hover);
+  color: var(--pp-text);
 }
 .pp-download-modes > :is([aria-pressed="true"], [aria-current="page"]) {
   color: var(--pp-color-accent-strong);
-  background: var(--pp-accent-soft);
-  border-color: var(--pp-accent);
+  box-shadow: inset 0 -2px var(--pp-accent);
 }
-@media (max-width: 955px) {
-  .pp-download-modes span {
+@media (max-width: 490px) {
+  .pp-download-modes {
+    gap: 0;
+    justify-content: space-between;
+    padding: 0 10px;
+  }
+  .pp-download-modes svg {
     display: none;
   }
   .pp-download-modes > * {
-    padding: 6px;
-    min-height: 44px;
+    padding: 0 4px;
     font-size: 12px;
   }
+}
+
+.pp-files-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pp-files-folder {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 4px;
+  color: var(--pp-text-muted);
+}
+.pp-files-folder > input {
+  min-width: 0;
+  flex: 1;
+  text-overflow: ellipsis;
+  padding: 5px 6px;
+  border: 1px solid transparent;
+}
+.pp-files-folder > input:hover {
+  border-color: var(--pp-stroke);
+}
+.pp-files-folder > .pp-directory-picker {
+  min-width: 0;
+  margin: 0;
+}
+.pp-files-folder > .pp-directory-picker:has(section) {
+  display: contents;
+}
+.pp-files-folder .pp-directory-picker > section {
+  min-width: 0;
+  flex-basis: 100%;
+}
+.pp-files-folder .pp-directory-picker section input {
+  width: 100%;
+  padding: 6px;
+  border: 1px solid var(--pp-stroke);
+}
+.pp-files-folder .pp-directory-picker > button {
+  padding: 6px;
+  display: grid;
+  place-items: center;
+  color: var(--pp-color-accent-strong);
+  background: transparent;
+  border: 0;
+  min-width: 32px;
 }

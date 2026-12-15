@@ -12,7 +12,6 @@ builds:
     main: ./cmd/protopeek
     flags: [-trimpath]
     tags:
-      - protopeek_lite
       - protopeek_packed
     env:
       - CGO_ENABLED=0
@@ -34,7 +33,6 @@ builds:
     main: ./cmd/pp
     flags: [-trimpath]
     tags:
-      - protopeek_lite
       - protopeek_packed
     env:
       - CGO_ENABLED=0
@@ -94,7 +92,7 @@ nfpms:
     homepage: https://protopeek.shreyam1008.com.np/
     maintainer: Shreyam Adhikari <shreyam1008@gmail.com>
     description: Local-first service inspection workbench with terminal and browser interfaces.
-    license: MIT
+    license: MIT AND GPL-2.0-or-later
     formats: [deb]
     bindir: /usr/bin
     section: net
@@ -107,6 +105,12 @@ nfpms:
         dst: /usr/share/doc/protopeek/copyright
       - src: THIRD_PARTY_NOTICES.md
         dst: /usr/share/doc/protopeek/THIRD_PARTY_NOTICES.md
+      - src: internal/bundledaria2/notices/COPYING
+        dst: /usr/share/doc/protopeek/aria2-notices/COPYING
+      - src: internal/bundledaria2/notices/AUTHORS
+        dst: /usr/share/doc/protopeek/aria2-notices/AUTHORS
+      - src: internal/bundledaria2/notices/LICENSE.linux
+        dst: /usr/share/doc/protopeek/aria2-notices/LICENSE.linux
       - src: third_party/licenses/go-capnp-MIT.txt
         dst: /usr/share/doc/protopeek/licenses/go-capnp-MIT.txt
       - src: third_party/licenses/zeropool-APACHE-2.0.txt
@@ -126,8 +130,6 @@ checksum:
     - glob: ./install.sh
     - glob: ./install.ps1
     - glob: ./.local/aria2-1.37.0-companion-sources.tar.gz
-    - glob: ./internal/bundledaria2/assets/aria2-1.37.0-win-64bit-build1.zip
-      name_template: protopeek-aria2-1.37.0-win-64bit-build1.zip
 
 sboms:
   - id: archives
@@ -140,7 +142,5 @@ release:
   replace_existing_artifacts: true
   extra_files:
     - glob: ./.local/aria2-1.37.0-companion-sources.tar.gz
-    - glob: ./internal/bundledaria2/assets/aria2-1.37.0-win-64bit-build1.zip
-      name_template: protopeek-aria2-1.37.0-win-64bit-build1.zip
     - glob: ./install.sh
     - glob: ./install.ps1

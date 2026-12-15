@@ -14,7 +14,6 @@ builds:
     main: ./cmd/protopeek
     flags: [-trimpath]
     tags:
-      - protopeek_lite
       - protopeek_packed
     env:
       - CGO_ENABLED=0
@@ -36,7 +35,6 @@ builds:
     main: ./cmd/pp
     flags: [-trimpath]
     tags:
-      - protopeek_lite
       - protopeek_packed
     env:
       - CGO_ENABLED=0
@@ -94,8 +92,6 @@ checksum:
     - glob: ./install.sh
     - glob: ./install.ps1
     - glob: ./.local/aria2-1.37.0-companion-sources.tar.gz
-    - glob: ./internal/bundledaria2/assets/aria2-1.37.0-win-64bit-build1.zip
-      name_template: protopeek-aria2-1.37.0-win-64bit-build1.zip
 
 sboms:
   - id: archives

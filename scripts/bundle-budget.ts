@@ -34,7 +34,9 @@ export const consoleBundleBudgets: BundleBudget[] = [
   {
     label: 'Local transfer CSS',
     pattern: /^LocalTransfer-.+\.css$/,
-    maxRawBytes: 5 * kibibyte,
+    // Responsive file selection, device picker and approval layout. The Files
+    // CSS allocation below shrinks by more than this 1.5 KiB increase.
+    maxRawBytes: 6.5 * kibibyte,
     maxGzipBytes: 2 * kibibyte,
   },
   ...extensionManifest.map(({ id, name }) => ({
@@ -428,9 +430,9 @@ export const consoleBundleBudgets: BundleBudget[] = [
   {
     label: 'File downloader workspace CSS',
     pattern: /^FileDownloader-.+\.css$/,
-    // Retained file controls bring the workspace to 16,489 raw bytes.
-    maxRawBytes: 16.25 * kibibyte,
-    maxGzipBytes: 4 * kibibyte,
+    // Compact inline queue details replaced the permanent inspector.
+    maxRawBytes: 10 * kibibyte,
+    maxGzipBytes: 3 * kibibyte,
   },
   {
     label: 'Downloader mode navigation JavaScript',
@@ -621,7 +623,7 @@ export const consoleBundleBudgets: BundleBudget[] = [
     // Growth 14,734 / 5,364 covers lazy evidence/forms and accessible mobile
     // scrolling. Shared and existing base CSS caps stay fixed.
     // Twenty-entry library/detail and mobile access:384,591 raw (+5,092).
-    // Local transfer adds at most 5/2 KiB CSS independently capped above.
+    // Local transfer and Downloader CSS are independently capped above.
     // Media and its mode switch add at most 5/2 KiB, independently capped.
     // Responsive extension filters and download recovery bring the suite to 400,238 raw bytes.
     // Splitting protocol styles reduces Home CSS by 39 KB. All lazy workspaces,

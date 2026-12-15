@@ -76,7 +76,7 @@
       <i aria-hidden="true"></i>Stable · v0.9.0
     </span>
 
-              <p class="pp-download-boundary">Standard HTTP(S) downloads work without aria2. Use configured or installed aria2 for advanced options, or add the verified companion on Windows x64.</p>
+              <p class="pp-download-boundary">In v0.9.0, HTTP(S) downloads work without aria2. Use an installed engine for advanced options or add the verified companion on Windows x64.</p>
               <div class="pp-download-actions">
                 <a class="pp-download-action-primary" href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0" rel="noreferrer" target="_blank">Open v0.9.0 release</a>
                 <a class="pp-download-action-secondary" href="/install/">Read installation boundaries</a>
@@ -180,14 +180,17 @@
 
           <section class="pp-download-section pp-download-requirements" aria-labelledby="requirements-title">
             <div>
-              <h2 id="requirements-title">Built-in transfers, with optional aria2.</h2>
+              <h2 id="requirements-title">Which download engine runs?</h2>
               <p>
                 The built-in engine uses one connection per download and needs a strong ETag for safe
-                resume. A configured or installed aria2 provides advanced settings. Windows x64 can
+                resume. A configured or installed aria2 provides advanced settings. In v0.9.0, Windows x64 can
                 add the pinned companion on demand or use the verified ZIP beside the executable.
                 Closing the browser leaves downloads running while ProtoPeek stays open. Queue
                 state and bounded history persist on the local host.
               </p>
+              <p><strong>Current source:</strong> Standard Windows x64 and Linux x64, arm64 and x86 builds
+                include aria2. Paste a link, check Save to and select Download. Expand a row for its path and
+                SHA-256, or select Share to choose a file and a nearby device. The receiver approves each file.</p>
             </div>
             <div class="pp-download-requirement-links">
               <a href="/markdown/downloader.md">Read Markdown</a>

@@ -86,7 +86,7 @@ func inspectCacheDirectory(directory string, pins []memberPin) cacheState {
 		return cacheUnsafe
 	}
 	defer file.Close()
-	// An installation contains five known files. Bound local work even when an
+	// An installation contains only pinned files. Bound local work even when an
 	// unrelated application fills this private directory.
 	entries, err := file.ReadDir(64)
 	if (err != nil && !errors.Is(err, io.EOF)) || len(entries) == 64 {
@@ -126,11 +126,11 @@ func inspectCacheDirectory(directory string, pins []memberPin) cacheState {
 // its original bytes survive explicit repair. The caller owns the engine lease.
 func QuarantineChangedCache() error {
 	cache, err := os.UserCacheDir()
-	if err != nil || nativeBundle.binarySHA != windowsBinarySHA {
+	if err != nil || nativeBundle.binarySHA == "" {
 		return ErrCacheInvalid
 	}
-	directory, err := cacheDirectory(cache, windowsBinarySHA, false)
-	if err != nil || inspectCacheDirectory(directory, windowsCacheMembers[:]) != cacheChanged {
+	directory, err := cacheDirectory(cache, nativeBundle.binarySHA, false)
+	if err != nil || inspectCacheDirectory(directory, nativeBundle.members) != cacheChanged {
 		return ErrCacheInvalid
 	}
 	quarantine, err := os.MkdirTemp(filepath.Dir(directory), ".aria2-cache-quarantine-")

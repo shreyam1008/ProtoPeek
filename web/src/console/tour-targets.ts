@@ -82,8 +82,8 @@ export const tourTargets: Record<FeatureId, readonly string[]> = {
   publishing: ['.pp-publish-form select', '.pp-publish-review', '.pp-publish-session'],
   downloader: ['#download-source', '.pp-transfer-queue'],
   'local-transfer': [
-    ':is(.pp-share-setup input, .pp-share-identity summary)',
-    ':is(.pp-share-drop input[type="file"], .pp-share-incoming)',
+    '.pp-share-drop',
+    ':is(#share-directory, .pp-share-peers button, .pp-share-section-title button, .pp-share-incoming)',
     '.pp-share-identity > button',
   ],
   security: ['.pp-security-website input', '.pp-security-website button[type="submit"]'],
@@ -128,10 +128,10 @@ export const tourHints: Partial<Record<FeatureId, readonly string[]>> = {
     'Choose an audience and origin, then Review session.',
     'Start or check a session first.',
   ],
-  downloader: ['Select Files.', 'Select Files.'],
+  downloader: ['Select Downloads.', 'Select Downloads.'],
   'local-transfer': [
     'Wait for sharing to load or retry.',
-    'Enable sharing, then select a device and files.',
+    'Choose a receive folder to enable sharing.',
     'Enable sharing first.',
   ],
   security: [

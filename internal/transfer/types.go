@@ -254,6 +254,8 @@ type Metrics struct {
 }
 
 type Snapshot struct {
+	Aria2Included      bool               `json:"aria2Included,omitempty"`
+	HasSavedQueue      bool               `json:"hasSavedQueue"`
 	PersistenceWarning string             `json:"persistenceWarning,omitempty"`
 	ObservedAt         time.Time          `json:"observedAt"`
 	Health             Health             `json:"health"`

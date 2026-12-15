@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { ArrowDownToLine, Play, Send } from 'lucide-react';
 import './files-navigation.css';
 
 declare module '@tanstack/history' {
@@ -19,24 +20,39 @@ export function FilesNavigation({
   return (
     <nav className="pp-download-modes" aria-label="Files workflows">
       {(['files', 'media'] as const).map((view) => {
-        const label = view === 'files' ? 'File downloads' : 'Media, galleries & webpages';
+        const files = view === 'files';
+        const label = files ? 'File downloads' : 'Media, galleries & webpages';
+        const Icon = files ? ArrowDownToLine : Play;
+        const content = (
+          <>
+            <Icon size={16} aria-hidden="true" />
+            {files ? 'Downloads' : 'Media'}
+          </>
+        );
         return onSelect ? (
           <button
             type="button"
             key={view}
+            aria-label={label}
             aria-pressed={mode === view}
             onClick={() => onSelect(view)}
           >
-            {label}
+            {content}
           </button>
         ) : (
-          <Link key={view} to="/downloader" state={{ openMedia: view === 'media' }} preload={false}>
-            {label}
+          <Link
+            key={view}
+            aria-label={label}
+            to="/downloader"
+            state={{ openMedia: !files }}
+            preload={false}
+          >
+            {content}
           </Link>
         );
       })}
       <Link to="/files/local" preload={false}>
-        Local transfer <span>· Send & receive</span>
+        <Send size={16} aria-hidden="true" /> Local transfer
       </Link>
     </nav>
   );

@@ -1,4 +1,4 @@
-//go:build !windows || !amd64
+//go:build !(windows && amd64) && !(linux && !android && !protopeek_lite && (amd64 || arm64 || 386))
 
 package bundledaria2
 

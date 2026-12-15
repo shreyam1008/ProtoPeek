@@ -1,16 +1,47 @@
 package standalone
 
 import (
+	"encoding/json"
 	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/shreyam1008/ProtoPeek/internal/localshare"
 )
+
+func TestLocalShareSuggestsOnlyAnExistingDownloadsFolder(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("HOME", home)
+	folder := filepath.Join(home, "Downloads")
+	service := localshare.New()
+	handler := Handler(nil, "", nil, nil, WithLocalShareService(service))
+	cookie := handlerCSRFCookie(t, handler)
+	for _, want := range []string{"", folder} {
+		if want != "" {
+			if err := os.Mkdir(folder, 0700); err != nil {
+				t.Fatalf("opening the view must not create Downloads: %v", err)
+			}
+		}
+		req := httptest.NewRequest("POST", "/api/local-share/snapshot", strings.NewReader("{}"))
+		req.RemoteAddr = "127.0.0.1:4321"
+		req.Header.Set("Content-Type", "application/json")
+		req.AddCookie(cookie)
+		req.Header.Set(csrfHeaderName, cookie.Value)
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, req)
+		var got localshare.Snapshot
+		if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &got) != nil || got.Running || got.Directory != want || service.Snapshot().Directory != "" {
+			t.Fatalf("unexpected local suggestion: %d %s", w.Code, w.Body.String())
+		}
+	}
+}
 
 func TestLocalShareControlsRequireLocalCSRFBeforeBody(t *testing.T) {
 	handler := Handler(nil, "", nil, nil, WithLocalShareService(localshare.New()))

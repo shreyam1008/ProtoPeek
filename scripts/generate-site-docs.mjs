@@ -225,7 +225,8 @@ Repository: ${repoRootURL}
 - Legacy Edge (v0.0.0-edge) is an older manual prerelease retained with dated browser evidence. It is not the rolling preview channel; stable installers do not select it. Historical acceptance: ${siteRoot}/workspace-ui/.
 - Stable Inspect provides gRPC, HTTP saved requests, WebSocket/SSE, Cap’n Proto bootstrap RPC and bounded capability plans and explicit website/TLS/header/path evidence. Stable Network includes bounded diagnostics, Linux/Windows/macOS paths, TCP port scans, private discovery, Nmap input, packet metadata with opt-in TCP payload evidence, snapshots and device evidence. See each guide for platform and local-tool requirements.
 - Stable Cloudflare Tunnel provides host/config inspection and guarded canonical service operations. Reviewed config writes and Windows/Linux publishing have separate native/provider prerequisites; account administration remains user-owned.
-- Built-in HTTP(S) downloads work without aria2. Safe resume requires a strong ETag. Configured or installed aria2 offers advanced options. Windows x64 can add pinned aria2 1.37.0 as a verified separate companion or reuse its verified v0.7.0 cache.
+- Built-in HTTP(S) downloads work without aria2. Safe resume requires a strong ETag. In v0.9.0, Windows x64 can add pinned aria2 1.37.0 as a verified separate companion or reuse its verified v0.7.0 cache.
+- Current source: standard builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86. ProtoPeek prepares it offline on first use. Expand a completed row for the path and checksum, or use Share to select a file for local transfer.
 - The verified resolvers install latest stable from checksum-pinned archives. Homebrew and Scoop manifests identify their package versions and supply aria2 as a dependency.
 - Plain launches prefer http://127.0.0.1:8844/. Drafts, saved HTTP recipes, appearance and path snapshots use browser-origin storage. Host download settings, queue and bounded history use local files. Settings > Workspace data links to existing tools and exports. Closing the browser leaves jobs running while the server stays open.
 - Nmap, dumpcap, Tailscale and cloudflared require their respective installed tools. Cap’n Proto source compilation uses the optional capnp compiler; compiled schemas work without it.
@@ -480,14 +481,17 @@ async function writeDownloaderPage() {
 
           <section class="pp-download-section pp-download-requirements" aria-labelledby="requirements-title">
             <div>
-              <h2 id="requirements-title">Built-in transfers, with optional aria2.</h2>
+              <h2 id="requirements-title">Which download engine runs?</h2>
               <p>
                 The built-in engine uses one connection per download and needs a strong ETag for safe
-                resume. A configured or installed aria2 provides advanced settings. Windows x64 can
+                resume. A configured or installed aria2 provides advanced settings. In v0.9.0, Windows x64 can
                 add the pinned companion on demand or use the verified ZIP beside the executable.
                 Closing the browser leaves downloads running while ProtoPeek stays open. Queue
                 state and bounded history persist on the local host.
               </p>
+              <p><strong>Current source:</strong> Standard Windows x64 and Linux x64, arm64 and x86 builds
+                include aria2. Paste a link, check Save to and select Download. Expand a row for its path and
+                SHA-256, or select Share to choose a file and a nearby device. The receiver approves each file.</p>
             </div>
             <div class="pp-download-requirement-links">
               <a href="/markdown/downloader.md">Read Markdown</a>
@@ -531,6 +535,8 @@ One URL per line creates independent jobs, not mirrors. File naming and expected
 The built-in engine uses one connection per download. Safe resume requires a strong ETag. A configured or installed aria2 enables advanced connection settings. Review [host settings](${siteRoot}/settings/#configure-downloader-on-the-host) before changing engines.
 
 Check the active engine at the top of File downloads. Select a job to review its destination and integrity result before [sending the file to another device](${siteRoot}/file-checksums/).
+
+**Current source:** Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2. Paste a link in Downloads, check Save to and select Download. Use Share to choose the file and review the recipient.
 
 ## One-shot CLI
 

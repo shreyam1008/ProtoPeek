@@ -4,6 +4,8 @@ import (
 	"context"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"sync"
 	"time"
 
@@ -82,7 +84,18 @@ func registerLocalShareHandlers(mux *http.ServeMux, service LocalShareService) {
 					http.Error(w, err.Error(), http.StatusConflict)
 					return
 				}
-				writeTransferJSON(w, 200, service.Snapshot())
+				state := service.Snapshot()
+				// Suggest an existing folder only to the local console. Opening
+				// this view must never create a directory or start discovery.
+				if !state.Running && state.Directory == "" {
+					if home, err := os.UserHomeDir(); err == nil && filepath.IsAbs(home) {
+						downloads := filepath.Join(home, "Downloads")
+						if info, err := os.Stat(downloads); err == nil && info.IsDir() {
+							state.Directory = downloads
+						}
+					}
+				}
+				writeTransferJSON(w, 200, state)
 			})
 			if action == "send" {
 				sends.serveHTTP("send file", w, r, handler)

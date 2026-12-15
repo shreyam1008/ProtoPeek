@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/shreyam1008/ProtoPeek/internal/bundledaria2"
 )
 
 var (
@@ -243,6 +245,7 @@ func (service *Service) Snapshot(ctx context.Context) (Snapshot, error) {
 	}
 
 	snapshot := Snapshot{
+		Aria2Included:  bundledaria2.Embedded(),
 		ObservedAt:     service.now().UTC(),
 		Health:         health,
 		Config:         config,
@@ -250,11 +253,16 @@ func (service *Service) Snapshot(ctx context.Context) (Snapshot, error) {
 		Jobs:           []Job{},
 	}
 	if runtime == nil || runtime.EngineName != "native" {
-		partials, partialErr := readPreservedPartials(config, service.paths)
+		partials, nativeSaved, partialErr := readNativeSummary(config, service.paths)
 		if partialErr != nil {
 			snapshot.PersistenceWarning = "Preserved download partials could not be read. Existing files are untouched."
 		} else {
 			snapshot.PreservedPartials = partials
+		}
+		if runtime == nil {
+			ariaSaved, sessionErr := nonemptyRegular(service.paths.SessionFile)
+			// Keep Restore reachable on a read error so the user can diagnose it.
+			snapshot.HasSavedQueue = nativeSaved || ariaSaved || sessionErr != nil || partialErr != nil
 		}
 	}
 	if runtime == nil {

@@ -5,6 +5,16 @@
     "sha256": "60a420ad7085eb616cb6e2bdf0a7206d68ff3d37fb5a956dc44242eb2f79b66b"
   },
   {
+    "name": "libressl-4.4.1.tar.gz",
+    "url": "https://cdn.openbsd.org/pub/OpenBSD/LibreSSL/libressl-4.4.1.tar.gz",
+    "sha256": "290cdf1b53c086255dc302f118b98602a444e9ae6d11e9bfdd8c9b1b60aa3a22"
+  },
+  {
+    "name": "zig-0.15.2.tar.xz",
+    "url": "https://ziglang.org/download/0.15.2/zig-0.15.2.tar.xz",
+    "sha256": "d9b30c7aa983fcff5eed2084d54ae83eaafe7ff3a84d8fb754d854165a6e521c"
+  },
+  {
     "name": "gmp-6.3.0.tar.xz",
     "url": "https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz",
     "sha256": "a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898"

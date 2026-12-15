@@ -179,7 +179,7 @@ const roadmap: Milestone[] = [
       ],
       [
         'Downloader',
-        'Queue HTTP(S) files with the built-in engine or aria2. Resume eligible downloads, verify checksums or transfer from the CLI.',
+        'Standard Windows x64 and Linux builds include aria2. Queue HTTP(S) files, resume downloads and verify checksums in Files or the CLI.',
         '/downloader',
       ],
       [
@@ -230,7 +230,7 @@ const roadmap: Milestone[] = [
       ],
       [
         'Broader aria2 packaging',
-        'Verify per-architecture builds, notices, sources and native transfers before embedding more engines.',
+        'Verify native transfers, sources and notices before adding more platforms beyond Windows x64 and Linux x64, arm64 and x86.',
       ],
       [
         'WinGet package',

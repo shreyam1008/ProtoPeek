@@ -65,7 +65,7 @@ design and acceptance before inclusion. None is a prerequisite for using today's
 
 - Plain launches prefer `http://127.0.0.1:8844/`. **Settings → Workspace data** points to existing browser exports and host controls.
 - Choose **Guide** on any of the 29 registered workbenches or the Files media view. Follow the highlighted control, or read the prerequisite for an unavailable step. **Search tools** opens the command palette directly.
-- Search the Extensions library. It supports 20 managed companions on supported hosts, including 14 separately downloaded standalone tools. The Windows x64 release offers a verified aria2 companion separately and can reuse a verified v0.7.0 cache offline. See [Extensions](https://protopeek.shreyam1008.com.np/extensions/).
+- Search the Extensions library. It supports 20 managed companions on supported hosts, including 14 separately downloaded standalone tools. The v0.9.0 Windows x64 release offers a verified aria2 companion separately and can reuse a verified v0.7.0 cache offline. See [Extensions](https://protopeek.shreyam1008.com.np/extensions/).
 - Use built-in HTTP(S) downloads without aria2. The engine uses one connection per download and requires a strong ETag for safe resume; existing aria2 sessions and advanced settings remain separate.
 - Agents can search tools offline, inspect a single schema, read managed-companion availability, and request bounded DNS, TLS or subnet checks. See [agent setup](https://protopeek.shreyam1008.com.np/ai-agents/).
 
@@ -157,9 +157,10 @@ Six permanent destinations keep related tools together. Existing deep links rema
   exit-node, advertisement and Taildrop actions use reviewed, bounded CLI operations with stale-state checks.
 - Cloudflare Tunnel inspects canonical OS service/config authority, redacts credentials, compares
   versions on request and verifies reviewed start/stop/restart. Route drafts remain browser-only.
-- Windows x64 embeds pinned aria2 1.37.0, adding about 2.36 MiB compressed. It is extracted only
-  when starting downloads without a configured/PATH engine. Releases include notices and a source companion.
-  Other platforms use installed aria2. The upstream bundled Windows TLS stack cannot reach TLS 1.3-only servers.
+- Standard source builds embed pinned aria2 1.37.0 on Windows x64 (about 2.36 MiB)
+  and Linux x64, arm64 and x86 (about 1.2 MiB). Downloader extracts it on demand
+  when no configured or PATH engine is available. Packages include notices and a
+  source companion. The upstream Windows TLS stack cannot reach TLS 1.3-only servers.
 - Queue/history and settings survive restart in host files. The browser can close during downloads
   while ProtoPeek keeps running. On server restart, recoverable jobs can be explicitly resumed.
   Up to 16 connections is a configurable concurrency limit, not a guaranteed speed multiplier.
@@ -181,7 +182,7 @@ Six permanent destinations keep related tools together. Existing deep links rema
 | 1 | Exact-commit native acceptance | Windows/Linux/macOS CI, actual macOS loopback/counters and real-router checks; installed dumpcap/Npcap capture and cancellation on each supported OS |
 | 1 | Installed accounts and publishing | Exercise actual Headscale/NetBird accounts, canonical cloudflared service/config ownership and private Serve/public Quick Tunnel/Funnel. Verify origin, endpoint and Stop/expiry/shutdown cleanup independently |
 | 1 | Release/package acceptance | Validate final archives/installers/checksums and the pushed commit. Source/build success does not publish a release or complete Store/Snap/WinGet owner approval |
-| 2 | Broader optional aria2 availability | Reproducible small per-architecture builds, notices/source and native installed-engine/download acceptance; the separately supplied pinned aria2 companion remains Windows amd64 |
+| 2 | Broader aria2 availability | Current source includes aria2 on Windows x64 and Linux x64, arm64 and x86. Verify architecture-specific builds, notices, sources and native transfers before adding more targets. |
 | 3 | Optional native service lifecycle | Separate explicit installation, recovery, privileges and removal design; foreground launch/reuse does not install a system service |
 | 3 | Persistent capability or advanced QUIC workflows | Current Cap’n Proto plans and HTTP/3 HEAD are bounded slices; durable capabilities and broader QUIC analysis need distinct lifetime/evidence contracts |
 

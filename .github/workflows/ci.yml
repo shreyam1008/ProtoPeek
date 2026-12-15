@@ -184,8 +184,8 @@ jobs:
         id: launcher
         run: |
           node scripts/pack-console.mjs
-          go test -mod=readonly -tags protopeek_lite,protopeek_packed ./standalone -run '^TestEmbeddedConsole'
-          go build -mod=readonly -tags protopeek_lite,protopeek_packed -o "$RUNNER_TEMP/protopeek-browser" ./cmd/pp
+          go test -mod=readonly -tags protopeek_packed ./standalone -run '^TestEmbeddedConsole'
+          go build -mod=readonly -tags protopeek_packed -o "$RUNNER_TEMP/protopeek-browser" ./cmd/pp
 
       - name: Run native launcher browser acceptance
         env:

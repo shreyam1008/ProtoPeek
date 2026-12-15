@@ -121,6 +121,8 @@ export type TransferMetrics = {
 };
 
 export type TransferSnapshot = {
+  aria2Included?: boolean;
+  hasSavedQueue?: boolean;
   persistenceWarning?: string;
   observedAt: string;
   health: TransferHealth;
@@ -588,6 +590,9 @@ export function normalizeTransferSnapshot(input: unknown): TransferSnapshot {
       })
     : [];
   return {
+    aria2Included: boundedBoolean(value.aria2Included),
+    hasSavedQueue:
+      value.hasSavedQueue === undefined ? undefined : boundedBoolean(value.hasSavedQueue),
     persistenceWarning: boundedString(value.persistenceWarning, 2048),
     observedAt:
       rawObservedAt && Number.isFinite(Date.parse(rawObservedAt))

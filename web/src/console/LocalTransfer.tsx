@@ -3,9 +3,10 @@ import {
   ArrowDownToLine,
   Check,
   Copy,
-  Laptop,
+  FolderOpen,
   Radio,
   RefreshCw,
+  Search,
   Send,
   ShieldCheck,
   X,
@@ -16,7 +17,6 @@ import { DirectoryPicker } from './DirectoryPicker';
 import { safeDownloadMessage } from './download-source';
 import { FilesNavigation } from './FilesNavigation';
 import { formatBytes as bytes, FilePicker, SelectedFiles, useFilesToSend } from './FilesToSend';
-import { PageHeader } from './shell/PageHeader';
 import { useTransferProgress } from './use-transfer-progress';
 import './local-transfer.css';
 
@@ -45,6 +45,11 @@ type Snapshot = {
   jobs: Job[];
 };
 const active = new Set(['waiting', 'pending', 'sending', 'receiving']);
+function deviceAlias() {
+  const [animal, number] = crypto.getRandomValues(new Uint16Array(2));
+  const names = ['Finch', 'Otter', 'Panda', 'Robin', 'Fox', 'Lynx', 'Falcon', 'Raven'];
+  return `${names[animal % names.length]} ${100 + (number % 900)}`;
+}
 const command = (action: string, body: object = {}, signal?: AbortSignal) =>
   fetchJSON<Snapshot>(`api/local-share/${action}`, {
     method: 'POST',
@@ -66,7 +71,7 @@ function Sharing() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [readError, setReadError] = useState('');
-  const [name, setName] = useState('My device');
+  const [name, setName] = useState(deviceAlias);
   const [directory, setDirectory] = useState('');
   const [invitation, setInvitation] = useState('');
   const [selected, setSelected] = useState('');
@@ -77,11 +82,28 @@ function Sharing() {
   const [notice, setNotice] = useState('');
   const sendController = useRef<AbortController | null>(null);
   const operation = useRef<AbortController | null>(null);
+  const manual = useRef<HTMLDetailsElement>(null);
   const mounted = useRef(true);
   const snapshotRevision = useRef(0);
   const peer = snapshot?.peers.find((p) => p.id === selected);
   const history = snapshot?.jobs.filter((job) => job.state !== 'pending') ?? [];
-  const selection = <SelectedFiles files={files} disabled={sending} onChange={setFiles} />;
+  const selection = (
+    <section className="pp-share-selection" aria-label="Send files">
+      <h2>
+        <Send size={17} /> Send
+      </h2>
+      <FilePicker
+        local
+        count={files.length}
+        disabled={sending}
+        onPick={(next) => {
+          setNotice('');
+          setFiles((current) => [...current, ...next]);
+        }}
+      />
+      <SelectedFiles files={files} disabled={sending} onChange={setFiles} />
+    </section>
+  );
   useEffect(() => {
     if (!snapshot?.running) {
       setSelected('');
@@ -97,6 +119,8 @@ function Sharing() {
       const next = await command('snapshot', {}, signal);
       if (!signal?.aborted && mounted.current && revision === snapshotRevision.current) {
         setSnapshot(next);
+        if (next.name) setName(next.name);
+        if (next.directory) setDirectory(next.directory);
         setReadError('');
       }
     } catch (cause) {
@@ -145,6 +169,12 @@ function Sharing() {
       if (mounted.current) setBusy('');
     }
   }
+  function selectPeer(id: string) {
+    setSelected(id);
+    setInvitation('');
+    setError('');
+    if (manual.current) manual.current.open = false;
+  }
   async function connect() {
     const [address, fingerprint, extra] = invitation.trim().split('#');
     if (!address || !/^[\da-f]{64}$/i.test(fingerprint) || extra !== undefined) {
@@ -152,8 +182,7 @@ function Sharing() {
       return;
     }
     if (await run('connect', { address, fingerprint })) {
-      setSelected(fingerprint.toLowerCase());
-      setInvitation('');
+      selectPeer(fingerprint.toLowerCase());
     }
   }
   async function copy(text: string) {
@@ -207,28 +236,7 @@ function Sharing() {
   }
   return (
     <section className="pp-local-transfer" aria-label="Local transfer workbench">
-      <PageHeader>
-        <div>
-          <h1>Local transfer</h1>
-          <p>Send and receive directly over LAN or VPN. Enable on both devices.</p>
-        </div>
-        <span className="pp-share-status">
-          <Radio size={14} />
-          {readError
-            ? snapshot
-              ? 'Status unknown'
-              : 'Unavailable'
-            : snapshot
-              ? snapshot.running
-                ? snapshot.warning
-                  ? 'Sharing on'
-                  : 'Discoverable'
-                : 'Offline'
-              : loading
-                ? 'Checking…'
-                : 'Unavailable'}
-        </span>
-      </PageHeader>
+      <h1 className="pp-files-heading">Local transfer</h1>
       {(error || readError) && (
         <p role="alert" className="pp-share-error">
           {safeDownloadMessage(error || readError)}
@@ -260,6 +268,7 @@ function Sharing() {
             </div>
             <button
               type="button"
+              className="pp-share-primary"
               disabled={!!busy || !!readError}
               onClick={() => void run('decide', { id: job.id, accept: true })}
             >
@@ -278,7 +287,7 @@ function Sharing() {
         <p role="status">Loading local transfer…</p>
       ) : !snapshot ? (
         <section className="pp-share-setup">
-          <h2>Local transfer unavailable</h2>
+          <h2>Unavailable</h2>
           <p>Check that the safe local ProtoPeek launcher is running, then retry.</p>
           <button
             type="button"
@@ -291,49 +300,62 @@ function Sharing() {
           </button>
         </section>
       ) : !snapshot.running ? (
-        <section className="pp-share-setup">
-          <h2>Make this device available</h2>
-          <p>
-            {files.length > 0 && 'Choose a recipient after enabling. '}
-            Each device chooses a receive folder and approves each incoming file.
-          </p>
+        <div className="pp-share-columns">
           {selection}
-          <label>
-            Device name
-            <input
-              value={name}
-              autoComplete="off"
-              maxLength={80}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </label>
-          <label>
-            Receive folder
-            <input
-              value={directory}
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="Choose a folder on this computer"
-              onChange={(e) => setDirectory(e.target.value)}
-            />
-          </label>
-          <DirectoryPicker initialPath={directory} onChoose={setDirectory} />
-          <button
-            className="pp-share-primary"
-            type="button"
-            disabled={!!busy || !name.trim() || !directory.trim() || !!readError}
-            onClick={() => void run('start', { name, directory })}
-          >
-            {busy === 'start' ? 'Enabling…' : 'Enable local transfer'}
-          </button>
-          <small>Available for one hour, or until you stop it. Uses TCP and UDP port 53318.</small>
-        </section>
+          <section className="pp-share-setup">
+            <div className="pp-share-section-title">
+              <h2>
+                <Radio size={18} /> This device
+              </h2>
+              <span className="pp-share-status">{readError ? 'Status unknown' : 'Offline'}</span>
+            </div>
+            <p>Enable on both devices to find each other over LAN or VPN.</p>
+            <label>
+              Device name
+              <input
+                value={name}
+                autoComplete="off"
+                maxLength={80}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+            <label htmlFor="share-directory">Receive folder</label>
+            <div className="pp-files-folder">
+              <input
+                id="share-directory"
+                value={directory}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="Choose a folder"
+                onChange={(e) => setDirectory(e.target.value)}
+              />
+              <DirectoryPicker compact initialPath={directory} onChoose={setDirectory} />
+            </div>
+            <button
+              className="pp-share-primary"
+              type="button"
+              disabled={!!busy || !name.trim() || !directory.trim() || !!readError}
+              onClick={() => void run('start', { name: name.trim(), directory })}
+            >
+              {busy === 'start' ? 'Enabling…' : 'Enable local transfer'}
+            </button>
+            <small>Visible for one hour. You approve each incoming file.</small>
+          </section>
+        </div>
       ) : (
         <>
           <section className="pp-share-identity">
+            <Radio size={22} aria-hidden="true" />
             <div>
-              <strong>Receive on {snapshot.name}</strong>
-              <span>Approve each file here · Save to {snapshot.directory}</span>
+              <strong>
+                Receive on {snapshot.name}{' '}
+                <span className="pp-share-status">
+                  {readError ? 'Status unknown' : snapshot.warning ? 'Sharing on' : 'Discoverable'}
+                </span>
+              </strong>
+              <span title={snapshot.directory}>
+                <FolderOpen size={14} /> <span>{snapshot.directory}</span>
+              </span>
             </div>
             <button
               type="button"
@@ -346,10 +368,11 @@ function Sharing() {
               Stop sharing
             </button>
             <details open={!!snapshot.warning}>
-              <summary>Connection details · Share with the sender</summary>
+              <summary>Connection details</summary>
+              <p>Receive folder: {snapshot.directory}</p>
               <p>
                 {snapshot.addresses.length
-                  ? 'Have the sender paste a reachable address and fingerprint into Receiver connection.'
+                  ? 'Share a connection with the sender for manual pairing.'
                   : 'No local address found. Check your LAN or VPN.'}
               </p>
               {snapshot.addresses.map((address) => (
@@ -374,9 +397,12 @@ function Sharing() {
           </section>
           {snapshot.warning && <p role="status">{snapshot.warning}</p>}
           <div className="pp-share-columns">
+            {selection}
             <section>
               <div className="pp-share-section-title">
-                <h2>1. Choose a recipient</h2>
+                <h2>
+                  <Search size={17} /> Nearby devices
+                </h2>
                 <button type="button" disabled={!!busy} onClick={() => void run('discover')}>
                   <RefreshCw size={14} />
                   {busy === 'discover' ? 'Looking…' : 'Find nearby'}
@@ -389,77 +415,68 @@ function Sharing() {
                     key={p.id}
                     aria-pressed={p.id === selected}
                     aria-label={`${p.name} ${p.address}`}
-                    onClick={() => {
-                      setSelected(p.id);
-                      setInvitation('');
-                      setError('');
-                    }}
+                    onClick={() => selectPeer(p.id)}
                     disabled={sending || !!busy}
                   >
-                    <Laptop size={22} />
+                    <span className="pp-peer-avatar" aria-hidden="true">
+                      {p.id === selected ? (
+                        <Check size={22} />
+                      ) : (
+                        p.name.trim().slice(0, 1).toUpperCase() || <Radio size={22} />
+                      )}
+                    </span>
                     <span>
                       <strong>{p.name}</strong>
                       <small>{p.address}</small>
                     </span>
-                    {p.id === selected && <Check size={16} />}
                   </button>
                 ))}
               </div>
               {!snapshot.peers.length && (
                 <div className="pp-share-empty">
-                  No devices nearby yet. Enable sharing on the other device or paste its connection.
+                  <Radio size={24} /> No devices found yet. Enable sharing on the other device.
                 </div>
               )}
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void connect();
-                }}
-              >
-                <label>
-                  Receiver connection
-                  <input
-                    value={invitation}
-                    disabled={!!busy || sending}
-                    autoComplete="off"
-                    onChange={(e) => {
-                      setSelected('');
-                      setInvitation(e.target.value);
-                    }}
-                    placeholder="IP:port#fingerprint"
-                    spellCheck={false}
-                  />
-                </label>
-                <button type="submit" disabled={!!busy || sending || !invitation.trim()}>
-                  {busy === 'connect' ? 'Connecting…' : 'Connect device'}
-                </button>
-                <p>
-                  LAN or VPN · <Link to="/network/tailnet">Open Tailscale devices</Link>
-                </p>
-              </form>
-            </section>
-            <section>
-              <h2>2. Choose files</h2>
-              <FilePicker
-                local
-                count={files.length}
-                disabled={sending}
-                onPick={(next) => {
-                  setNotice('');
-                  setFiles((current) => [...current, ...next]);
-                }}
-              />
-              {selection}
+              <details ref={manual} className="pp-share-manual" open={!!snapshot.warning}>
+                <summary>Connect manually</summary>
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void connect();
+                  }}
+                >
+                  <label>
+                    Receiver connection
+                    <input
+                      value={invitation}
+                      disabled={!!busy || sending}
+                      autoComplete="off"
+                      onChange={(e) => {
+                        setSelected('');
+                        setInvitation(e.target.value);
+                      }}
+                      placeholder="IP:port#fingerprint"
+                      spellCheck={false}
+                    />
+                  </label>
+                  <button type="submit" disabled={!!busy || sending || !invitation.trim()}>
+                    {busy === 'connect' ? 'Connecting…' : 'Connect device'}
+                  </button>
+                  <p>
+                    <Link to="/network/tailnet">Open Tailscale devices</Link>
+                  </p>
+                </form>
+              </details>
               {peer && (
                 <div className="pp-share-target">
                   <strong>
                     To {peer.name} · {peer.address}
                   </strong>
-                  <small>
-                    Device names are self-reported. Match this fingerprint with the receiver’s
-                    Connection details.
-                  </small>
-                  <code>{peer.id}</code>
+                  <details>
+                    <summary>Compare fingerprint · {peer.id.slice(0, 8)}…</summary>
+                    <small>Match this with the receiver’s Connection details.</small>
+                    <code>{peer.id}</code>
+                  </details>
                 </div>
               )}
               <button
@@ -549,9 +566,12 @@ function Sharing() {
           })}
         </section>
       )}
-      <footer>
-        Direct encrypted transfer · No relay. Leaving cancels sends. Stop sharing to end reception.
-      </footer>
+      {snapshot?.running && (
+        <footer>
+          <ShieldCheck size={15} /> Direct, encrypted · Leaving cancels sends. Stop sharing to end
+          reception.
+        </footer>
+      )}
     </section>
   );
 }

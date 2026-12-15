@@ -5,6 +5,10 @@ version source of truth.
 
 ## Unreleased
 
+- Paste a link in **Downloads** or queue up to 32 at once. Browse the destination, expand a row for its path and SHA-256, or use **Share** to select a file for local transfer. Media keeps its own queue and optional engines.
+- Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2 1.37.0. Downloads prepare it offline on first use, after checking the configured executable and PATH. Unfinished built-in downloads keep their engine.
+- In **Local transfer**, select files before enabling sharing. Review the suggested device name and receive folder, choose a nearby device or connect manually, then send. The receiver approves each file.
+
 ## v0.9.0 — 2026-12-13
 
 - Start from one address on Home. Find a tool by task, open an unsent draft, and follow a connection from a local TCP listener or private peer to Diagnostics, Next hop and Network path.

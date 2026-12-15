@@ -87,7 +87,7 @@ const requiredInitialAnchors = new Set([
 let tourDefinitions, helpDefinitions;
 async function startLauncher() {
   if (!prebuiltLauncher) {
-    const build = spawnSync('go', ['build', '-mod=readonly', '-tags', 'protopeek_lite', '-o', exe, './cmd/pp'], {
+    const build = spawnSync('go', ['build', '-mod=readonly', '-o', exe, './cmd/pp'], {
       cwd: repository,
       env: process.env,
       encoding: 'utf8',

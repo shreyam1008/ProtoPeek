@@ -18,6 +18,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/shreyam1008/ProtoPeek/internal/bundledaria2"
 	"github.com/shreyam1008/ProtoPeek/internal/safepromote"
 )
 
@@ -510,6 +511,13 @@ func TestAdaptiveLauncherDoesNotHideNativeQueue(t *testing.T) {
 	}
 	if err := os.WriteFile(filepath.Join(p.StateDirectory, "session.native.json"), state, 0600); err != nil {
 		t.Fatal(err)
+	}
+	service, err := NewService(c, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if snapshot, err := service.Snapshot(context.Background()); err != nil || !snapshot.HasSavedQueue || len(snapshot.Jobs) != 0 {
+		t.Fatalf("stopped queue must be restorable without starting: %+v %v", snapshot, err)
 	}
 	if err := os.WriteFile(p.SessionFile, []byte("https://example.test/file\n"), 0600); err != nil {
 		t.Fatal(err)
@@ -1226,7 +1234,9 @@ func TestArchiveNativeCompletionsBeforeSwitchIsIdempotent(t *testing.T) {
 	aria.randomToken = func() (string, error) { return "test-secret", nil }
 	aria.startProcess = func(string, []string, io.Writer, io.Writer) (managedProcess, error) { return process, nil }
 	aria.newRPC = func(string, string) aria2RPC { return &fakeAriaRPC{version: "1.37.0"} }
-	c.Aria2Path = "explicit-aria2"
+	if !bundledaria2.Embedded() {
+		c.Aria2Path = "explicit-aria2"
+	}
 	runtime, err := (&adaptiveLauncher{aria: aria}).Start(context.Background(), c, p)
 	if err != nil || runtime.EngineName != "aria2" {
 		t.Fatalf("switch: %#v %v", runtime, err)

@@ -129,9 +129,12 @@ describe('release metadata', () => {
       './install.sh',
       './install.ps1',
       './.local/aria2-1.37.0-companion-sources.tar.gz',
-      './internal/bundledaria2/assets/aria2-1.37.0-win-64bit-build1.zip',
     ]) {
       expect(checksumSection).toContain(`glob: ${file}`);
+    }
+    for (const recipe of [stable, readRepositoryFile('.goreleaser.edge.yml')]) {
+      expect(recipe).not.toContain('protopeek_lite');
+      expect(recipe).not.toContain('win-64bit-build1.zip');
     }
   });
 
@@ -227,6 +230,9 @@ describe('release metadata', () => {
     expect(llms).toContain(
       'Windows x64 can add pinned aria2 1.37.0 as a verified separate companion'
     );
+    expect(llms).toContain(
+      'Current source: standard builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86'
+    );
     expect(llms).toContain('Headscale HTTPS login-server flow and native NetBird');
     expect(llms).toContain(
       'Native macOS socket/process ownership and foreground publishing remain unavailable'
@@ -256,6 +262,11 @@ describe('release metadata', () => {
 
     const protopeekMan = readRepositoryFile('web/site/public/man/protopeek.1');
     const ppMan = readRepositoryFile('web/site/public/man/pp.1');
+    for (const man of [protopeekMan, ppMan]) {
+      expect(man).toContain(
+        'Standard source builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86'
+      );
+    }
     // Match the stable-tag guard's exact fourth quoted field, including patch version.
     expect(protopeekMan.split('\n')[0]?.split('"')[3]).toBe(`ProtoPeek ${packagedVersion}`);
     expect(ppMan.split('\n')[0]?.split('"')[3]).toBe(`ProtoPeek ${packagedVersion}`);

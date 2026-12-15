@@ -3,26 +3,27 @@
 Direct device-to-device transfer shipped in v0.7.0. The steps here use the current
 source workbench, including the file picker shared with Downloader.
 
-Open **Files → Local transfer** on both devices. Give each device a recognizable
-name, choose its receive folder, and select **Enable local transfer**. The session
+Open **Files → Local transfer** on both devices. Each sharing session
 lasts one hour; **Stop sharing** ends it immediately and cancels unfinished jobs.
 The workbench controls require a direct loopback browser connection.
 
-1. On the receiver, check **Receive on …** and the folder shown there. Leave
-   this view open to answer incoming offers.
-2. On the sender, use **Find nearby** under **Choose a recipient** or connect
+1. On the sender, select or drop up to 32 files. Remove any you don't want to send.
+   In v0.9.0, enable sharing first.
+2. On both devices, review the suggested name and receive folder. An existing
+   `Downloads` folder is suggested when available. Choose **Enable local transfer**.
+   Leave the receiving view open to answer incoming offers.
+3. On the sender, select a device under **Nearby devices**. Use **Find nearby** to refresh or connect
    using the receiver's address and fingerprint as described below.
-3. Compare its full fingerprint with the receiver's **Connection details**. Names
+4. Expand **Compare fingerprint** and check it against the receiver's **Connection details**. Names
    and discovery announcements are self-reported, not authenticated identities.
-4. Choose or drop up to 32 files. Review the names, sizes and recipient, remove
-   any unwanted files, then select **Send**. Keep the sending view open.
+   Review the names, sizes and recipient, then select **Send**. Keep the sending view open.
 5. The receiver checks the sender, file name, size and destination before choosing
    **Accept file** or **Decline** for each offer. An offer expires after two minutes.
 6. Watch progress and average speed. Completed sends include a SHA-256 match
    against the receiver's streamed digest. Incoming files show their saved path.
 
 You can also start from a completed file or [media download](media-downloads.md).
-Choose the local-transfer picker beside the saved path or folder and select the
+Choose **Share** in Downloads or Media and select the
 actual files in your browser. The selection stays in that tab for review. Navigating
 to Local transfer does not start sharing, choose a peer or send any bytes.
 
@@ -39,7 +40,7 @@ them. Guest Wi-Fi isolation and multicast filtering can prevent discovery.
 ProtoPeek discovers participating transfer devices, not people or every LAN host.
 
 For a VPN or discovery failure, open the receiver's **Connection details** and
-copy a reachable `IP:port#fingerprint` connection. Paste it into **Receiver
+copy a reachable `IP:port#fingerprint` connection. Open **Connect manually**, paste it into **Receiver
 connection** on the sender and choose **Connect device**. IPv6 uses
 `[address]:53318#fingerprint`. If the recipient disappears, find it again or
 copy its latest connection and recheck the fingerprint. **Sharing on** with

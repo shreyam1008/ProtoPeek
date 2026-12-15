@@ -106,6 +106,7 @@ def main():
             ip("-n", name, "link", "set", "lo", "up")
             ip("-n", name, "addr", "add", f"10.248.231.{index + 1}/30", "dev", interfaces[index])
             ip("-n", name, "link", "set", interfaces[index], "up")
+            ip("-n", name, "route", "add", "224.0.0.168/32", "dev", interfaces[index])
             if any(ip("-n", name, family, "route", "show", "default").stdout.strip() for family in ("-4", "-6")):
                 raise RuntimeError("namespace unexpectedly has a default route")
         for index, name in enumerate(namespaces):
@@ -148,6 +149,12 @@ def main():
         for index, name in enumerate(namespaces):
             invoke(name, "/api/local-share/start", {"name": f"fixture-{index}", "directory": str(run / f"peer-{index}" / "receive")})
         receiver = invoke(namespaces[1], "/api/local-share/snapshot", {})
+        nearby = wait_snapshot(namespaces[0], lambda value: any(
+            item["id"] == receiver["fingerprint"] and not item["manual"] for item in value["peers"]))
+        if not any(item["name"] == "fixture-1" and item["address"] == "10.248.231.2:53318"
+                   and item["id"] == receiver["fingerprint"] for item in nearby["peers"]):
+            raise RuntimeError("nearby device did not match the receiver")
+        print("PASS nearby device appeared automatically over the isolated multicast route", flush=True)
         connected = invoke(namespaces[0], "/api/local-share/connect", {"address": "10.248.231.2:53318", "fingerprint": receiver["fingerprint"]})
         peer = next((item for item in connected["peers"] if item["address"] == "10.248.231.2:53318"), None)
         if not peer:

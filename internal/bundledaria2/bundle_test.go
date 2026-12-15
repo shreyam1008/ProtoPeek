@@ -3,6 +3,7 @@ package bundledaria2
 import (
 	"archive/zip"
 	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -94,7 +95,7 @@ func TestSafeCacheDirectoryRejectsLinkedAncestor(t *testing.T) {
 
 func TestExtractionRejectsInvalidPayloadBeforeExposingExecutable(t *testing.T) {
 	t.Parallel()
-	for _, kind := range []string{"archive", "binary", "missing"} {
+	for _, kind := range []string{"archive", "binary", "missing", "notice"} {
 		t.Run(kind, func(t *testing.T) {
 			payload := fixtureBundle(t)
 			switch kind {
@@ -102,6 +103,8 @@ func TestExtractionRejectsInvalidPayloadBeforeExposingExecutable(t *testing.T) {
 				payload.archiveSHA = "invalid"
 			case "binary":
 				payload.binarySHA = "invalid"
+			case "notice":
+				payload.members[1].sha = "invalid"
 			case "missing":
 				payload.prefix = "absent/"
 			}
@@ -113,6 +116,55 @@ func TestExtractionRejectsInvalidPayloadBeforeExposingExecutable(t *testing.T) {
 				t.Fatalf("executable exposed: %v", err)
 			}
 		})
+	}
+}
+
+func TestEmbeddedEngineRepairPreservesChangedFiles(t *testing.T) {
+	if !Embedded() {
+		t.Skip("no embedded engine")
+	}
+	cache := t.TempDir()
+	t.Setenv("LOCALAPPDATA", cache)
+	t.Setenv("XDG_CACHE_HOME", cache)
+	if info := Inspect(); !info.Included || info.CacheError != "" || info.CachedPath != "" {
+		t.Fatalf("unexpected state before use: %+v", info)
+	}
+	if _, err := os.Stat(filepath.Join(cache, "protopeek")); !os.IsNotExist(err) {
+		t.Fatalf("inspection wrote the cache: %v", err)
+	}
+	path, err := Path()
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Dir(path)
+	notice := filepath.Join(dir, "COPYING")
+	if err := os.WriteFile(notice, []byte("changed"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Path(); !errors.Is(err, ErrCacheInvalid) || !Inspect().Repairable {
+		t.Fatalf("changed notice should require repair: %v", err)
+	}
+	if err := RemoveCached(); err == nil {
+		t.Fatal("removed unverified cache")
+	}
+	if err := QuarantineChangedCache(); err != nil {
+		t.Fatal(err)
+	}
+	if repaired, err := Path(); err != nil || repaired != path || Inspect().CachedPath != path {
+		t.Fatalf("repair: %q %v", repaired, err)
+	}
+	if err := RemoveCached(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(dir); !os.IsNotExist(err) {
+		t.Fatalf("verified cache not removed: %v", err)
+	}
+	kept, err := filepath.Glob(filepath.Join(filepath.Dir(dir), ".aria2-cache-quarantine-*", "files", "COPYING"))
+	if err != nil || len(kept) != 1 {
+		t.Fatalf("expected one quarantined notice: %v %v", kept, err)
+	}
+	if data, err := os.ReadFile(kept[0]); err != nil || string(data) != "changed" {
+		t.Fatalf("quarantined bytes: %q %v", data, err)
 	}
 }
 

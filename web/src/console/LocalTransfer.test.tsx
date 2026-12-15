@@ -46,6 +46,28 @@ it('stays off until a receive folder is chosen and sharing is enabled', async ()
   expect(fetch.mock.calls.some(([url]) => url.endsWith('/start'))).toBe(true);
 });
 
+it('stages files offline, then starts with a suggested folder without picking a peer or sending', async () => {
+  const fetcher = vi.fn(async (url: string, _init: RequestInit) =>
+    Response.json(url.endsWith('/start') ? running : { ...stopped, directory: '/downloads' })
+  );
+  vi.stubGlobal('fetch', fetcher);
+  render(<LocalTransfer />);
+  const name = await screen.findByLabelText<HTMLInputElement>('Device name');
+  expect(name.value.trim()).not.toEqual('');
+  fireEvent.change(screen.getByLabelText(/Select files to send/), {
+    target: { files: [new File(['data'], 'staged.txt')] },
+  });
+  expect(fetcher).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole('button', { name: 'Enable local transfer' }));
+  expect(await screen.findByRole('button', { name: 'Send 1 file' })).toBeDisabled();
+  expect(screen.getByText('staged.txt')).toBeVisible();
+  expect(fetcher.mock.calls).toHaveLength(2);
+  expect(JSON.parse(String(fetcher.mock.calls[1][1].body))).toEqual({
+    name: name.value,
+    directory: '/downloads',
+  });
+});
+
 it.each([
   true,
   false,
@@ -107,6 +129,9 @@ it('offers manual connection when discovery is unavailable and selects the verif
   });
   fireEvent.click(screen.getByRole('button', { name: 'Connect device' }));
   expect(await screen.findByText(`To Laptop · ${address}`)).toBeVisible();
+  expect(screen.getByLabelText('Receiver connection')).not.toBeVisible();
+  fireEvent.click(screen.getByText(/Compare fingerprint/));
+  expect(screen.getByText(fingerprint)).toBeVisible();
   expect(screen.getByRole('button', { name: 'Send 1 file' })).toBeEnabled();
   expect(screen.getByLabelText('Receiver connection')).toHaveValue('');
   expect(fetcher).toHaveBeenCalledWith(
@@ -114,6 +139,7 @@ it('offers manual connection when discovery is unavailable and selects the verif
     expect.objectContaining({ body: JSON.stringify({ address, fingerprint }) })
   );
   expect(fetcher).toHaveBeenCalledTimes(2);
+  fireEvent.click(screen.getByText('Connect manually'));
   fireEvent.change(screen.getByLabelText('Receiver connection'), { target: { value: 'new' } });
   expect(screen.getByRole('button', { name: 'Send 1 file' })).toBeDisabled();
 });
@@ -247,6 +273,7 @@ it('rejects ambiguous manual invitations without contacting a peer', async () =>
   vi.stubGlobal('fetch', fetch);
   render(<LocalTransfer />);
   await screen.findByText('Discoverable');
+  fireEvent.click(screen.getByText('Connect manually'));
   fireEvent.change(screen.getByLabelText('Receiver connection'), {
     target: { value: `127.0.0.1:53318#${'b'.repeat(64)}#unexpected` },
   });
@@ -321,7 +348,8 @@ it('stays Offline after Stop aborts an in-flight poll and ignores its late snaps
   expect(screen.getByText('Offline')).toBeVisible();
   expect(screen.queryByText('Checking…')).not.toBeInTheDocument();
   await act(async () => resolvePoll({ ok: true, json: async () => running }));
-  expect(screen.getByRole('button', { name: 'Enable local transfer' })).toBeDisabled();
+  expect(screen.getByLabelText('Receive folder')).toHaveValue('/downloads');
+  expect(screen.getByRole('button', { name: 'Enable local transfer' })).toBeEnabled();
   expect(screen.getByText('Offline')).toBeVisible();
   await act(async () => vi.advanceTimersByTimeAsync(12000));
   expect(snapshots).toBe(2);
@@ -359,7 +387,8 @@ it('ignores a delayed send-cleanup snapshot that arrives after Stop sharing', as
   await act(async () => resolveCleanup({ ok: true, json: async () => running }));
   expect(screen.getByText('Offline')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Stop sharing' })).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Enable local transfer' })).toBeDisabled();
+  expect(screen.getByLabelText('Device name')).toHaveValue('Workstation');
+  expect(screen.getByRole('button', { name: 'Enable local transfer' })).toBeEnabled();
   await act(async () => vi.advanceTimersByTimeAsync(12000));
   expect(snapshots).toBe(2);
 });

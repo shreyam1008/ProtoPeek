@@ -6,25 +6,25 @@
 
 **Stable · v0.9.0.** Save media or pages with native Go or optional site engines. Review the result and select a saved file before sharing it.
 
-Open **Files → Downloader → Media, galleries & webpages**. Ordinary file downloads use the separate
-file queue. The queue uses the built-in HTTP(S) engine when aria2 is unavailable.
+Open **Files → Downloader → Media** (**Media, galleries & webpages** in v0.9.0).
+Ordinary file downloads use the separate Downloads queue. The aria2 engine included
+in standard Windows x64 and Linux source builds does not install media tools.
 Direct exchange between ProtoPeek devices has its own [Local transfer](https://protopeek.shreyam1008.com.np/local-transfer/) workspace.
 
 <a id="queue-retry-and-send-in-the-current-source-workbench"></a>
 ## Queue, retry and send
 
-1. Choose the media type and check **Engine setup**. **Direct & page media**
-   uses the built-in media engine. Installing aria2 for **File downloads** does
-   not install a site extractor. Switching between the two Downloader views
+1. Choose the media type and check the engine shown below it. **Direct & page media**
+   uses the built-in media engine. Switching between the two Downloader views
    retains drafts for this visit.
-2. Enter **Link to save**, choose the format and item range where supported,
-   and review **Destination folder**. For a page, **Find media on this page**
-   previews direct links. **Queue download** starts a separate job.
+2. Paste the link, check **Save to** and choose a format under **Save as**.
+   Expand **Item 1** for a range where supported. For a page, **Find media**
+   previews direct links. **Download** starts a separate job.
 3. If the queue cannot be read, choose **Refresh**. If a failed job needs a
    missing tool, choose **Review … setup**. Install or repair it if offered,
    or follow its platform instructions. Check availability, then choose **Retry**
    on the original job. Reviewing setup does not retry the download.
-4. For a completed job with saved files, use **Choose files for local transfer…**
+4. For a completed job, open **Details** for its folder. Use **Share**
    and select files from its output folder in the browser. Review them in
    **Local transfer**, check the receiver's fingerprint and choose **Send**.
    The receiver approves each file separately.

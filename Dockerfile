@@ -49,6 +49,8 @@ COPY --from=go-builder /out/ /bin/
 COPY LICENSE /licenses/protopeek/LICENSE
 COPY THIRD_PARTY_NOTICES.md /licenses/protopeek/THIRD_PARTY_NOTICES.md
 COPY third_party/licenses /licenses/protopeek/third_party/licenses
+COPY internal/bundledaria2/notices/COPYING internal/bundledaria2/notices/AUTHORS internal/bundledaria2/notices/LICENSE.linux /licenses/protopeek/aria2-notices/
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 USER protopeek
 EXPOSE 8080
 

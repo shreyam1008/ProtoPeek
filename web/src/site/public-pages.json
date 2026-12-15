@@ -147,7 +147,7 @@
         "changefreq": "monthly",
         "priority": "0.9"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "open-a-service",
@@ -1032,7 +1032,7 @@
       "question": "Which optional tool does this task need?",
       "section": "Released workbench",
       "sourcePath": "guides/extensions.md",
-      "lastModified": "2026-12-13",
+      "lastModified": "2026-12-15",
       "status": {
         "label": "Stable · v0.9.0",
         "tone": "stable",
@@ -1298,7 +1298,7 @@
       "status": {
         "label": "Stable · v0.9.0",
         "tone": "stable",
-        "detail": "Standard HTTP(S) downloads work without aria2. Use configured or installed aria2 for advanced options, or add the verified companion on Windows x64."
+        "detail": "In v0.9.0, HTTP(S) downloads work without aria2. Use an installed engine for advanced options or add the verified companion on Windows x64."
       },
       "highlights": ["One to 32 HTTP(S) jobs", "Pause, resume, retry, cancel", "SHA-256 evidence"],
       "visual": "downloader",
@@ -1323,8 +1323,8 @@
         "changefreq": "weekly",
         "priority": "0.9"
       },
-      "lastModified": "2026-12-13",
-      "keywords": ["aria2", "aria2c", "resumable"]
+      "lastModified": "2026-12-15",
+      "keywords": ["aria2", "aria2c", "resumable", "download manager", "local transfer"]
     },
     {
       "id": "aria2-downloads",
@@ -1342,14 +1342,14 @@
       "status": {
         "label": "Stable · v0.9.0",
         "tone": "stable",
-        "detail": "The built-in engine uses one connection per file. Existing queues are not silently converted between engines."
+        "detail": "The built-in HTTP(S) engine uses one connection per file. Unfinished downloads stay with their original engine."
       },
       "keywords": ["aria2c", "resumable download", "ETag", "HTTP range", "download manager"],
       "sitemap": {
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "download-and-share",
@@ -1374,7 +1374,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "media-downloads",
@@ -1389,7 +1389,7 @@
       "question": "How can I save media, a gallery, or an original webpage?",
       "section": "Files",
       "sourcePath": "guides/media-downloads.md",
-      "lastModified": "2026-12-13",
+      "lastModified": "2026-12-15",
       "status": {
         "label": "Stable · v0.9.0",
         "tone": "stable",
@@ -1430,7 +1430,7 @@
       "question": "How can I send files to a nearby device or an existing VPN peer?",
       "section": "Files",
       "sourcePath": "guides/local-transfer.md",
-      "lastModified": "2026-12-13",
+      "lastModified": "2026-12-15",
       "status": {
         "label": "Stable · v0.9.0",
         "tone": "stable",
@@ -1470,7 +1470,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "ai-agents",
@@ -1563,7 +1563,7 @@
       "question": "What can I use today, and what is still in development?",
       "section": "Roadmap",
       "sourcePath": "guides/feature-roadmap.md",
-      "lastModified": "2026-12-13",
+      "lastModified": "2026-12-15",
       "status": {
         "label": "Stable + proposals",
         "tone": "mixed",
