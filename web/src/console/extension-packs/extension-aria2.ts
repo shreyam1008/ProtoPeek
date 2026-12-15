@@ -5,13 +5,14 @@ const extension = {
   download: 'https://github.com/aria2/aria2/releases/latest',
   guide: 'https://aria2.github.io/',
   setup: {
-    windows: 'Choose the managed companion or set the full aria2c.exe path in Files.',
+    windows: 'Standard x64 builds include aria2. Start a download in Files to use it.',
     darwin: 'Install aria2 with your package manager.',
-    linux: 'Install the aria2 package or set its executable path in Files.',
+    linux: 'Standard x64, arm64 and x86 builds include aria2. Start a download in Files to use it.',
   },
-  afterSetup: 'Downloader checks your configured engine, PATH, then its companion.',
+  afterSetup:
+    'Downloader checks your configured engine, PATH, then its companion. Lite builds can use system aria2c.',
   notes: [
-    'On Windows x64, install here on demand or supply the offline ZIP. v0.7.0 embeds its fallback.',
+    'Windows x64 lite builds can install here or use the offline ZIP.',
     'Checking status reads the cache. Installation and transfers are separate actions.',
   ],
 } satisfies ExtensionPack;

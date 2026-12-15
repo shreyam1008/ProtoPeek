@@ -1,3 +1,4 @@
+import { FolderOpen } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { fetchJSON } from './api';
 import './directory-picker.css';
@@ -12,9 +13,11 @@ type Listing = {
 export function DirectoryPicker({
   initialPath,
   onChoose,
+  compact = false,
 }: {
   initialPath: string;
   onChoose: (path: string) => void;
+  compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [listing, setListing] = useState<Listing | null>(null);
@@ -60,6 +63,8 @@ export function DirectoryPicker({
       <button
         ref={toggle}
         type="button"
+        aria-label="Browse folders"
+        title="Browse folders"
         aria-expanded={open}
         onClick={() => {
           if (open) close();
@@ -70,7 +75,7 @@ export function DirectoryPicker({
           }
         }}
       >
-        Browse folders
+        {compact ? <FolderOpen size={17} aria-hidden="true" /> : 'Browse folders'}
       </button>
       {open ? (
         <section
@@ -123,6 +128,9 @@ export function DirectoryPicker({
                 aria-label="Filter folders"
                 placeholder="Find a folder"
                 value={filter}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') event.preventDefault();
+                }}
                 onChange={(event) => setFilter(event.target.value)}
               />
               <ul aria-label="Folders">

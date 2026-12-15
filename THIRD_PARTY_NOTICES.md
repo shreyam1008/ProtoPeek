@@ -18,12 +18,15 @@ dependency is under Apache-2.0. Full license texts accompany this source and rel
 archives in `third_party/licenses/`. The official `capnp` C++ compiler is an optional
 separately installed tool; its executable is not bundled with ProtoPeek.
 
-## aria2 1.37.0 Windows companion (current-source Windows amd64)
+## aria2 1.37.0 companion (Windows amd64 and Linux amd64, arm64, 386)
 
 Copyright Tatsuhiro Tsujikawa and aria2 contributors. GPL-2.0-or-later.
-The unmodified upstream executable runs as a separate local process. Full COPYING, AUTHORS,
-README.mingw and LICENSE.OpenSSL are included in `aria2-notices/` in release archives and beside the
-extracted executable. The source companion archive is distributed with the same release.
+The engine runs as a separate local process. Release archives include `aria2-notices/`.
+COPYING, AUTHORS and platform notices are extracted beside the executable. Windows uses
+the upstream executable with README.mingw and LICENSE.OpenSSL. Linux uses a static
+build from source; LICENSE.linux contains notices for LibreSSL, Zig, musl, libc++,
+libc++abi and libunwind. The corresponding sources and build recipes are distributed
+with the same release as `aria2-1.37.0-companion-sources.tar.gz`.
 See `internal/bundledaria2/README.md` in source for hashes, source versions, and build provenance.
 Stable ProtoPeek v0.5.0 does not include this companion.
 

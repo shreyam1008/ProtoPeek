@@ -225,7 +225,7 @@ export function Extensions() {
               </div>
               <span className="pp-extension-level">
                 {entry.id === 'aria2'
-                  ? 'Managed on Windows x64'
+                  ? 'Included on Windows x64 and Linux'
                   : managed(entry.id)
                     ? 'Managed companion'
                     : capabilityLabels[entry.capability]}

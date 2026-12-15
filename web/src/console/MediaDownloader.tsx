@@ -1,10 +1,10 @@
+import { ArrowDownToLine, RefreshCw, Search } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchJSON } from './api';
 import { DirectoryPicker } from './DirectoryPicker';
 import { safeDownloadMessage, safeSourceLabel } from './download-source';
-import { PickForTransfer } from './FilesToSend';
+import { PickForTransfer, formatBytes as size } from './FilesToSend';
 import { OperationStatus } from './shell/OperationStatus';
-import { PageHeader } from './shell/PageHeader';
 import { useTransferProgress } from './use-transfer-progress';
 import './media-downloader.css';
 
@@ -33,11 +33,9 @@ type Job = {
   files: number;
 };
 type Snapshot = { tools: Tool[]; jobs: Job[]; directory: string };
+const queuedNotice = 'Queued. Downloads continue while ProtoPeek is running.';
 const active = (job: Job) =>
   ['queued', 'downloading', 'processing', 'cancelling'].includes(job.status);
-function size(bytes: number) {
-  return `${(bytes / 1048576).toFixed(1)} MiB`;
-}
 const choices = [
   {
     id: 'native-go',
@@ -87,6 +85,7 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
   const inspection = useRef<AbortController | null>(null);
   const snapshotRevision = useRef(0);
   const setupSection = useRef<HTMLElement>(null);
+  const range = useRef<HTMLDetailsElement>(null);
   const appliedTool = useRef<MediaTool>(undefined);
   useEffect(() => {
     if (initialTool && appliedTool.current !== initialTool) {
@@ -158,7 +157,11 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
       });
       if (!controller.signal.aborted) {
         await refresh(controller.signal);
-        if (path === 'add') setNotice('Queued. Downloads continue while ProtoPeek is running.');
+        if (path === 'add') {
+          setPreview(null);
+          if (range.current) range.current.open = false;
+          setNotice(queuedNotice);
+        }
         if (path === 'remove') setNotice('Managed tool removed. Your downloaded media remains.');
       }
     } catch (cause) {
@@ -176,30 +179,17 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
   const ffmpeg = snapshot?.tools.find((item) => item.name === 'ffmpeg');
   return (
     <div className="pp-media-downloader">
-      <PageHeader>
-        <div>
-          <h1>Media downloader</h1>
-          <p>Save videos, albums and webpages to your device.</p>
-        </div>
-        <button
-          type="button"
-          aria-label="Refresh media queue"
-          disabled={Boolean(busy)}
-          onClick={() => void refresh()}
-        >
-          Refresh
-        </button>
-      </PageHeader>
+      <h1 className="pp-files-heading">Media downloader</h1>
       <div className="pp-media-types">
         {choices.map((choice) => (
           <button
             key={choice.id}
             type="button"
+            title={choice.description}
             aria-pressed={engine === choice.id}
             onClick={() => choose(choice.id)}
           >
-            <strong>{choice.title}</strong>
-            <span>{choice.description}</span>
+            {choice.title}
           </button>
         ))}
       </div>
@@ -213,7 +203,7 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
           {safeDownloadMessage(snapshotError)}
         </p>
       )}
-      {notice && <p role="status">{safeDownloadMessage(notice)}</p>}
+      {notice && notice !== queuedNotice && <p role="status">{notice}</p>}
       <section
         ref={setupSection}
         tabIndex={-1}
@@ -233,13 +223,15 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
                 ? '· Not observed'
                 : '· Checking…'}
           </strong>
-          <p>
-            {setupTool?.invalid
-              ? 'Review unexpected or changed files in the managed tool directory.'
-              : setupTool?.incomplete
-                ? 'A previous setup stopped. Repair verifies the remaining files before reinstalling.'
-                : (setupTool?.help ?? 'Refresh to check local capabilities.')}
-          </p>
+          {(!setupTool?.path || setupTool.invalid || setupTool.incomplete) && (
+            <p>
+              {setupTool?.invalid
+                ? 'Review unexpected or changed files in the managed tool directory.'
+                : setupTool?.incomplete
+                  ? 'A previous setup stopped. Repair verifies the remaining files before reinstalling.'
+                  : (setupTool?.help ?? 'Refresh to check local capabilities.')}
+            </p>
+          )}
           {(setupName === 'deno' || setupName === 'ffmpeg') && (
             <p>
               This supports Video &amp; audio downloads; it is not a standalone download engine.
@@ -355,35 +347,57 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
         className="pp-media-composer"
         onSubmit={(event) => {
           event.preventDefault();
-          if (busy || !tool?.path || tool.invalid || snapshotError) return;
+          if (!url.trim() || busy || !tool?.path || tool.invalid || snapshotError) return;
           void mutate('add', { url, engine, format, directory, start, end }, 'Adding to queue');
         }}
       >
-        <label htmlFor="media-url">Link to save</label>
-        <input
-          id="media-url"
-          type="url"
-          autoComplete="off"
-          spellCheck={false}
-          required
-          value={url}
-          maxLength={8192}
-          onChange={(event) => {
-            clearInspection();
-            setURL(event.target.value);
-          }}
-          placeholder={
-            engine === 'yt-dlp'
-              ? 'YouTube video, playlist or another media URL'
-              : engine === 'gallery-dl'
-                ? 'Image, album or gallery URL'
-                : 'Webpage URL'
-          }
-        />
-        {engine === 'native-go' && (
-          <>
+        <div className="pp-media-source">
+          <input
+            id="media-url"
+            aria-label="Link to save"
+            type="url"
+            autoComplete="off"
+            spellCheck={false}
+            required
+            value={url}
+            maxLength={8192}
+            onChange={(event) => {
+              clearInspection();
+              setURL(event.target.value);
+            }}
+            placeholder={
+              engine === 'yt-dlp'
+                ? 'YouTube video, playlist or another media URL'
+                : engine === 'gallery-dl'
+                  ? 'Image, album or gallery URL'
+                  : 'Paste a link'
+            }
+          />
+          <button
+            type="submit"
+            aria-label="Queue download"
+            disabled={!url.trim() || Boolean(busy || snapshotError || tool?.invalid) || !tool?.path}
+          >
+            <ArrowDownToLine size={16} /> Download
+          </button>
+        </div>
+        <div className="pp-files-folder">
+          <label htmlFor="media-directory">Save to</label>
+          <input
+            id="media-directory"
+            aria-label="Destination folder"
+            title={directory}
+            required
+            value={directory}
+            onChange={(event) => setDirectory(event.target.value)}
+          />
+          <DirectoryPicker compact initialPath={directory} onChoose={setDirectory} />
+        </div>
+        <div className="pp-media-options">
+          {engine === 'native-go' && (
             <button
               type="button"
+              aria-label="Find media on this page"
               disabled={Boolean(busy) || !url}
               onClick={async () => {
                 const controller = new AbortController();
@@ -415,33 +429,9 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
                 }
               }}
             >
-              Find media on this page
+              <Search size={15} /> Find media
             </button>
-            {preview && (
-              <details open>
-                <summary>
-                  {safeDownloadMessage(preview.title)} · {preview.items.length} media links
-                  {preview.truncated ? ' (first 100)' : ''}
-                </summary>
-                <ol>
-                  {preview.items.map((item) => (
-                    <li key={item.url}>
-                      <small>
-                        {item.kind} · {safeSourceLabel(item.url)}
-                      </small>
-                    </li>
-                  ))}
-                </ol>
-                {preview.items.length === 0 && (
-                  <p>
-                    No direct media links found. Try a site engine for script-generated content.
-                  </p>
-                )}
-              </details>
-            )}
-          </>
-        )}
-        <div className="pp-media-options">
+          )}
           {engine === 'native-go' && (
             <label>
               Save as
@@ -465,94 +455,95 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
             </label>
           )}
           {engine !== 'archivebox' && (
-            <>
-              <label>
-                First item
-                <input
-                  type="number"
-                  min={1}
-                  max={10000}
-                  required
-                  value={start}
-                  onChange={(event) => setStart(Number(event.target.value))}
-                />
-              </label>
-              <label>
-                Last item
-                <input
-                  type="number"
-                  min={start}
-                  max={Math.min(start + 99, 10000)}
-                  required
-                  value={end}
-                  onChange={(event) => setEnd(Number(event.target.value))}
-                />
-              </label>
-            </>
+            <details className="pp-media-range" ref={range}>
+              <summary>{start === end ? `Item ${start}` : `Items ${start}–${end}`}</summary>
+              <div>
+                <label>
+                  First item
+                  <input
+                    type="number"
+                    min={1}
+                    max={10000}
+                    required
+                    value={start}
+                    onChange={(event) => setStart(Number(event.target.value))}
+                  />
+                </label>
+                <label>
+                  Last item
+                  <input
+                    type="number"
+                    min={start}
+                    max={Math.min(start + 99, 10000)}
+                    required
+                    value={end}
+                    onChange={(event) => setEnd(Number(event.target.value))}
+                  />
+                </label>
+              </div>
+              <small>Up to 100 items per job, in source order.</small>
+            </details>
           )}
         </div>
-        {engine !== 'archivebox' && (
-          <small>
-            One item by default. For playlists or galleries, choose up to 100 items per job.
-            Positions follow the source order.
-          </small>
+        {preview && (
+          <details open>
+            <summary>
+              {safeDownloadMessage(preview.title)} · {preview.items.length} media links
+              {preview.truncated ? ' (first 100)' : ''}
+            </summary>
+            <ol>
+              {preview.items.map((item) => (
+                <li key={item.url}>
+                  <small>
+                    {item.kind} · {safeSourceLabel(item.url)}
+                  </small>
+                </li>
+              ))}
+            </ol>
+            {preview.items.length === 0 && <p>No direct links found. Try another engine.</p>}
+          </details>
         )}
-        <label htmlFor="media-directory">Destination folder</label>
-        <div className="pp-media-destination">
-          <input
-            id="media-directory"
-            required
-            value={directory}
-            onChange={(event) => setDirectory(event.target.value)}
-          />
-          <DirectoryPicker initialPath={directory} onChoose={setDirectory} />
-        </div>
         {engine === 'yt-dlp' && ffmpeg && !ffmpeg.path && (
           <small>
             FFmpeg is missing: video is limited to formats that already contain audio. One-click
             setup includes FFmpeg where a managed build is available.
           </small>
         )}
-        <div className="pp-media-submit">
-          <small>
-            Each job gets its own folder. Support and speed depend on the site; private and
-            DRM-protected media may be unavailable.
-          </small>
-          <button
-            type="submit"
-            disabled={Boolean(busy || snapshotError || tool?.invalid) || !tool?.path}
-          >
-            Queue download
-          </button>
-        </div>
       </form>
       <section aria-label="Media queue" className="pp-media-queue">
         <div className="pp-media-queue-heading">
           <h2>
             Downloads <small>{snapshot?.jobs.length ?? 0}</small>
           </h2>
+          <button
+            type="button"
+            aria-label="Refresh media queue"
+            title="Refresh media queue"
+            disabled={Boolean(busy)}
+            onClick={() => void refresh()}
+          >
+            <RefreshCw size={15} />
+          </button>
         </div>
-        <p>
-          Full source links stay in local queue history for retries. Displayed links omit
-          credentials, queries and fragments. Removing history keeps your files.
-        </p>
-        {snapshot?.jobs.length === 0 && (
-          <p>Paste a link above to start. Your saved files stay on this device.</p>
-        )}
+        {notice === queuedNotice && (moving || !snapshot?.jobs.length) ? (
+          <small role="status">{queuedNotice}</small>
+        ) : snapshot?.jobs.length === 0 ? (
+          <p>No media downloads yet.</p>
+        ) : null}
         {snapshot?.jobs.map((job) => {
           const engineAvailable = snapshot.tools.some(
             (item) => item.name === job.request.engine && item.path && !item.invalid
           );
+          const source = safeSourceLabel(job.request.url);
           return (
             <article className="pp-media-job" key={job.id}>
               <div className="pp-media-job-heading">
-                <strong>{job.request.engine}</strong>
+                <strong title={source}>{source}</strong>
                 <span>{job.status}</span>
               </div>
-              <p className="pp-media-url">{safeSourceLabel(job.request.url)}</p>
               {active(job) && (
                 <progress
-                  aria-label={`Download progress for ${safeSourceLabel(job.request.url)}`}
+                  aria-label={`Download progress for ${source}`}
                   max={job.total > 0 && job.status === 'downloading' ? job.total : undefined}
                   value={
                     job.total > 0 && job.status === 'downloading'
@@ -569,11 +560,20 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
                     : active(job)
                       ? 'Extracting or transferring; total size is not available yet.'
                       : ''}
-                {job.files > 0 ? ` · ${job.files} ${job.files === 1 ? 'file' : 'files'} saved` : ''}
+                {job.files > 0 &&
+                  `${job.total || active(job) ? ' · ' : ''}${job.files} ${job.files === 1 ? 'file' : 'files'} saved`}
               </small>
-              {job.message && <p>{safeDownloadMessage(job.message)}</p>}
+              {job.message && job.status !== 'completed' && (
+                <p>{safeDownloadMessage(job.message)}</p>
+              )}
               {job.warning && <p>{safeDownloadMessage(job.warning)}</p>}
-              <code>{job.directory}</code>
+              <details>
+                <summary>Details</summary>
+                <p>
+                  {job.request.engine} · {source}
+                </p>
+                <code>{job.directory}</code>
+              </details>
               <div className="pp-media-job-actions">
                 {active(job) ? (
                   <button
@@ -636,6 +636,10 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
       </section>
       <details>
         <summary>Local engines & supported formats</summary>
+        <p>
+          Each job gets a folder. Full links stay in local history for retries. Removing history
+          keeps the files.
+        </p>
         {snapshot?.tools.map((item) => (
           <p key={item.name}>
             <strong>{item.name}</strong> · {item.path || 'Not installed'}

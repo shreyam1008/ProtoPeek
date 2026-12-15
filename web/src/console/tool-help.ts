@@ -6,8 +6,8 @@ export const mediaDownloadHelp: ToolHelp = {
   steps: [
     'Choose the media type for your link.',
     'Review Engine setup; install an engine if needed.',
-    'Enter the link, destination and options. For page media, you can inspect first.',
-    'Queue the download when its engine is available.',
+    'Paste the link. Check Save to and expand Item 1 for a range. Use Find media to preview page links.',
+    'Select Download when the engine is available.',
     'Review queue status and actions.',
   ],
   boundary:
@@ -183,15 +183,16 @@ export const toolHelp: Record<FeatureId, ToolHelp> = {
   },
   downloader: {
     steps: [
-      'Enter a download URL, destination and optional SHA-256. Use Set up aria2 for extra connections.',
-      'Start the download. Check the engine at the top, then select the job to see progress and integrity.',
+      'Paste a link or one per line. Check Save to and use Options for a name, SHA-256 or headers.',
+      'Select Download. Expand a row for its path and checksum, or use Share to choose a file for local transfer.',
     ],
-    boundary: 'The built-in downloader uses one connection per transfer; aria2 is optional.',
+    boundary:
+      'New queues use aria2 automatically when available. Keep ProtoPeek running during downloads.',
   },
   'local-transfer': {
     steps: [
-      'Enable sharing on both devices. Compare the recipient fingerprint with Connection details.',
-      'Choose or drop files, review the list and send. Accept each offer on the receiver.',
+      'Select or drop files. You can review them before enabling sharing.',
+      'Enable local transfer on both devices. Choose a nearby device, compare its fingerprint with Connection details and select Send. Accept each file on the receiver.',
       'Compare SHA-256 receipts, then stop sharing.',
     ],
     boundary:

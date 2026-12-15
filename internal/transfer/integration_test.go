@@ -13,7 +13,60 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/shreyam1008/ProtoPeek/internal/bundledaria2"
 )
+
+func TestEmbeddedAria2FirstDownload(t *testing.T) {
+	if !bundledaria2.Embedded() {
+		t.Skip("no embedded engine")
+	}
+	cache := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", cache)
+	t.Setenv("LOCALAPPDATA", cache)
+	t.Setenv("PATH", t.TempDir())
+	config, paths := nativeFixture(t)
+	service, err := NewService(config, paths)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	before, err := service.Snapshot(ctx)
+	if err != nil || !before.Aria2Included || before.HasSavedQueue || before.Health.Ready || bundledaria2.Inspect().CachedPath != "" {
+		t.Fatalf("fresh snapshot: %+v %v", before, err)
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, "verified offline fixture")
+	}))
+	defer server.Close()
+	health, err := service.Start(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		stopCtx, stop := context.WithTimeout(context.Background(), 6*time.Second)
+		defer stop()
+		if err := service.Shutdown(stopCtx); err != nil {
+			t.Error(err)
+		}
+	}()
+	if health.Engine != "aria2" || health.EngineVersion != bundledaria2.EngineVersion || health.BinaryPath != bundledaria2.Inspect().CachedPath {
+		t.Fatalf("wrong engine: %+v", health)
+	}
+	sum := sha256.Sum256([]byte("verified offline fixture"))
+	result, err := service.Add(ctx, AddRequest{Sources: []string{server.URL + "/file.bin"}, SHA256: hex.EncodeToString(sum[:])})
+	if err != nil {
+		t.Fatal(err)
+	}
+	job := waitNative(t, service, result.ID, JobCompleted)
+	if job.Verification != "verified" {
+		t.Fatalf("missing SHA-256 evidence: %+v", job)
+	}
+	if data, err := os.ReadFile(job.OutputPath); err != nil || string(data) != "verified offline fixture" {
+		t.Fatalf("output: %q %v", data, err)
+	}
+}
 
 func TestSystemAria2Integration(t *testing.T) {
 	if os.Getenv("PROTOPEEK_ARIA2_INTEGRATION") != "1" {

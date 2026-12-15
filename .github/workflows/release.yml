@@ -108,7 +108,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
 
-      - name: Verify draft Windows lightweight binaries
+      - name: Verify bundled aria2 in draft Windows and Linux binaries
         run: go run ./scripts/releasecheck dist
 
       - name: Verify archive, checksum, and SBOM contract
@@ -127,6 +127,7 @@ jobs:
             grep -Eq '(^|/)third_party/licenses/qpack-MIT.txt$' <<<"$contents"
             grep -Eq '(^|/)man/protopeek\.1$' <<<"$contents"
             grep -Eq '(^|/)man/pp\.1$' <<<"$contents"
+            grep -Eq '(^|/)aria2-notices/LICENSE\.linux$' <<<"$contents"
             grep -Fq "$(basename "$archive")" dist/checksums.txt
             test -f "$archive.sbom.json"
           done
@@ -157,15 +158,19 @@ jobs:
             grep -Eq '^l.* (\./|/)?usr/bin/pp -> protopeek$' <<<"$contents"
             grep -Eq '[[:space:]](\./|/)?usr/share/doc/protopeek/licenses/quic-go-MIT\.txt$' <<<"$contents"
             grep -Eq '[[:space:]](\./|/)?usr/share/doc/protopeek/licenses/qpack-MIT\.txt$' <<<"$contents"
+            grep -Eq '[[:space:]](\./|/)?usr/share/doc/protopeek/aria2-notices/LICENSE\.linux$' <<<"$contents"
             grep -Fq "$(basename "$package")" dist/checksums.txt
           done
           test "$deb_count" -eq 3
           bash scripts/stage-release-extras.sh
-          test "$(wc -l < dist/checksums.txt)" -eq 23
+          test "$(wc -l < dist/checksums.txt)" -eq 22
           (cd dist && sha256sum --check checksums.txt)
           test -s .local/aria2-1.37.0-companion-sources.tar.gz
           source_contents="$(tar -tzf .local/aria2-1.37.0-companion-sources.tar.gz)"
           grep -Eq '(^|/)SOURCES.json$' <<<"$source_contents"
+          grep -Eq '(^|/)build-aria2-linux.sh$' <<<"$source_contents"
+          grep -Eq '(^|/)libressl-4.4.1.tar.gz$' <<<"$source_contents"
+          grep -Eq '(^|/)zig-0.15.2.tar.xz$' <<<"$source_contents"
 
       - name: Attest verified release files
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2

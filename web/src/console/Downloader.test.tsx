@@ -41,7 +41,7 @@ describe('Download workspace', () => {
     await screen.findByRole('heading', { name: 'File transfer queue' });
     fireEvent.click(screen.getByRole('button', { name: 'Open ProtoPeek help' }));
     const filesHelp = await screen.findByRole('dialog', { name: 'Help for this tool' });
-    expect(within(filesHelp).getByText(/Enter a download URL/)).toBeVisible();
+    expect(within(filesHelp).getByText(/Paste a link or one per line/)).toBeVisible();
     expect(router.state.location.pathname).toBe('/downloader');
   });
 });

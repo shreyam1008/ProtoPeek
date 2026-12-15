@@ -20,6 +20,8 @@ function openFiles() {
   const fetcher = vi.fn(async (url: string, _init?: RequestInit) => {
     if (url.endsWith('/transfers/snapshot')) {
       return Response.json({
+        aria2Included: true,
+        hasSavedQueue: false,
         health: queued
           ? { status: 'running', ready: true, engine: 'native', message: 'Downloader is ready.' }
           : { status: 'stopped' },
@@ -88,9 +90,12 @@ function openFiles() {
 
 it('keeps drafts in Files and stages only browser-selected bytes for a separate Send', async () => {
   const { router, requests, sends } = openFiles();
-  await screen.findByText('Downloader starts only when requested');
+  await screen.findByText('No downloads yet');
   expect(requests()).not.toContain('/api/media/snapshot');
-  expect(screen.getByRole('link', { name: /Set up aria2/ })).toHaveAttribute(
+  expect(screen.queryByRole('button', { name: 'Restore saved queue' })).not.toBeInTheDocument();
+  const engine = screen.getByRole('button', { name: 'Choose engine: aria2 included' });
+  fireEvent.click(engine);
+  expect(screen.getByRole('link', { name: /Manage aria2/ })).toHaveAttribute(
     'href',
     expect.stringContaining('/extensions?extension=aria2')
   );
@@ -98,6 +103,7 @@ it('keeps drafts in Files and stages only browser-selected bytes for a separate 
     'href',
     expect.stringContaining('/settings?section=downloads')
   );
+  fireEvent.click(engine);
   fireEvent.change(screen.getByLabelText(/HTTP\(S\) URLs/), { target: { value: source } });
   fireEvent.click(screen.getByRole('button', { name: /Media, galleries/ }));
   fireEvent.change(await screen.findByLabelText('Link to save'), { target: { value: movie } });
@@ -107,8 +113,9 @@ it('keeps drafts in Files and stages only browser-selected bytes for a separate 
   expect(screen.getByLabelText(/HTTP\(S\) URLs/)).toHaveValue(source);
   expect(requests()).not.toContain('/api/transfers/start');
   fireEvent.click(start);
-  const picker = await screen.findByLabelText('Choose file for local transfer…');
-  expect(screen.getByText(/Built-in engine · one connection/)).toBeVisible();
+  const picker = await screen.findByLabelText('Share · Choose file for local transfer…');
+  expect(screen.queryByRole('complementary', { name: 'app.zip' })).not.toBeInTheDocument();
+  expect(screen.getByText('Built-in HTTP')).toBeVisible();
   expect(requests()).not.toContain('/api/local-share/snapshot');
   expect(requests().filter((path) => path.endsWith('/start') || path.endsWith('/batch'))).toEqual([
     '/api/transfers/start',
@@ -135,7 +142,7 @@ it('keeps drafts in Files and stages only browser-selected bytes for a separate 
 it('carries a media selection once and lets Local transfer reopen Media without URL data', async () => {
   const { router, sends } = openFiles();
   fireEvent.click(await screen.findByRole('button', { name: /Media, galleries/ }));
-  const picker = await screen.findByLabelText('Choose files for local transfer…');
+  const picker = await screen.findByLabelText('Share · Choose files for local transfer…');
   const files = [new File(['a'], 'first.jpg'), new File(['b'], 'second.jpg')];
   fireEvent.change(picker, { target: { files } });
   await screen.findByRole('button', { name: 'Send 2 files' });

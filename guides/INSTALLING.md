@@ -48,9 +48,14 @@ file is never overwritten. Older verified archives that contain only
 
 Starting with v0.8.0, ordinary HTTP(S) downloads work without aria2. The built-in engine uses one
 connection per download and needs a strong ETag for safe resume. Configured and installed aria2
-retain their advanced transfer options. Windows x64 can add pinned aria2 1.37.0 from
+retain their advanced transfer options. In v0.9.0, Windows x64 can add pinned aria2 1.37.0 from
 **Extensions**, use the verified `protopeek-aria2-1.37.0-win-64bit-build1.zip` beside the executable,
 or reuse a verified v0.7.0 cache. The older v0.6.1 and v0.7.0 Windows x64 archives embed aria2.
+
+**Current source:** Standard Windows x64 and Linux x64, arm64 and x86 builds include
+aria2 1.37.0. No additional ZIP or install step is needed. Downloader checks the
+configured executable and PATH first. The included engine is verified and extracted
+into the user cache on first use. Existing unfinished built-in jobs keep their engine.
 
 Windows PowerShell installs per user and updates the user PATH without requiring
 administrator access:
@@ -83,7 +88,7 @@ A shortcut pointing at a different installation is preserved. The console proces
 closing the browser leaves downloads running; stopping the server requires queue recovery on next start.
 
 The Windows x64 companion’s upstream TLS implementation does not support TLS 1.3-only servers;
-use the built-in engine or another configured aria2 build if needed. Source and notices are
+configure a compatible aria2 build if needed. Source and notices are
 documented in `internal/bundledaria2/README.md` and accompany the release.
 
 The installers accept a pinned immutable tag that has published release assets. These examples

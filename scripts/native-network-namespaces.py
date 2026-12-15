@@ -88,14 +88,14 @@ def main():
             raise RuntimeError(f"local API {path.split('?')[0]} failed: {status.group().decode() if status else 'connection error'}")
         return json.loads(result.stdout)
 
-    def wait_snapshot(namespace, predicate):
+    def wait_snapshot(namespace, predicate, expected="transfer state"):
         deadline = time.monotonic() + 25
         while time.monotonic() < deadline:
             value = invoke(namespace, "/api/local-share/snapshot", {})
             if predicate(value):
                 return value
             time.sleep(0.1)
-        raise RuntimeError("timed out waiting for transfer state")
+        raise RuntimeError(f"timed out waiting for {expected}")
 
     try:
         for name in namespaces:
@@ -106,6 +106,7 @@ def main():
             ip("-n", name, "link", "set", "lo", "up")
             ip("-n", name, "addr", "add", f"10.248.231.{index + 1}/30", "dev", interfaces[index])
             ip("-n", name, "link", "set", interfaces[index], "up")
+            ip("-n", name, "route", "add", "224.0.0.168/32", "dev", interfaces[index])
             if any(ip("-n", name, family, "route", "show", "default").stdout.strip() for family in ("-4", "-6")):
                 raise RuntimeError("namespace unexpectedly has a default route")
         for index, name in enumerate(namespaces):
@@ -145,9 +146,20 @@ def main():
         if discovery["hostCount"] != 1 or len(hosts) != 1 or not any(port["port"] == 8080 and port["state"] == "open" for port in hosts[0]["ports"]):
             raise RuntimeError("native discovery did not report the owned HTTP port")
         print("PASS native /32 discovery observed the owned TCP 8080 service", flush=True)
+        started = []
         for index, name in enumerate(namespaces):
-            invoke(name, "/api/local-share/start", {"name": f"fixture-{index}", "directory": str(run / f"peer-{index}" / "receive")})
-        receiver = invoke(namespaces[1], "/api/local-share/snapshot", {})
+            started.append(invoke(name, "/api/local-share/start", {
+                "name": f"fixture-{index}", "directory": str(run / f"peer-{index}" / "receive")}))
+        # The second device missed the first one's announcement. It must also
+        # see its peer, without a manual refresh or the next minute's beacon.
+        for index, name in enumerate(namespaces):
+            other = 1 - index
+            wait_snapshot(name, lambda value: any(
+                item["id"] == started[other]["fingerprint"] and not item["manual"]
+                and item["name"] == f"fixture-{other}" and item["address"] == f"10.248.231.{other + 1}:53318"
+                for item in value["peers"]), f"fixture-{index} to discover fixture-{other}")
+        print("PASS both nearby devices appeared automatically over the isolated multicast route", flush=True)
+        receiver = started[1]
         connected = invoke(namespaces[0], "/api/local-share/connect", {"address": "10.248.231.2:53318", "fingerprint": receiver["fingerprint"]})
         peer = next((item for item in connected["peers"] if item["address"] == "10.248.231.2:53318"), None)
         if not peer:

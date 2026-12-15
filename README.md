@@ -95,14 +95,18 @@ Choose **Guide** for an interactive tour of the active workbench. ProtoPeek offe
 companions in **Extensions**, including standalone networking and diagnostics tools. Availability
 depends on the host platform.
 Run `pp extensions status --json` to inspect versions or `pp agent search subnet` to discover an agent workflow.
-See the [extension guide](guides/extensions.md) for supported hosts. On Windows x64, install aria2
-from Extensions or use the separate
-[verified offline ZIP](internal/bundledaria2/README.md#optional-windows-x64-lightweight-local-preview).
+See the [extension guide](guides/extensions.md) for supported hosts.
 
-The built-in HTTP(S) downloader works on fresh profiles without aria2.
-It uses one connection per download, supports bounded concurrent jobs and safe resume when the
-server provides a strong ETag, and preserves partial files when safe resume is unavailable.
-Configured or installed aria2 remains available for its advanced connection and allocation options.
+**Files in current source:** Paste a link in **Downloads**, check **Save to** and select
+**Download**. Use **Options** for a name or SHA-256. Expand a row for details or use
+**Share** to choose a file, select a nearby ProtoPeek device and send it after review.
+The receiver approves each file. **Media** has its own queue.
+
+Standard source builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86.
+The first download checks your configured executable, then PATH, then prepares the
+[included engine](internal/bundledaria2/README.md) offline. Unfinished built-in jobs
+keep their engine. The built-in HTTP(S) fallback uses one connection per download and
+requires a strong ETag for safe resume.
 
 ## Stable, Nightly and source
 
@@ -199,7 +203,7 @@ Windows PowerShell, per user:
 irm https://raw.githubusercontent.com/shreyam1008/ProtoPeek/master/install.ps1 | iex
 ```
 
-The installers verify the SHA-256 of the selected stable archive. Windows x64 offers pinned
+The installers verify the SHA-256 of the selected stable archive. In v0.9.0, Windows x64 offers pinned
 aria2 1.37.0 as a separate companion; the archive includes its notices. Homebrew and Scoop supply
 aria2 as a dependency. Without aria2, use the built-in engine for standard HTTP(S) downloads.
 The [install guide](guides/INSTALLING.md) covers updates, pinned releases, PATH, rollback and uninstall.
@@ -429,8 +433,8 @@ The CLI contract remains deliberately smaller:
 pp download [--output NAME] [--sha256 64_HEX] URL
 ```
 
-It accepts exactly one absolute HTTP(S) URL. Use configured or installed `aria2c`,
-or the built-in HTTP engine when aria2 is unavailable.
+It accepts exactly one absolute HTTP(S) URL and uses the same automatic engine selection
+as the browser queue.
 The command owns its local engine session, writes progress to stderr, prints only the completed
 path to stdout, and preserves partial data and resumable state when interrupted. It does not attach
 to an already-running ProtoPeek process. The command

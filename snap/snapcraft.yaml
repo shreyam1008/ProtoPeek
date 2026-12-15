@@ -8,7 +8,7 @@ description: |
   network evidence, a browser console, and local command-line workflows.
 grade: stable
 confinement: classic
-license: MIT
+license: MIT AND GPL-2.0-or-later
 
 parts:
   protopeek:
@@ -36,6 +36,9 @@ parts:
         -o "$CRAFT_PART_INSTALL/bin/pp" ./cmd/pp
       install -Dm644 LICENSE "$CRAFT_PART_INSTALL/usr/share/doc/protopeek/copyright"
       install -Dm644 THIRD_PARTY_NOTICES.md "$CRAFT_PART_INSTALL/usr/share/doc/protopeek/THIRD_PARTY_NOTICES.md"
+      for notice in COPYING AUTHORS LICENSE.linux; do
+        install -Dm644 "internal/bundledaria2/notices/$notice" "$CRAFT_PART_INSTALL/usr/share/doc/protopeek/aria2-notices/$notice"
+      done
       for license in go-capnp-MIT.txt zeropool-APACHE-2.0.txt quic-go-MIT.txt qpack-MIT.txt; do
         install -Dm644 "third_party/licenses/$license" "$CRAFT_PART_INSTALL/usr/share/doc/protopeek/licenses/$license"
       done

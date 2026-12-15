@@ -491,16 +491,6 @@
 .pp-workbench-shell .pp-workbench-canvas .pp-protocol-choice strong {
   font-size: 14px;
 }
-.pp-workbench-shell .pp-workbench-canvas .pp-download-composer {
-  margin: 16px 24px;
-  padding: 16px;
-  background: var(--pp-color-surface);
-  border: 1px solid var(--pp-color-stroke);
-  border-radius: 8px;
-}
-.pp-workbench-shell .pp-workbench-canvas .pp-download-observation {
-  padding: 10px 24px;
-}
 .pp-workbench-shell .pp-workbench-canvas .pp-security > :not(.pp-page-header),
 .pp-workbench-shell .pp-workbench-canvas .pp-tunnels > :not(.pp-page-header) {
   margin-inline: var(--pp-workspace-gutter);
@@ -658,9 +648,6 @@
   .pp-workbench-shell .pp-workbench-canvas .pp-protocol-choice {
     min-height: 90px;
   }
-  .pp-workbench-shell .pp-workbench-canvas .pp-download-composer {
-    margin: 14px 16px;
-  }
   .pp-workbench-shell .pp-workbench-canvas .pp-page-header .pp-connection-fact {
     display: none;
   }
@@ -723,24 +710,6 @@
   .pp-workbench-shell .this-pc-benchmark-layout {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-/* Inspectors take space only when there is evidence to inspect. */
-.pp-workbench-shell .pp-downloader-workspace:not(:has(.pp-transfer-inspector:not(.is-empty))) {
-  grid-template-columns: minmax(0, 1fr);
-}
-.pp-workbench-shell .pp-transfer-inspector.is-empty {
-  display: none;
-}
-.pp-workbench-shell .pp-downloader-workspace {
-  padding: 8px var(--pp-workspace-gutter) 16px;
-  gap: 16px;
-}
-.pp-workbench-shell .pp-transfer-notice {
-  min-height: min(180px, 100%);
-  height: 100%;
-}
-.pp-workbench-shell .pp-transfer-notice p {
-  font-size: 12px;
 }
 .pp-workbench-shell .pp-http-request-settings {
   flex-wrap: wrap;

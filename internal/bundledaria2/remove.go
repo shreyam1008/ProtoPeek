@@ -14,7 +14,7 @@ func RemoveCached() error {
 	if err != nil && !errors.Is(err, ErrCompanionMissing) {
 		return err
 	}
-	if nativeBundle.binarySHA != windowsBinarySHA {
+	if nativeBundle.binarySHA == "" {
 		return ErrCompanionMissing
 	}
 	if err := checkManagedArchive(); err != nil {
@@ -24,7 +24,7 @@ func RemoveCached() error {
 	if err != nil {
 		return ErrCacheInvalid
 	}
-	dir, err := cacheDirectory(cache, windowsBinarySHA, false)
+	dir, err := cacheDirectory(cache, nativeBundle.binarySHA, false)
 	if errors.Is(err, os.ErrNotExist) {
 		return removeManagedArchive()
 	}
@@ -38,8 +38,8 @@ func RemoveCached() error {
 	// Never delete abandoned extraction data or unknown files. Other unexpected
 	// entries (including links) block removal before any managed file is touched.
 	var retainedTemp bool
-	known := make(map[string]memberPin, len(windowsCacheMembers))
-	for _, pin := range windowsCacheMembers {
+	known := make(map[string]memberPin, len(nativeBundle.members))
+	for _, pin := range nativeBundle.members {
 		known[pin.name] = pin
 	}
 	for _, entry := range entries {
@@ -52,7 +52,7 @@ func RemoveCached() error {
 		retainedTemp = true
 	}
 	var verified []string
-	for _, pin := range windowsCacheMembers {
+	for _, pin := range nativeBundle.members {
 		member := filepath.Join(dir, pin.name)
 		if err := verifyCacheMember(member, pin); errors.Is(err, os.ErrNotExist) {
 			continue

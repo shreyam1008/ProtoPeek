@@ -19,6 +19,9 @@ for command in protopeek pp; do
   [[ "$actual_version" == *" $tag" ]]
   test "$(awk -F '"' 'NR == 1 {print $4}' "$snap_root/root/usr/share/man/man1/$command.1")" = "ProtoPeek $version"
 done
+for notice in COPYING AUTHORS LICENSE.linux; do
+  cmp "internal/bundledaria2/notices/$notice" "$snap_root/root/usr/share/doc/protopeek/aria2-notices/$notice"
+done
 for license in go-capnp-MIT.txt zeropool-APACHE-2.0.txt quic-go-MIT.txt qpack-MIT.txt; do
   cmp "third_party/licenses/$license" "$snap_root/root/usr/share/doc/protopeek/licenses/$license"
 done

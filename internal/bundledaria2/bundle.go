@@ -26,6 +26,10 @@ type bundle struct {
 	archiveSHA, binarySHA, prefix, binary string
 }
 
+// Embedded reports a build capability, not the running engine. Unlike Inspect
+// it never opens the user cache or reads a sidecar on a queue refresh.
+func Embedded() bool { return len(nativeBundle.archive) != 0 }
+
 // Path returns an empty path without error on builds with no bundled engine.
 func Path() (string, error) {
 	payload, err := loadNativeBundle()
@@ -124,19 +128,23 @@ func extract(payload bundle, directory string) (string, error) {
 		files[entry.Name] = entry
 	}
 	// Write notices before exposing the executable. A partial extraction can retry.
-	for _, name := range []string{"COPYING", "AUTHORS", "README.mingw", "LICENSE.OpenSSL", payload.binary} {
-		entry := files[payload.prefix+name]
-		if entry == nil || entry.UncompressedSize64 > 16<<20 {
-			return "", fmt.Errorf("bundled aria2 entry %s missing or oversized", name)
+	if len(payload.members) == 0 || payload.members[0].name != payload.binary || payload.members[0].sha != payload.binarySHA {
+		return "", errors.New("invalid aria2 executable pin")
+	}
+	for i := len(payload.members) - 1; i >= 0; i-- {
+		pin := payload.members[i]
+		entry := files[payload.prefix+pin.name]
+		if entry == nil || entry.UncompressedSize64 > 16<<20 || entry.UncompressedSize64 != uint64(pin.size) {
+			return "", fmt.Errorf("bundled aria2 entry %s missing or wrong size", pin.name)
 		}
-		if err := extractFile(entry, filepath.Join(directory, name), name == payload.binary, payload.binarySHA); err != nil {
+		if err := extractFile(entry, filepath.Join(directory, pin.name), i == 0, pin.sha); err != nil {
 			return "", err
 		}
 	}
 	return target, nil
 }
 
-func extractFile(entry *zip.File, target string, executable bool, binarySHA string) error {
+func extractFile(entry *zip.File, target string, executable bool, expectedSHA string) error {
 	input, err := entry.Open()
 	if err != nil {
 		return err
@@ -156,8 +164,8 @@ func extractFile(entry *zip.File, target string, executable bool, binarySHA stri
 	if written > 16<<20 || uint64(written) != entry.UncompressedSize64 {
 		return errors.New("invalid aria2 archive entry length")
 	}
-	if executable && hex.EncodeToString(hash.Sum(nil)) != binarySHA {
-		return errors.New("bundled aria2 executable checksum mismatch")
+	if hex.EncodeToString(hash.Sum(nil)) != expectedSHA {
+		return errors.New("bundled aria2 member checksum mismatch")
 	}
 	mode := os.FileMode(0o600)
 	if executable {

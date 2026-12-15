@@ -642,12 +642,14 @@ func publicPreservedPartials(partials []nativePreservedPartial) []PreservedParti
 	return result
 }
 
-func readPreservedPartials(config HostConfig, paths Paths) ([]PreservedPartial, error) {
+// Read the stopped queue only once. Do not publish jobs or their private
+// request options until the owning engine has restored them.
+func readNativeSummary(config HostConfig, paths Paths) ([]PreservedPartial, bool, error) {
 	e := &nativeEngine{path: filepath.Join(paths.StateDirectory, "session.native.json"), config: config, state: nativeState{Version: 1}}
 	if err := e.loadState(false); err != nil {
-		return nil, err
+		return nil, false, err
 	}
-	return publicPreservedPartials(e.state.PreservedPartials), nil
+	return publicPreservedPartials(e.state.PreservedPartials), len(e.state.Jobs) > 0, nil
 }
 
 // forgetPreserved changes only the private ledger. It never opens or modifies

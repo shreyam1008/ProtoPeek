@@ -180,7 +180,9 @@ func (l *adaptiveLauncher) Start(ctx context.Context, config HostConfig, paths P
 		}
 		return runtime, err
 	}
-	if native && !explicit && !legacy {
+	// An upgrade can introduce an embedded engine. Safely archive completed
+	// records before using it; an unfinished queue always stays native above.
+	if native && !explicit && !legacy && !bundledaria2.Embedded() {
 		return newNativeLauncher().Start(ctx, config, paths)
 	}
 	binary, resolveErr := l.aria.resolve(config.Aria2Path)

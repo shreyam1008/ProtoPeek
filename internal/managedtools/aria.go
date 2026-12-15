@@ -46,7 +46,7 @@ func ariaStatus() Tool {
 		out.Message = "The pinned executable and license files were verified in the local cache."
 	case info.Included:
 		out.Status, out.CanInstall = "available", true
-		out.Message = "Prepare the local aria2 companion without a download."
+		out.Message = "Included with ProtoPeek. Downloader prepares aria2 automatically on first use."
 	default:
 		out.Status = "unavailable"
 		out.Message = "This platform has no managed aria2 companion. Configure an external engine in Files."

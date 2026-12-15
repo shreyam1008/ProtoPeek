@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/downloader/)
 
-**Stable · v0.9.0.** Standard HTTP(S) downloads work without aria2. Use configured or installed aria2 for advanced options, or add the verified companion on Windows x64.
+**Stable · v0.9.0.** In v0.9.0, HTTP(S) downloads work without aria2. Use an installed engine for advanced options or add the verified companion on Windows x64.
 
 ## Download a file
 
@@ -17,6 +17,8 @@ One URL per line creates independent jobs, not mirrors. File naming and expected
 The built-in engine uses one connection per download. Safe resume requires a strong ETag. A configured or installed aria2 enables advanced connection settings. Review [host settings](https://protopeek.shreyam1008.com.np/settings/#configure-downloader-on-the-host) before changing engines.
 
 Check the active engine at the top of File downloads. Select a job to review its destination and integrity result before [sending the file to another device](https://protopeek.shreyam1008.com.np/file-checksums/).
+
+**Current source:** Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2. Paste a link in Downloads, check Save to and select Download. Use Share to choose the file and review the recipient.
 
 ## One-shot CLI
 

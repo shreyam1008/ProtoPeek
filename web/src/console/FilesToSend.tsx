@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from '@tanstack/react-router';
-import { X } from 'lucide-react';
+import { Send, Upload, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import './files-to-send.css';
 
@@ -98,6 +98,7 @@ export function FilePicker({
   count?: number;
 }) {
   const [error, setError] = useState('');
+  const label = local ? undefined : `Share · Choose file${multiple ? 's' : ''} for local transfer…`;
   useEffect(() => {
     if (count < 32) setError('');
   }, [count]);
@@ -113,7 +114,8 @@ export function FilePicker({
   return (
     <>
       <label
-        className={local ? 'pp-share-drop' : 'pp-pick-to-send'}
+        className={local ? `pp-share-drop${count ? ' has-files' : ''}` : 'pp-pick-to-send'}
+        title={label}
         onDragOver={local ? (event) => event.preventDefault() : undefined}
         onDrop={
           local
@@ -126,16 +128,18 @@ export function FilePicker({
       >
         {local ? (
           <>
+            <Upload size={25} aria-hidden="true" />
             <strong>{count ? 'Add more files' : 'Select files to send'}</strong>
-            <small>Or drop files here · 32 per batch</small>
+            {!count && <small>or drop up to 32 files here</small>}
           </>
-        ) : multiple ? (
-          'Choose files for local transfer…'
         ) : (
-          'Choose file for local transfer…'
+          <>
+            <Send size={14} aria-hidden="true" /> Share
+          </>
         )}
         <input
           type="file"
+          aria-label={label}
           multiple={multiple}
           disabled={disabled}
           onChange={(event) => {
