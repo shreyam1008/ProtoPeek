@@ -239,7 +239,7 @@ Home prepares unsent HTTP, gRPC, Next hop and Network path drafts. Discovery is 
 
 ${currentCapabilities}
 
-Extensions contains 37 entries, including six native workbenches and 20 managed companions. Opening the catalog does not load every detail pack, inspect tools, start installations or sign in. A selected detectable entry can check process PATH and reviewed locations; managed entries check their own local installation status on opening. Pins and setup-platform choices stay in this browser. ChatGPT web has no direct ProtoPeek stdio connector or hosted relay; local Codex setup is separate. Guide: ${siteRoot}/extensions/.
+Extensions in v0.9.0 contains 37 entries, including six native workbenches and 20 managed companions. Current source adds managed kubectl (21 managed companions in the same 37 entries). Search by task or tool, choose Get beside the download size, then open the workbench or copy a terminal command. Filter by Installed to remove a verified copy. Opening the library reads local availability once without polling, opening the media queue, installing tools or signing in. Drivers, services and accounts use separate setup. Pins and setup-platform choices stay in this browser. ChatGPT web has no direct ProtoPeek stdio connector or hosted relay; local Codex setup is separate. Guide: ${siteRoot}/extensions/.
 
 Native macOS socket/process ownership and foreground publishing remain unavailable. Integrated sign-in/elevation and provider administration remain user-owned. Local AI setup and activity: ${siteRoot}/ai-agents/.
 

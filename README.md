@@ -91,9 +91,15 @@ TCP port scans and bounded private-network discovery are built in. Nmap, live ca
 dumpcap, and provider access/publishing integrations use separately installed tools.
 They remain optional: opening the workbench does not download them or start their work.
 
-Choose **Guide** for an interactive tour of the active workbench. ProtoPeek offers 20 managed
-companions in **Extensions**, including standalone networking and diagnostics tools. Availability
-depends on the host platform.
+Choose **Guide** for an interactive tour of the active workbench. Published v0.9.0 offers 20 managed
+companions on supported hosts.
+
+**Extensions in current source:** Search by task or tool in **Extensions** or **Find anything**.
+Choose **Get** beside the download size. **Installed → Remove** deletes a verified managed copy
+after confirmation. The library has 37 entries and 21 managed companions, including kubectl.
+Use **Open** for a workbench, **Use in terminal** for a standalone command or **Set up** for
+software that needs a system installer.
+
 Run `pp extensions status --json` to inspect versions or `pp agent search subnet` to discover an agent workflow.
 See the [extension guide](guides/extensions.md) for supported hosts.
 
@@ -740,10 +746,10 @@ make install                      # install protopeek and pp locally
 make docker-smoke                 # build/probe the guarded scratch image
 ```
 
-Plain Go builds use the checked-in console. Release packaging runs `bun scripts/pack-console.mjs`
-after the web build and uses `-tags protopeek_lite,protopeek_packed` for both archive commands.
-After changing the console, rebuild it before packing. See the
-[performance checks and build tradeoffs](guides/feature-roadmap.md#size-and-delivery-in-v090-source).
+Plain Go builds use the checked-in console. After changing it, run `bun run build:app` before
+`bun scripts/pack-console.mjs`. Current release recipes use `-tags protopeek_packed` for both
+`protopeek` and `pp`. Add `protopeek_lite` to omit the [embedded aria2 package](internal/bundledaria2/README.md).
+See the [performance checks and build tradeoffs](guides/feature-roadmap.md#size-and-delivery-in-v0-9-0-source).
 
 ## Docker
 

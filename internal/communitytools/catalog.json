@@ -912,5 +912,79 @@
       }
     ],
     "group": "Inspect traffic & services"
+  },
+  {
+    "id": "kubectl",
+    "name": "kubectl",
+    "description": "Manage Kubernetes services from a terminal.",
+    "license": "Apache-2.0",
+    "source": "https://github.com/kubernetes/kubectl",
+    "group": "Containers & clusters",
+    "assets": [
+      {
+        "platform": "darwin/amd64",
+        "version": "1.37.4",
+        "url": "https://dl.k8s.io/release/v1.37.4/bin/darwin/amd64/kubectl",
+        "sha256": "c05ca5243893c412800aae8f5fbec76408775bc4df5bff20c0d174cc8a51f410",
+        "size": 63273712,
+        "format": "binary"
+      },
+      {
+        "platform": "darwin/arm64",
+        "version": "1.37.4",
+        "url": "https://dl.k8s.io/release/v1.37.4/bin/darwin/arm64/kubectl",
+        "sha256": "8d1fa50cc2f7d4bce004a0fd91c3e4d25cb4f8af4ba72c0ca2f6087c594b4e70",
+        "size": 59660194,
+        "format": "binary"
+      },
+      {
+        "platform": "linux/amd64",
+        "version": "1.37.4",
+        "url": "https://dl.k8s.io/release/v1.37.4/bin/linux/amd64/kubectl",
+        "sha256": "dbb78632a3ce9f64c5dbe98bf4200d3063ef67f806745cdf95caf0e1497f4ca8",
+        "size": 61964450,
+        "format": "binary"
+      },
+      {
+        "platform": "linux/arm64",
+        "version": "1.37.4",
+        "url": "https://dl.k8s.io/release/v1.37.4/bin/linux/arm64/kubectl",
+        "sha256": "266da77a984d697e61062c7e37ddfee81b95804913ea7e564a9188a04784d871",
+        "size": 57999522,
+        "format": "binary"
+      },
+      {
+        "platform": "linux/386",
+        "version": "1.37.4",
+        "url": "https://dl.k8s.io/release/v1.37.4/bin/linux/386/kubectl",
+        "sha256": "ccee22c5e88498086a544cb5c277663b5e76db7e87987b75f087dd33b0a91563",
+        "size": 59052194,
+        "format": "binary"
+      },
+      {
+        "platform": "windows/amd64",
+        "version": "1.37.4",
+        "url": "https://dl.k8s.io/release/v1.37.4/bin/windows/amd64/kubectl.exe",
+        "sha256": "f167b827e2592ab050128d6d73c6d369fad6e6092b89c27ef1c48b923688acee",
+        "size": 63541760,
+        "format": "binary"
+      },
+      {
+        "platform": "windows/arm64",
+        "version": "1.37.4",
+        "url": "https://dl.k8s.io/release/v1.37.4/bin/windows/arm64/kubectl.exe",
+        "sha256": "70169e0334a33371bd9581b30ccbc74fb74c862154c8695a3db13256c1608d17",
+        "size": 58638336,
+        "format": "binary"
+      },
+      {
+        "platform": "windows/386",
+        "version": "1.37.4",
+        "url": "https://dl.k8s.io/release/v1.37.4/bin/windows/386/kubectl.exe",
+        "sha256": "e017800277ec88e83bf4644aadfa343b03ebc32b77437a64e677f58ce6584337",
+        "size": 60602880,
+        "format": "binary"
+      }
+    ]
   }
 ]

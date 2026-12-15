@@ -213,7 +213,7 @@ func (d detector) aria2(options Options) Extension {
 		return result
 	case info.Included:
 		result.Status, result.Source = "included", "bundled"
-		result.Message = "A verified aria2 companion is available. It is prepared only when you start Downloader."
+		result.Message = "Prepare the verified aria2 companion in Extensions or start a download to prepare it automatically."
 		return result
 	}
 	result.Message = "Install aria2 or set its executable path in Files. This build has no bundled download engine."

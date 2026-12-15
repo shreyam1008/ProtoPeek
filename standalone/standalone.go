@@ -177,7 +177,7 @@ func Handler(ch grpcdynamic.Channel, target string, methods []*desc.MethodDescri
 	}
 	registerTransferHandlers(&mux, uiOpts.transferService)
 	registerExtensions(&mux, uiOpts.transferService)
-	registerManagedExtensions(&mux)
+	registerManagedExtensions(&mux, uiOpts.mediaService, uiOpts.mediaServiceFactory != nil)
 	registerLocalShareHandlers(&mux, uiOpts.localShareService)
 	registerMediaHandlers(&mux, uiOpts.mediaService, uiOpts.mediaServiceFactory)
 	registerThisPCHandlers(&mux, uiOpts.thisPCService)

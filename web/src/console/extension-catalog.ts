@@ -84,7 +84,7 @@ export type SingleExtensionSnapshot = Omit<ExtensionSnapshot, 'schemaVersion'> &
 export function setupPlatform(value: string | undefined): SetupPlatform | undefined {
   return value === 'windows' || value === 'darwin' || value === 'linux' ? value : undefined;
 }
-function boundedText(value: unknown, maximum: number): value is string {
+export function boundedText(value: unknown, maximum: number): value is string {
   return (
     typeof value === 'string' &&
     value.length <= maximum &&

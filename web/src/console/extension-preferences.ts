@@ -1,13 +1,8 @@
-import { communityExtension } from './community-catalog';
-import { isExtensionId, type SetupPlatform, setupPlatform } from './extension-catalog';
-import { mediaPacks } from './MediaPacks';
+import { type SetupPlatform, setupPlatform } from './extension-catalog';
+import { library } from './extension-library';
 export type PinnedToolId = string;
 function isPinnedToolId(value: unknown): value is PinnedToolId {
-  return (
-    isExtensionId(value) ||
-    mediaPacks.some((tool) => tool.id === value) ||
-    (typeof value === 'string' && !!communityExtension(value))
-  );
+  return library.some((entry) => entry.id === value);
 }
 export const extensionPreferencesKey = 'protopeek.extensions.preferences.v1';
 export type ExtensionPreferences = { pinned: PinnedToolId[]; platform?: SetupPlatform };

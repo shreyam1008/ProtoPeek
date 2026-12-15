@@ -110,5 +110,13 @@
     "description": "Check a gRPC service health endpoint.",
     "license": "Apache-2.0",
     "source": "https://github.com/grpc-ecosystem/grpc-health-probe"
+  },
+  {
+    "id": "kubectl",
+    "name": "kubectl",
+    "group": "Containers & clusters",
+    "description": "Manage Kubernetes services from a terminal.",
+    "license": "Apache-2.0",
+    "source": "https://github.com/kubernetes/kubectl"
   }
 ]

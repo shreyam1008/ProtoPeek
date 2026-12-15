@@ -50,7 +50,7 @@ func TestEmbeddedCatalogValid(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) < 14 || len(IDs()) != len(entries) || !IsKnown("grpcurl") || IsKnown("unknown") {
+	if len(entries) < 15 || len(IDs()) != len(entries) || !IsKnown("grpcurl") || !IsKnown("kubectl") || IsKnown("unknown") {
 		t.Fatalf("unexpected community catalog: %d entries", len(entries))
 	}
 }

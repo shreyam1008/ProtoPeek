@@ -20,7 +20,7 @@ const available = {
 };
 
 describe('managed companion', () => {
-  it('requires an explicit confirmation and sends only the allowlisted id', async () => {
+  it('shows size and source before Get and sends only the allowlisted id', async () => {
     vi.spyOn(document, 'cookie', 'get').mockReturnValue('_protopeek_csrf_token=test-token');
     const fetch = vi
       .fn()
@@ -36,21 +36,19 @@ describe('managed companion', () => {
       );
     vi.stubGlobal('fetch', fetch);
     render(<ManagedExtension id="cloudflared" />);
-    expect(fetch).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Check companion status' }));
-    await screen.findByRole('button', { name: 'Confirm install' });
+    await screen.findByRole('button', { name: 'Get cloudflared' });
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(screen.getByText(/52.8 MiB/)).toBeInTheDocument();
-    expect(screen.getByText(/github.com\/cloudflare\/cloudflared/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm install' }));
-    await screen.findByRole('button', { name: 'Remove companion' });
+    expect(screen.getByRole('link')).toHaveAttribute('href', available.sourceUrl);
+    fireEvent.click(screen.getByRole('button', { name: 'Get cloudflared' }));
+    await screen.findByRole('button', { name: 'Remove cloudflared' });
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(fetch.mock.calls[1][1]).toMatchObject({
       method: 'POST',
       body: '{"id":"cloudflared"}',
       headers: { 'Content-Type': 'application/json', 'x-protopeek-csrf-token': 'test-token' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Remove companion' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove cloudflared' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(fetch).toHaveBeenCalledTimes(2);
   });
@@ -61,12 +59,11 @@ describe('managed companion', () => {
       .mockResolvedValueOnce(Response.json({ ...available, status: 'external', canRemove: false }));
     vi.stubGlobal('fetch', fetch);
     render(<ManagedExtension id="cloudflared" />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not read companion status.');
+    expect(screen.queryByRole('button', { name: /Remove/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Check companion status' }));
-    await screen.findByText('Invalid companion status.');
-    expect(screen.queryByRole('button', { name: 'Remove companion' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Check companion status' }));
-    await screen.findByText('External tool found');
-    expect(screen.queryByRole('button', { name: 'Remove companion' })).not.toBeInTheDocument();
+    await screen.findByText('On PATH');
+    expect(screen.queryByRole('button', { name: /Remove/ })).not.toBeInTheDocument();
   });
   it('distinguishes a lightweight aria2 download from preparing a local companion', async () => {
     const fetch = vi
@@ -85,12 +82,11 @@ describe('managed companion', () => {
       );
     vi.stubGlobal('fetch', fetch);
     render(<ManagedExtension id="aria2" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Check companion status' }));
-    await screen.findByRole('button', { name: 'Confirm install' });
+    await screen.findByRole('button', { name: 'Get aria2' });
     expect(screen.getByText(/Download 2.4 MiB/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Refresh status' }));
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
-    await screen.findByRole('button', { name: 'Prepare local engine' });
+    await screen.findByRole('button', { name: 'Prepare aria2' });
     expect(screen.getByText(/no download is needed/i)).toBeInTheDocument();
   });
   it('offers explicit repair only for the recoverable managed aria2 archive', async () => {
@@ -104,10 +100,9 @@ describe('managed companion', () => {
     );
     vi.stubGlobal('fetch', fetch);
     render(<ManagedExtension id="aria2" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Check companion status' }));
-    expect(await screen.findByRole('button', { name: 'Repair companion' })).toBeEnabled();
+    expect(await screen.findByRole('button', { name: 'Repair aria2' })).toBeEnabled();
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('button', { name: 'Remove companion' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Remove/ })).not.toBeInTheDocument();
   });
   it('can repair a verified partial Windows cache without a download', async () => {
     const fetch = vi.fn().mockResolvedValueOnce(
@@ -122,9 +117,8 @@ describe('managed companion', () => {
     );
     vi.stubGlobal('fetch', fetch);
     render(<ManagedExtension id="aria2" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Check companion status' }));
-    expect(await screen.findByRole('button', { name: 'Repair companion' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Remove companion' })).toBeEnabled();
+    expect(await screen.findByRole('button', { name: 'Repair aria2' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Remove aria2 cache' })).toBeEnabled();
     expect(screen.getByText(/no download is needed/i)).toBeVisible();
     expect(fetch).toHaveBeenCalledTimes(1);
   });
@@ -140,10 +134,9 @@ describe('managed companion', () => {
       )
     );
     render(<ManagedExtension id="cloudflared" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Check companion status' }));
     fireEvent.click(screen.getByRole('button', { name: 'Stop waiting' }));
     resolve(Response.json(available));
     await waitFor(() => expect(screen.getByText(/Stopped waiting/)).toBeInTheDocument());
-    expect(screen.queryByRole('button', { name: 'Confirm install' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Get cloudflared' })).not.toBeInTheDocument();
   });
 });

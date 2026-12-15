@@ -6,19 +6,15 @@ const extension = {
   download: 'https://lmstudio.ai/download',
   guide: 'https://lmstudio.ai/docs/developer/openai-compat',
   setup: {
-    windows: 'Install LM Studio for your CPU/GPU, then start its local server.',
-    darwin: 'Use an Apple Silicon Mac and start the local server.',
-    linux: 'Install a supported Linux build for your CPU/GPU.',
+    windows: 'Install LM Studio for your CPU/GPU.',
+    darwin: 'Use an Apple Silicon Mac.',
+    linux: 'Install the supported Linux build.',
   },
-  afterSetup: 'Start your local server. Set the draft to its listening port (typically 1234).',
-  notes: [
-    'Never publish the model-server port. ProtoPeek does not start the app/daemon or download/load models.',
-    'CLI location is separate from app, model and server readiness. Native runtime acceptance remains separate.',
-  ],
+  afterSetup: 'Start the server in LM Studio and load models there.',
+  notes: ['Finding the CLI does not check the server. Keep its port private.'],
   endpoint: {
     url: 'http://127.0.0.1:1234/v1/models',
-    notice:
-      "Example loopback API. Confirm your running server's port/authentication before Send; never expose this port publicly.",
+    notice: 'Confirm the port and authentication before sending.',
   },
 } satisfies ExtensionPack;
 

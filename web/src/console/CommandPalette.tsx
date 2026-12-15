@@ -3,6 +3,7 @@ import { Search, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { commandDestinationFeatures } from './app/feature-commands';
 import type { FeatureRoute } from './app/feature-registry';
+import { type LibraryEntry, library, matchesTool } from './extension-library';
 import { type DiagnosticMode, diagnosticModes } from './network-diagnostics';
 import { useDialogFocus } from './use-dialog-focus';
 
@@ -20,12 +21,14 @@ export function CommandPalette({
   onClose,
   loadExtraActions,
   onNavigate,
+  onExtension,
 }: {
   open: boolean;
   actions: PaletteAction[];
   onClose: () => void;
   loadExtraActions?: () => Promise<PaletteAction[]>;
   onNavigate?: (route: FeatureRoute, mode?: DiagnosticMode) => void;
+  onExtension?: (entry: LibraryEntry) => void;
 }) {
   const [extraActions, setExtraActions] = useState<PaletteAction[]>([]);
   const [loadError, setLoadError] = useState('');
@@ -86,6 +89,18 @@ export function CommandPalette({
     ];
     if (!normalized) return allActions;
     const tokens = normalized.split(/\s+/).slice(0, 12);
+    const commandCount = allActions.length;
+    if (onExtension && normalized.length > 1) {
+      for (const entry of library) {
+        if (!matchesTool(entry, tokens)) continue;
+        allActions.push({
+          id: `extension-${entry.id}`,
+          label: `${entry.managed ? 'Manage' : 'Set up'} ${entry.name}`,
+          hint: entry.media ? 'Files' : 'Extensions',
+          run: () => onExtension(entry),
+        });
+      }
+    }
     return allActions
       .map((action, index) => {
         // Allow abbreviations in names, but don't stitch fuzzy matches across unrelated
@@ -99,7 +114,10 @@ export function CommandPalette({
         );
         const labelRank = rankItem(action.label, normalized).rank;
         const score = ranks.reduce((sum, rank) => sum + rank, 0);
-        return { action, index, score, labelRank, weakest: Math.min(...ranks) };
+        // A matching setup is more useful than a fuzzy result, but a direct
+        // workbench alias (curl, aria2) should still open the tool itself.
+        const weakest = index < commandCount ? Math.min(...ranks) : rankings.CONTAINS - 0.5;
+        return { action, index, score, labelRank, weakest };
       })
       .filter(({ weakest }) => weakest > rankings.NO_MATCH)
       .sort(
@@ -110,7 +128,7 @@ export function CommandPalette({
           a.index - b.index
       )
       .map(({ action }) => action);
-  }, [actions, extraActions, query, onNavigate]);
+  }, [actions, extraActions, query, onNavigate, onExtension]);
   const visibleActiveIndex = activeIndex < visibleActions.length ? activeIndex : 0;
   const activeAction = visibleActions[visibleActiveIndex];
 

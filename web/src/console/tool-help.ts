@@ -5,7 +5,7 @@ type ToolHelp = { steps: readonly string[]; boundary: string };
 export const mediaDownloadHelp: ToolHelp = {
   steps: [
     'Choose the media type for your link.',
-    'Review Engine setup; install an engine if needed.',
+    'Choose Get if you need an engine. Check the size and included helpers.',
     'Paste the link. Check Save to and expand Item 1 for a range. Use Find media to preview page links.',
     'Select Download when the engine is available.',
     'Review queue status and actions.',
@@ -161,8 +161,8 @@ export const toolHelp: Record<FeatureId, ToolHelp> = {
   },
   extensions: {
     steps: [
-      'Search or filter the library; choose a tool.',
-      'Review integration and setup before opening its workspace or guide.',
+      'Search by task or tool. Installed shows copies you can remove.',
+      'Choose Get to install, Open to use a workbench or Set up for system tools.',
     ],
     boundary: 'Browsing and pinning do not install tools or connect accounts.',
   },

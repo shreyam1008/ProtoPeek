@@ -1,25 +1,42 @@
 # Extensions and setup
 
-> Find optional networking tools and AI setup guides. Review host requirements and install verified CLI companions only when you need them.
+> Find a built-in tool, install a verified CLI or media engine, or follow system setup instructions. Check what is installed and remove managed copies.
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/extensions/)
 
-**Stable · v0.9.0.** The 37 entries include six native workbenches and 20 managed companions. Managed setup availability depends on the host.
+**Stable · v0.9.0.** v0.9.0 has 37 entries, six native workbenches and 20 managed companions. Current source adds Get and Remove in the library and a 21st managed tool, kubectl.
 
-Extensions contains **37 entries**, including six native workbenches and
-**20 managed companions**. Managed setup availability depends on the host and architecture.
-The six destinations are Home, Inspect, Network, Extensions, Files and Settings. Older v0.6.1
-binaries use the earlier layout. Native-client/account acceptance remains separate.
+**Published v0.9.0** has 37 entries, six native workbenches and 20 managed companions.
+Open a tool's setup to install it. **Current source** adds **Get** and **Remove** in the
+library and makes kubectl available from its existing entry. This brings the total to
+**21 managed companions** across the same **37 entries**. Availability depends on the host
+operating system and architecture. Native-client/account acceptance remains separate.
 
 ## Start with what you need
 
-Open **Extensions** at `/extensions`, search for a task or tool, and select one entry. Pin the
-entries you use to keep them close in this library. Pins and manual setup-platform choices store
+In current source, open **Extensions** or use **Find anything**. Try `filter JSON`, `gallery album`
+or `get kubectl`. Search results take you to a tool without installing it.
+
+1. **Built-in tools** opens shortcuts to tasks that work straight away. **Included** means
+   a companion is already supplied. For example, start a download to prepare included aria2 offline.
+2. Filter by **Managed** and check the size next to **Get**. Select **Get** once to download
+   and verify that package on the ProtoPeek host. **Details** shows its version and source.
+3. Choose **Open** or **Open in Files** to use a workbench. For a standalone CLI, choose
+   **Use in terminal** and copy the command. ProtoPeek keeps your PATH unchanged.
+4. To free space, select **Installed**, choose **Remove** and **Confirm remove**. This checks
+   the managed copy before deleting it. Stop jobs using the tool first. Downloads and external
+   installations stay in place.
+
+Use **Setup** for tools with an external installer, daemon, driver or account. Pin the
+entries you use to keep them at the top. Pins and manual setup-platform choices store
 only catalog and platform IDs in this browser, without addresses, credentials, pairing data or results.
 
-Opening the catalog does not inspect tools or load every detail pack. The selected entry’s
-details load when you open it. Managed standalone entries check their own local installation status
-on opening; this does not contact the network. Choose **Check this host** on a guided entry for one local availability observation.
+The current library makes **one local inventory request**. It reads installation metadata,
+checks the aria2 cache when present and looks for supported helpers on PATH. It does not
+open the media queue, poll, fetch packages or load every guide. Use **Refresh local status**
+after changing tools outside the app. An **Installed** row shows presence; opening a
+standalone tool's details verifies the executable. Use **Check PATH** to look for a separate
+Caddy or kubectl installation. Choose **Check this host** on a guided entry for a local availability observation.
 It checks this process’s PATH and reviewed fixed locations without executing the selected tool.
 aria2 may also read and verify an existing cached bundle checksum. Detection does not start a process,
 scan, capture, sign-in flow, model download or service. Cancelling a slow check detaches the browser;
@@ -39,15 +56,19 @@ operating system and points to official installation instructions.
 
 ## Manage a local companion
 
-![The November 2026 Windows preview showing the original six managed tools in Extensions](https://protopeek.shreyam1008.com.np/assets/protopeek-managed-tools-20261106.png)
+In **Media**, choose **Get** for yt-dlp, gallery-dl, Deno or FFmpeg where supported.
+Video setup lists the missing helpers included in its combined size. Installations continue
+as you filter or move between workbenches in the same tab. **Cancel download** stops the
+request. Refresh to see what finished, including helpers that installed first. Each helper
+has its own **Remove** action. See [Media downloads](https://protopeek.shreyam1008.com.np/media-downloads/).
 
-The **Media** filter opens yt-dlp, gallery-dl, Deno or FFmpeg directly in its Files setup. Standalone companions open their own setup, where you can review the source and download size, install, and copy a command to run them. Video setup shows its selected helpers and combined download size. Stop active media jobs before removal.
+In **Cloudflare Tunnel**, **Get** installs the pinned cloudflared connector on Windows x64,
+Linux amd64/arm64 or macOS amd64/arm64. Open the workbench to inspect it. Starting a Quick
+Tunnel is a separate action on Windows and Linux. Temporary publishing remains unavailable on macOS.
 
-Open **Cloudflare Tunnel** in Extensions and check the companion status. Review the version and install size, then confirm installation. Cloudflared downloads on request from its pinned release on Windows x64, Linux amd64/arm64 and macOS amd64/arm64. Its local binary can inspect a connector; on Windows and Linux it can also power an explicitly started Quick Tunnel. Temporary publishing remains unavailable on macOS. Publishing a service is a separate action.
-
-Open **aria2** to inspect its cache. Stop Downloader before choosing **Remove companion**.
+Open **aria2** to inspect its cache. Stop Downloader before choosing **Remove cache**.
 Removing a verified extraction keeps the embedded copy available for next use.
-**Repair companion** quarantines changed files and prepares a verified copy. A
+**Repair** quarantines changed files and prepares a verified copy. A
 lightweight Windows x64 build may download a replacement archive. Files offers
 **Repair setup** for partial media installations when the remaining files can be verified.
 
@@ -55,10 +76,19 @@ The terminal uses the same local installation; status, install and remove return
 
 ```sh
 pp extensions status --json
-pp extensions status cloudflared
-pp extensions install cloudflared
-pp extensions remove cloudflared
+pp extensions status jq
+pp extensions install jq
+pp extensions run jq --version
+pp extensions remove jq
 ```
+
+Current source offers 15 standalone tools: grpcurl, Caddy, jq, yq, doggo, k6, xh, rclone,
+Vegeta, NATS CLI, websocat, oha, dnslookup, gRPC health probe and kubectl. The other six
+managed companions are aria2, cloudflared and the four media tools.
+
+For Kubernetes, **Get** installs only the pinned kubectl client (1.37.4).
+`pp extensions run kubectl version --client` checks its version without a cluster.
+Choose a version compatible with your cluster and configure access separately.
 
 Inventory covers all managed companions. Run a standalone tool with `pp extensions run grpcurl --help`, replacing `grpcurl` with its ID. This forwards the companion's input, output and exit status. Media installs can add missing supported helpers for yt-dlp. CLI media changes require the Files queue to be free. If the workbench owns the queue, use Files there or close the workbench before the CLI operation. A paired agent can inspect this inventory with `managed_tools`.
 
@@ -78,13 +108,13 @@ controls. It does not prove that your installed tool, account, permissions or en
 | Network tools | Nmap | Bounded TCP connect or light service detection with explicit scope | `/network/nmap` |
 | Transfers | aria2 | An optional engine for resumable HTTP(S) downloads and advanced connection settings | `/downloader` |
 
-Open a card to see its requirements and supported actions. Install a managed companion through its setup controls. For a VPN client, capture driver or externally managed CLI, use the listed vendor installer or host package manager, then return to the entry and check the host.
+Choose the tool name to see requirements and supported actions. For a VPN client, capture driver or externally managed CLI, use the listed vendor installer or host package manager, then return to the entry and check the host.
 
 ## Fourteen guided entries
 
 These entries are setup and handoff paths.
 Command examples are static text to review, copy and run yourself; opening a guide does not start
-services or authenticate with vendors. The Caddy guide works with either the managed CLI or an
+services or authenticate with vendors. Caddy and kubectl work with either the managed CLI or an
 external installation on PATH.
 
 | Entry | Integration level | Useful next step |
@@ -129,6 +159,9 @@ and server startup are separate native actions; no model is downloaded by openin
 | Not checked | No availability observation was requested for this entry. |
 | Detected | An executable was found in a supported location. It has not been run by this check. |
 | Included | This build supplies the tool as a fallback; another installation may take priority. |
+| Installed | A managed copy is present. ProtoPeek checks its contents before use or removal. |
+| On PATH | An external executable was found. ProtoPeek cannot remove that copy. |
+| Needs attention | Inspect the affected files. Repair is offered only for supported recovery paths. |
 | Not found | The named CLI was not found on this process’s PATH or the listed locations; this is not proof the application is uninstalled. |
 | Unavailable | Detection could not be completed on this host. Read the reported reason. |
 

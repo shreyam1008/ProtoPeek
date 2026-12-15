@@ -9,12 +9,8 @@ const extension = {
     darwin: 'Install Wireshark and ChmodBPF.',
     linux: 'Install dumpcap and configure capture-group access.',
   },
-  afterSetup:
-    'Open Live capture to check interfaces and permissions, or read a capture file offline.',
-  notes: [
-    'Capture requires installed dumpcap and OS permission; ProtoPeek does not install drivers or request elevation.',
-    'Packet-file reading is core; payload reconstruction is opt-in. Captured addresses and payloads can be private.',
-  ],
+  afterSetup: 'Open Live capture to check interfaces and permissions.',
+  notes: ['Offline reading needs no driver. Captured data can be private.'],
 } satisfies ExtensionPack;
 
 export default extension;

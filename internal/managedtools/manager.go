@@ -52,16 +52,17 @@ var cloudflareAssets = []asset{
 }
 
 type Tool struct {
-	ID           string `json:"id"`
-	Status       string `json:"status"`
-	Version      string `json:"version"`
-	InstallBytes int64  `json:"installBytes"`
-	CanInstall   bool   `json:"canInstall"`
-	CanRemove    bool   `json:"canRemove"`
-	Message      string `json:"message"`
-	SourceURL    string `json:"sourceUrl,omitempty"`
-	Path         string `json:"path,omitempty"`
-	RecoveryPath string `json:"recoveryPath,omitempty"`
+	ID           string   `json:"id"`
+	Status       string   `json:"status"`
+	Version      string   `json:"version"`
+	InstallBytes int64    `json:"installBytes"`
+	CanInstall   bool     `json:"canInstall"`
+	CanRemove    bool     `json:"canRemove"`
+	Helpers      []string `json:"helpers,omitempty"`
+	Message      string   `json:"message"`
+	SourceURL    string   `json:"sourceUrl,omitempty"`
+	Path         string   `json:"path,omitempty"`
+	RecoveryPath string   `json:"recoveryPath,omitempty"`
 }
 type Inventory struct {
 	SchemaVersion int    `json:"schemaVersion"`
@@ -143,6 +144,10 @@ func (m *Manager) dirs(create bool, a asset) error {
 	return m.checkDirs(create, filepath.Join(m.root, "cloudflared"), filepath.Join(m.root, "cloudflared", a.version))
 }
 func verify(path string, a asset) error {
+	return inspectBinary(path, a, true)
+}
+
+func inspectBinary(path string, a asset, checkDigest bool) error {
 	expectedSize, expectedSHA := a.size, a.sha
 	if a.archive {
 		expectedSize, expectedSHA = a.binarySize, a.binarySHA
@@ -153,6 +158,9 @@ func verify(path string, a asset) error {
 	}
 	if err != nil || !info.Mode().IsRegular() || info.Size() != expectedSize || (!strings.HasPrefix(a.platform, "windows/") && info.Mode().Perm()&0111 == 0) {
 		return ErrInvalid
+	}
+	if !checkDigest {
+		return nil
 	}
 	f, err := os.Open(path)
 	if err != nil {
@@ -197,30 +205,38 @@ func (m *Manager) Status(id string) (Tool, error) {
 	if id != "cloudflared" {
 		return Tool{}, ErrUnknown
 	}
-	result := Tool{ID: id}
+	return m.cloudflaredStatus(true), nil
+}
+
+func (m *Manager) cloudflaredStatus(checkDigest bool) Tool {
+	result := Tool{ID: "cloudflared"}
 	a, ok := m.selected()
 	if !ok {
 		result.Status = "unavailable"
 		result.Message = "No verified portable build is offered for this operating system and architecture."
-		return result, nil
+		return result
 	}
 	result.Version = a.version
 	result.InstallBytes = a.size
 	result.SourceURL = a.url
 	err := m.dirs(false, a)
 	if err == nil {
-		err = verify(m.binary(a), a)
+		err = inspectBinary(m.binary(a), a, checkDigest)
 	}
 	switch {
 	case err == nil:
 		result.Status = "installed"
 		result.CanRemove = true
 		result.InstallBytes = 0
-		result.Message = "Verified local companion is ready for Cloudflare Tunnel inspection."
+		if checkDigest {
+			result.Message = "Verified local companion is ready for Cloudflare Tunnel inspection."
+		} else {
+			result.Message = "Installed. The executable is verified before use or removal."
+		}
 	case errors.Is(err, os.ErrNotExist):
 		result.Status = "available"
 		result.CanInstall = true
-		result.Message = "Download the pinned Cloudflare companion only when you choose Install."
+		result.Message = "Get the verified cloudflared connector for this host."
 	default:
 		result.Status = "invalid"
 		result.Message = "Local companion files are unsafe or changed; no automatic repair or deletion was attempted."
@@ -231,8 +247,16 @@ func (m *Manager) Status(id string) (Tool, error) {
 			result.Message = "A cloudflared executable is on PATH. You can also install the verified local companion."
 		}
 	}
-	return result, nil
+	return result
 }
+
+// Library reports presence without hashing a large connector just to render a
+// row. Only the small pinned aria2 package needs a cache/repair classification.
+// Status, use and removal always perform their own verification.
+func (m *Manager) Library() Inventory {
+	return Inventory{SchemaVersion: 1, Tools: []Tool{m.cloudflaredStatus(false), ariaStatus()}}
+}
+
 func (m *Manager) Inventory() Inventory {
 	out := Inventory{SchemaVersion: 1, Tools: make([]Tool, 0, 2)}
 	for _, id := range []string{"cloudflared", "aria2"} {

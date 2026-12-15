@@ -1,15 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CommunityExtensionSetup } from './CommunityExtension';
+import { ManagedExtension } from './ManagedExtension';
 
-const entry = {
-  id: 'jq',
-  name: 'jq',
-  description: 'Inspect JSON.',
-  group: 'Inspect traffic & services',
-  source: 'https://github.com/jqlang/jq',
-  license: 'MIT',
-};
 const available = {
   id: 'jq',
   status: 'available',
@@ -42,9 +34,9 @@ describe('managed community companion', () => {
       .mockResolvedValueOnce(Response.json(installed))
       .mockResolvedValueOnce(Response.json(available));
     vi.stubGlobal('fetch', fetch);
-    render(<CommunityExtensionSetup entry={entry} />);
+    render(<ManagedExtension id="jq" />);
 
-    const install = await screen.findByRole('button', { name: 'Install jq' });
+    const install = await screen.findByRole('button', { name: 'Get jq' });
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(String(fetch.mock.calls[0][0])).toContain('/api/extensions/managed?id=jq');
     expect(fetch.mock.calls[0][1].method).toBeUndefined();
@@ -61,7 +53,7 @@ describe('managed community companion', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove jq' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm remove' }));
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(3));
-    expect(await screen.findByRole('button', { name: 'Install jq' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Get jq' })).toBeInTheDocument();
   });
 
   it('rejects malformed status and lets the user retry', async () => {
@@ -70,11 +62,11 @@ describe('managed community companion', () => {
       .mockResolvedValueOnce(Response.json({ ...available, sourceUrl: 'javascript:alert(1)' }))
       .mockResolvedValueOnce(Response.json(available));
     vi.stubGlobal('fetch', fetch);
-    render(<CommunityExtensionSetup entry={entry} />);
-    expect(await screen.findByText('Could not read companion status.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Install jq' })).not.toBeInTheDocument();
+    render(<ManagedExtension id="jq" />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not read companion status.');
+    expect(screen.queryByRole('button', { name: 'Get jq' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Check companion status' }));
-    expect(await screen.findByRole('button', { name: 'Install jq' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Get jq' })).toBeInTheDocument();
   });
 
   it('ignores a cancelled status response and allows a fresh check', async () => {
@@ -89,13 +81,13 @@ describe('managed community companion', () => {
       )
       .mockResolvedValueOnce(Response.json(available));
     vi.stubGlobal('fetch', fetch);
-    render(<CommunityExtensionSetup entry={entry} />);
+    render(<ManagedExtension id="jq" />);
     fireEvent.click(await screen.findByRole('button', { name: 'Stop waiting' }));
     resolve(Response.json(available));
     expect(await screen.findByText(/Stopped waiting/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Install jq' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Get jq' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Check companion status' }));
-    expect(await screen.findByRole('button', { name: 'Install jq' })).toBeEnabled();
+    expect(await screen.findByRole('button', { name: 'Get jq' })).toBeEnabled();
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
@@ -106,12 +98,12 @@ describe('managed community companion', () => {
       .mockResolvedValueOnce(new Response('Network unavailable', { status: 502 }))
       .mockResolvedValueOnce(Response.json(available));
     vi.stubGlobal('fetch', fetch);
-    render(<CommunityExtensionSetup entry={entry} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Install jq' }));
-    expect(await screen.findByText(/Check status before trying again/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Install jq' })).not.toBeInTheDocument();
+    render(<ManagedExtension id="jq" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Get jq' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Network unavailable');
+    expect(screen.queryByRole('button', { name: 'Get jq' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Check companion status' }));
-    expect(await screen.findByRole('button', { name: 'Install jq' })).toBeEnabled();
+    expect(await screen.findByRole('button', { name: 'Get jq' })).toBeEnabled();
   });
 
   it('shows a safe recovery path for a changed file without allowing actions', async () => {
@@ -128,14 +120,14 @@ describe('managed community companion', () => {
         })
       )
     );
-    render(<CommunityExtensionSetup entry={entry} />);
+    render(<ManagedExtension id="jq" />);
     expect(
       await screen.findByText('Preserve the file before installing again.')
     ).toBeInTheDocument();
     expect(screen.getByText('Expected path on the ProtoPeek host')).toBeInTheDocument();
     expect(screen.getByText(recoveryPath)).toBeInTheDocument();
     expect(screen.queryByText('pp extensions run jq --help')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Install jq' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Get jq' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Remove jq' })).not.toBeInTheDocument();
   });
 
@@ -151,7 +143,7 @@ describe('managed community companion', () => {
         })
       )
     );
-    render(<CommunityExtensionSetup entry={entry} />);
-    expect(await screen.findByText('Could not read companion status.')).toBeInTheDocument();
+    render(<ManagedExtension id="jq" />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not read companion status.');
   });
 });

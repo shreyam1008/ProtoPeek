@@ -32,13 +32,39 @@ describe('CommandPalette', () => {
     ['MCP', '/agents'],
   ])('takes %s straight to its tool and ignores Enter during composition', (query, route) => {
     const navigate = vi.fn();
-    render(<CommandPalette open actions={[]} onNavigate={navigate} onClose={vi.fn()} />);
+    render(
+      <CommandPalette
+        open
+        actions={[]}
+        onNavigate={navigate}
+        onExtension={vi.fn()}
+        onClose={vi.fn()}
+      />
+    );
     const input = screen.getByRole('combobox');
     fireEvent.change(input, { target: { value: query } });
     fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
     expect(navigate).not.toHaveBeenCalled();
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(navigate).toHaveBeenCalledExactlyOnceWith(route);
+  });
+  it.each([
+    ['get jq', 'jq'],
+    ['Kubernetes', 'kubectl'],
+    ['gallery album', 'gallery-dl'],
+    ['docker', 'docker'],
+  ])('finds %s without checking or installing tools', (query, id) => {
+    const open = vi.fn();
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    render(
+      <CommandPalette open actions={[]} onNavigate={vi.fn()} onExtension={open} onClose={vi.fn()} />
+    );
+    const input = screen.getByRole('combobox');
+    fireEvent.change(input, { target: { value: query } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(open).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id }));
+    expect(fetch).not.toHaveBeenCalled();
   });
   it('ranks fuzzy abbreviations and matches keywords in any word order', () => {
     render(

@@ -9,10 +9,10 @@ const extension = {
     darwin: 'Install Tailscale and enable its CLI.',
     linux: 'Install the distribution package and connect.',
   },
-  afterSetup: 'Open Tailscale to check sign-in and connection state.',
+  afterSetup: 'Open Tailscale to check your connection.',
   notes: [
-    'Headscale uses the separate HTTPS login-server account flow; this guide does not administer its server.',
-    'Temporary Serve/Funnel needs the reviewed publishing workflow, explicit audience and supported native platform.',
+    'For Headscale, add an account with an HTTPS login server.',
+    'Use Share a local service for Serve or Funnel.',
   ],
 } satisfies ExtensionPack;
 

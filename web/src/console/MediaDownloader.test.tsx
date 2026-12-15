@@ -47,9 +47,9 @@ describe('Media downloader', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
     render(<MediaDownloader initialTool="gallery-dl" />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove managed gallery-dl' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove gallery-dl' }));
     expect(screen.getByText(/Downloaded media and other tools remain/)).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove gallery-dl' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm remove' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Stop active media downloads before removing this tool'
     );
@@ -82,10 +82,39 @@ describe('Media downloader', () => {
       'aria-pressed',
       'true'
     );
-    fireEvent.click(screen.getByRole('button', { name: /Install deno/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Get Deno/ }));
     await waitFor(() =>
       expect(fetchMock.mock.calls.some(([url]) => url.endsWith('/install'))).toBe(true)
     );
+  });
+  it('opens individual video helpers without losing the draft or removing the wrong tool', async () => {
+    const fetch = vi.fn(async () =>
+      Response.json({
+        ...snapshot,
+        tools: [
+          snapshot.tools[0],
+          { ...snapshot.tools[1], helpers: ['deno'] },
+          { name: 'deno', path: '', canInstall: true, installBytes: 1000 },
+          { name: 'ffmpeg', path: '/managed/ffmpeg', canRemove: true },
+        ],
+      })
+    );
+    vi.stubGlobal('fetch', fetch);
+    render(<MediaDownloader initialTool="yt-dlp" />);
+    expect(await screen.findByText('Includes Deno.')).toBeVisible();
+    const url = screen.getByLabelText('Link to save');
+    fireEvent.change(url, { target: { value: 'https://example.org/clip' } });
+    const select = screen.getByLabelText('Video tool');
+    fireEvent.change(select, { target: { value: 'ffmpeg' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Remove FFmpeg' }));
+    fireEvent.change(select, { target: { value: 'deno' } });
+    expect(screen.queryByRole('button', { name: 'Confirm remove' })).toBeNull();
+    expect(screen.getByRole('button', { name: /Get Deno/ })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Set up yt-dlp' }));
+    expect(select).toHaveValue('yt-dlp');
+    expect(screen.getByRole('button', { name: /Get yt-dlp/ })).toBeEnabled();
+    expect(url).toHaveValue('https://example.org/clip');
+    expect(fetch).toHaveBeenCalledOnce();
   });
   it('redacts URLs echoed by failed snapshot reads, vendor messages and action or inspection errors', async () => {
     let snapshots = 0;
@@ -335,7 +364,7 @@ describe('Media downloader', () => {
       await pending.catch(() => {});
     });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Install yt-dlp/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Get yt-dlp/ })).toBeEnabled();
     expect(screen.queryByRole('button', { name: 'Cancel operation' })).not.toBeInTheDocument();
   });
 
@@ -366,10 +395,10 @@ describe('Media downloader', () => {
     vi.stubGlobal('fetch', fetcher);
     render(<MediaDownloader />);
     expect(await screen.findByRole('button', { name: 'Retry' })).toBeDisabled();
-    expect(screen.getByText('Install yt-dlp before retrying this download.')).toBeVisible();
+    expect(screen.getByText('Set up yt-dlp before retrying this download.')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Review yt-dlp setup' }));
     expect(screen.getByRole('region', { name: 'Engine setup' })).toHaveFocus();
-    expect(screen.getByRole('button', { name: /Install yt-dlp/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Get yt-dlp/ })).toBeEnabled();
     expect(fetcher).toHaveBeenCalledOnce();
     enginePresent = true;
     fireEvent.click(screen.getByRole('button', { name: 'Refresh media queue' }));
@@ -404,7 +433,7 @@ describe('Media downloader', () => {
       target: { value: 'https://example.org/watch' },
     });
     expect(screen.getByRole('button', { name: 'Queue download' })).toBeDisabled();
-    fireEvent.click(await screen.findByRole('button', { name: 'Install yt-dlp · 20.0 MiB' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Get yt-dlp · 20.0 MiB' }));
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Queue download' })).toBeEnabled()
     );

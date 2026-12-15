@@ -9,12 +9,8 @@ const extension = {
     darwin: 'Install Nmap for macOS and add it to PATH.',
     linux: 'Install the nmap package.',
   },
-  afterSetup:
-    'Review the target before scanning. The built-in TCP scanner and XML import also work alone.',
-  notes: [
-    'Review the authorized target, ports and bounded plan before starting a scan.',
-    'Offline XML import needs no Nmap installation and does not verify a hinted protocol.',
-  ],
+  afterSetup: 'Check the authorized scope before starting.',
+  notes: ['Built-in TCP checks and offline XML import work without Nmap.'],
 } satisfies ExtensionPack;
 
 export default extension;

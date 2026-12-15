@@ -3,7 +3,7 @@
     "id": "tailscale",
     "name": "Tailscale",
     "group": "Connect & publish",
-    "summary": "Use the installed Tailscale client to inspect peers and review local actions.",
+    "summary": "Check peers and connections with the Tailscale client.",
     "capability": "native-workbench",
     "route": "/network/tailnet",
     "openLabel": "Open Tailscale"
@@ -12,7 +12,7 @@
     "id": "cloudflared",
     "name": "Cloudflare Tunnel",
     "group": "Connect & publish",
-    "summary": "Inspect local connectors and review bounded tunnel and configuration actions.",
+    "summary": "Inspect tunnels or share a local service with cloudflared.",
     "capability": "native-workbench",
     "route": "/tunnels",
     "openLabel": "Open Cloudflare Tunnel"
@@ -21,7 +21,7 @@
     "id": "netbird",
     "name": "NetBird",
     "group": "Connect & publish",
-    "summary": "Use the installed NetBird client to inspect peers, paths and relays.",
+    "summary": "Check peers, paths and relays with NetBird.",
     "capability": "native-workbench",
     "route": "/extensions/netbird",
     "openLabel": "Open NetBird"
@@ -30,7 +30,7 @@
     "id": "wireshark",
     "name": "Wireshark capture",
     "group": "Inspect traffic & services",
-    "summary": "Live capture requires dumpcap. Packet files open in the built-in reader.",
+    "summary": "Capture with dumpcap or read packet files without setup.",
     "capability": "native-workbench",
     "route": "/network/packets",
     "openLabel": "Open live capture"
@@ -39,7 +39,7 @@
     "id": "nmap",
     "name": "Nmap",
     "group": "Inspect traffic & services",
-    "summary": "Scanning requires Nmap on this host. Existing XML reports open in the evidence map without Nmap.",
+    "summary": "Use installed Nmap or import XML reports without setup.",
     "capability": "native-workbench",
     "route": "/network/nmap",
     "openLabel": "Open Nmap"
@@ -48,7 +48,7 @@
     "id": "aria2",
     "name": "aria2",
     "group": "Transfer files",
-    "summary": "Power resumable local downloads and file verification.",
+    "summary": "Resume downloads and verify files.",
     "capability": "native-workbench",
     "route": "/downloader",
     "openLabel": "Open Downloader"
@@ -57,98 +57,98 @@
     "id": "caddy",
     "name": "Caddy",
     "group": "Connect & publish",
-    "summary": "Set up a local reverse proxy and prepare a read-only upstream observation.",
+    "summary": "Run a reverse proxy and check its upstreams.",
     "capability": "command-guide"
   },
   {
     "id": "ngrok",
     "name": "ngrok",
     "group": "Connect & publish",
-    "summary": "Review a vendor-managed public endpoint recipe; requires your ngrok account.",
+    "summary": "Share a service with your ngrok account.",
     "capability": "command-guide"
   },
   {
     "id": "openssh",
     "name": "OpenSSH",
     "group": "Connect & publish",
-    "summary": "Prepare a loopback-only SSH forward, then inspect its local service endpoint.",
+    "summary": "Forward a service to a local port over SSH.",
     "capability": "command-guide"
   },
   {
     "id": "docker",
     "name": "Docker",
     "group": "Containers & clusters",
-    "summary": "Find a container’s mapped port and prepare an unsent local HTTP request.",
+    "summary": "Find a container’s mapped HTTP port.",
     "capability": "command-guide"
   },
   {
     "id": "podman",
     "name": "Podman",
     "group": "Containers & clusters",
-    "summary": "Check native container port mappings and inspect a chosen local endpoint.",
+    "summary": "Inspect a container through its mapped port.",
     "capability": "command-guide"
   },
   {
     "id": "kubectl",
     "name": "kubectl",
     "group": "Containers & clusters",
-    "summary": "Review an authorized loopback port-forward and inspect the forwarded service.",
+    "summary": "Forward a Kubernetes service to a local port.",
     "capability": "command-guide"
   },
   {
     "id": "openssl",
     "name": "OpenSSL",
     "group": "Inspect traffic & services",
-    "summary": "Compare native certificate and TLS observations with built-in diagnostics.",
+    "summary": "Compare certificate checks with built-in TLS diagnostics.",
     "capability": "command-guide"
   },
   {
     "id": "codex",
     "name": "Codex CLI",
     "group": "AI & agents",
-    "summary": "Prepare a local MCP configuration fragment for your paired Codex client.",
+    "summary": "Connect Codex to ProtoPeek over local MCP.",
     "capability": "mcp-setup"
   },
   {
     "id": "claude-code",
     "name": "Claude Code",
     "group": "AI & agents",
-    "summary": "Prepare a local MCP configuration fragment for your paired Claude Code client.",
+    "summary": "Connect Claude Code over local MCP.",
     "capability": "mcp-setup"
   },
   {
     "id": "gemini-cli",
     "name": "Gemini CLI",
     "group": "AI & agents",
-    "summary": "Merge a generated local MCP fragment into your Gemini CLI settings.",
+    "summary": "Add ProtoPeek to Gemini’s MCP settings.",
     "capability": "mcp-setup"
   },
   {
     "id": "opencode",
     "name": "OpenCode",
     "group": "AI & agents",
-    "summary": "Merge a generated local MCP fragment into your OpenCode configuration.",
+    "summary": "Add ProtoPeek to OpenCode’s MCP settings.",
     "capability": "mcp-setup"
   },
   {
     "id": "ollama",
     "name": "Ollama",
     "group": "AI & agents",
-    "summary": "Set up your local model server and prepare a request to its model-list API.",
+    "summary": "Check the models available in your local server.",
     "capability": "endpoint-guide"
   },
   {
     "id": "lm-studio",
     "name": "LM Studio",
     "group": "AI & agents",
-    "summary": "Prepare an HTTP model-list request for your already-running local server.",
+    "summary": "List models on your local server over HTTP.",
     "capability": "endpoint-guide"
   },
   {
     "id": "chatgpt",
     "name": "ChatGPT web",
     "group": "AI & agents",
-    "summary": "Open a companion guide with a fixed prompt; no local connector or service data.",
+    "summary": "Copy a starting prompt without service data.",
     "capability": "external-link"
   }
 ]

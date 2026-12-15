@@ -2,6 +2,7 @@
 package communitytools
 
 import (
+	"bytes"
 	_ "embed"
 	"encoding/json"
 	"fmt"
@@ -9,10 +10,15 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"sync"
 )
 
 //go:embed catalog.json
 var catalogJSON []byte
+
+// The embedded manifest is immutable. Parse it only on the first request and
+// share the validated records across status, installation and CLI lookups.
+var catalog = sync.OnceValues(func() ([]Entry, error) { return parseCatalog(catalogJSON) })
 
 type Asset struct {
 	Platform     string `json:"platform"`
@@ -111,7 +117,7 @@ func validate(entries []Entry) error {
 
 func parseCatalog(data []byte) ([]Entry, error) {
 	var entries []Entry
-	decoder := json.NewDecoder(strings.NewReader(string(data)))
+	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&entries); err != nil {
 		return nil, err
@@ -130,7 +136,7 @@ func parseCatalog(data []byte) ([]Entry, error) {
 
 // IDs returns the catalog identifiers without touching user storage or the network.
 func IDs() []string {
-	entries, err := parseCatalog(catalogJSON)
+	entries, err := catalog()
 	if err != nil {
 		return nil
 	}
@@ -142,8 +148,9 @@ func IDs() []string {
 }
 
 func IsKnown(id string) bool {
-	for _, known := range IDs() {
-		if known == id {
+	entries, _ := catalog()
+	for _, known := range entries {
+		if known.ID == id {
 			return true
 		}
 	}

@@ -175,7 +175,7 @@ func partialCandidate(path string, files []installedFile) bool {
 	if checkExistingAncestors(dir) != nil {
 		return false
 	}
-	entries, err := os.ReadDir(dir)
+	entries, err := toolDirectoryEntries(dir)
 	if err != nil {
 		return false
 	}

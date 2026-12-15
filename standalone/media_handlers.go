@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/shreyam1008/ProtoPeek/internal/extensionstore"
 	"github.com/shreyam1008/ProtoPeek/internal/media"
 )
 
@@ -58,6 +59,13 @@ func registerMediaHandlers(mux *http.ServeMux, service *media.Service, factory f
 		}
 	})
 	admission := newAdmissionLimiter(3)
+	writeTools := func(w http.ResponseWriter, r *http.Request, service *media.Service) {
+		if r.URL.RawQuery == "view=library" {
+			writeLibrary(w, extensionstore.MediaInventory(service))
+			return
+		}
+		writeTransferJSON(w, http.StatusOK, service.Snapshot())
+	}
 	registerTransferConfigPOST(mux, admission, "/api/media/install", "install media engine", func(w http.ResponseWriter, r *http.Request) {
 		var input struct {
 			Engine string `json:"engine"`
@@ -93,7 +101,7 @@ func registerMediaHandlers(mux *http.ServeMux, service *media.Service, factory f
 			writeTransferError(w, err, http.StatusBadRequest)
 			return
 		}
-		writeTransferJSON(w, http.StatusOK, service.Snapshot())
+		writeTools(w, r, service)
 	})
 	registerTransferConfigPOST(mux, admission, "/api/media/remove", "remove media engine", func(w http.ResponseWriter, r *http.Request) {
 		var input struct {
@@ -119,7 +127,7 @@ func registerMediaHandlers(mux *http.ServeMux, service *media.Service, factory f
 			}
 			return
 		}
-		writeTransferJSON(w, http.StatusOK, service.Snapshot())
+		writeTools(w, r, service)
 	})
 	registerTransferConfigPOST(mux, admission, "/api/media/inspect", "inspect media", func(w http.ResponseWriter, r *http.Request) {
 		var input struct {

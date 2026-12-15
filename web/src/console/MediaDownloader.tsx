@@ -1,6 +1,7 @@
 import { ArrowDownToLine, RefreshCw, Search } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchJSON } from './api';
+import { pendingChange, startChange, toolName } from './companion-change';
 import { DirectoryPicker } from './DirectoryPicker';
 import { safeDownloadMessage, safeSourceLabel } from './download-source';
 import { PickForTransfer, formatBytes as size } from './FilesToSend';
@@ -13,6 +14,7 @@ type Tool = {
   path: string;
   version: string;
   installBytes: number;
+  helpers?: string[];
   canInstall: boolean;
   canRemove?: boolean;
   incomplete?: boolean;
@@ -60,7 +62,13 @@ const choices = [
 ];
 
 type MediaTool = 'yt-dlp' | 'gallery-dl' | 'deno' | 'ffmpeg';
-export default function MediaDownloader({ initialTool }: { initialTool?: MediaTool }) {
+export default function MediaDownloader({
+  initialTool,
+  selection = initialTool,
+}: {
+  initialTool?: MediaTool;
+  selection?: string;
+}) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [engine, setEngine] = useState(
     initialTool === 'gallery-dl' ? 'gallery-dl' : initialTool ? 'yt-dlp' : 'native-go'
@@ -71,7 +79,12 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
   const [directory, setDirectory] = useState('');
   const [start, setStart] = useState(1);
   const [end, setEnd] = useState(1);
-  const [busy, setBusy] = useState('');
+  const [task, setTask] = useState('');
+  const [change, setChange] = useState(() => pendingChange);
+  const setupTask = change
+    ? `${change.action === 'install' ? 'Installing' : 'Removing'} ${toolName(change.id)}`
+    : '';
+  const busy = task || (change?.media ? setupTask : '');
   const [error, setError] = useState('');
   const [snapshotError, setSnapshotError] = useState('');
   const [notice, setNotice] = useState('');
@@ -86,22 +99,27 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
   const snapshotRevision = useRef(0);
   const setupSection = useRef<HTMLElement>(null);
   const range = useRef<HTMLDetailsElement>(null);
-  const appliedTool = useRef<MediaTool>(undefined);
+  const appliedTool = useRef<string>(undefined);
+  const selectTool = useCallback((name: string) => {
+    setSetupName(name);
+    setConfirmRemove('');
+  }, []);
   useEffect(() => {
-    if (initialTool && appliedTool.current !== initialTool) {
-      appliedTool.current = initialTool;
+    if (initialTool && appliedTool.current !== selection) {
+      appliedTool.current = selection;
+      inspection.current?.abort();
+      setPreview(null);
       setEngine(initialTool === 'gallery-dl' ? 'gallery-dl' : 'yt-dlp');
-      setSetupName(initialTool);
+      selectTool(initialTool);
       setupSection.current?.focus({ preventScroll: true });
       setupSection.current?.scrollIntoView?.({ block: 'start' });
       setFormat('video');
-      setConfirmRemove('');
     }
-  }, [initialTool]);
-  const refresh = useCallback(async (signal?: AbortSignal) => {
+  }, [initialTool, selection, selectTool]);
+  const refresh = useCallback(async (signal?: AbortSignal, updated?: Snapshot) => {
     const revision = ++snapshotRevision.current;
     try {
-      const next = await fetchJSON<Snapshot>('api/media/snapshot', { signal });
+      const next = updated ?? (await fetchJSON<Snapshot>('api/media/snapshot', { signal }));
       if (!signal?.aborted && revision === snapshotRevision.current) {
         setSnapshot(next);
         setSnapshotError('');
@@ -119,8 +137,36 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
     void refresh(controller.signal);
     return () => controller.abort();
   }, [refresh]);
-  useTransferProgress(moving && !busy, refresh);
+  useTransferProgress(moving && !task, refresh);
   useEffect(() => () => operation.current?.abort(), []);
+  useEffect(() => {
+    if (!change) return;
+    const controller = new AbortController();
+    const finish = async (response?: unknown) => {
+      if (controller.signal.aborted) return;
+      const cancelled = change.abort.signal.aborted;
+      if (cancelled) setNotice('Download cancelled. Check installed tools for completed helpers.');
+      else if (response instanceof Error) setError(`${toolName(change.id)}: ${response.message}`);
+      else if (change.media && change.action === 'remove')
+        setNotice('Managed tool removed. Your downloaded media remains.');
+      if (change.media) {
+        const next = response as Snapshot;
+        await refresh(
+          controller.signal,
+          !cancelled && Array.isArray(next?.jobs) && Array.isArray(next.tools) ? next : undefined
+        );
+      }
+      if (!controller.signal.aborted) setChange(undefined);
+    };
+    void change.result.then(finish, finish);
+    return () => controller.abort();
+  }, [change, refresh]);
+  function changeTool(action: 'install' | 'remove') {
+    setError('');
+    setNotice('');
+    setConfirmRemove('');
+    setChange(startChange(setupName, action, 'files'));
+  }
   function clearInspection() {
     const pending = inspection.current;
     if (pending) {
@@ -128,7 +174,7 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
       inspection.current = null;
       if (operation.current === pending) {
         operation.current = null;
-        setBusy('');
+        setTask('');
       }
     }
     setPreview(null);
@@ -138,14 +184,13 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
   function choose(id: string) {
     clearInspection();
     setEngine(id);
-    setSetupName(id);
-    setConfirmRemove('');
+    selectTool(id);
     setFormat(id === 'native-go' ? 'auto' : 'video');
   }
   async function mutate(path: string, body: unknown, label: string) {
     const controller = new AbortController();
     operation.current = controller;
-    setBusy(label);
+    setTask(label);
     setError('');
     setNotice('');
     try {
@@ -162,7 +207,6 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
           if (range.current) range.current.open = false;
           setNotice(queuedNotice);
         }
-        if (path === 'remove') setNotice('Managed tool removed. Your downloaded media remains.');
       }
     } catch (cause) {
       if (!controller.signal.aborted)
@@ -170,7 +214,7 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
     } finally {
       if (operation.current === controller) {
         operation.current = null;
-        setBusy('');
+        setTask('');
       }
     }
   }
@@ -212,12 +256,32 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
       >
         <div>
           <strong>
-            {setupName === 'native-go' ? 'Built-in media engine' : setupName}{' '}
+            {engine === 'yt-dlp' ? (
+              <select
+                aria-label="Video tool"
+                value={setupName}
+                onChange={(event) => selectTool(event.target.value)}
+              >
+                {['yt-dlp', 'deno', 'ffmpeg'].map((id) => (
+                  <option key={id} value={id}>
+                    {toolName(id)}
+                  </option>
+                ))}
+              </select>
+            ) : setupName === 'native-go' ? (
+              'Built-in media engine'
+            ) : (
+              setupName
+            )}{' '}
             {setupTool
               ? setupTool.invalid
                 ? '· Needs attention'
                 : setupTool.path
-                  ? '· Available'
+                  ? setupTool.canRemove
+                    ? '· Installed'
+                    : setupName === 'native-go'
+                      ? '· Available'
+                      : '· On PATH'
                   : '· Setup needed'
               : snapshot || snapshotError
                 ? '· Not observed'
@@ -232,40 +296,42 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
                   : (setupTool?.help ?? 'Refresh to check local capabilities.')}
             </p>
           )}
+          {setupTool?.canInstall && setupTool.helpers?.length ? (
+            <p>Includes {setupTool.helpers.map(toolName).join(' and ')}.</p>
+          ) : null}
           {(setupName === 'deno' || setupName === 'ffmpeg') && (
             <p>
-              This supports Video &amp; audio downloads; it is not a standalone download engine.
+              This helps yt-dlp download video and audio. It is not a standalone download engine.
             </p>
           )}
         </div>
+        {engine === 'yt-dlp' && setupName !== engine && tool && !tool.path && (
+          <button type="button" onClick={() => selectTool(engine)}>
+            Set up yt-dlp
+          </button>
+        )}
         {setupTool?.canInstall &&
           (!setupTool.path || (setupName === 'yt-dlp' && setupTool.installBytes > 0)) && (
             <button
               type="button"
-              disabled={Boolean(busy)}
-              onClick={() =>
-                void mutate(
-                  'install',
-                  { engine: setupName },
-                  `Installing ${setupName} · ${size(setupTool.installBytes)}`
-                )
-              }
+              disabled={!!(change || task)}
+              onClick={() => changeTool('install')}
             >
               {setupTool.incomplete
                 ? 'Repair setup'
                 : setupTool.path
-                  ? 'Complete setup'
-                  : `Install ${setupName}`}{' '}
+                  ? 'Get helpers'
+                  : `Get ${toolName(setupName)}`}{' '}
               · {size(setupTool.installBytes)}
             </button>
           )}
         {setupTool?.canRemove && !confirmRemove && (
           <button
             type="button"
-            disabled={Boolean(busy)}
+            disabled={!!(change || task)}
             onClick={() => setConfirmRemove(setupName)}
           >
-            Remove managed {setupName}
+            Remove {toolName(setupName)}
           </button>
         )}
         {setupName === 'archivebox' && setupTool && !setupTool.path && (
@@ -277,13 +343,17 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
             ArchiveBox setup
           </a>
         )}
-        {setupName === 'gallery-dl' &&
+        {(setupName === 'gallery-dl' || setupName === 'yt-dlp') &&
           setupTool &&
           !setupTool.invalid &&
           !setupTool.path &&
           !setupTool.canInstall && (
             <a
-              href="https://github.com/mikf/gallery-dl#installation"
+              href={
+                setupName === 'yt-dlp'
+                  ? 'https://github.com/yt-dlp/yt-dlp#installation'
+                  : 'https://github.com/mikf/gallery-dl#installation'
+              }
               target="_blank"
               rel="noreferrer"
             >
@@ -311,32 +381,29 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
       {confirmRemove && (
         <section className="pp-media-setup" aria-label="Confirm media tool removal">
           <p>
-            Remove verified {confirmRemove} from ProtoPeek? Downloaded media and other tools remain.
-            Stop active downloads that use it first.
+            Remove verified {toolName(confirmRemove)} from ProtoPeek? Downloaded media and other
+            tools remain. Stop active downloads that use it first.
           </p>
-          <button
-            type="button"
-            disabled={Boolean(busy)}
-            onClick={() => {
-              const target = confirmRemove;
-              setConfirmRemove('');
-              void mutate('remove', { engine: target }, `Removing ${target}`);
-            }}
-          >
-            Remove {confirmRemove}
+          <button type="button" disabled={Boolean(busy)} onClick={() => changeTool('remove')}>
+            Confirm remove
           </button>
           <button type="button" disabled={Boolean(busy)} onClick={() => setConfirmRemove('')}>
             Cancel
           </button>
         </section>
       )}
-      <OperationStatus busy={Boolean(busy)} label={busy} />
-      {(busy.startsWith('Installing') || busy === 'Inspecting page') && (
+      <OperationStatus busy={!!(task || change)} label={task || setupTask} />
+      {change?.action === 'install' && (
+        <button type="button" onClick={() => change.abort.abort()}>
+          Cancel download
+        </button>
+      )}
+      {busy === 'Inspecting page' && (
         <button
           type="button"
           onClick={() => {
             operation.current?.abort();
-            setBusy('');
+            setTask('');
             setNotice('Operation cancelled.');
           }}
         >
@@ -403,7 +470,7 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
                 const controller = new AbortController();
                 operation.current = controller;
                 inspection.current = controller;
-                setBusy('Inspecting page');
+                setTask('Inspecting page');
                 setError('');
                 setPreview(null);
                 try {
@@ -424,7 +491,7 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
                   if (inspection.current === controller) inspection.current = null;
                   if (operation.current === controller) {
                     operation.current = null;
-                    setBusy('');
+                    setTask('');
                   }
                 }
               }}
@@ -578,7 +645,7 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
                 {active(job) ? (
                   <button
                     type="button"
-                    disabled={Boolean(busy)}
+                    disabled={!!task}
                     onClick={() =>
                       void mutate('action', { id: job.id, action: 'cancel' }, 'Cancelling download')
                     }
@@ -617,7 +684,7 @@ export default function MediaDownloader({ initialTool }: { initialTool?: MediaTo
               </div>
               {!active(job) && job.status !== 'completed' && !engineAvailable && (
                 <>
-                  <p>Install {job.request.engine} before retrying this download.</p>
+                  <p>Set up {job.request.engine} before retrying this download.</p>
                   <button
                     type="button"
                     disabled={!!busy}

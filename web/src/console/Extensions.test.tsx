@@ -7,6 +7,7 @@ import { catalogIds, type ExtensionId, type SingleExtensionSnapshot } from './ex
 import type { ExtensionPack } from './extension-pack';
 import { extensionPreferencesKey } from './extension-preferences';
 import { httpDraftStorageKey } from './http-draft-store';
+import { mediaIds } from './media-packs';
 import { createProtoPeekRouter } from './router';
 
 const mocks = vi.hoisted(() => ({ loadPack: vi.fn() }));
@@ -51,6 +52,31 @@ const communityCount = communityCatalog.filter(
   (entry) => !(catalogIds as readonly string[]).includes(entry.id)
 ).length;
 
+const inventory = {
+  schemaVersion: 1,
+  platform: 'linux',
+  tools: ['cloudflared', 'aria2', ...communityCatalog.map(({ id }) => id), ...mediaIds].map(
+    (id) => ({
+      id,
+      status: 'unavailable',
+      version: '',
+      installBytes: 0,
+      canInstall: false,
+      canRemove: false,
+      message: 'No package.',
+      ...(id === 'aria2' ? { status: 'available', canInstall: true } : {}),
+      ...(id === 'jq' || id === 'grpcurl'
+        ? {
+            status: 'available',
+            version: '1.2.3',
+            installBytes: 1048576,
+            canInstall: true,
+          }
+        : {}),
+    })
+  ),
+};
+
 function stubLegacyFetch(legacy: (url: string, init: RequestInit) => unknown) {
   const managed = vi.fn(async () =>
     Response.json({
@@ -66,6 +92,8 @@ function stubLegacyFetch(legacy: (url: string, init: RequestInit) => unknown) {
   );
   vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
     if (String(url).includes('/api/extensions/managed?id=caddy')) return managed();
+    if (String(url).endsWith('/api/extensions/managed?view=library'))
+      return Promise.resolve(Response.json(inventory));
     return legacy(url, init ?? {});
   });
   return managed;
@@ -83,15 +111,120 @@ afterEach(() => {
 });
 
 describe('optional extension library', () => {
-  it('keeps the compact category selector and category buttons in sync', async () => {
+  it('refreshes the returning library if an install fails after visiting another tool', async () => {
+    let finish!: (response: Response) => void;
+    const pending = new Promise<Response>((resolve) => {
+      finish = resolve;
+    });
+    const fetch = vi.fn(async (_url: string, init: RequestInit) =>
+      init.method === 'POST' ? pending : Response.json(inventory)
+    );
+    vi.stubGlobal('fetch', fetch);
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Get jq' }));
+    fireEvent.click(screen.getByRole('link', { name: 'grpcurl' }));
+    await screen.findByRole('heading', { level: 1, name: 'grpcurl' });
+    expect(screen.getByRole('button', { name: 'Cancel download' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('link', { name: /Extension library/ }));
+    await screen.findByRole('searchbox');
+    await act(async () => finish(new Response('Package unavailable', { status: 502 })));
+    expect(await screen.findByRole('alert')).toHaveTextContent('jq: Package unavailable');
+    expect(screen.getByRole('button', { name: 'Installed (0)' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Get jq' })).toBeEnabled();
+    expect(fetch.mock.calls.map(([, init]) => init.method ?? 'GET')).toEqual([
+      'GET',
+      'POST',
+      'GET',
+    ]);
+  });
+
+  it('keeps unrelated operations usable after cancellation and ignores the late install result', async () => {
+    let finish!: (response: Response) => void;
+    let signal: AbortSignal | null | undefined;
+    const fetch = vi.fn(async (_url: string, init: RequestInit) => {
+      if (init.method !== 'POST') return Response.json(inventory);
+      signal = init.signal;
+      return new Promise<Response>((resolve) => {
+        finish = resolve;
+      });
+    });
+    vi.stubGlobal('fetch', fetch);
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Get jq' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Setup' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel download' }));
+    expect(signal?.aborted).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    await act(async () =>
+      finish(
+        Response.json({
+          ...inventory.tools.find((t) => t.id === 'jq'),
+          status: 'installed',
+          canRemove: true,
+          canInstall: false,
+          installBytes: 0,
+        })
+      )
+    );
+    expect(screen.queryByRole('button', { name: 'Remove jq' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Get grpcurl' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Check companion status' }));
+    expect(await screen.findByRole('button', { name: 'Get jq' })).toBeEnabled();
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+  it('keeps a busy tool visible in Installed until its status can be rechecked', async () => {
+    const tools = inventory.tools.map((tool) =>
+      tool.id === 'jq'
+        ? { ...tool, status: 'installed', canInstall: false, canRemove: true, installBytes: 0 }
+        : tool
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) =>
+        init.method === 'POST'
+          ? new Response('Companion is running', { status: 409 })
+          : Response.json({ ...inventory, tools })
+      )
+    );
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Installed (1)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove jq' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm remove' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Companion is running');
+    expect(screen.getByRole('link', { name: 'jq' })).toHaveFocus();
+    expect(screen.queryByText('No installed tools to remove.')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Check companion status' }));
+    expect(await screen.findByRole('button', { name: 'Remove jq' })).toBeEnabled();
+  });
+  it('rejects an inventory with duplicate identities but keeps the setup guides usable', async () => {
+    const tools = [...inventory.tools.slice(1), inventory.tools[1]];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ ...inventory, tools }))
+    );
+    show();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not read companion status');
+    expect(screen.queryByRole('button', { name: /^Get / })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Docker' })).toHaveAttribute(
+      'href',
+      '/extensions?extension=docker'
+    );
+  });
+  it('combines category and installation filters across the library', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json(inventory))
+    );
     show();
     const category = await screen.findByRole('combobox', { name: 'Category' });
-    fireEvent.change(category, { target: { value: 'Managed' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Managed' }));
     expect(screen.getByRole('button', { name: 'Managed' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getAllByRole('article')).toHaveLength(communityCatalog.length + 6);
-    fireEvent.click(screen.getByRole('button', { name: 'Media' }));
+    fireEvent.change(category, { target: { value: 'Media' } });
     expect(category).toHaveValue('Media');
-    expect(screen.getByRole('heading', { name: 'yt-dlp' })).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(4);
+    expect(screen.getByRole('link', { name: 'yt-dlp' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Get / })).toBeNull();
   });
 
   it('distinguishes an installed managed Caddy from a missing PATH installation', async () => {
@@ -122,37 +255,42 @@ describe('optional extension library', () => {
   });
 
   it('finds each managed companion once and opens a local install path', async () => {
-    const fetch = vi.fn(async () =>
-      Response.json({
-        id: 'grpcurl',
-        status: 'available',
-        version: '1.0',
-        installBytes: 42,
-        canInstall: true,
-        canRemove: false,
-        message: 'Available.',
-        sourceUrl: 'https://github.com/example/project/releases/download/v1/file',
-      })
+    const fetch = vi.fn(async (url: string) =>
+      url.endsWith('?view=library')
+        ? Response.json(inventory)
+        : Response.json({
+            id: 'grpcurl',
+            status: 'available',
+            version: '1.0',
+            installBytes: 42,
+            canInstall: true,
+            canRemove: false,
+            message: 'Available.',
+            sourceUrl: 'https://github.com/example/project/releases/download/v1/file',
+          })
     );
     vi.stubGlobal('fetch', fetch);
     show();
     fireEvent.click(await screen.findByRole('button', { name: 'Managed' }));
     expect(screen.getAllByRole('article')).toHaveLength(communityCatalog.length + 6);
-    expect(screen.getAllByRole('heading', { name: 'Caddy' })).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Inspect traffic & services' }));
-    expect(screen.getByRole('heading', { name: 'grpcurl' })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Caddy' })).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: 'kubectl' })).toHaveLength(1);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Category' }), {
+      target: { value: 'Inspect traffic & services' },
+    });
+    expect(screen.getByRole('link', { name: 'grpcurl' })).toBeInTheDocument();
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search extensions' }), {
       target: { value: 'grpcurl' },
     });
     expect(screen.getAllByRole('article')).toHaveLength(1);
-    expect(screen.getByText('Managed CLI companion')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('link', { name: 'Open setup' }));
+    expect(await screen.findByRole('button', { name: 'Get grpcurl' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('link', { name: 'Details' }));
     expect(await screen.findByRole('heading', { name: 'grpcurl', level: 1 })).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Install grpcurl' })).toHaveClass(
+    expect(await screen.findByRole('button', { name: 'Get grpcurl' })).toHaveClass(
       'pp-button-primary'
     );
-    expect(screen.getByRole('button', { name: 'Install grpcurl' })).toBeEnabled();
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Get grpcurl' })).toBeEnabled();
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
   it('prepares the full endpoint as an unsent memory-only HTTP draft', async () => {
     const fetch = vi.fn();
@@ -207,7 +345,7 @@ describe('optional extension library', () => {
     );
     show('/extensions?extension=caddy');
     await screen.findByRole('button', { name: 'Check PATH' });
-    await screen.findByRole('button', { name: 'Install Caddy' });
+    await screen.findByRole('button', { name: 'Get Caddy' });
     fireEvent.click(screen.getByRole('button', { name: 'Check PATH' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel check' }));
     expect(signal?.aborted).toBe(true);
@@ -216,8 +354,8 @@ describe('optional extension library', () => {
     expect(screen.queryByText('Executable located')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Check PATH' })).toBeEnabled();
   });
-  it('shows integrations and four media tools, filters and pins without checking, preloading packs or downloading tools', async () => {
-    const fetch = vi.fn();
+  it('filters and pins with just one local inventory read, no preload or download', async () => {
+    const fetch = vi.fn(async () => Response.json(inventory));
     vi.stubGlobal('fetch', fetch);
     show();
     await screen.findByRole('heading', { name: 'Extension library', level: 1 });
@@ -234,12 +372,12 @@ describe('optional extension library', () => {
       'href',
       '/network/packets?mode=file'
     );
-    fireEvent.click(screen.getByText('What is included and what needs setup?'));
+    fireEvent.click(screen.getByText('Built-in tools'));
     expect(screen.getByRole('link', { name: 'Read a packet file' })).toHaveAttribute(
       'href',
       '/network/packets?mode=file'
     );
-    for (const link of screen.getAllByRole('link', { name: /Open setup|Setup & details/ }))
+    for (const link of screen.getAllByRole('link', { name: /Set up|Details/ }))
       fireEvent.mouseEnter(link);
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search extensions' }), {
       target: { value: 'docker' },
@@ -254,13 +392,19 @@ describe('optional extension library', () => {
       pinned: ['docker'],
     });
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '' } });
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Pinned (1)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pinned (1)' }));
     expect(screen.getAllByRole('article')).toHaveLength(1);
     expect(mocks.loadPack).not.toHaveBeenCalled();
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(
+      expect.stringMatching(/\/api\/extensions\/managed\?view=library$/),
+      expect.objectContaining({ cache: 'no-store' })
+    );
   });
   it('recovers empty filters and shows preference failures without losing the in-memory selection', async () => {
-    vi.stubGlobal('fetch', vi.fn());
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json(inventory))
+    );
     show();
     await screen.findByRole('heading', { name: 'Extension library', level: 1 });
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'nothing-matches' } });
@@ -285,7 +429,7 @@ describe('optional extension library', () => {
     stubLegacyFetch(fetch);
     show('/extensions?extension=caddy');
     await screen.findByRole('button', { name: 'Check PATH' });
-    await screen.findByRole('button', { name: 'Install Caddy' });
+    await screen.findByRole('button', { name: 'Get Caddy' });
     expect(mocks.loadPack).toHaveBeenCalledExactlyOnceWith('caddy');
     expect(fetch).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText('Setup instructions for'), {
@@ -323,7 +467,7 @@ describe('optional extension library', () => {
     stubLegacyFetch(fetch);
     show('/extensions?extension=caddy');
     await screen.findByRole('button', { name: 'Check PATH' });
-    await screen.findByRole('button', { name: 'Install Caddy' });
+    await screen.findByRole('button', { name: 'Get Caddy' });
     fireEvent.click(screen.getByRole('button', { name: 'Check PATH' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Host unavailable');
     expect(screen.getByRole('link', { name: 'Official guide' })).toHaveAttribute(
@@ -352,7 +496,7 @@ describe('optional extension library', () => {
     );
     const { router } = show('/extensions?extension=caddy');
     await screen.findByRole('button', { name: 'Check PATH' });
-    await screen.findByRole('button', { name: 'Install Caddy' });
+    await screen.findByRole('button', { name: 'Get Caddy' });
     fireEvent.click(screen.getByRole('button', { name: 'Check PATH' }));
     await act(async () => {
       await router.navigate({ to: '/extensions', search: {} });

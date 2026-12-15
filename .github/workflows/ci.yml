@@ -117,12 +117,13 @@ jobs:
         if: ${{ !cancelled() }}
         run: go run ./scripts/agent-smoke
 
-      - name: Native managed cloudflared lifecycle
+      - name: Native managed cloudflared and kubectl lifecycles
         if: ${{ !cancelled() }}
         timeout-minutes: 5
         env:
           PROTOPEEK_CLOUDFLARED_INTEGRATION: '1'
-        run: go test -count=1 -v ./internal/managedtools -run '^TestNativeCloudflaredLifecycle$'
+          PROTOPEEK_KUBECTL_INTEGRATION: '1'
+        run: go test -count=1 -v ./internal/managedtools ./internal/communitytools -run '^TestNative(Cloudflared|Kubectl)Lifecycle$'
 
       - name: Exercise verified installer and failure paths
         if: ${{ !cancelled() }}
@@ -643,12 +644,13 @@ jobs:
         if: ${{ !cancelled() }}
         run: go run ./scripts/agent-smoke
 
-      - name: Native managed cloudflared lifecycle
+      - name: Native managed cloudflared and kubectl lifecycles
         if: ${{ !cancelled() }}
         timeout-minutes: 5
         env:
           PROTOPEEK_CLOUDFLARED_INTEGRATION: '1'
-        run: go test -count=1 -v ./internal/managedtools -run '^TestNativeCloudflaredLifecycle$'
+          PROTOPEEK_KUBECTL_INTEGRATION: '1'
+        run: go test -count=1 -v ./internal/managedtools ./internal/communitytools -run '^TestNative(Cloudflared|Kubectl)Lifecycle$'
 
       - name: Exercise verified installer and failure paths
         if: ${{ !cancelled() }}
