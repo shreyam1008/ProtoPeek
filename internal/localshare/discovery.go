@@ -51,8 +51,14 @@ func (s *Service) startDiscovery(ctx context.Context) {
 				continue
 			}
 			s.mu.Lock()
+			// A looped-back announcement must not consume the one-second
+			// reply window just as another device enables sharing.
+			if s.udp != conn || a.Fingerprint == s.fingerprint {
+				s.mu.Unlock()
+				continue
+			}
 			previous, known := s.peers[a.Fingerprint]
-			if a.Fingerprint != s.fingerprint && (known || len(s.peers) < maxPeers) && !previous.Manual {
+			if (known || len(s.peers) < maxPeers) && !previous.Manual {
 				s.peers[a.Fingerprint] = Peer{ID: a.Fingerprint, Name: a.Name, Address: net.JoinHostPort(source.IP.String(), fmt.Sprint(a.Port)), Seen: time.Now()}
 			}
 			s.mu.Unlock()
