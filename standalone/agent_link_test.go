@@ -87,6 +87,32 @@ func TestAgentAuthorizationAndRevocation(t *testing.T) {
 		t.Fatal("revoked token accepted")
 	}
 }
+func TestAgentChangelogIsReadOnlyAndOmitsLocalPaths(t *testing.T) {
+	mux, m := agentHarness(t)
+	token := agentEnable(t, mux, m, false)
+	call := func(args string) *httptest.ResponseRecorder {
+		return agentRequest(mux, "/api/agent/call", `{"name":"workbench_info","arguments":`+args+`}`, token, false)
+	}
+	var result struct {
+		Data struct {
+			Changelog map[string]any `json:"changelog"`
+		} `json:"data"`
+	}
+	r := call(`{"changelog":"current"}`)
+	if r.Code != 200 || json.Unmarshal(r.Body.Bytes(), &result) != nil {
+		t.Fatalf("offline request failed: %s", r.Body)
+	}
+	notes := result.Data.Changelog
+	if len(notes) != 3 || notes["channel"] != "stable" || notes["version"] != "test" || notes["notes"] == nil {
+		t.Fatalf("unexpected offline release data: %v", notes)
+	}
+	for _, args := range []string{`{"changelog":"apply"}`, `{"changelog":"current","confirm":true}`, `{"changelog":"latest","url":"https://example.com"}`} {
+		if call(args).Code != 400 {
+			t.Fatalf("accepted unsupported action %s", args)
+		}
+	}
+}
+
 func TestAgentRejectsRemoteOriginsAndMethods(t *testing.T) {
 	mux, _ := agentHarness(t)
 	for _, item := range []struct{ host, remote, origin string }{

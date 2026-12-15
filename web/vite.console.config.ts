@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { mergeConfig } from 'vite';
+import { mergeConfig, type Plugin } from 'vite';
 
 import {
   consolePreloadDependencies,
@@ -13,6 +14,25 @@ export default mergeConfig(sharedViteConfig(), {
   appType: 'spa',
   base: './',
   root: path.resolve(import.meta.dirname, 'console'),
+  plugins: [
+    {
+      name: 'local-release-notes',
+      generateBundle() {
+        // Package the current source and latest release for offline CLI and UI use.
+        const file = path.resolve(import.meta.dirname, '..', 'CHANGELOG.md');
+        this.addWatchFile(file);
+        const sections = readFileSync(file, 'utf8').replaceAll('\r\n', '\n').split(/^## /m);
+        this.emitFile({
+          type: 'asset',
+          fileName: 'changelog.md',
+          source: sections
+            .slice(1, 3)
+            .map((section) => `## ${section.trim()}\n`)
+            .join('\n'),
+        });
+      },
+    } satisfies Plugin,
+  ],
   build: {
     emptyOutDir: true,
     // Supported desktop browsers preload modules natively. Keep the preload hints, but do not

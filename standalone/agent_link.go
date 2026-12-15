@@ -22,6 +22,7 @@ import (
 	"github.com/shreyam1008/ProtoPeek/internal/extensions"
 	"github.com/shreyam1008/ProtoPeek/internal/netdiag"
 	"github.com/shreyam1008/ProtoPeek/internal/portscan"
+	"github.com/shreyam1008/ProtoPeek/internal/selfupdate"
 )
 
 const agentHistoryLimit = 32
@@ -373,7 +374,19 @@ func (m *agentManager) execute(ctx context.Context, tool agentlink.Tool, input j
 		m.mu.Lock()
 		allowWrites := m.allowWrites
 		m.mu.Unlock()
-		data, _ := json.Marshal(map[string]any{"version": m.version, "allowWrites": allowWrites, "guide": agentlink.Guide, "tools": agentlink.Tools(), "activityRoute": "/agents"})
+		info := map[string]any{"version": m.version, "allowWrites": allowWrites, "guide": agentlink.Guide, "tools": agentlink.Tools(), "activityRoute": "/agents"}
+		var args struct {
+			Changelog string `json:"changelog"`
+		}
+		_ = json.Unmarshal(input, &args)
+		if args.Changelog != "" {
+			changes, err := selfupdate.New(m.version).Changelog(ctx, args.Changelog == "latest")
+			if err != nil {
+				return agentlink.Result{Status: http.StatusBadGateway, Preview: "Could not check the release on GitHub. Try again or read the current changelog offline."}
+			}
+			info["changelog"] = changes
+		}
+		data, _ := json.Marshal(info)
 		return agentlink.Result{Status: 200, Data: data}
 	}
 	arguments := input

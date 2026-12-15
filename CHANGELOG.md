@@ -5,6 +5,11 @@ version source of truth.
 
 ## Unreleased
 
+- **Extension store:** Find tools by name or task, pin favorites and install or remove verified copies from compact cards. Browser capture and system setup stay available alongside managed tools.
+- **Updates:** Select the running version in the status bar. Choose **Update now** to check and install a newer release on your current channel, or check first to read the changes. Restart after active work finishes.
+- **CLI:** `pp update` updates direct installations. `pp update --current` shows local changes offline. `pp update --changelog` reads the latest release notes without installing.
+- **Paired CLI and MCP:** Ask `workbench_info` for the current or latest changelog without changing an update preview or installing software.
+
 ## v0.10.0 — 2026-12-15
 
 - **Check link** finds responsive and lazy images, posters, audio, video, streams, documents and archives. Filter by type, then download up to 32 selected files. For content loaded in a tab, get the optional **ProtoPeek Capture** helper from Extensions and copy selected links from Chrome or Edge.

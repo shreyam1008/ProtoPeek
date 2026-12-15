@@ -2,17 +2,18 @@
   height: 100%;
   overflow: auto;
   padding: var(--pp-workspace-gutter);
+  container-type: inline-size;
   font-size: 12px;
   overflow-wrap: anywhere;
 }
-.pp-extensions > * {
-  max-width: 1100px;
+.pp-extensions:not(.pp-extension-library) > * {
+  max-width: 940px;
   margin-inline: auto;
 }
 .pp-extensions p,
 .pp-extension-level,
-.pp-extension-card span,
-.pp-ext-filters span {
+.pp-ext-filters span,
+.pp-ext-size {
   color: var(--pp-muted);
   line-height: 1.5;
 }
@@ -30,23 +31,25 @@
 .pp-extension-actions,
 .pp-ext-search,
 .pp-extension-library button,
-.pp-extension-pin {
+.pp-extension-pin,
+.pp-extension-card header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
+}
+.pp-extension-actions {
+  flex-wrap: wrap;
 }
 .pp-extension-controls {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: 12px 0 6px;
+  padding-block: 16px 10px;
   background: var(--pp-color-canvas);
 }
 .pp-ext-search {
   flex: 1;
-  flex-wrap: nowrap;
   color: var(--pp-muted);
 }
 .pp-workbench-canvas .pp-ext-search input {
@@ -59,31 +62,38 @@
 .pp-extension-library :is(button, select),
 .pp-ext-search {
   border: 1px solid var(--pp-border);
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--pp-panel);
   min-height: 36px;
   padding-inline: 12px;
 }
 .pp-extension-library button {
   justify-content: center;
+  font-weight: 550;
+}
+.pp-ext-toolbar :is(button, select, label) {
+  min-height: 42px;
 }
 .pp-ext-filters {
-  margin-top: 6px;
+  margin-top: 8px;
   gap: 2px;
 }
 .pp-extension-library :is(.pp-ext-filters button, .pp-extension-pin) {
   background: transparent;
   border: 0;
   color: var(--pp-muted);
+  gap: 5px;
 }
-.pp-ext-filters span {
+.pp-extension-library .pp-extension-pin {
+  width: 36px;
+  padding: 0;
+  margin-left: auto;
+  flex: none;
+}
+.pp-ext-filters > span {
   margin-left: auto;
 }
-.pp-extension-grid:empty {
-  display: none;
-}
-.pp-extension-library :is(button:hover, button[aria-pressed="true"]),
-.pp-extension-card .pp-ext-present {
+.pp-extension-library :is(button:hover, button[aria-pressed="true"]) {
   color: var(--pp-color-accent-strong);
   background: var(--pp-accent-soft);
 }
@@ -91,76 +101,98 @@
   color: var(--pp-inverse-text);
   background: var(--pp-brand);
   border-color: var(--pp-brand);
-  min-width: 68px;
-  font-weight: 600;
+  min-width: 66px;
+}
+.pp-extension-library .pp-button-primary:hover {
+  color: var(--pp-inverse-text);
+  background: var(--pp-color-accent-strong);
 }
 .pp-extension-grid {
-  border-radius: 10px;
-  overflow: clip;
-  border: 1px solid var(--pp-border);
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 304px), 1fr));
+  padding-bottom: 24px;
+}
+.pp-extension-grid:empty {
+  display: none;
 }
 .pp-extension-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
   background: var(--pp-panel);
-  scroll-margin-top: 120px;
+  border-radius: 12px;
+  border: 1px solid var(--pp-border);
+  scroll-margin-block: 150px 12px;
 }
-.pp-extension-card + article {
-  border-top: 1px solid var(--pp-border);
+.pp-extension-card:focus-within,
+.pp-extension-card:hover {
+  border-color: var(--pp-color-stroke-strong);
 }
-.pp-extension-card > svg {
+.pp-extension-card header > svg {
   color: var(--pp-color-accent-strong);
-  background: var(--pp-accent-soft);
-  padding: 9px;
-  border-radius: 9px;
-  width: 36px;
-  height: 36px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  padding: 10px;
+  border-radius: 11px;
+  width: 40px;
+  height: 40px;
+}
+.pp-extension-card[data-category="Media"] header > svg {
+  color: light-dark(#7542be, #c1a0ff);
+}
+.pp-extension-card[data-category="Connect & publish"] header > svg {
+  color: light-dark(#08776e, #63dacb);
+}
+.pp-extension-card[data-category="Transfer files"] header > svg {
+  color: light-dark(#a9550b, #ffb570);
 }
 .pp-extension-card h2 {
   font-size: 14px;
-  margin-bottom: 3px;
+  line-height: 1.45;
 }
 .pp-extension-card h2 a {
   color: var(--pp-ink);
   font-weight: 650;
 }
 .pp-extension-card h2 span {
+  color: var(--pp-muted);
   font-size: 11px;
-  display: inline-block;
-  margin-left: 8px;
-  padding: 1px 6px;
-  border-radius: 4px;
+  display: block;
+  font-weight: 500;
+}
+.pp-extension-card .pp-ext-present,
+.pp-extension-controls .pp-ext-notice {
+  color: var(--pp-color-success);
+}
+.pp-extension-card > .pp-extension-actions {
+  margin-top: auto;
+}
+.pp-extension-card > .pp-extension-actions > button:first-of-type,
+.pp-extension-card .pp-ext-size {
+  margin-left: auto;
+}
+.pp-extension-card .pp-ext-size + button:first-of-type {
+  margin-left: 0;
 }
 .pp-extension-actions a {
   display: inline-flex;
   align-items: center;
   min-height: 36px;
+  font-weight: 550;
 }
-.pp-ext-size {
-  min-width: 62px;
-  text-align: end;
+.pp-extensions summary {
+  cursor: pointer;
+  font-weight: 550;
 }
 .pp-extensions [role="alert"] {
   color: var(--pp-danger);
 }
-@media (max-width: 950px) {
-  .pp-extension-card {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px;
-  }
-  .pp-extension-card > svg {
-    display: none;
-  }
-  .pp-extension-card > .pp-extension-actions {
-    grid-row: 2;
-    grid-column: 1 / -1;
-  }
-  .pp-ext-size {
-    margin-left: auto;
-  }
+.pp-extension-library > .pp-panel {
+  padding: 24px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
 }
 @media (max-width: 650px), (pointer: coarse) {
   .pp-extension-library :is(button, select, .pp-extension-actions a),
@@ -168,9 +200,10 @@
     min-height: 44px;
   }
 }
-@media (max-width: 650px) {
+@container (max-width: 620px) {
   .pp-extension-controls {
     position: static;
+    padding-top: 10px;
   }
   .pp-ext-search {
     flex-basis: 100%;
@@ -181,5 +214,32 @@
   }
   .pp-ext-filters button {
     padding-inline: 7px;
+  }
+  .pp-ext-filters svg {
+    display: none;
+  }
+  .pp-ext-filters > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .pp-extension-card {
+    padding: 12px;
+    gap: 6px;
+  }
+}
+@container (max-width: 385px) {
+  .pp-ext-filters button span {
+    display: none;
+  }
+  .pp-ext-filters button {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+}
+@media (max-height: 520px) {
+  .pp-extension-controls {
+    position: static;
   }
 }

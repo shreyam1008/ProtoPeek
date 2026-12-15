@@ -92,7 +92,7 @@ Choose a download engine, save media or webpages, and verify files sent between 
 Pair a local agent, manage browser and host settings, or check for updates.
 
 - [Local AI agents](https://protopeek.shreyam1008.com.np/ai-agents/) · [Markdown](https://protopeek.shreyam1008.com.np/markdown/ai-agents.md) (Stable · v0.10.0) — Connect a local AI agent to ProtoPeek through MCP or a JSON CLI, share the running workbench, and inspect real results with bounded activity and cancellation.
-- [Settings](https://protopeek.shreyam1008.com.np/settings/) · [Markdown](https://protopeek.shreyam1008.com.np/markdown/settings.md) (Stable · v0.10.0) — Configure ProtoPeek’s local appearance and preferences, review the reversible GoBarryGo bridge, and manage Downloader host settings.
+- [Settings](https://protopeek.shreyam1008.com.np/settings/) · [Markdown](https://protopeek.shreyam1008.com.np/markdown/settings.md) (Stable · v0.10.0) — Check your ProtoPeek version and updates, configure local preferences, review the GoBarryGo bridge and manage Downloader host settings.
 
 ## Roadmap and design
 

@@ -32,9 +32,11 @@ const repository = "https://github.com/shreyam1008/ProtoPeek"
 const modulePath = "github.com/shreyam1008/ProtoPeek"
 const maxArchive = 256 << 20
 const maxBinary = 160 << 20
+const planLifetime = 10 * time.Minute
 
 var stableVersion = regexp.MustCompile(`^v(\d+)\.(\d+)\.(\d+)$`)
 var digestPattern = regexp.MustCompile(`^[a-fA-F0-9]{64}$`)
+var revisionPattern = regexp.MustCompile(`^[a-f0-9]{40}$`)
 
 type Installation struct {
 	Version    string   `json:"version"`
@@ -47,6 +49,7 @@ type Installation struct {
 	CanUpdate  bool     `json:"canUpdate"`
 	Reason     string   `json:"reason"`
 	Commands   []string `json:"commands"`
+	Notes      string   `json:"notes,omitempty"`
 }
 type Plan struct {
 	ID              string    `json:"id"`
@@ -58,6 +61,7 @@ type Plan struct {
 	CheckedAt       time.Time `json:"checkedAt"`
 	Archive         string    `json:"archive"`
 	Size            int64     `json:"size"`
+	Notes           string    `json:"notes,omitempty"`
 	digest          string
 	installedDigest string
 }
@@ -65,6 +69,7 @@ type State struct {
 	Installation    Installation `json:"installation"`
 	Plan            *Plan        `json:"plan"`
 	Phase           string       `json:"phase"`
+	Downloaded      int64        `json:"downloaded"`
 	Error           string       `json:"error"`
 	RestartRequired bool         `json:"restartRequired"`
 	Notice          string       `json:"notice"`
@@ -109,8 +114,9 @@ func defaultChannel(version string) string {
 	}
 	return "stable"
 }
-func Inspect(version string) Installation {
+func runningBuild(version string) Installation {
 	i := Installation{Version: version, Channel: defaultChannel(version), OS: runtime.GOOS, Arch: runtime.GOARCH, Manager: "direct", Commands: []string{}}
+	i.Notes = localNotes(version)
 	if b, ok := debug.ReadBuildInfo(); ok {
 		for _, s := range b.Settings {
 			if s.Key == "vcs.revision" {
@@ -118,6 +124,11 @@ func Inspect(version string) Installation {
 			}
 		}
 	}
+	return i
+}
+
+func Inspect(version string) Installation {
+	i := runningBuild(version)
 	p, err := os.Executable()
 	if err != nil {
 		i.Reason = err.Error()
@@ -202,17 +213,25 @@ func managedInstallation(p, goos string) (string, []string) {
 
 func (e *Engine) Snapshot() State {
 	e.mu.Lock()
-	defer e.mu.Unlock()
 	s := e.state
+	busy := e.busy
+	e.mu.Unlock()
 	if s.Installation.Executable == "" {
 		s.Installation = e.inspect()
 	}
-	if replacedOnDisk(s.Installation) {
+	if !s.RestartRequired && replacedOnDisk(s.Installation) {
 		s.RestartRequired = true
 	}
 	if s.Plan != nil {
-		p := *s.Plan
-		s.Plan = &p
+		if !busy && !s.RestartRequired && time.Since(s.Plan.CheckedAt) > planLifetime {
+			s.Plan = nil
+			if s.Phase == "checked" {
+				s.Phase = "idle"
+			}
+		} else {
+			p := *s.Plan
+			s.Plan = &p
+		}
 	}
 	return s
 }
@@ -227,6 +246,7 @@ func (e *Engine) begin(phase string) error {
 	}
 	e.busy = true
 	e.state.Phase = phase
+	e.state.Downloaded = 0
 	e.state.Error = ""
 	return nil
 }
@@ -262,6 +282,31 @@ func (e *Engine) Check(ctx context.Context, channel string) (plan *Plan, err err
 	if channel == "" {
 		channel = i.Channel
 	}
+	plan, err = e.lookup(ctx, i, channel)
+	if err != nil {
+		return nil, err
+	}
+	if i.CanUpdate {
+		plan.installedDigest, err = fileDigest(i.Executable)
+		if err != nil {
+			return nil, err
+		}
+	}
+	var id [16]byte
+	if _, err = rand.Read(id[:]); err != nil {
+		return nil, err
+	}
+	plan.ID = hex.EncodeToString(id[:])
+	e.mu.Lock()
+	saved := *plan
+	e.state.Plan = &saved
+	e.state.Phase = "checked"
+	e.mu.Unlock()
+	return
+}
+
+// lookup reads metadata only. It cannot create or replace a reviewed installation plan.
+func (e *Engine) lookup(ctx context.Context, i Installation, channel string) (plan *Plan, err error) {
 	if channel != "stable" && channel != "edge" && channel != "nightly" {
 		return nil, errors.New("channel must be stable, nightly or edge")
 	}
@@ -273,6 +318,7 @@ func (e *Engine) Check(ctx context.Context, channel string) (plan *Plan, err err
 	}
 	var release struct {
 		Tag        string `json:"tag_name"`
+		Body       string `json:"body"`
 		Draft      bool   `json:"draft"`
 		Prerelease bool   `json:"prerelease"`
 		Assets     []struct {
@@ -301,6 +347,7 @@ func (e *Engine) Check(ctx context.Context, channel string) (plan *Plan, err err
 	}
 	name := "protopeek_" + strings.TrimPrefix(release.Tag, "v") + "_" + osname + "_" + arch + extension
 	plan = &Plan{Channel: channel, Version: release.Tag, URL: repository + "/releases/tag/" + release.Tag, Archive: name, CheckedAt: time.Now().UTC()}
+	plan.Notes = releaseNotes(release.Body)
 	assets := 0
 	checksums := 0
 	for _, a := range release.Assets {
@@ -329,7 +376,7 @@ func (e *Engine) Check(ctx context.Context, channel string) (plan *Plan, err err
 		if err = e.json(ctx, e.api+"/git/ref/tags/"+release.Tag, &ref); err != nil {
 			return
 		}
-		if ref.Object.Type != "commit" || len(ref.Object.SHA) != 40 {
+		if ref.Object.Type != "commit" || !revisionPattern.MatchString(ref.Object.SHA) {
 			return nil, errors.New("prerelease tag has no valid source revision")
 		}
 		plan.Revision = ref.Object.SHA
@@ -337,22 +384,6 @@ func (e *Engine) Check(ctx context.Context, channel string) (plan *Plan, err err
 	} else {
 		plan.Available = i.Channel != "stable" || newer(release.Tag, i.Version)
 	}
-	if i.CanUpdate {
-		plan.installedDigest, err = fileDigest(i.Executable)
-		if err != nil {
-			return nil, err
-		}
-	}
-	var id [16]byte
-	if _, err = rand.Read(id[:]); err != nil {
-		return nil, err
-	}
-	plan.ID = hex.EncodeToString(id[:])
-	e.mu.Lock()
-	saved := *plan
-	e.state.Plan = &saved
-	e.state.Phase = "checked"
-	e.mu.Unlock()
 	return
 }
 func newer(a, b string) bool {
@@ -424,6 +455,15 @@ func fileDigest(p string) (string, error) {
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
+type downloadCounter struct{ engine *Engine }
+
+func (c downloadCounter) Write(b []byte) (int, error) {
+	c.engine.mu.Lock()
+	c.engine.state.Downloaded += int64(len(b))
+	c.engine.mu.Unlock()
+	return len(b), nil
+}
+
 func (e *Engine) Apply(ctx context.Context, id string) (err error) {
 	if err = e.begin("preparing"); err != nil {
 		return
@@ -433,7 +473,7 @@ func (e *Engine) Apply(ctx context.Context, id string) (err error) {
 	p := e.state.Plan
 	i := e.state.Installation
 	e.mu.Unlock()
-	if p == nil || p.ID != id || time.Since(p.CheckedAt) > 10*time.Minute {
+	if p == nil || p.ID != id || time.Since(p.CheckedAt) > planLifetime {
 		return errors.New("update preview expired; check again")
 	}
 	if !i.CanUpdate {
@@ -487,7 +527,7 @@ func (e *Engine) Apply(ctx context.Context, id string) (err error) {
 		return err
 	}
 	h := sha256.New()
-	n, copyErr := io.Copy(io.MultiWriter(f, h), io.LimitReader(response.Body, maxArchive+1))
+	n, copyErr := io.Copy(io.MultiWriter(f, h, downloadCounter{e}), io.LimitReader(response.Body, p.Size+1))
 	response.Body.Close()
 	closeErr := f.Close()
 	if copyErr != nil {

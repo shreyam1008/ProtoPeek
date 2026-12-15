@@ -187,6 +187,12 @@ export function ManagedExtension({ id, name = id }: { id: string; name?: string 
               {copiable(`pp extensions run ${id} --help`, 'Command')}
             </>
           )}
+          <details>
+            <summary>Manage in the terminal</summary>
+            {copiable(`pp extensions status ${id}`, 'Status command')}
+            {tool.canInstall && copiable(`pp extensions install ${id}`, 'Install command')}
+            {tool.canRemove && copiable(`pp extensions remove ${id}`, 'Remove command')}
+          </details>
           {tool.recoveryPath && <p>Expected path on the ProtoPeek host</p>}
           {(tool.path || tool.recoveryPath) &&
             copiable(tool.path || tool.recoveryPath || '', 'Path')}

@@ -335,6 +335,21 @@ body:has(.pp-workbench-shell) {
 
 .pp-status-rail-local {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  color: var(--pp-color-accent-strong);
+}
+.pp-status-rail-local:hover {
+  text-decoration: underline;
+}
+.pp-status-rail > span,
+.pp-status-rail-local {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pp-status-rail > span {
+  flex-shrink: 2;
 }
 
 .pp-shell-announcement {

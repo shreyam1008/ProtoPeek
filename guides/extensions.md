@@ -9,6 +9,13 @@ operating system and architecture. Native-client/account acceptance remains sepa
 Open **Extensions** or use **Find anything**. Try `filter JSON`, `gallery album`
 or `get kubectl`. Search results take you to a tool without installing it.
 
+**Current source, after v0.10.0:** The Extension store shows versions, download sizes
+and actions together on each card. Exact names come first in search. Pin favorites to
+move them to the top when browsing, or select **Pinned** to see just those tools.
+**On PATH** means ProtoPeek found an external copy. **Installed** filters to the
+copies you can remove here. In a managed tool's details, expand **Manage in the terminal**
+to copy the corresponding `pp extensions` commands.
+
 For a webpage that loads files after opening, search for `browser` in **Extensions**.
 Expand **Capture from a tab** to get the optional [Chrome or Edge helper](media-downloads.md#capture-from-a-tab).
 The browser manages this helper separately from the host's tool inventory.

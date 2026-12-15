@@ -38,6 +38,9 @@ for name in pp protopeek; do
   [[ ${version##* } == "$tag" ]]
   go version -m "$installed" > "$work/$name.buildinfo"
   grep -Fxq $'\tbuild\tvcs.revision='"$GITHUB_SHA" "$work/$name.buildinfo"
+  "${isolated[@]}" timeout 15 "$installed" update --current > "$work/$name.current"
+  grep -Fxq "Channel: ${tag##*-}" "$work/$name.current"
+  grep -Fxq "Installed source: $GITHUB_SHA" "$work/$name.current"
 done
 "${isolated[@]}" timeout 20 "$home/.local/bin/pp" extensions status aria2 \
   | python3 -c 'import json, sys; t = json.load(sys.stdin); sys.exit(0 if t.get("id") == "aria2" and t.get("status") else "Invalid managed extension receipt")'

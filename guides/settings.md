@@ -82,3 +82,10 @@ cancellation and an explicit server-restart notice. Managed installations show t
 manager command. `pp update` and `protopeek update` use the same backend on Windows, macOS
 and Linux. See the [installation guide](../install/) for first-time bootstrap and recovery.
 **Install ProtoPeek version** confirms the displayed release in one step.
+
+**Current source, after v0.10.0:** Select the version in the status bar to read bundled
+changes offline. On a direct installation, choose **Update now** to check and install a
+newer release on the same channel. To review first or change channels, use **Check for
+updates**. Finish active work before restarting the server. Reloading the tab alone keeps
+the old server running. In a terminal, use `pp update --current` for offline changes or
+`pp update --changelog` for the latest release notes.

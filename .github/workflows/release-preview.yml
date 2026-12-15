@@ -99,6 +99,22 @@ jobs:
             files+=("dist/$asset")
           done < dist/checksums.txt
 
+          # The rolling tag is reused. Give the in-app and terminal changelogs
+          # the changes from this revision, ahead of the installer instructions.
+          title="${CHANNEL^}"
+          {
+            echo "Manually refreshed $title preview from main/master. The stable release and package-manager versions are independent."
+            awk '/^## / { if (current) exit; current = ($0 == "## Unreleased"); next } current' CHANGELOG.md
+          } > .local/preview-notes.md
+          cat >> .local/preview-notes.md <<NOTES
+
+          Install with \`PROTOPEEK_CHANNEL=$CHANNEL\` using the verified installer. Select the running version or use \`pp update --changelog\` to review changes. Run \`pp update\` to install, then restart after active work finishes.
+
+          Use \`pp update --channel stable\` to return to stable; releases before v0.7.0 need an installer run first.
+
+          Source: [\`$GITHUB_SHA\`](https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)
+          NOTES
+
           # The old prerelease stays available until the new payload is verified.
           ref="refs/tags/$TAG"
           previous="$(git ls-remote --refs origin "$ref" | cut -f1)"
@@ -110,16 +126,6 @@ jobs:
           fi
           git push origin "$ref:$ref" --force-with-lease="$ref:$previous"
 
-          title="${CHANNEL^}"
-          cat > .local/preview-notes.md <<NOTES
-          Manually refreshed $title preview from main/master. The stable release and package-manager versions are independent.
-
-          Install with \`PROTOPEEK_CHANNEL=$CHANNEL\` using the verified installer. Check for updates with \`pp update\` or Settings → Updates. Use \`pp update --channel stable\` to return to stable; releases before v0.7.0 need an installer run first.
-
-          Retain the source and checksums below with any reported issue.
-
-          Source: [\`$GITHUB_SHA\`](https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)
-          NOTES
           gh release create "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --prerelease --latest=false --title "$title" --notes-file .local/preview-notes.md
 

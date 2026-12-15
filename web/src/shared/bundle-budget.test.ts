@@ -158,17 +158,23 @@ describe('bundle budget contract', () => {
     expect(evaluateBundleBudgets(assets, budgets)).toEqual([]);
   });
 
-  it('counts the optional-tools hub within existing installed-suite ceilings', () => {
-    const extensionJS = consoleBundleBudgets.find(
-      ({ label }) => label === 'Extensions workspace JavaScript'
-    );
-    const extensionCSS = consoleBundleBudgets.find(
-      ({ label }) => label === 'Extensions workspace CSS'
-    );
-    expect(extensionJS?.pattern.test('Extensions-example.js')).toBe(true);
-    expect(extensionCSS?.pattern.test('Extensions-example.css')).toBe(true);
-    expect(extensionJS?.maxRawBytes).toBe(12 * 1024);
-    expect(extensionCSS?.maxRawBytes).toBeLessThan(3 * 1024);
+  it('keeps the store and updater within their combined lazy-route allowance', () => {
+    const routeBudget = (name: string, file: string) => {
+      const budget = consoleBundleBudgets.find(({ label }) => label === name);
+      if (!budget) throw new Error(`Missing ${name} budget`);
+      expect(budget.pattern.test(file)).toBe(true);
+      return budget;
+    };
+    const storeJS = routeBudget('Extensions workspace JavaScript', 'Extensions-example.js');
+    const storeCSS = routeBudget('Extensions workspace CSS', 'Extensions-example.css');
+    const updateJS = routeBudget('Update workspace JavaScript', 'Updates-example.js');
+    const updateCSS = routeBudget('Update workspace CSS', 'Updates-example.css');
+    // Responsive cards use some of the bytes saved by the smaller updater.
+    const total =
+      storeJS.maxRawBytes + storeCSS.maxRawBytes + updateJS.maxRawBytes + updateCSS.maxRawBytes;
+    expect(storeJS.maxRawBytes).toBe(12 * 1024);
+    expect(total).toBeLessThan(29 * 1024);
+    expect(storeCSS.maxGzipBytes + updateCSS.maxGzipBytes).toBeLessThan(3 * 1024);
   });
 
   it('counts lazy evidence views in complete journeys while keeping startup ceilings fixed', () => {

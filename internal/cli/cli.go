@@ -1051,13 +1051,15 @@ const rootUsageFormat = `Usage:
 	%[1]s agent schema NAME
 	%[1]s mcp
 	%[1]s extensions status [ID]
+	%[1]s extensions install|remove ID
 	%[1]s extensions run ID [arguments...]
+	%[1]s update [--check | --changelog | --current]
 
 Starts the ProtoPeek web console.
 
 Update a direct installation with "protopeek update" or "pp update". Use
-"update --check" to check only, or "update --channel edge" to choose the rolling
-preview. Package-managed installations show their own update commands.
+"update --check" to check only, "--changelog" for release notes or "--current"
+for installed changes offline. Managed installs show their own update commands.
 
 Connect local AI agents with "%[1]s mcp" (MCP over stdio). Pair the running
 workbench from Settings > AI agents first. "%[1]s agent tools" prints JSON

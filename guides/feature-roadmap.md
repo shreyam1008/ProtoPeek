@@ -14,6 +14,14 @@ actually supplies. The versions below describe the order of work, not release da
 | Next | Proposed | Repeat a diagnosis and recover work across interruptions |
 | v1.0 | Candidates | Documented compatibility, tested upgrades and support boundaries |
 
+## Current source after v0.10.0
+
+- The [Extension store](extensions.md) groups versions, sizes, install actions and
+  pinned tools in a responsive catalog.
+- Select the running version for [Updates](settings.md#updates). Direct installs can
+  update in one click or review the release first. Read changes with `pp update --current`,
+  `pp update --changelog` or the paired `workbench_info` tool.
+
 <a id="current-source-after-v0-9-0"></a>
 ## v0.10.0 · Downloads and sharing
 
