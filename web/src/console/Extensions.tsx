@@ -11,6 +11,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { BrowserCapture } from './BrowserCapture';
 import { CommunityExtensionDetail } from './CommunityExtension';
 import { communityExtension } from './community-catalog';
 import { toolName } from './companion-change';
@@ -134,6 +135,12 @@ export function Extensions() {
   const known = Object.values(tools);
   const complete = known.length === managedIds.length;
   const installed = known.filter((t) => t.canRemove).length;
+  const capture =
+    (!group || group === 'Media') &&
+    (filter === 'All' || filter === 'Setup') &&
+    tokens.every((token) =>
+      'browser extension helper chrome edge capture media download images video tab'.includes(token)
+    );
   const visible = library
     .filter(
       (entry) =>
@@ -232,7 +239,9 @@ export function Extensions() {
             </button>
           ))}
           <span role="status">
-            {visible.length} of {library.length} tools
+            {capture && !visible.length
+              ? 'Browser helper'
+              : `${visible.length} of ${library.length} tools`}
           </span>
         </div>
         {(!operation?.action || !visible.some(({ id }) => id === operation.id)) && (
@@ -240,6 +249,7 @@ export function Extensions() {
         )}
         {error}
       </div>
+      {capture && <BrowserCapture />}
       <section className="pp-extension-grid" aria-label="Extension library">
         {visible.map((entry) => {
           const { id, name, guide, media, managed } = entry;
@@ -328,7 +338,7 @@ export function Extensions() {
           );
         })}
       </section>
-      {!visible.length && !busy && (
+      {!visible.length && !busy && !capture && (
         <div className="pp-panel">
           <h2>
             {filter === 'Installed' && !installed

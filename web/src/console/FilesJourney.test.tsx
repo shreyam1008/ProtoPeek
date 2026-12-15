@@ -57,7 +57,7 @@ function openFiles(media = false) {
       queued = true;
       return Response.json({ results: [{ index: 0, id: 'a1', queued: true }] });
     }
-    if (url.endsWith('/media/snapshot')) {
+    if (url.includes('/media/snapshot')) {
       return Response.json({
         directory,
         tools: [{ name: 'native-go', path: 'Built in', help: 'Page media' }],

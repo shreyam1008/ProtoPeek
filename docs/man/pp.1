@@ -1,4 +1,4 @@
-.TH PP 1 "December 2026" "ProtoPeek 0.9.0" "User Commands"
+.TH PP 1 "December 2026" "ProtoPeek 0.10.0" "User Commands"
 .SH NAME
 pp \- short executable name for ProtoPeek
 .SH SYNOPSIS
@@ -67,7 +67,8 @@ then the included engine, or the built-in HTTP(S) engine when aria2 is unavailab
 Standard source builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86.
 The v0.9.0 Windows x64 package offers aria2 1.37.0 as a separate companion.
 .PP
-Current source accepts up to 32 direct files or one media job.
+Version 0.10.0 accepts up to 32 direct files or one media job.
+Use --as file-links for documents and other file links on an HTML page.
 Use --inspect for a JSON summary, --as for the save mode, --start and --end
 for media ranges, --dir for an absolute directory, --choose-folder to select
 one on this desktop and --open-folder to open the result.
@@ -82,7 +83,7 @@ completed path to standard output. An interrupt returns status 130 and
 preserves partial data and any aria2 session. See
 .BR protopeek (1)
 for the complete lifecycle and flag constraints.
-.SH LOCAL TRANSFER (CURRENT SOURCE)
+.SH LOCAL TRANSFER
 Start a one-hour receiver with
 .BR "pp share receive" .
 Use an existing folder. Type accept N or decline N for each numbered offer,

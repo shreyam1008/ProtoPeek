@@ -50,9 +50,11 @@ import { pendingChange } from './companion-change';
 import { OpenFolder } from './DirectoryPicker';
 import { publishDownloadMode } from './download-mode';
 import {
+  directKind,
   mediaEngine,
   safeDownloadMessage,
   safeSourceLabel,
+  sharedLink,
   suggestedSave,
   validFileSource,
 } from './download-source';
@@ -112,7 +114,6 @@ export function FileDownloader({
   const [selectedID, setSelectedID] = useState('');
   const [source, setSource] = useState('');
   const [options, setOptions] = useState(defaults);
-  const { outputName, sha256, jobUserAgent, headers } = options;
   const [destinationDirectory, setDestinationDirectory] = useState<string>();
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -131,7 +132,10 @@ export function FileDownloader({
   const [mode, setMode] = useState(() => toolMode(initialTool));
   const [setup, setSetup] = useState(initialTool);
   const [ready, setReady] = useState('');
-  const [check, setCheck] = useState(false);
+  // An inspection owns its selection. Never apply the page's headers, checksum
+  // or filename to an asset, even if only one result is selected.
+  const [check, setCheck] = useState<string[]>();
+  const { outputName, sha256, jobUserAgent, headers } = check ? defaults : options;
   const [revision, setRevision] = useState(0);
   const [samples, setSamples] = useState<number[]>([]);
   const peak = Math.max(1, ...samples);
@@ -229,25 +233,48 @@ export function FileDownloader({
     setRevealID('');
   }, [revealID, filteredJobs, queueTable, warning, error]);
 
-  const batchSources = useMemo(() => parseBatchSources(source), [source]);
+  const lines = useMemo(() => parseBatchSources(source), [source]);
+  const batchSources = check ?? lines;
   const batchCount = batchSources.length;
-  const link = batchCount === 1 ? batchSources[0] : '';
+  const link = lines.length === 1 ? lines[0] : '';
   const suggested = suggestedSave(link);
-  const saveAs = batchCount > 1 ? 'file' : mode === 'auto' ? suggested : mode;
+  const saveAs =
+    check || lines.length > 1
+      ? 'file'
+      : mode === 'auto'
+        ? suggested
+        : mode === 'stream'
+          ? 'video'
+          : mode;
   const engine = mediaEngine(saveAs);
+  const path = validFileSource(link) ? new URL(link).pathname : '';
+  const page =
+    suggested === 'file' &&
+    (/\.(x?html?)$/i.test(path) || (path.endsWith('/') && !link.includes('?')));
+  const discover =
+    page && !check && mode === 'auto' && !outputName && !sha256 && !jobUserAgent && !headers.length;
   const directory = destinationDirectory?.trim() || snapshot?.config.downloadDirectory || '';
   const mediaBlocked = !!engine && (!directory || (engine !== 'native-go' && ready !== engine));
   const canSubmit =
-    batchCount > 0 && batchCount <= maxBatchJobs && !(engine ? busy || mediaBlocked : locked);
+    batchCount > 0 &&
+    batchCount <= maxBatchJobs &&
+    !(discover ? busy : engine ? busy || mediaBlocked : locked);
   const choose = useCallback((next: string, tool?: string) => {
     setMode(next);
-    setCheck(false);
+    setCheck(undefined);
     setSetup(tool);
     setError('');
     setQueuedNotice('');
     setAdvancedOpen(false);
     setEngineOpen(false);
   }, []);
+  function edit(value: string) {
+    if (mode === 'stream') setMode('auto');
+    setSource(value);
+    setCheck(undefined);
+    setError('');
+    setQueuedNotice('');
+  }
   useEffect(() => {
     if (initialTool && selection) choose(toolMode(initialTool), initialTool);
   }, [initialTool, selection, choose]);
@@ -263,6 +290,10 @@ export function FileDownloader({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canSubmit) return;
+    if (discover) {
+      setCheck([]);
+      return;
+    }
     if (batchCount === 1 && !validFileSource(batchSources[0])) {
       setError('Enter an HTTP(S) URL without a username or password.');
       return;
@@ -321,7 +352,7 @@ export function FileDownloader({
           setSource(failedSources.join('\n'));
           setExpanded(false);
           setAdvancedOpen(false);
-          setCheck(false);
+          setCheck(undefined);
           setMode(failedSources.length ? 'file' : 'auto');
           setOptions({ ...defaults, jobUserAgent });
         }
@@ -502,11 +533,27 @@ export function FileDownloader({
               }}
               readOnly={busy === 'add' || busy === 'media'}
               value={source}
-              onChange={(event) => {
-                setSource(event.target.value);
-                setCheck(false);
-                setError('');
-                setQueuedNotice('');
+              onChange={(event) => edit(event.target.value)}
+              onPaste={(event) => {
+                if (
+                  event.currentTarget.readOnly ||
+                  (source &&
+                    event.currentTarget.selectionEnd - event.currentTarget.selectionStart !==
+                      source.length)
+                )
+                  return;
+                const url = sharedLink(event.clipboardData);
+                if (url) {
+                  event.preventDefault();
+                  edit(url);
+                }
+              }}
+              onDrop={(event) => {
+                const url = sharedLink(event.dataTransfer);
+                if (!url || event.currentTarget.readOnly) return;
+                event.preventDefault();
+                edit(url);
+                event.currentTarget.focus();
               }}
             />
             {source && (
@@ -515,9 +562,7 @@ export function FileDownloader({
                 disabled={!!busy}
                 aria-label="Clear links"
                 onClick={() => {
-                  setSource('');
-                  setCheck(false);
-                  setError('');
+                  edit('');
                   document.getElementById('download-source')?.focus();
                 }}
               >
@@ -533,16 +578,16 @@ export function FileDownloader({
             <select
               id="download-mode"
               aria-label="Save as"
-              value={batchCount > 1 ? 'file' : mode}
-              disabled={batchCount > 1 || !!busy}
+              value={lines.length > 1 ? 'file' : mode === 'stream' ? 'video' : mode}
+              disabled={lines.length > 1 || !!busy}
               onChange={(event) => choose(event.target.value)}
             >
               <option value="auto">
                 {link
-                  ? `Auto · ${{ file: 'File', video: 'Video', audio: 'Audio' }[suggested]}`
+                  ? `Auto · ${{ file: page ? 'Webpage' : directKind(path), video: 'Video', audio: 'Audio', gallery: 'Gallery' }[suggested]}`
                   : 'Auto detect'}
               </option>
-              <option value="file">{batchCount > 1 ? 'Direct files' : 'Original file'}</option>
+              <option value="file">{lines.length > 1 ? 'Direct files' : 'Original file'}</option>
               <optgroup label="Video & audio · yt-dlp">
                 <option value="video">Best video</option>
                 <option value="720">Video ≤ 720p</option>
@@ -553,6 +598,7 @@ export function FileDownloader({
                 <option value="images">Page images</option>
                 <option value="video-links">Video links</option>
                 <option value="audio-links">Audio links</option>
+                <option value="file-links">File links</option>
                 <option value="page">Original HTML</option>
               </optgroup>
               <optgroup label="More tools">
@@ -560,13 +606,13 @@ export function FileDownloader({
                 <option value="archive">Page archive</option>
               </optgroup>
             </select>
-            {link && (
+            {link && !discover && (
               <button
                 type="button"
                 disabled={!!busy || !validFileSource(link)}
                 title="Inspect the response and look for page media"
                 aria-expanded={!!check}
-                onClick={() => setCheck(!check)}
+                onClick={() => setCheck(check ? undefined : [])}
               >
                 {check ? 'Close check' : 'Check link'}
               </button>
@@ -578,16 +624,19 @@ export function FileDownloader({
                 engine={engine}
                 saveAs={saveAs}
                 inspect={check ? link : ''}
+                picked={check}
+                setPicked={setCheck}
+                busy={!!busy}
                 setup={setup}
                 selection={selection}
                 revision={revision}
                 available={setReady}
                 choose={choose}
                 refresh={refresh}
-                onLinks={(links) => {
-                  setSource(links.join('\n'));
+                onStream={(url) => {
+                  setSource(url);
                   setOptions(defaults);
-                  choose('file');
+                  choose('stream');
                 }}
               />
             </Suspense>
@@ -598,7 +647,7 @@ export function FileDownloader({
             onChange={setDestinationDirectory}
             onError={setError}
           />
-          {advancedOpen && !engine && (
+          {advancedOpen && !engine && !check && (
             <Suspense fallback={<span role="status">Loading options…</span>}>
               <DownloadOptions
                 options={options}
@@ -608,42 +657,56 @@ export function FileDownloader({
               />
             </Suspense>
           )}
-          <div className="pp-download-submit">
-            {!engine && (
-              <button
-                type="button"
-                aria-expanded={advancedOpen}
-                title="Name, SHA-256, User-Agent and headers"
-                onClick={() => setAdvancedOpen(!advancedOpen)}
-              >
-                <SlidersHorizontal size={15} /> Options{optionsActive ? ' •' : ''}
-              </button>
-            )}
-            <button
-              type="submit"
-              className="pp-files-primary"
-              aria-label={
-                busy === 'add'
-                  ? 'Queueing…'
-                  : batchCount > 1
-                    ? `Queue ${batchCount} downloads`
-                    : 'Start download'
-              }
-              title={
-                batchCount > 1
-                  ? 'Queue downloads (Ctrl/⌘ + Enter)'
-                  : 'Download (Enter) · New line (Shift + Enter)'
-              }
-              disabled={!canSubmit}
-            >
-              {busy === 'add' ? (
-                <LoaderCircle className="is-spinning" aria-hidden="true" />
-              ) : (
-                <ArrowDownToLine aria-hidden="true" />
+          {(!check || batchCount > 0) && (
+            <div className="pp-download-submit">
+              {!engine && !check && (
+                <button
+                  type="button"
+                  aria-expanded={advancedOpen}
+                  title="Name, SHA-256, User-Agent and headers"
+                  onClick={() => setAdvancedOpen(!advancedOpen)}
+                >
+                  <SlidersHorizontal size={15} /> Options{optionsActive ? ' •' : ''}
+                </button>
               )}
-              {busy === 'add' ? 'Queueing…' : batchCount > 1 ? `Queue ${batchCount}` : 'Download'}
-            </button>
-          </div>
+              <button
+                type="submit"
+                className="pp-files-primary"
+                aria-label={
+                  check || discover
+                    ? undefined
+                    : batchCount > 1
+                      ? `Queue ${batchCount} downloads`
+                      : 'Start download'
+                }
+                title={
+                  discover
+                    ? 'Check link (Enter)'
+                    : batchCount > 1
+                      ? 'Queue downloads (Ctrl/⌘ + Enter)'
+                      : 'Download (Enter) · New line (Shift + Enter)'
+                }
+                disabled={!canSubmit}
+              >
+                {busy === 'add' || busy === 'media' ? (
+                  <LoaderCircle className="is-spinning" aria-hidden="true" />
+                ) : discover ? (
+                  <Search aria-hidden="true" />
+                ) : (
+                  <ArrowDownToLine aria-hidden="true" />
+                )}
+                {busy === 'add' || busy === 'media'
+                  ? 'Queueing…'
+                  : discover
+                    ? 'Check link'
+                    : check
+                      ? `Download ${batchCount} selected`
+                      : batchCount > 1
+                        ? `Queue ${batchCount}`
+                        : 'Download'}
+              </button>
+            </div>
+          )}
           {queuedNotice && (
             <span className="pp-queued" role="status">
               {queuedNotice}
@@ -847,7 +910,7 @@ export function FileDownloader({
                 health?.status !== 'unavailable' && (
                   <>
                     {!snapshot.hasSavedQueue && (
-                      <p>Paste a link or up to 32 file links, one per line.</p>
+                      <p>Paste a link and press Enter. Use Check link to find files on a page.</p>
                     )}
                     {!health?.ready && queueControl}
                   </>
@@ -1048,39 +1111,9 @@ function TransferInspector(props: JobProps) {
   const [copyStatus, setCopyStatus] = useState('');
   const failed = job.status === 'failed' || job.status === 'cancelled';
   const completed = job.status === 'completed';
-  const actions = (
-    <section className="pp-inspector-actions">
-      <div className="pp-inspector-action-row">
-        <JobActions {...props} />
-      </div>
-      {completed && <small>Removes this record. Your downloaded file stays on disk.</small>}
-      {failed && !job.retryAvailable && (
-        <small role="status">
-          {safeDownloadMessage(job.retryUnavailableReason) ||
-            'Queue a new job and re-enter any required headers.'}
-        </small>
-      )}
-      {failed && job.retryAvailable && native && (
-        <small>
-          Retry resumes when safe; otherwise it preserves the partial in the download folder and
-          starts over.
-        </small>
-      )}
-    </section>
-  );
+  const path = job.media ? job.directory : job.outputPath;
   return (
     <aside className="pp-transfer-inspector" aria-label={job.name}>
-      <header>
-        <strong>{job.name}</strong>
-        <small>{safeSourceLabel(job.source)}</small>
-        {job.media && (
-          <small>
-            {job.media.engine} · {job.media.format} · {job.media.files} saved ·{' '}
-            {formatBytes(job.completedBytes)} {safeDownloadMessage(job.media.notice)}
-          </small>
-        )}
-      </header>
-
       {(job.errorMessage || checksumError(job)) && (
         <section className="pp-inspector-failure" role="status">
           <AlertTriangle aria-hidden="true" />
@@ -1097,33 +1130,37 @@ function TransferInspector(props: JobProps) {
           </div>
         </section>
       )}
-      {failed && actions}
-      {failed && job.media && !job.retryAvailable && (
-        <button type="button" onClick={() => props.review(job.media?.engine || '')}>
-          Review {job.media.engine} setup
-        </button>
-      )}
-
-      {job.historical ? (
-        <section>
-          <strong>Saved completion</strong>
-          <p>The file has not been rechecked.</p>
-        </section>
-      ) : null}
-
-      <section>
-        <dl>
+      <dl>
+        {job.source && <StatusFact label="Source" value={safeSourceLabel(job.source)} />}
+        {path && <StatusFact label={job.media ? 'Folder' : 'File path'} value={path} />}
+        {job.media ? (
           <StatusFact
-            label={job.media ? 'Folder' : 'File path'}
-            value={(job.media ? job.directory : job.outputPath) || 'Not yet assigned'}
+            label="Saved"
+            value={`${job.media.files} · ${formatBytes(job.completedBytes)} · ${job.media.engine}`}
           />
+        ) : (
+          !completed && <StatusFact label="Connections" value={job.connections} />
+        )}
+      </dl>
+      {job.media?.notice && <small>{safeDownloadMessage(job.media.notice)}</small>}
+      {!job.media && job.verificationStatus !== 'not_requested' && (
+        <dl>
+          <StatusFact label="SHA-256" value={safeDownloadMessage(integrityLabel(job))} />
+          {job.expectedSha256 && <StatusFact label="Expected" value={job.expectedSha256} />}
+          {job.actualSha256 && <StatusFact label="Computed" value={job.actualSha256} />}
         </dl>
-        {job.outputPath ? (
+      )}
+      {job.historical && (
+        <small>
+          <strong>Saved completion</strong> · The file has not been rechecked.
+        </small>
+      )}
+      <div className="pp-inspector-action-row">
+        {path && (
           <button
             type="button"
-            className="pp-inspector-copy"
             onClick={() => {
-              void copyText(job.outputPath).then((copied) =>
+              void copyText(path).then((copied) =>
                 setCopyStatus(
                   copied ? 'Path copied.' : 'Clipboard unavailable; select the path above.'
                 )
@@ -1132,35 +1169,26 @@ function TransferInspector(props: JobProps) {
           >
             <Copy aria-hidden="true" /> Copy path
           </button>
-        ) : null}
-        {copyStatus ? <small role="status">{copyStatus}</small> : null}
-      </section>
-
-      {!job.media && (
-        <section>
-          <dl>
-            <StatusFact label="SHA-256" value={safeDownloadMessage(integrityLabel(job))} />
-            {job.expectedSha256 && <StatusFact label="Expected" value={job.expectedSha256} />}
-            {job.actualSha256 && <StatusFact label="Computed" value={job.actualSha256} />}
-          </dl>
-        </section>
+        )}
+        {(failed || completed) && <JobActions {...props} />}
+        {failed && job.media && !job.retryAvailable && (
+          <button type="button" onClick={() => props.review(job.media?.engine || '')}>
+            Review {job.media.engine} setup
+          </button>
+        )}
+        {completed && <small>Your downloaded file stays on disk.</small>}
+        {copyStatus && <small role="status">{copyStatus}</small>}
+      </div>
+      {failed && !job.retryAvailable && (
+        <small role="status">
+          {safeDownloadMessage(job.retryUnavailableReason) ||
+            'Queue a new job and re-enter any required headers.'}
+        </small>
       )}
-      {!completed && <JobProgress job={job} />}
-      {completed && actions}
+      {failed && job.retryAvailable && native && (
+        <small>Retry resumes when safe or keeps the partial and restarts.</small>
+      )}
     </aside>
-  );
-}
-
-function JobProgress({ job }: { job: TransferJob }) {
-  return (
-    <section className="pp-inspector-progress">
-      <dl>
-        <StatusFact label="Downloaded" value={formatProgress(job.completedBytes, job.totalBytes)} />
-        <StatusFact label="Speed" value={formatRate(job.bytesPerSecond)} />
-        <StatusFact label="ETA" value={timeLeft(job.etaSeconds)} />
-        {!job.media && <StatusFact label="Connections" value={job.connections} />}
-      </dl>
-    </section>
   );
 }
 

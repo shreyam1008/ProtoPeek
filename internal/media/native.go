@@ -1,6 +1,7 @@
 package media
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -14,6 +15,7 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+	"unicode"
 
 	"golang.org/x/net/html"
 )
@@ -21,8 +23,9 @@ import (
 const maxPageBytes = 4 << 20
 
 type MediaItem struct {
-	URL  string `json:"url"`
-	Kind string `json:"kind"`
+	URL     string `json:"url"`
+	Kind    string `json:"kind"`
+	Variant string `json:"variant,omitempty"`
 }
 type Preview struct {
 	URL       string      `json:"url"`
@@ -92,11 +95,12 @@ func inspectResponse(resp *http.Response) (Preview, error) {
 	contentType, _, _ := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 	disposition, _, _ := mime.ParseMediaType(resp.Header.Get("Content-Disposition"))
 	if disposition == "attachment" || (contentType != "text/html" && contentType != "application/xhtml+xml") {
-		kind := "file"
-		for _, candidate := range []string{"video", "audio", "image"} {
-			if strings.HasPrefix(contentType, candidate+"/") {
-				kind = candidate
-			}
+		kind := typeKind(contentType)
+		if kind == "" && (contentType == "" || contentType == "application/octet-stream") {
+			kind = pathKind(base.Path)
+		}
+		if kind == "" {
+			kind = "file"
 		}
 		p.Items = append(p.Items, MediaItem{URL: p.URL, Kind: kind})
 		return p, nil
@@ -110,27 +114,37 @@ func inspectResponse(resp *http.Response) (Preview, error) {
 		return p, errors.New("page exceeds the 4 MiB inspection limit")
 	}
 	seen := map[string]bool{}
-	add := func(raw, kind string) {
+	add := func(raw, kind, variant string) {
 		raw = strings.TrimSpace(raw)
-		u, err := base.Parse(raw)
-		if err != nil || raw == "" || strings.HasPrefix(raw, "#") {
+		if p.Truncated || raw == "" || len(raw) > 8192 || strings.HasPrefix(raw, "#") {
 			return
 		}
-		u.Fragment = ""
-		if !validURL(u.String()) || seen[u.String()] {
+		u, err := base.Parse(raw)
+		if err != nil || u.User != nil || u.Hostname() == "" || (u.Scheme != "http" && u.Scheme != "https") {
+			return
+		}
+		if k := pathKind(u.Path); kind == "" || kind == "file" && k != "" || k == "stream" {
+			kind = k
+		}
+		if kind == "" {
+			return
+		}
+		u.Fragment, u.RawFragment = "", ""
+		address := u.String()
+		if len(address) > 8192 || seen[address] {
 			return
 		}
 		if len(p.Items) >= 100 {
 			p.Truncated = true
 			return
 		}
-		seen[u.String()] = true
-		p.Items = append(p.Items, MediaItem{URL: u.String(), Kind: kind})
+		seen[address] = true
+		p.Items = append(p.Items, MediaItem{URL: address, Kind: kind, Variant: variant})
 	}
-	z := html.NewTokenizer(strings.NewReader(string(data)))
-	inTitle := false
+	z := html.NewTokenizer(bytes.NewReader(data))
+	var inTitle, haveBase, structured bool
 	parentKind := ""
-	for {
+	for !p.Truncated {
 		t := z.Next()
 		if t == html.ErrorToken {
 			break
@@ -139,11 +153,17 @@ func inspectResponse(resp *http.Response) (Preview, error) {
 			p.Title = strings.TrimSpace(string(z.Text()))
 			continue
 		}
+		if t == html.TextToken && structured {
+			captureSchema(z.Text(), add)
+			continue
+		}
 		if t == html.EndTagToken {
 			name, _ := z.TagName()
 			switch string(name) {
 			case "title":
 				inTitle = false
+			case "script":
+				structured = false
 			case "audio", "video", "picture":
 				parentKind = ""
 			}
@@ -160,62 +180,72 @@ func inspectResponse(resp *http.Response) (Preview, error) {
 		switch token.Data {
 		case "title":
 			inTitle = true
+		case "script":
+			structured = strings.EqualFold(attrs["type"], "application/ld+json")
 		case "base":
-			if u, err := base.Parse(attrs["href"]); err == nil && validURL(u.String()) {
+			if u, err := base.Parse(attrs["href"]); !haveBase && attrs["href"] != "" && err == nil && validURL(u.String()) {
 				base = u
+				haveBase = true
 			}
 		case "img":
-			add(attrs["src"], "image")
-			add(attrs["data-src"], "image")
+			for _, key := range []string{"data-original", "data-lazy-src", "data-src", "src"} {
+				add(attrs[key], "image", "")
+			}
+			srcset(attrs["srcset"], add)
+			srcset(attrs["data-srcset"], add)
 		case "video", "audio":
 			parentKind = token.Data
-			add(attrs["src"], token.Data)
+			add(attrs["src"], parentKind, "")
+			add(attrs["data-src"], parentKind, "")
+			add(attrs["poster"], "image", "Poster")
+		case "track":
+			add(attrs["src"], "file", "Track")
 		case "picture":
 			parentKind = "image"
 		case "source":
-			kind := parentKind
-			switch strings.ToLower(strings.SplitN(attrs["type"], "/", 2)[0]) {
-			case "audio":
-				kind = "audio"
-			case "image":
-				kind = "image"
-			case "video":
-				kind = "video"
+			kind := typeKind(attrs["type"])
+			if kind == "" {
+				kind = parentKind
 			}
-			if kind != "" {
-				add(attrs["src"], kind)
+			add(attrs["src"], kind, "")
+			add(attrs["data-src"], kind, "")
+			srcset(attrs["srcset"], add)
+			srcset(attrs["data-srcset"], add)
+		case "link":
+			switch strings.ToLower(attrs["as"]) {
+			case "video", "audio", "image":
+				add(attrs["href"], strings.ToLower(attrs["as"]), "")
+				srcset(attrs["imagesrcset"], add)
+			default:
+				if strings.EqualFold(attrs["rel"], "image_src") {
+					add(attrs["href"], "image", "")
+				}
 			}
 		case "meta":
 			key := attrs["property"]
 			if key == "" {
 				key = attrs["name"]
 			}
-			if key == "og:title" {
+			key = strings.ToLower(key)
+			switch key {
+			case "og:title":
 				p.Title = attrs["content"]
+			case "twitter:player:stream":
+				add(attrs["content"], "video", "")
+			case "twitter:image:src":
+				add(attrs["content"], "image", "")
 			}
 			for _, kind := range []string{"image", "video", "audio"} {
 				if key == "og:"+kind || key == "og:"+kind+":url" || key == "og:"+kind+":secure_url" || key == "twitter:"+kind {
-					add(attrs["content"], kind)
+					add(attrs["content"], kind, "")
 				}
 			}
 		case "a":
-			u, err := base.Parse(attrs["href"])
-			if err != nil {
-				continue
+			kind := typeKind(attrs["type"])
+			if _, download := attrs["download"]; download && kind == "" {
+				kind = "file"
 			}
-			ext := strings.ToLower(path.Ext(u.Path))
-			kind := ""
-			switch ext {
-			case ".mp4", ".webm", ".mov":
-				kind = "video"
-			case ".mp3", ".m4a", ".ogg", ".wav", ".flac":
-				kind = "audio"
-			case ".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif":
-				kind = "image"
-			}
-			if kind != "" {
-				add(attrs["href"], kind)
-			}
+			add(attrs["href"], kind, "")
 		}
 	}
 	if len(p.Title) > 500 {
@@ -224,75 +254,140 @@ func inspectResponse(resp *http.Response) (Preview, error) {
 	return p, nil
 }
 
+func portableStem(name string) string {
+	var b strings.Builder
+	for _, ch := range name {
+		if b.Len() >= 60 {
+			break
+		}
+		if unicode.IsLetter(ch) || unicode.IsDigit(ch) || strings.ContainsRune("-_. ", ch) {
+			b.WriteRune(ch)
+		} else {
+			b.WriteByte('_')
+		}
+	}
+	if stem := strings.Trim(b.String(), ". _-"); stem != "" {
+		return stem
+	}
+	return "download"
+}
+
+// Retried pre-0.10 jobs already have numbered files. Keep their names and
+// never construct a local path from a query, a remote title or a directory.
+func captureName(j Job, item MediaItem, index int, mimeType string) string {
+	u, _ := url.Parse(item.URL)
+	base := path.Base(u.Path)
+	ext := strings.ToLower(path.Ext(base))
+	prefix := fmt.Sprintf("%03d", index)
+	if filepath.Base(j.Directory) != "ProtoPeek-"+j.ID {
+		prefix += " - " + portableStem(strings.TrimSuffix(base, path.Ext(base)))
+		if pathKind(base) == "" {
+			ext = map[string]string{
+				"image/jpeg": ".jpg", "image/png": ".png", "image/gif": ".gif", "image/webp": ".webp",
+				"image/avif": ".avif", "image/svg+xml": ".svg", "audio/mpeg": ".mp3", "audio/ogg": ".ogg",
+				"audio/mp4": ".m4a", "video/mp4": ".mp4", "video/webm": ".webm", "application/pdf": ".pdf",
+				"application/zip": ".zip", "text/vtt": ".vtt",
+			}[mimeType]
+		}
+	} else if len(ext) > 10 || strings.ContainsAny(ext, "% ?\\:") {
+		ext = ""
+	}
+	if ext == "" {
+		ext = map[string]string{"image": ".img", "video": ".video", "audio": ".audio", "file": ".bin"}[item.Kind]
+	}
+	return prefix + ext
+}
+
 func (s *Service) nativeDownload(ctx context.Context, j Job) error {
 	if j.Request.Format == "page" {
 		// Raw HTML preserves source evidence. It is not presented as an offline,
 		// browser-rendered ArchiveBox capture; linked resources remain external.
-		if err := s.nativeFile(ctx, j, j.Request.URL, "page.html"); err != nil {
+		if err := s.nativeFile(ctx, j, MediaItem{URL: j.Request.URL}, 0, nil); err != nil {
 			return err
 		}
 		manifest, _ := json.MarshalIndent(map[string]any{"url": savedSourceURL(j.Request.URL), "savedAt": time.Now().UTC(), "format": "original response; linked assets are not bundled"}, "", "  ")
 		return os.WriteFile(filepath.Join(j.Directory, "source.json"), manifest, 0600)
 	}
-	p, err := s.Inspect(ctx, j.Request.URL)
+	// Reuse a non-HTML response body: a signed download may work only once.
+	resp, err := nativeGet(ctx, j.Request.URL)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	p, err := inspectResponse(resp)
 	if err != nil {
 		return err
 	}
 	items := []MediaItem{}
 	for _, item := range p.Items {
-		if j.Request.Format == "auto" || (j.Request.Format == "images" && item.Kind == "image") || item.Kind == j.Request.Format {
+		if item.Kind == "stream" {
+			continue
+		}
+		if j.Request.Format == "auto" && (!p.IsPage || item.Kind != "file") || (j.Request.Format == "images" && item.Kind == "image") || item.Kind == j.Request.Format {
 			items = append(items, item)
 		}
 	}
 	if j.Request.Start > len(items) {
-		return errors.New("no matching downloadable media at this position; script-generated or protected sources may need an optional site engine")
+		return errors.New("no matching link at this position; check the page or choose another format")
+	}
+	if !p.IsPage {
+		return s.nativeFile(ctx, j, items[0], 1, resp)
 	}
 	end := min(j.Request.End, len(items))
 	for i := j.Request.Start - 1; i < end; i++ {
-		item := items[i]
-		u, _ := url.Parse(item.URL)
-		ext := strings.ToLower(path.Ext(u.Path))
-		if len(ext) > 10 || strings.ContainsAny(ext, "% ?\\:") {
-			ext = ""
-		}
-		if ext == "" {
-			switch item.Kind {
-			case "image":
-				ext = ".img"
-			case "video":
-				ext = ".video"
-			case "audio":
-				ext = ".audio"
-			default:
-				ext = ".bin"
-			}
-		}
-		if err := s.nativeFile(ctx, j, item.URL, fmt.Sprintf("%03d%s", i+1, ext)); err != nil {
+		if err := s.nativeFile(ctx, j, items[i], i+1, nil); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func (s *Service) nativeFile(ctx context.Context, j Job, raw, name string) error {
-	dest := filepath.Join(j.Directory, name)
-	if info, err := os.Lstat(dest); err == nil && info.Mode().IsRegular() {
-		s.recordNativeFile(j.ID, info.Size())
+func (s *Service) nativeFile(ctx context.Context, j Job, item MediaItem, index int, resp *http.Response) error {
+	name := "page.html"
+	if index > 0 {
+		name = captureName(j, item, index, "")
+	}
+	reuse := func() bool {
+		info, err := os.Lstat(filepath.Join(j.Directory, name))
+		if err == nil && info.Mode().IsRegular() {
+			s.recordNativeFile(j.ID, info.Size(), name)
+			return true
+		}
+		return false
+	}
+	if reuse() {
 		return nil
 	}
-	resp, err := nativeGet(ctx, raw)
-	if err != nil {
-		return err
+	if resp == nil {
+		var err error
+		resp, err = nativeGet(ctx, item.URL)
+		if err != nil {
+			return err
+		}
+		defer resp.Body.Close()
 	}
-	defer resp.Body.Close()
+	contentType, _, _ := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 	// A page that replaces a media URL (login, challenge, expiry) is not media.
-	if name != "page.html" && strings.Contains(resp.Header.Get("Content-Type"), "text/html") {
-		return errors.New("media URL returned a webpage; the source may require authentication or a site-specific extractor")
+	if index > 0 {
+		if contentType == "text/html" || contentType == "application/xhtml+xml" {
+			return errors.New("the link returned a webpage instead of a file")
+		}
+		if typeKind(contentType) == "stream" {
+			return errors.New("this link is a stream; use Best video")
+		}
+		if resolved := captureName(j, item, index, contentType); resolved != name {
+			name = resolved
+			if reuse() {
+				return nil
+			}
+		}
 	}
-	f, err := os.OpenFile(dest+".part", os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0600)
+	dest := filepath.Join(j.Directory, name)
+	f, err := os.CreateTemp(j.Directory, ".capture-*.part")
 	if err != nil {
 		return err
 	}
+	defer os.Remove(f.Name())
 	last := time.Now()
 	var downloaded, sampled int64
 	buf := make([]byte, 128<<10)
@@ -340,19 +435,24 @@ func (s *Service) nativeFile(ctx context.Context, j Job, raw, name string) error
 	if err = ctx.Err(); err != nil {
 		return err
 	}
-	if err = os.Rename(dest+".part", dest); err != nil {
+	if err = os.Rename(f.Name(), dest); err != nil {
 		return err
 	}
-	s.recordNativeFile(j.ID, downloaded)
+	s.recordNativeFile(j.ID, downloaded, name)
 	return nil
 }
 
-func (s *Service) recordNativeFile(id string, size int64) {
+func (s *Service) recordNativeFile(id string, size int64, name string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for _, job := range s.jobs {
 		if job.ID == id {
 			job.Files++
+			if job.Files == 1 {
+				job.DisplayName = name
+			} else {
+				job.DisplayName = ""
+			}
 			job.Speed, job.ETA = 0, 0
 			job.savedBytes += size
 			job.Bytes, job.Total = float64(job.savedBytes), float64(job.savedBytes)

@@ -1,8 +1,11 @@
 package standalone
 
 import (
+	"archive/zip"
+	"bytes"
 	"encoding/json"
 	"errors"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -15,6 +18,71 @@ import (
 	"github.com/shreyam1008/ProtoPeek/internal/managedtools"
 	"github.com/shreyam1008/ProtoPeek/internal/media"
 )
+
+func TestCaptureBundleIsLocalSelfContainedAndOnDemand(t *testing.T) {
+	mux := http.NewServeMux()
+	registerMediaHandlers(mux, nil, func() (*media.Service, error) {
+		t.Fatal("getting the browser helper opened the queue")
+		return nil, nil
+	}, nil)
+	for _, tc := range []struct {
+		method, peer, site string
+		want               int
+	}{
+		{"GET", "192.0.2.1:2000", "", 403},
+		{"GET", "127.0.0.1:2000", "cross-site", 403},
+		{"POST", "127.0.0.1:2000", "same-origin", 405},
+		{"GET", "127.0.0.1:2000", "same-origin", 200},
+	} {
+		req := httptest.NewRequest(tc.method, "/api/media/browser.zip", nil)
+		req.RemoteAddr = tc.peer
+		req.Header.Set("Sec-Fetch-Site", tc.site)
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, req)
+		if w.Code != tc.want {
+			t.Fatalf("%+v: status %d", tc, w.Code)
+		}
+		if tc.want != http.StatusOK {
+			continue
+		}
+		if w.Header().Get("Content-Type") != "application/zip" || !strings.Contains(w.Header().Get("Content-Disposition"), "protopeek-capture.zip") {
+			t.Fatal(w.Header())
+		}
+		bundle, err := zip.NewReader(bytes.NewReader(w.Body.Bytes()), int64(w.Body.Len()))
+		if err != nil || len(bundle.File) != 3 {
+			t.Fatalf("unexpected bundle: %v", err)
+		}
+		for _, name := range []string{"manifest.json", "popup.html", "popup.js"} {
+			data, err := fs.ReadFile(bundle, name)
+			if err != nil || len(data) == 0 {
+				t.Fatalf("%s: %v", name, err)
+			}
+			if name == "manifest.json" {
+				var m map[string]json.RawMessage
+				var permissions []string
+				if json.Unmarshal(data, &m) != nil || json.Unmarshal(m["permissions"], &permissions) != nil ||
+					!slices.Equal(permissions, []string{"activeTab", "scripting"}) || m["host_permissions"] != nil ||
+					m["background"] != nil || m["content_scripts"] != nil {
+					t.Fatalf("unexpected access: %s", data)
+				}
+			}
+		}
+	}
+}
+
+func TestMediaToolViewOmitsJobDetails(t *testing.T) {
+	mux := http.NewServeMux()
+	registerMediaHandlers(mux, nil, nil, func(withTools bool) (media.Snapshot, error) {
+		return media.Snapshot{Directory: "private-location", Jobs: []media.Job{{ID: "private-job"}}, Tools: []media.Tool{{Name: "yt-dlp"}}}, nil
+	})
+	req := httptest.NewRequest("GET", "/api/media/snapshot?view=tools", nil)
+	req.RemoteAddr = "127.0.0.1:2000"
+	w := httptest.NewRecorder()
+	mux.ServeHTTP(w, req)
+	if w.Code != 200 || strings.Contains(w.Body.String(), "private-") || !strings.Contains(w.Body.String(), "yt-dlp") {
+		t.Fatalf("unexpected tool response: %d %s", w.Code, w.Body.String())
+	}
+}
 
 func TestMediaLibraryRemovalRefreshesHelpersWithoutQueueHistory(t *testing.T) {
 	root := t.TempDir()

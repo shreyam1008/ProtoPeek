@@ -55,7 +55,7 @@ it.each([
       installed = true;
       return inventory(mediaIds);
     }
-    if (url.endsWith('/api/media/snapshot')) {
+    if (url.endsWith('/api/media/snapshot?view=tools')) {
       return Response.json({
         tools: [
           {
@@ -103,8 +103,7 @@ it.each([
   fireEvent.click(screen.getByRole('link', { name: 'Open gallery-dl in Files' }));
   if (when === 'during') {
     await screen.findByRole('region', { name: 'Engine setup' });
-    await screen.findByText('Gallery setup');
-    expect(screen.getByRole('button', { name: /Get gallery-dl/ })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: /Get gallery-dl/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Cancel download' })).toBeEnabled();
     complete();
   }

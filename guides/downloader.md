@@ -1,21 +1,27 @@
 # Download a file and share it with another device
 
-In current source, open **Files → Downloads**, paste an HTTP(S) link and select
-**Download**. Files, videos, audio, galleries and webpages share the same destination
+In current source, open **Files → Downloads**, paste an HTTP(S) link and press
+Enter. Files, videos, audio, galleries and webpages share the same destination
 control and queue. Opening Downloads reads local state. In v0.9.0, use the separate
 **File downloads** and **Media, galleries & webpages** views.
 
 ## Choose what to save
 
-**Auto detect** suggests video for sites such as YouTube and for `.m3u8` or
-`.mpd` manifests, and audio for SoundCloud. Other URLs default to the original file.
-Pasting a link does not contact the site. **Save as** overrides the suggestion.
+Pasting does not contact the site. Direct files start on Enter, including images,
+video and audio. **Auto detect** suggests video for supported sites and `.m3u8`
+or `.mpd` streams, audio for music links, and gallery for recognized albums.
+Change **Save as** to override it. For a one-use link, choose **Original file**
+and download directly: checking a link makes a separate GET.
 
-**Check link** fetches the response once. For an HTML page, select the links you
-want and choose **Use … selected** to put them in the form. This resets custom
-file options. Review the links before starting the download. To capture the
-page itself, choose **Save HTML**. See [media options and limits](media-downloads.md)
-for site support, audio, galleries and item ranges.
+For obvious HTML or directory links, Enter runs **Check link**. For other pages,
+choose it yourself. Filter by type, tick the files you want, then choose
+**Download … selected**. Selected links use the destination folder but do not
+inherit custom headers, User-Agent, name or checksum. **Use video** opens a
+stream in video setup. **Use HTML** switches to saving the page itself.
+
+Missing something that appears after the page loads? Open **Missing media? →
+Capture from a tab** or get the [optional browser helper](media-downloads.md#capture-from-a-tab)
+from Extensions.
 
 ## Save a file
 
@@ -88,6 +94,7 @@ These examples use the current-source `pp` alias. Replace the variables with you
 
 ```sh
 pp download -inspect "$PAGE"
+pp download -as file-links -start 1 -end 3 "$PAGE"
 pp download -dir "$HOME/Downloads" "$URL1" "$URL2"
 pp download -choose-folder -open-folder -output build.zip -sha256 "$DIGEST" "$URL"
 pp download -as images -start 2 -end 5 "$PAGE"
