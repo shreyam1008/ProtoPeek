@@ -189,9 +189,11 @@ describe('optional extension library', () => {
     show();
     fireEvent.click(await screen.findByRole('button', { name: 'Installed (1)' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove jq' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm remove' }));
+    const confirm = screen.getByRole('button', { name: 'Confirm remove' });
+    await waitFor(() => expect(confirm).toHaveFocus());
+    fireEvent.click(confirm);
     expect(await screen.findByRole('alert')).toHaveTextContent('Companion is running');
-    expect(screen.getByRole('link', { name: 'jq' })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('link', { name: 'jq' })).toHaveFocus());
     expect(screen.queryByText('No installed tools to remove.')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Check companion status' }));
     expect(await screen.findByRole('button', { name: 'Remove jq' })).toBeEnabled();
