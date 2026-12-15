@@ -45,7 +45,7 @@ Supported controls cover the aria2 executable, download directory, active jobs, 
 
 Host settings live in the private transfer configuration, not browser localStorage. A strict revisioned patch preserves hidden fields and refuses writes unless the engine is stopped and the cooperative process lock is held.
 
-Current source adds **Use built-in HTTP only** to skip aria2 lookup and extraction.
+Choose **Use built-in HTTP only** to skip aria2 lookup and extraction.
 The shared folder picker opens the system chooser on the computer running ProtoPeek
 and falls back to listing local directories on request. Queued and paused downloads
 reserve their output names before creating files. The
@@ -67,7 +67,7 @@ local MCP/CLI agent and watching its actual calls. Access starts off; write acti
 choice. The private pairing file belongs to the host and activity results stay in memory.
 See the [local AI agent guide](/ai-agents/). Older v0.6.1 binaries do not include this workspace.
 
-- [Use Downloader and inspect its external aria2 boundary](/downloader/).
+- [Download files and media with built-in HTTP(S), aria2 or optional tools](/downloader/).
 - [Read the GoBarryGo consolidation record](https://github.com/shreyam1008/ProtoPeek/blob/master/guides/gobarrygo-consolidation.md).
 - [Install stable ProtoPeek](/install/).
 

@@ -10,7 +10,7 @@ a connected computer to a second development machine.
 1. Get the SHA-256 value for the exact filename, build, OS and architecture from the
    publisher's trusted release record. An archive and the file extracted from it normally
    have different digests.
-2. In **Files → Downloader**, enter one HTTP(S) URL. Under **Options** (**Advanced per-job options** in v0.9.0),
+2. In **Files → Downloads**, enter one HTTP(S) URL. Under **Options**,
    paste just the 64 hexadecimal characters into **Expected SHA-256**. Name and checksum
    controls are disabled for batches.
 3. Start the job and select it. Read the **SHA-256** result and the destination path. A completed
@@ -24,7 +24,7 @@ folder and enable sharing. Choose the receiver, compare its full session fingerp
 **Connection details** on the other machine, then select the verified archive.
 The fingerprint identifies a session certificate, not the contents of your file.
 
-In current source you can also use **Share** on a completed, verified download.
+You can also use **Share** on a completed, verified download.
 Select the file at that path in your browser. Check the
 name and size in Local transfer before sending. This shortcut opens a draft and leaves the
 recipient choice and approval to you and the other device.

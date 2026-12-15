@@ -156,7 +156,8 @@ describe('event stream workbench', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('64 KiB');
     expect(editor).toBeInvalid();
     expect(editor).toHaveAccessibleDescription(/64 KiB/);
-    expect(form.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+    // An alert can be queryable before its post-render scroll effect has run.
+    await waitFor(() => expect(form.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' }));
     fireEvent.change(screen.getByLabelText('Message format'), { target: { value: 'base64' } });
     expect(screen.queryByRole('alert')).toBeNull();
     expect(editor).toBeValid();
@@ -164,7 +165,7 @@ describe('event stream workbench', () => {
     fireEvent.keyDown(editor, { key: 'Enter', ctrlKey: true });
     expect(await within(form).findByRole('alert')).toHaveTextContent('base64');
     expect(editor).toHaveAccessibleDescription(/base64/);
-    expect(form.scrollIntoView).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(form.scrollIntoView).toHaveBeenCalledTimes(2));
     expect(editor).toHaveValue('aGk');
     fireEvent.change(editor, { target: { value: 'aGk=' } });
     expect(screen.queryByRole('alert')).toBeNull();

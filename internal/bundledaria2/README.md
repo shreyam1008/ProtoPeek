@@ -1,6 +1,6 @@
 # aria2 companion provenance
 
-Standard current-source builds of `protopeek` and `pp` include one compressed
+Standard v0.10.0 builds of `protopeek` and `pp` include one compressed
 aria2 1.37.0 companion for Windows amd64 or Linux amd64, arm64 or 386. Other
 targets and `protopeek_lite` builds can use an installed engine. A new queue
 without aria2 can use the single-connection HTTP(S) fallback. Published v0.9.0

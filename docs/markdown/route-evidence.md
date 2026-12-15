@@ -6,7 +6,7 @@
 
 Overview: [Network workbench](https://protopeek.shreyam1008.com.np/network-workbench/)
 
-**Stable · v0.9.0.** Next hop reads the kernel. Network path sends active probes and measures round trips from the source, not per-link delays.
+**Stable · v0.10.0.** Next hop reads the kernel. Network path sends active probes and measures round trips from the source, not per-link delays.
 
 Use **Next hop** to answer "Which interface would my machine choose for this address?"
 Use **Network path** to answer "Which hops replied during this trace?" The first reads a

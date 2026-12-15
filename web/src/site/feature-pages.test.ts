@@ -333,7 +333,6 @@ describe('connected public feature guides', () => {
     const page = registry.pages.find((candidate) => candidate.id === 'extensions');
     expect(page?.status?.label).toBe(`Stable · v${product.latestRelease.version}`);
     expect(page?.status?.detail).toContain('six native workbenches');
-    expect(page?.status?.detail).toContain('20 managed companions');
     const guide = parseHtml('docs/extensions/index.html');
     const text = guide.body.textContent?.replace(/\s+/g, ' ') ?? '';
     const catalog = JSON.parse(
@@ -362,7 +361,9 @@ describe('connected public feature guides', () => {
     const standalone = JSON.parse(readRepositoryFile('web/src/console/community-catalog.json')) as {
       name: string;
     }[];
-    expect(text).toContain(`${standalone.length + 6} managed companions`);
+    const managedCount = `${standalone.length + 6} managed companions`;
+    expect(page?.status?.detail).toContain(managedCount);
+    expect(text).toContain(managedCount);
     for (const entry of standalone) expect(text).toContain(entry.name);
     expect(text).toContain('one local inventory request');
     expect(text).toContain(
@@ -378,7 +379,7 @@ describe('connected public feature guides', () => {
     expect(text).toContain('Safe resume requires a strong ETag');
     expect(text).toContain('Native-client/account acceptance remains separate');
     expect(text).toContain(
-      'Store package builder pairs a lightweight Windows release with its verified offline ZIP'
+      'Standard v0.10.0 builds include aria2 on Windows x64 and Linux x64, arm64 and x86'
     );
     expect(text).toContain('Headscale administration and integrated sign-in/elevation');
     expect(text).not.toContain(

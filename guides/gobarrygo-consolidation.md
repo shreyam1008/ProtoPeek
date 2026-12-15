@@ -1,7 +1,8 @@
 # GoBarryGo consolidation
 
-In v0.7.0, Windows x64 bundled aria2. From v0.8.0, aria2 is a separate companion and standard
-HTTP(S) downloads work without it. The original v0.5.0 migration
+Windows x64 bundled aria2 in v0.7.0 and offered it separately in v0.8.0 and v0.9.0.
+Standard v0.10.0 builds include it on Windows x64 and Linux x64, arm64 and x86.
+HTTP(S) downloads also work without it. The original v0.5.0 migration
 design and product-area names below are retained as historical context; see the [current roadmap](feature-roadmap.md).
 
 Status: the transfer, migration, crawlable documentation, public deployment, and owned-package
@@ -102,7 +103,7 @@ and one optional exact SHA-256 digest. It owns a local engine session, writes pr
 prints the completed path to stdout, returns 130 on interruption, and preserves partial data plus
 the aria2 session. It does not attach to an already-running ProtoPeek process.
 
-Current source adds [inspection, batches and media](downloader.md) and exposes queue
+v0.10.0 adds [inspection, batches and media](downloader.md) and exposes queue
 actions via [paired CLI and MCP](ai-agents.md). The canonical browser route is `/downloader`;
 `/downloads` exists only as a compatibility redirect inside the local app.
 

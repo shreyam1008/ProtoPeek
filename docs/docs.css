@@ -639,6 +639,11 @@ pre {
   margin: 0;
 }
 
+.pp-download-section-heading + .pp-download-section-heading {
+  margin-top: 24px;
+  align-items: start;
+}
+
 .pp-download-steps {
   display: grid;
   gap: 0;

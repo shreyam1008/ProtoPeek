@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastModified": "2026-12-13",
+  "lastModified": "2026-12-15",
   "groups": [
     {
       "id": "getting-started",
@@ -88,7 +88,7 @@
         "changefreq": "weekly",
         "priority": "1.0"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "docs",
@@ -100,7 +100,7 @@
       "documentTitle": "ProtoPeek Guides | API Clients, Networking & File Sharing",
       "description": "Find a ProtoPeek tool or task: import API requests, check DNS and TLS, read PCAP files, compare routes, share services or verify a file transfer.",
       "section": "Guides",
-      "lastModified": "2026-12-13",
+      "lastModified": "2026-12-15",
       "sitemap": {
         "changefreq": "weekly",
         "priority": "0.9"
@@ -120,7 +120,7 @@
       "section": "Install guide",
       "sourcePath": "guides/INSTALLING.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Verified installers select the latest published stable release. Package manifests independently identify their packaged version."
       },
@@ -163,7 +163,7 @@
       "question": "Which address goes in the browser, and which one goes in the workbench?",
       "sourcePath": "guides/open-a-service.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Choose HTTP, gRPC, Next hop or Network path. Opening the draft does not connect, resolve a name or send a probe."
       },
@@ -172,7 +172,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "http-workbench",
@@ -188,7 +188,7 @@
       "section": "Stable feature",
       "sourcePath": "guides/http-workbench.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Load cURL or OpenAPI into an unsent draft. Restore a replaced draft, find text in the response or check the outcome in Session activity."
       },
@@ -215,7 +215,7 @@
         "changefreq": "weekly",
         "priority": "0.9"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "grpc-workbench",
@@ -231,7 +231,7 @@
       "section": "Stable feature",
       "sourcePath": "guides/grpc-workbench.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Inspect a method, edit and undo JSON, then filter streamed messages. Headers, trailers and the final gRPC status stay separate."
       },
@@ -262,7 +262,7 @@
         "changefreq": "weekly",
         "priority": "0.9"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "event-streams",
@@ -278,7 +278,7 @@
       "section": "Stable protocol foundation",
       "sourcePath": "guides/event-streams.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Filter a bounded WebSocket or SSE timeline. Loading a WebSocket message into the composer does not send it."
       },
@@ -309,7 +309,7 @@
         "changefreq": "weekly",
         "priority": "0.7"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "capnp-workbench",
@@ -326,7 +326,7 @@
       "sourcePath": "guides/capnp-workbench.md",
       "visual": "capnp",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Keep edited drafts for separate methods in a schema and review the call plan before running it."
       },
@@ -356,7 +356,7 @@
         "changefreq": "weekly",
         "priority": "0.7"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "security",
@@ -372,7 +372,7 @@
       "section": "Stable core and report",
       "sourcePath": "guides/website-analysis-security.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Inspect website, TLS and header evidence, fixed HEAD path checks and historical names as separate observations; no security score."
       },
@@ -399,7 +399,7 @@
         "changefreq": "weekly",
         "priority": "0.9"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "curl-import",
@@ -415,7 +415,7 @@
       "question": "How do I replay a browser request without running a shell command?",
       "sourcePath": "guides/curl-import.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "The importer parses one bash/POSIX cURL command. Preview and Load do not send it."
       },
@@ -424,7 +424,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "openapi-import",
@@ -440,7 +440,7 @@
       "question": "How do I turn an API definition into an editable HTTP request?",
       "sourcePath": "guides/openapi-import.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "A URL import fetches the document. Selecting an operation prepares a request without calling that operation."
       },
@@ -449,7 +449,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "session-activity",
@@ -465,7 +465,7 @@
       "question": "Which requests are still running, and which returned an error?",
       "sourcePath": "guides/session-activity.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "The drawer provides read-only monitoring of explicit requests in this tab. It performs no passive capture and cannot stop running calls."
       },
@@ -482,7 +482,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "grpc-reflection",
@@ -498,7 +498,7 @@
       "question": "How can I load RPC methods when the server does not offer reflection?",
       "sourcePath": "guides/grpc-reflection.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "A local descriptor provides the method list. The running server determines whether a call is implemented."
       },
@@ -507,7 +507,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "websocket-vs-sse",
@@ -523,7 +523,7 @@
       "question": "Which client should I use, and why is my stream silent?",
       "sourcePath": "guides/websocket-vs-sse.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "WebSocket supports explicit sends. SSE is receive-only, with no automatic reconnection or replay."
       },
@@ -532,7 +532,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "offline-security-review",
@@ -548,7 +548,7 @@
       "question": "What can I learn from my own response headers or package.json without making a request?",
       "sourcePath": "guides/security.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Review pasted text in the browser without contacting your site or a package registry. The report describes only what you supplied."
       },
@@ -557,7 +557,7 @@
         "changefreq": "monthly",
         "priority": "0.7"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "learn-grpc",
@@ -573,7 +573,7 @@
       "section": "Technical guide",
       "sourcePath": "guides/learn-grpc.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Read the guide for platform capabilities and local-tool requirements."
       },
@@ -583,7 +583,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "network-workbench",
@@ -599,7 +599,7 @@
       "section": "Released workbench",
       "sourcePath": "guides/network-workbench.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Carry a destination between Diagnostics, Next hop and Network path. Compare the kernel’s choice with measured replies and the service response."
       },
@@ -630,7 +630,7 @@
         "changefreq": "weekly",
         "priority": "0.9"
       },
-      "lastModified": "2026-12-13",
+      "lastModified": "2026-12-15",
       "keywords": ["wireshark", "dumpcap", "pcap", "pcapng"]
     },
     {
@@ -647,7 +647,7 @@
       "section": "Released workbench",
       "sourcePath": "guides/network-diagnostics.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Choose from 13 checks. A next-hop or path draft carries the target forward and waits for you to run the next check."
       },
@@ -661,7 +661,7 @@
         "changefreq": "weekly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "connection-check",
@@ -677,7 +677,7 @@
       "question": "Why does a service connect on one address but fail on another?",
       "sourcePath": "guides/connection-check.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Connection samples time successful TCP setup on one address. Failure counts and application health are separate."
       },
@@ -686,7 +686,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "dns-lookup",
@@ -702,7 +702,7 @@
       "question": "Why does the same hostname resolve to different addresses?",
       "sourcePath": "guides/dns-lookup.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Explicit queries send the name to the chosen DNS server. The system resolver does not expose raw TTLs or response codes."
       },
@@ -711,7 +711,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "tls-certificate-check",
@@ -727,7 +727,7 @@
       "question": "Why did TLS verification fail after the TCP connection succeeded?",
       "sourcePath": "guides/tls-certificate-check.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Verification stays enabled. The private CA input is held in memory and never installed or exported."
       },
@@ -736,7 +736,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "http3-check",
@@ -752,7 +752,7 @@
       "question": "Did the server actually respond over HTTP/3?",
       "sourcePath": "guides/http3-check.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "The diagnostic sends HEAD /, even for a URL with another path. It does not follow redirects or fall back to TCP."
       },
@@ -761,7 +761,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "tcp-udp-exchange",
@@ -777,7 +777,7 @@
       "question": "Why did my echo service accept bytes but return a partial reply?",
       "sourcePath": "guides/tcp-udp-exchange.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Raw exchanges send up to 4 KiB. A UDP socket alone cannot confirm delivery. Raw payload and reply bytes are omitted from exports."
       },
@@ -786,7 +786,7 @@
         "changefreq": "monthly",
         "priority": "0.7"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "proxy-check",
@@ -802,7 +802,7 @@
       "question": "Did the proxy accept a tunnel to the intended destination?",
       "sourcePath": "guides/proxy-check.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "ProtoPeek resolves the destination locally. Proxy handshakes use plaintext to the proxy and send no application data through the tunnel."
       },
@@ -811,7 +811,7 @@
         "changefreq": "monthly",
         "priority": "0.7"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "subnet-calculator",
@@ -827,7 +827,7 @@
       "question": "Which addresses are in this CIDR block?",
       "sourcePath": "guides/subnet-calculator.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Address arithmetic is local. It cannot tell which addresses are already assigned or reachable."
       },
@@ -836,7 +836,7 @@
         "changefreq": "monthly",
         "priority": "0.7"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "route-evidence",
@@ -852,7 +852,7 @@
       "question": "Which route did the kernel choose, and which hops actually answered?",
       "sourcePath": "guides/route-evidence.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Next hop reads the kernel. Network path sends active probes and measures round trips from the source, not per-link delays."
       },
@@ -861,7 +861,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "pcap-reader",
@@ -877,7 +877,7 @@
       "question": "What does a saved packet capture show about one conversation?",
       "sourcePath": "guides/pcap-reader.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "The built-in file reader contacts no captured endpoints. Payload reconstruction is opt-in and cannot decrypt traffic."
       },
@@ -886,7 +886,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "network-snapshots",
@@ -902,7 +902,7 @@
       "question": "What changed in the map between two observations?",
       "sourcePath": "guides/network-snapshots.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Snapshots are browser-local. A missing observation does not prove an outage, and map lines do not establish physical links."
       },
@@ -911,7 +911,7 @@
         "changefreq": "monthly",
         "priority": "0.7"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "route-and-nmap-evidence",
@@ -927,7 +927,7 @@
       "section": "Evidence guide",
       "sourcePath": "guides/route-and-nmap-evidence.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "The workbench includes macOS probing, Nmap-to-map previews and snapshot comparison. Installed-tool and real intermediate-hop acceptance remain separate."
       },
@@ -937,7 +937,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13",
+      "lastModified": "2026-12-15",
       "keywords": ["nmap", "XML"]
     },
     {
@@ -953,7 +953,7 @@
       "question": "What is happening on this device?",
       "section": "Released workbench",
       "sourcePath": "guides/this-pc.md",
-      "lastModified": "2026-12-13",
+      "lastModified": "2026-12-15",
       "keywords": [
         "Windows socket ownership",
         "Windows TCP UDP ports",
@@ -962,7 +962,7 @@
         "public IP BGP origin"
       ],
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Inspect local socket owners on Linux and Windows where permitted. Open an eligible TCP listener in Diagnostics without retyping the port."
       },
@@ -1008,7 +1008,7 @@
       "question": "Which local process is using port 8080?",
       "sourcePath": "guides/local-listeners.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Linux and Windows owner details depend on permissions. macOS socket ownership is unavailable in this release."
       },
@@ -1017,7 +1017,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "extensions",
@@ -1034,9 +1034,9 @@
       "sourcePath": "guides/extensions.md",
       "lastModified": "2026-12-15",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
-        "detail": "v0.9.0 has 37 entries, six native workbenches and 20 managed companions. Current source adds Get and Remove in the library and a 21st managed tool, kubectl."
+        "detail": "Find 37 entries, six native workbenches and 21 managed companions. Install verified tools on demand or get the optional Chrome and Edge helper."
       },
       "highlights": [
         "37 entries",
@@ -1049,12 +1049,12 @@
         {
           "verb": "Find",
           "title": "Search by tool or task",
-          "detail": "Try filter JSON to find jq, or gallery to find gallery-dl. Pin frequent tools. Current source checks local availability once when the library opens."
+          "detail": "Try filter JSON to find jq, gallery to find gallery-dl or browser to find the capture helper. Pin frequent tools."
         },
         {
           "verb": "Get",
           "title": "Install only what you need",
-          "detail": "In v0.9.0, open a supported tool’s setup. In current source, choose Get beside the download size. System services and drivers have separate setup instructions."
+          "detail": "Choose Get beside the download size. System services and drivers have separate setup instructions."
         },
         {
           "verb": "Open",
@@ -1064,7 +1064,7 @@
         {
           "verb": "Remove",
           "title": "Free space when you’re done",
-          "detail": "In current source, filter by Installed and confirm removal. ProtoPeek verifies the managed files and keeps your downloads and external installations."
+          "detail": "Filter by Installed and confirm removal. ProtoPeek verifies the managed files and keeps your downloads and external installations."
         }
       ],
       "sitemap": {
@@ -1114,7 +1114,7 @@
       "question": "How do I join a Headscale network without losing my existing Tailscale account?",
       "sourcePath": "guides/tailscale-headscale.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "The installed Tailscale client handles login and account switching. ProtoPeek does not administer the Headscale server."
       },
@@ -1130,7 +1130,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "netbird-connection",
@@ -1146,7 +1146,7 @@
       "question": "Is NetBird using a direct connection or a relay for this peer?",
       "sourcePath": "guides/netbird-connection.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Inspect the installed NetBird client on demand. Reconnect requires an eligible saved profile. Enrollment stays in the native client."
       },
@@ -1163,7 +1163,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "private-networks",
@@ -1179,7 +1179,7 @@
       "question": "Does an online VPN peer mean my service is reachable?",
       "sourcePath": "guides/private-networks.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Filter peers and choose an address to prepare a connection or route draft. Sign-in stays with the installed client."
       },
@@ -1196,7 +1196,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "cloudflare-tunnels",
@@ -1211,7 +1211,7 @@
       "question": "Is cloudflared installed, current, and running on this host?",
       "section": "Released workbench",
       "sourcePath": "guides/cloudflare-tunnels.md",
-      "lastModified": "2026-12-13",
+      "lastModified": "2026-12-15",
       "keywords": [
         "cloudflared service",
         "Cloudflare Tunnel",
@@ -1225,7 +1225,7 @@
         "quick tunnel"
       ],
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Review config writes and temporary Windows/Linux publishing before acting. Installed tools, supported native lifetimes and real provider accounts remain prerequisites."
       },
@@ -1276,7 +1276,7 @@
       "question": "Who can reach my demo, and how do I end the session?",
       "sourcePath": "guides/share-local-service.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Foreground sharing needs a compatible native client on Windows or Linux. Leaving the page does not stop an accepted session."
       },
@@ -1285,7 +1285,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "downloader",
@@ -1295,32 +1295,32 @@
       "generator": "downloader",
       "group": "files",
       "title": "Downloader",
-      "documentTitle": "ProtoPeek Downloader | Local HTTP(S) and aria2 Transfers",
-      "description": "Queue HTTP(S) downloads locally with resume and SHA-256 checks. Use the built-in engine or add aria2 for advanced transfer options.",
+      "documentTitle": "ProtoPeek Downloader | Save Files, Images, Video and Audio",
+      "description": "Paste a link to download a file, choose media from a page or capture links from Chrome or Edge. Track progress and verify SHA-256 in one local queue.",
       "question": "Can I manage this download locally?",
       "section": "Stable feature",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
-        "detail": "In v0.9.0, HTTP(S) downloads work without aria2. Use an installed engine for advanced options or add the verified companion on Windows x64."
+        "detail": "Pasting stays local. Check link requests the page. Some sites need an optional media tool."
       },
-      "highlights": ["One to 32 HTTP(S) jobs", "Pause, resume, retry, cancel", "SHA-256 evidence"],
+      "highlights": ["Paste up to 32 links", "Choose files from a page", "Verify SHA-256"],
       "visual": "downloader",
       "flow": [
         {
           "verb": "Queue",
-          "title": "Add one or several jobs",
-          "detail": "Set an explicit destination and bounded per-job request options."
+          "title": "Paste a link",
+          "detail": "Press Enter for one direct file or Ctrl/⌘ + Enter for up to 32 links, one per line."
         },
         {
-          "verb": "Control",
-          "title": "Keep every state visible",
-          "detail": "Pause, resume, retry, or cancel one job or the whole queue."
+          "verb": "Choose",
+          "title": "Pick files from a page",
+          "detail": "Check link lists images, video, audio and files. Filter the list, select the items you want and choose Download selected."
         },
         {
           "verb": "Verify",
-          "title": "Finish with local evidence",
-          "detail": "See the completed path and optional expected SHA-256 result for a single job."
+          "title": "Find the result",
+          "detail": "Expand a completed job to see its path and optional SHA-256 result. Open the folder or select a file to share."
         }
       ],
       "sitemap": {
@@ -1328,7 +1328,17 @@
         "priority": "0.9"
       },
       "lastModified": "2026-12-15",
-      "keywords": ["aria2", "aria2c", "resumable", "download manager", "local transfer"]
+      "keywords": [
+        "aria2",
+        "aria2c",
+        "resumable",
+        "download manager",
+        "paste a link",
+        "download images",
+        "video downloader",
+        "audio downloader",
+        "local transfer"
+      ]
     },
     {
       "id": "aria2-downloads",
@@ -1344,7 +1354,7 @@
       "question": "When do I need aria2, and why won’t a partial download resume?",
       "sourcePath": "guides/aria2-downloads.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "The built-in HTTP(S) engine uses one connection per file. Unfinished downloads stay with their original engine."
       },
@@ -1369,7 +1379,7 @@
       "question": "How do I move a saved download from the queue to Local transfer?",
       "sourcePath": "guides/downloader.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Select the saved file in your browser and confirm the intended device. The recipient must approve the transfer."
       },
@@ -1395,7 +1405,7 @@
       "sourcePath": "guides/media-downloads.md",
       "lastModified": "2026-12-15",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Save media or pages with native Go or optional site engines. Review the result and select a saved file before sharing it."
       },
@@ -1415,6 +1425,7 @@
         "deno",
         "capture from a tab",
         "browser helper",
+        "browser extension",
         "Chrome",
         "Edge",
         "playlist",
@@ -1440,7 +1451,7 @@
       "sourcePath": "guides/local-transfer.md",
       "lastModified": "2026-12-15",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Select files and a destination device on an existing LAN or VPN. The recipient reviews the offer before an encrypted transfer starts."
       },
@@ -1469,7 +1480,7 @@
       "question": "Did the other device receive the exact file I intended to send?",
       "sourcePath": "guides/file-checksums.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "The transfer receipt compares streamed bytes. Authenticating the original release requires a separately trusted digest."
       },
@@ -1494,7 +1505,7 @@
       "section": "Agent connection",
       "sourcePath": "guides/ai-agents.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Inspect the 26 local CLI and MCP tools before pairing. Read-only access includes single-job download evidence and bounded peer-transfer status."
       },
@@ -1508,7 +1519,7 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13",
+      "lastModified": "2026-12-15",
       "keywords": ["ChatGPT", "Codex", "Claude", "Gemini", "MCP", "CLI", "stdio", "pairing"]
     },
     {
@@ -1525,7 +1536,7 @@
       "section": "Stable core and controls",
       "sourcePath": "guides/settings.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "Workspace data links to browser exports and the host queue. Updates are manual; managed installs use their package manager."
       },
@@ -1556,7 +1567,7 @@
         "changefreq": "weekly",
         "priority": "0.8"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "feature-roadmap",
@@ -1567,7 +1578,7 @@
       "group": "direction",
       "title": "Feature roadmap",
       "documentTitle": "ProtoPeek Feature Roadmap: Shipped, Next & Gated",
-      "description": "See what shipped in ProtoPeek v0.9.0, compare earlier releases and review proposals for v0.10 and v1.0, including recovery, compatibility and upgrade checks.",
+      "description": "See what shipped in ProtoPeek v0.10.0, compare earlier releases and review proposed work on recovery, compatibility and upgrade checks.",
       "question": "What can I use today, and what is still in development?",
       "section": "Roadmap",
       "sourcePath": "guides/feature-roadmap.md",
@@ -1575,7 +1586,7 @@
       "status": {
         "label": "Stable + proposals",
         "tone": "mixed",
-        "detail": "v0.9.0 is the published stable release. The recovery and compatibility proposals for v0.10 and v1.0 have no scheduled release dates."
+        "detail": "v0.10.0 is the published stable release. The recovery and compatibility proposals have no scheduled release dates."
       },
       "highlights": ["Published versions", "Current development", "Proposed workflows"],
       "visual": "roadmap",
@@ -1634,7 +1645,7 @@
         "changefreq": "monthly",
         "priority": "0.6"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     },
     {
       "id": "vscode-extension-spec",
@@ -1676,7 +1687,7 @@
       "section": "Workspace guide",
       "sourcePath": "guides/ui-overhaul-2026-09.md",
       "status": {
-        "label": "Stable · v0.9.0",
+        "label": "Stable · v0.10.0",
         "tone": "stable",
         "detail": "The six destinations include Extensions. Dated legacy Edge and source preview captures document the builds they were taken from."
       },
@@ -1707,7 +1718,7 @@
         "changefreq": "monthly",
         "priority": "0.6"
       },
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-15"
     }
   ],
   "currentCapabilities": [
@@ -1715,31 +1726,31 @@
       "id": "session-activity",
       "label": "Session activity",
       "guide": "session-activity",
-      "summary": "v0.9.0 counts explicit requests in this tab and keeps up to 40 sanitized receipts in memory. Reopening an endpoint prepares a draft without replaying the call."
+      "summary": "ProtoPeek counts explicit requests in this tab and keeps up to 40 sanitized receipts in memory. Reopening an endpoint prepares a draft without replaying the call."
     },
     {
       "id": "peer-drafts",
       "label": "Private peer shortcuts",
       "guide": "private-networks",
-      "summary": "v0.9.0 carries a selected Tailscale, Headscale or NetBird address into a service or network draft. Peer presence, the selected route, measured hops and a service response are separate observations."
+      "summary": "Carry a selected Tailscale, Headscale or NetBird address into a service or network draft. Peer presence, the selected route, measured hops and a service response are separate observations."
     },
     {
       "id": "offline-review",
       "label": "Offline website review",
       "guide": "offline-security-review",
-      "summary": "v0.9.0 interprets pasted response headers and package.json in the browser. Declared dependencies do not establish what runs in production."
+      "summary": "ProtoPeek interprets pasted response headers and package.json in the browser. Declared dependencies do not establish what runs in production."
     },
     {
       "id": "download-and-share",
       "label": "Download and share",
       "guide": "download-and-share",
-      "summary": "v0.9.0 shows the selected engine and checksum result. Pick the saved file, review the recipient and wait for approval before transferring bytes."
+      "summary": "Paste one link, queue up to 32 or choose files from a page. Check the saved path and checksum, select the file and wait for recipient approval before sharing."
     },
     {
       "id": "agent-file-status",
       "label": "Local CLI and MCP",
       "guide": "ai-agents",
-      "summary": "v0.9.0 provides 26 local tools. Inspect one download_queue job or use local_transfer_status with read-only pairing. Neither tool can approve a peer transfer."
+      "summary": "v0.10.0 provides 29 local tools. Inspect a link with download_inspect or check one download_queue job. With writes enabled, download_add supports files and media ranges."
     },
     {
       "id": "media-downloads",
@@ -1805,7 +1816,7 @@
       "id": "extension-library",
       "label": "Optional extension library",
       "guide": "extensions",
-      "summary": "v0.9.0 offers 20 managed companions. Current source adds kubectl, one-click Get and an Installed filter for removal. Opening the library never installs a tool."
+      "summary": "v0.10.0 offers 21 managed companions including kubectl. Choose Get to install one, or filter by Installed to remove a verified copy. Opening the library never installs a tool."
     }
   ]
 }

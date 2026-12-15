@@ -6,7 +6,7 @@
 
 Overview: [Network diagnostics](https://protopeek.shreyam1008.com.np/network-diagnostics/)
 
-**Stable · v0.9.0.** Connection samples time successful TCP setup on one address. Failure counts and application health are separate.
+**Stable · v0.10.0.** Connection samples time successful TCP setup on one address. Failure counts and application health are separate.
 
 An HTTPS request can succeed even when one of the service's addresses is unreachable. In
 **Network → Diagnostics**, start with **Connection check** for the first failing stage. Use

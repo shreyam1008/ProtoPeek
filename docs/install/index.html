@@ -69,7 +69,7 @@
               <p>How do I install ProtoPeek?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.9.0
+      <i aria-hidden="true"></i>Stable · v0.10.0
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
@@ -141,7 +141,7 @@
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
                 <p>The default resolver installs the <a href="https://github.com/shreyam1008/ProtoPeek/releases/latest" rel="noreferrer" target="_blank">latest published stable release</a> from immutable, checksum-verified GitHub assets. It never falls back to a draft or prerelease. A source tag or candidate build does not make an archive available.</p>
-<p><strong>v0.9.0:</strong> Fresh installs and upgrades from v0.8.0 passed on Linux x64 and Windows x64. Homebrew installation passed on macOS and Linux. Both macOS release archives were checked against the tagged source. The direct installer and upgrade on macOS still need a native run.</p>
+<p><strong>v0.10.0:</strong> Fresh installs and upgrades from v0.9.0 passed on Linux x64 and Windows x64. Homebrew installation passed on macOS and Linux. Both macOS release archives were checked against the tagged source. The direct installer and upgrade on macOS still need a native run.</p>
 <h2 id="install-through-an-owned-package-channel">Install through an owned package channel</h2>
 <p>Homebrew on macOS or Linux installs both <code>protopeek</code> and <code>pp</code>, plus both manpages:</p>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="install-through-an-owned-package-channel"><code data-lang="sh">brew install shreyam1008/tap/protopeek</code></pre>
@@ -153,8 +153,7 @@ scoop install shreyam/protopeek</code></pre>
 <h2 id="install-through-the-release-resolver">Install through the release resolver</h2>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="install-through-the-release-resolver"><code data-lang="sh">curl -fsSL https://raw.githubusercontent.com/shreyam1008/ProtoPeek/master/install.sh | sh</code></pre>
 <p>The installer verifies the selected archive against the matching <code>checksums.txt</code> before extraction. It provides <code>protopeek</code> and the short <code>pp</code> command unless an unrelated <code>pp</code> already occupies the install directory; that file is never overwritten. Older verified archives that contain only <code>protopeek</code> are supported by deriving the alias from that verified binary.</p>
-<p>Starting with v0.8.0, ordinary HTTP(S) downloads work without aria2. The built-in engine uses one connection per download and needs a strong ETag for safe resume. Configured and installed aria2 retain their advanced transfer options. In v0.9.0, Windows x64 can add pinned aria2 1.37.0 from <strong>Extensions</strong>, use the verified <code>protopeek-aria2-1.37.0-win-64bit-build1.zip</code> beside the executable, or reuse a verified v0.7.0 cache. The older v0.6.1 and v0.7.0 Windows x64 archives embed aria2.</p>
-<p><strong>Current source:</strong> Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2 1.37.0. No additional ZIP or install step is needed. Downloader checks the configured executable and PATH first. The included engine is verified and extracted into the user cache on first use. Existing unfinished built-in jobs keep their engine.</p>
+<p>Standard v0.10.0 Windows x64 and Linux x64, arm64 and x86 builds include aria2 1.37.0. No additional ZIP or install step is needed. ProtoPeek checks the configured executable and PATH first. The included engine is verified and extracted into the user cache on first use. Existing unfinished built-in jobs keep their engine. Ordinary HTTP(S) downloads also work without aria2. The built-in engine uses one connection per download and needs a strong ETag for safe resume. See <a href="/aria2-downloads/">engine selection and upgrades</a> for earlier versions.</p>
 <p>Windows PowerShell installs per user and updates the user PATH without requiring administrator access:</p>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="install-through-the-release-resolver"><code data-lang="powershell">irm https://raw.githubusercontent.com/shreyam1008/ProtoPeek/master/install.ps1 | iex</code></pre>
 <p>To inspect the script first:</p>
@@ -252,7 +251,7 @@ docker run --rm -p 127.0.0.1:8080:8080 protopeek:dev</code></pre>
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

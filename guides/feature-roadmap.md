@@ -1,6 +1,6 @@
 # ProtoPeek roadmap
 
-**Updated 15 December 2026.** The default installers deliver **v0.9.0**. Use the running
+**Updated 15 December 2026.** The default installers deliver **v0.10.0**. Use the running
 version and the [distribution log](distribution-log.md) to check what a particular channel
 actually supplies. The versions below describe the order of work, not release dates.
 
@@ -9,11 +9,17 @@ actually supplies. The versions below describe the order of work, not release da
 | v0.6.1 | Published history | Six destinations, typed protocol editors, network and host observations |
 | v0.7.0 | Published history | Local transfer, private clients, expanded diagnostics and agent workflows |
 | v0.8.0 | Published history | Consistent local address, guided tools, built-in downloads and optional companions |
-| v0.9.0 | Published stable | Carry a target between tools, see the outcome and recover the next draft |
-| v0.10 | Proposed | Repeat a diagnosis and recover work across interruptions |
+| v0.9.0 | Published history | Carry a target between tools, see the outcome and recover the next draft |
+| v0.10.0 | Published stable | Download files and media in one queue and share them from the workbench or terminal |
+| Next | Proposed | Repeat a diagnosis and recover work across interruptions |
 | v1.0 | Candidates | Documented compatibility, tested upgrades and support boundaries |
 
-## Current source after v0.9.0
+<a id="current-source-after-v0-9-0"></a>
+## v0.10.0 · Downloads and sharing
+
+- Paste a direct link and press Enter. Check a page to choose images, audio, video,
+  documents or archives. For links loaded in Chrome or Edge, use the optional
+  [browser helper](media-downloads.md#capture-from-a-tab).
 
 - [Extensions](extensions.md) shows download sizes and **Get** beside supported tools.
   The existing kubectl guide now offers a verified client, bringing managed companions to 21.
@@ -23,7 +29,7 @@ actually supplies. The versions below describe the order of work, not release da
   Supported builds include aria2 and let you choose built-in HTTP only.
 - `pp download` adds media, ranges, batches and desktop folders. `pp share` finds nearby
   receivers and transfers files between terminals or the workbench. [Paired CLI and MCP](ai-agents.md)
-  add `download_inspect`, `download_engine` and `local_transfer_cancel` for 29 tools in current source.
+  add `download_inspect`, `download_engine` and `local_transfer_cancel` for 29 tools in total.
 
 <a id="v0-9-0-connected-workbench-in-development"></a>
 ## v0.9.0 · Connected workbench
@@ -43,7 +49,8 @@ that a particular provider account or physical network works.
 | Check work from an agent | [CLI and MCP](ai-agents.md) expose 26 tools, including bounded peer-transfer status and individual job lookup. | Confirm parity for a paired client, read-only access, response limits and redaction of paths, file names, URLs, peer identity and raw provider errors. |
 | Keep startup small | Home asks only for a launch target. Protocol styles load with their tools. The public homepage is prerendered. | Compare the binary, cold start, idle memory, first-view bytes and full lazy bundle with the published build. Exercise direct links and browser navigation. |
 
-## v0.10 · Proposed recovery and comparison work
+<a id="v0-10-proposed-recovery-and-comparison-work"></a>
+## Next · Proposed recovery and comparison work
 
 - **Repeat a diagnosis.** Save two explicit runs against the same endpoint. Identify changes
   in address family, resolver, selected interface and TLS identity before comparing elapsed time.
@@ -188,7 +195,7 @@ Six permanent destinations keep related tools together. Existing deep links rema
 | 1 | Exact-commit native acceptance | Windows/Linux/macOS CI, actual macOS loopback/counters and real-router checks; installed dumpcap/Npcap capture and cancellation on each supported OS |
 | 1 | Installed accounts and publishing | Exercise actual Headscale/NetBird accounts, canonical cloudflared service/config ownership and private Serve/public Quick Tunnel/Funnel. Verify origin, endpoint and Stop/expiry/shutdown cleanup independently |
 | 1 | Release/package acceptance | Validate final archives/installers/checksums and the pushed commit. Source/build success does not publish a release or complete Store/Snap/WinGet owner approval |
-| 2 | Broader aria2 availability | Current source includes aria2 on Windows x64 and Linux x64, arm64 and x86. Verify architecture-specific builds, notices, sources and native transfers before adding more targets. |
+| 2 | Broader aria2 availability | v0.10.0 includes aria2 on Windows x64 and Linux x64, arm64 and x86. Verify architecture-specific builds, notices, sources and native transfers before adding more targets. |
 | 3 | Optional native service lifecycle | Separate explicit installation, recovery, privileges and removal design; foreground launch/reuse does not install a system service |
 | 3 | Persistent capability or advanced QUIC workflows | Current Cap’n Proto plans and HTTP/3 HEAD are bounded slices; durable capabilities and broader QUIC analysis need distinct lifetime/evidence contracts |
 
@@ -229,14 +236,22 @@ Browser file selection was exercised through actual PCAP and compiled Cap’n Pr
 capture still needs an installed capture backend and native acceptance; parser tests alone do not prove it.
 
 Run the frontend type/lint/tests, all Go packages, generated-site checks, bundle budgets and applicable
-installer/package tests. The default matrix includes Windows, Linux and macOS. For v0.9.0, hosted
-Apple Silicon capacity delayed native source CI and direct installer checks on macOS. Both macOS
+installer/package tests. The default matrix includes Windows, Linux and macOS. For v0.10.0,
+native source CI and direct installer checks on macOS were deferred. Both macOS
 archives passed static verification and Homebrew passed on macOS. Windows and Linux passed source,
 fresh install and upgrade checks. See the [distribution log](distribution-log.md) for exact runs.
 
 Keep the runtime local-first, route-lazy and quiet when idle. Measure binary and initial/aggregate web
 size, avoid unnecessary polling and bound every operation’s time, concurrency and retained evidence.
 The detailed architectural contracts remain linked from the [documentation index](../README.md).
+
+### Downloads in v0.10.0
+
+In a local Linux x64 comparison with the merged Files redesign, page and browser
+capture added 64 KiB to the packed executable and 1,561 gzip bytes across all
+console JavaScript chunks. Opening Downloads still loaded 21 JS/CSS resources and
+read one queue snapshot. An idle queue made no repeat requests. Pasting a link
+made no request to its destination.
 
 <a id="size-and-delivery-in-v0-9-0-source"></a>
 ### Size and delivery in v0.9.0

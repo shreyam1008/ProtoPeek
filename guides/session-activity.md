@@ -1,6 +1,6 @@
 # Monitor requests in this tab
 
-In **v0.9.0**, open **Session activity** from any workbench. Check whether a request
+Open **Session activity** from any workbench. Check whether a request
 is still running, filter recent failures or return to an endpoint without resending data.
 
 ## See what is running

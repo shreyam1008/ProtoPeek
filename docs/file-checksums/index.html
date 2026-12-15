@@ -69,7 +69,7 @@
               <p>Did the other device receive the exact file I intended to send?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.9.0
+      <i aria-hidden="true"></i>Stable · v0.10.0
     </span>
 
 
@@ -86,10 +86,10 @@
               <div class="pp-doc-prose">
                 <p>A download checksum and a transfer receipt answer different questions. <strong>Downloader</strong> can compare an archive with a digest you already trust. <strong>Local transfer</strong> compares what the sender streamed with what the receiver got. Use both when moving a verified release from a connected computer to a second development machine.</p>
 <h2 id="verify-the-download-first">Verify the download first</h2>
-<ol><li><div class="pp-doc-list-title">Get the SHA-256 value for the exact filename, build, OS and architecture from the</div><p>publisher&#39;s trusted release record. An archive and the file extracted from it normally have different digests.</p></li><li><div class="pp-doc-list-title">In <strong>Files → Downloader</strong>, enter one HTTP(S) URL. Under <strong>Options</strong> (<strong>Advanced per-job options</strong> in v0.9.0),</div><p>paste just the 64 hexadecimal characters into <strong>Expected SHA-256</strong>. Name and checksum controls are disabled for batches.</p></li><li><div class="pp-doc-list-title">Start the job and select it. Read the <strong>SHA-256</strong> result and the destination path. A completed</div><p>download with verification marked as not requested has not been compared to your expected value. A saved completion is historical; it does not recheck today&#39;s file.</p></li></ol>
+<ol><li><div class="pp-doc-list-title">Get the SHA-256 value for the exact filename, build, OS and architecture from the</div><p>publisher&#39;s trusted release record. An archive and the file extracted from it normally have different digests.</p></li><li><div class="pp-doc-list-title">In <strong>Files → Downloads</strong>, enter one HTTP(S) URL. Under <strong>Options</strong>,</div><p>paste just the 64 hexadecimal characters into <strong>Expected SHA-256</strong>. Name and checksum controls are disabled for batches.</p></li><li><div class="pp-doc-list-title">Start the job and select it. Read the <strong>SHA-256</strong> result and the destination path. A completed</div><p>download with verification marked as not requested has not been compared to your expected value. A saved completion is historical; it does not recheck today&#39;s file.</p></li></ol>
 <h2 id="send-the-verified-bytes-to-another-device">Send the verified bytes to another device</h2>
 <p>On both machines, open <strong>Files → Local transfer</strong> in the local console. Set the receive folder and enable sharing. Choose the receiver, compare its full session fingerprint with <strong>Connection details</strong> on the other machine, then select the verified archive. The fingerprint identifies a session certificate, not the contents of your file.</p>
-<p>In current source you can also use <strong>Share</strong> on a completed, verified download. Select the file at that path in your browser. Check the name and size in Local transfer before sending. This shortcut opens a draft and leaves the recipient choice and approval to you and the other device.</p>
+<p>You can also use <strong>Share</strong> on a completed, verified download. Select the file at that path in your browser. Check the name and size in Local transfer before sending. This shortcut opens a draft and leaves the recipient choice and approval to you and the other device.</p>
 <p>Choose <strong>Send</strong> and have the receiver select <strong>Accept file</strong>. Keep both views open. After completion, expand <strong>SHA-256 matched receiver</strong> on the sender and <strong>SHA-256 of received file</strong> on the receiver. Compare the receiver&#39;s digest with the original publisher value. This last comparison is manual. A successful receipt by itself cannot tell whether you selected the right archive.</p>
 <h2 id="check-a-small-known-example">Check a small known example</h2>
 <p>For a reproducible fixture, a file containing exactly the three bytes <code>abc</code> with no trailing newline has this SHA-256:</p>
@@ -144,7 +144,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

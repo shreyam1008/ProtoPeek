@@ -4,17 +4,16 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/local-transfer/)
 
-**Stable · v0.9.0.** Select files and a destination device on an existing LAN or VPN. The recipient reviews the offer before an encrypted transfer starts.
+**Stable · v0.10.0.** Select files and a destination device on an existing LAN or VPN. The recipient reviews the offer before an encrypted transfer starts.
 
-Direct device-to-device transfer shipped in v0.7.0. The steps here use the current
-source workbench, including the file picker shared with Downloads.
+Send a file directly between devices on a LAN or an existing VPN. Use the
+workbench, a [terminal](#send-and-receive-from-a-terminal) or one of each.
 
 Open **Files → Local transfer** on both devices. Each sharing session
 lasts one hour; **Stop sharing** ends it immediately and cancels unfinished jobs.
 The workbench controls require a direct loopback browser connection.
 
 1. On the sender, select or drop up to 32 files. Remove any you don't want to send.
-   In v0.9.0, enable sharing first.
 2. On both devices, review the suggested name and receive folder. An existing
    `Downloads` folder is suggested when available. Choose **Enable local transfer**.
    Leave the receiving view open to answer incoming offers.
@@ -47,8 +46,7 @@ possible. Four transfers may be active, and the session retains 64 recent jobs.
 
 ## Send and receive from a terminal
 
-Current source adds `pp share`. A terminal can transfer to another terminal or
-to the workbench. Start on the receiving computer:
+Use `pp share` on either device. Start on the receiving computer:
 
 ```sh
 pp share receive -name Notebook -dir "$HOME/Downloads"
@@ -65,7 +63,7 @@ pp share send -name Desktop -to "$CONNECTION" report.pdf photos.zip
 
 Set `CONNECTION` to the reachable address **and** fingerprint from the receiver.
 Compare the full fingerprint before sending. `nearby` listens for three seconds
-and asks for current-source receivers on the LAN. For older builds or a VPN,
+and asks for nearby receivers on the LAN. For older builds or a VPN,
 copy the connection from the receiving device. Neither `nearby` nor `send`
 starts a file receiver.
 
@@ -145,4 +143,4 @@ growth visible; the current production build reports the actual chunk sizes.
 
 ## Task guides
 
-- [Verify SHA-256 when sharing files](https://protopeek.shreyam1008.com.np/file-checksums/) — Stable · v0.9.0
+- [Verify SHA-256 when sharing files](https://protopeek.shreyam1008.com.np/file-checksums/) — Stable · v0.10.0

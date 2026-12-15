@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/this-pc/)
 
-**Stable · v0.9.0.** Inspect local socket owners on Linux and Windows where permitted. Open an eligible TCP listener in Diagnostics without retyping the port.
+**Stable · v0.10.0.** Inspect local socket owners on Linux and Windows where permitted. Open an eligible TCP listener in Diagnostics without retyping the port.
 
 Status: **available under Network in v0.6.1**.
 
@@ -329,4 +329,4 @@ in batches of 50. Use Clear filters to recover from an empty search.
 
 ## Task guides
 
-- [Find the process using a local port](https://protopeek.shreyam1008.com.np/local-listeners/) — Stable · v0.9.0
+- [Find the process using a local port](https://protopeek.shreyam1008.com.np/local-listeners/) — Stable · v0.10.0

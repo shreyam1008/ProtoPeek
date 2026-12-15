@@ -4,10 +4,10 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/ai-agents/)
 
-**Stable · v0.9.0.** Inspect the 26 local CLI and MCP tools before pairing. Read-only access includes single-job download evidence and bounded peer-transfer status.
+**Stable · v0.10.0.** Inspect the 26 local CLI and MCP tools before pairing. Read-only access includes single-job download evidence and bounded peer-transfer status.
 
-**ProtoPeek v0.9.0** has 26 local tools available through MCP over stdio and `pp agent`.
-**Current source** has 29, adding `download_inspect`, `download_engine` and `local_transfer_cancel`.
+**ProtoPeek v0.10.0** has 29 local tools available through MCP over stdio and `pp agent`.
+New in this release: `download_inspect`, `download_engine` and `local_transfer_cancel`.
 Use `local_transfer_status` to check receiver decisions and transfer progress. Use `download_queue`
 for engine status, job progress and verification evidence, with optional lookup by job ID.
 Older builds can return download settings, paths and source details. Check the version before
@@ -113,7 +113,7 @@ echo '{}' | pp agent call local_transfer_status
 **Downloads.** Read `data.health` first. `data.metrics` covers the queue snapshot; `data.jobs`
 lists up to 32 tracked jobs. `omittedJobs` counts additional rows left out of that list. To
 check one job, replace the example ID below with `data.jobs[].id` or `data.id` from `download_add`.
-This accepts 16-hex aria2 IDs, 32-hex built-in IDs and, in current source,
+This accepts 16-hex aria2 IDs, 32-hex built-in IDs and
 24-hex media IDs. The outer `id` identifies the agent call.
 
 ```sh
@@ -123,11 +123,11 @@ echo '{"id":"0123456789abcdef"}' | pp agent call download_queue
 The filter applies before the 32-job limit. A missing job is not evidence of completion.
 Read `status` and `verificationStatus` separately: `not_requested` means no expected checksum
 was supplied. `historical: true` is saved evidence; the tool does not reopen the file.
-If the underlying snapshot exceeds the 512 KiB capture limit, inspect **Files → Downloader**
+If the underlying snapshot exceeds the 512 KiB capture limit, inspect **Files → Downloads**
 directly. No raw preview is sent.
 
 **Peer transfers.** `data.running` describes the paired workbench session. `false` means stopped; an
-unavailable host returns an error. Current source also shows `expiresAt` while sharing
+unavailable host returns an error. The response includes `expiresAt` while sharing
 and a local job `id`, `bytesPerSecond` and `etaSeconds` when available.
 Up to 64 retained jobs show direction, state, bytes, size
 and `sha256Recorded`. On a completed send the sender compared the receiver's digest; a
@@ -150,7 +150,8 @@ saved jobs. Use `download_add` with one HTTP(S) URL and, for a file, the trusted
 credentials in the workbench. Jobs continue after the tool returns.
 Cancelling the call cannot undo a request or delete a file.
 
-### Inspect and save media in current source
+<a id="inspect-and-save-media-in-current-source"></a>
+### Inspect and save media
 
 ```sh
 echo '{"url":"https://example.org/page"}' | pp agent call download_inspect
@@ -234,13 +235,13 @@ during initialization and by `workbench_info`. Ctrl+C or MCP cancellation stops 
 | `extensions_list` | The 20 IDs and integration levels; no host lookup | Inspection |
 | `extension_inspect` | One selected entry’s CLI-location evidence; ChatGPT web remains external | Inspection, explicit host lookup for detectable entries |
 | `download_queue` | Engine health, counts and job evidence, optionally by `id` | Inspection |
-| `download_inspect` | Current source: check one URL for response kind and media counts | Inspection with one explicit GET |
+| `download_inspect` | Check one URL for response kind and media, file and stream counts | Inspection with one explicit GET |
 | `local_transfer_status` | Local session and bounded peer transfer receipts | Inspection |
-| `local_transfer_cancel` | Cancel one active local transfer by job ID (current source) | Write |
+| `local_transfer_cancel` | Cancel one active local transfer by job ID | Write |
 | `download_start_engine` | Start the configured downloader (built-in or aria2); may resume saved jobs | Writes |
-| `download_engine` | Current source: stop the file engine or save its aria2 preference | Writes |
-| `download_add` | Queue one URL in the configured directory; current source also accepts `saveAs` and a media range | Writes |
-| `download_action` | v0.9.0: pause, resume or cancel an aria2 job. Current source supports built-in and media jobs plus retry, forget and open-folder | Writes |
+| `download_engine` | Stop the file engine or save its aria2 preference | Writes |
+| `download_add` | Queue one URL in the configured directory with an optional `saveAs` mode and media range | Writes |
+| `download_action` | Pause or resume a file, cancel or retry a job, forget a record or open a completed job’s folder | Writes |
 | `grpc_connect` | Reflection-backed session; explicit host:port, plaintext or verified TLS | Writes |
 | `grpc_schema` | Request schema for one discovered method and known session | Inspection |
 | `grpc_call` | Unary/streaming JSON invocation, metadata and native gRPC evidence | Writes |

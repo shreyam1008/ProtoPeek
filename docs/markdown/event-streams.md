@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/event-streams/)
 
-**Stable · v0.9.0.** Filter a bounded WebSocket or SSE timeline. Loading a WebSocket message into the composer does not send it.
+**Stable · v0.10.0.** Filter a bounded WebSocket or SSE timeline. Loading a WebSocket message into the composer does not send it.
 
 Open **Inspect → Event streams** to observe a service’s live messages through the local Go
 process. WebSocket and Server-Sent Events are available in stable v0.6.1. They retain their own
@@ -77,4 +77,4 @@ Network and service permissions still belong to the host and upstream service.
 
 ## Task guides
 
-- [WebSocket vs SSE](https://protopeek.shreyam1008.com.np/websocket-vs-sse/) — Stable · v0.9.0
+- [WebSocket vs SSE](https://protopeek.shreyam1008.com.np/websocket-vs-sse/) — Stable · v0.10.0

@@ -227,12 +227,11 @@ describe('release metadata', () => {
     expect(manifest.theme_color).toBe('#0b5cff');
     expect(llms).toContain(`v${stableVersion} is the current stable release`);
     expect(llms).toContain('Homebrew and Scoop manifests identify their package versions');
+    expect(llms).toContain('Pasting alone makes no request');
     expect(llms).toContain(
-      'Windows x64 can add pinned aria2 1.37.0 as a verified separate companion'
+      'Standard builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86'
     );
-    expect(llms).toMatch(
-      /Current source: Downloads combines files and media.*Standard builds include aria2 1\.37\.0 on Windows x64 and Linux x64, arm64 and x86/
-    );
+    expect(llms).toContain('/media-downloads/#capture-from-a-tab');
     expect(llms).toContain(
       'The 29 paired CLI/MCP tools include download_inspect, download_engine and local_transfer_cancel'
     );
@@ -343,9 +342,7 @@ describe('release metadata', () => {
     expect(consolidation).toContain('GoBarryGo PR `#3` merged as `144c725c`');
     expect(consolidation).toContain('The permanent redirect remains disabled');
     expect(consolidation).toContain('pp download [--output NAME] [--sha256 64_HEX] URL');
-    expect(consolidation).toContain(
-      'Current source adds [inspection, batches and media](downloader.md)'
-    );
+    expect(consolidation).toContain('v0.10.0 adds [inspection, batches and media](downloader.md)');
     expect(consolidation).toContain('actions via [paired CLI and MCP](ai-agents.md)');
     expect(consolidation).toContain('canonical browser route is `/downloader`');
     expect(consolidation).toContain('## Implemented GoBarryGo state bridge');
@@ -406,15 +403,28 @@ describe('release metadata', () => {
         (name) => `../web/site/public/assets/protopeek-v0.9.0-${name}-20261213.webp`
       )
     );
-    const siteIndex = readRepositoryFile('web/site/index.html');
     for (const item of published) {
       expect(item.sourceCommit).toBe('e46798a6936f9d3db2c71ec0b45a7749473b8f53');
       expect(item.artifactSha256).toBe(
         'd041a1e5c8ee32ba8c4d34a096d43e85f87b53cfba27e25415859dac313da2a4'
       );
+    }
+    const current = manifest.screenshots.filter(
+      (item) => item.releaseStatus === `published-v${stableVersion}`
+    );
+    expect(current.map(({ file }) => file)).toEqual(
+      ['http', 'home', 'extensions', 'activity', 'downloads', 'downloads-mobile'].map(
+        (name) => `../web/site/public/assets/protopeek-v${stableVersion}-${name}-20261215.webp`
+      )
+    );
+    const siteIndex = readRepositoryFile('web/site/index.html');
+    for (const item of current) {
+      expect(item.sourceCommit).toBe('5520cec941e00399fb1909a25f8ff09ef7053b5b');
+      expect(item.artifactSha256).toMatch(/^[a-f0-9]{64}$/);
+      expect(item.artifactSha256).toBe(current[0].artifactSha256);
       expect(siteIndex).toContain(item.file.replace('../web/site/public', ''));
     }
-    for (const item of [...previous, ...published]) {
+    for (const item of [...previous, ...published, ...current]) {
       expect(item.captureStage).toBe('post-publication');
       const image = readRepositoryBytes(`guides/${item.file}`);
       expect(image.subarray(8, 16).toString()).toBe('WEBPVP8L');

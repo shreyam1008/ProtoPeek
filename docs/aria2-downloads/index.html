@@ -69,7 +69,7 @@
               <p>When do I need aria2, and why won’t a partial download resume?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.9.0
+      <i aria-hidden="true"></i>Stable · v0.10.0
     </span>
 
 
@@ -84,8 +84,8 @@
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p>For a normal HTTP or HTTPS download, paste a link in <strong>Files → Downloader</strong>. Standard current-source builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86. There is no separate installation. On first use ProtoPeek checks your configured executable, then PATH, then the included engine, which it verifies and extracts into the user cache. Opening the page does not extract or start it.</p>
-<p>The published v0.9.0 Windows x64 package offers a separate companion. On Linux v0.9.0, install <code>aria2c</code> or use built-in HTTP(S). This single-connection fallback also works in lightweight builds without aria2.</p>
+                <p>For a normal HTTP or HTTPS download, paste a link in <strong>Files → Downloads</strong>. Standard v0.10.0 builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86. There is no separate installation. On first use ProtoPeek checks your configured executable, then PATH, then the included engine, which it verifies and extracts into the user cache. Opening the page does not extract or start it.</p>
+<p><strong>Earlier releases:</strong> Windows x64 used a separate companion in v0.8.0 and v0.9.0. On Linux those versions used an installed <code>aria2c</code> or built-in HTTP(S). The single-connection fallback also works in lightweight builds without aria2.</p>
 <h2 id="identify-the-active-engine">Identify the active engine</h2>
 <p>Check the label beside <strong>Options</strong> in <a href="/download-and-share/">Downloads</a>. <strong>Automatic</strong> and <strong>aria2 included</strong> describe a stopped queue. <strong>Built-in HTTP</strong> or <strong>aria2</strong> and its version tell you which engine is running. After an upgrade, finish or remove any unfinished built-in jobs before switching. Completed records move to local history before the included engine takes over; files stay in place.</p>
 <table tabindex="0" aria-labelledby="identify-the-active-engine"><thead><tr><th>Need</th><th>What to use</th></tr></thead><tbody><tr><td>One archive with a published SHA-256</td><td>Either engine. Enter a single URL and its <a href="/file-checksums/">expected checksum</a>.</td></tr><tr><td>Several separate files</td><td>Enter one URL per line, up to 32 jobs. These are independent downloads, not mirrors of one file.</td></tr><tr><td>Several connections for one file</td><td>Use aria2 and review <strong>Connections per host</strong>. Server support and limits still apply.</td></tr><tr><td>A page containing media links</td><td>Use <strong>Check link</strong> or choose <a href="/media-downloads/">Page media</a> under <strong>Save as</strong>.</td></tr></tbody></table>
@@ -147,7 +147,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.9.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

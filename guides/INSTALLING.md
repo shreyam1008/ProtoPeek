@@ -4,7 +4,7 @@ The default resolver installs the [latest published stable release](https://gith
 from immutable, checksum-verified GitHub assets. It never falls back to a draft or prerelease.
 A source tag or candidate build does not make an archive available.
 
-**v0.9.0:** Fresh installs and upgrades from v0.8.0 passed on Linux x64 and Windows x64.
+**v0.10.0:** Fresh installs and upgrades from v0.9.0 passed on Linux x64 and Windows x64.
 Homebrew installation passed on macOS and Linux. Both macOS release archives were checked
 against the tagged source. The direct installer and upgrade on macOS still need a native run.
 
@@ -46,16 +46,13 @@ command unless an unrelated `pp` already occupies the install directory; that
 file is never overwritten. Older verified archives that contain only
 `protopeek` are supported by deriving the alias from that verified binary.
 
-Starting with v0.8.0, ordinary HTTP(S) downloads work without aria2. The built-in engine uses one
-connection per download and needs a strong ETag for safe resume. Configured and installed aria2
-retain their advanced transfer options. In v0.9.0, Windows x64 can add pinned aria2 1.37.0 from
-**Extensions**, use the verified `protopeek-aria2-1.37.0-win-64bit-build1.zip` beside the executable,
-or reuse a verified v0.7.0 cache. The older v0.6.1 and v0.7.0 Windows x64 archives embed aria2.
-
-**Current source:** Standard Windows x64 and Linux x64, arm64 and x86 builds include
-aria2 1.37.0. No additional ZIP or install step is needed. Downloader checks the
+Standard v0.10.0 Windows x64 and Linux x64, arm64 and x86 builds include
+aria2 1.37.0. No additional ZIP or install step is needed. ProtoPeek checks the
 configured executable and PATH first. The included engine is verified and extracted
 into the user cache on first use. Existing unfinished built-in jobs keep their engine.
+Ordinary HTTP(S) downloads also work without aria2. The built-in engine uses one
+connection per download and needs a strong ETag for safe resume. See
+[engine selection and upgrades](aria2-downloads.md) for earlier versions.
 
 Windows PowerShell installs per user and updates the user PATH without requiring
 administrator access:

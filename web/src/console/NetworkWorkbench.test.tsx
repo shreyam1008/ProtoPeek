@@ -469,8 +469,8 @@ it('carries a service between real Network routes without starting destination w
   });
   fireEvent.click(screen.getByRole('button', { name: 'Prepare path' }));
   await screen.findByText('Built in · no elevation');
+  await waitFor(() => expect(screen.getByLabelText('Hostname or IP')).toHaveFocus());
   expect(screen.getByLabelText('Hostname or IP')).toHaveValue('service.example.test');
-  expect(screen.getByLabelText('Hostname or IP')).toHaveFocus();
   expect(router.state.location.search).toEqual({});
   expect(peekPendingHandoff('path-target-draft')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Prepare next hop' }));
@@ -480,7 +480,8 @@ it('carries a service between real Network routes without starting destination w
   expect(calls).toEqual(['/api/path/capabilities']);
   expect(readOperationReceipts()).toEqual([]);
   fireEvent.click(screen.getByRole('button', { name: 'Look up route' }));
-  expect(await screen.findByRole('region', { name: /Routes selected: 1 of 2/ })).toHaveFocus();
+  const results = await screen.findByRole('region', { name: /Routes selected: 1 of 2/ });
+  await waitFor(() => expect(results).toHaveFocus());
   expect(screen.getByText('Local')).toBeVisible();
   expect(screen.getByText('No selected route')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: `Prepare path for ${ip}` }));

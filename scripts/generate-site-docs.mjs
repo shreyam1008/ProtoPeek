@@ -218,16 +218,16 @@ Repository: ${repoRootURL}
 - Downloader product page: ${siteRoot}/downloader/
 
 - ${stableTag} is the current stable release with Home, Inspect, Network, Extensions, Files and Settings. Release notes: ${latestRelease.url}
-- v0.9.0 direct installs and upgrades from v0.8.0 passed on Linux x64 and Windows x64. Homebrew passed on Linux and macOS. Native macOS direct installer and upgrade checks are pending. See ${siteRoot}/install/.
+- ${stableTag} direct installs and upgrades from v0.9.0 passed on Linux x64 and Windows x64. Homebrew passed on Linux and macOS. Native macOS direct installer and upgrade checks are pending. See ${siteRoot}/install/.
 - See ${siteRoot}/feature-roadmap/ for the release history, proposed changes and remaining platform checks.
 - Nightly is the opt-in rolling preview built from main/master, not a stable promotion. Read its release page for the source in the current archive: ${repoRootURL}/releases/tag/v0.0.0-nightly. Source guides can describe changes that have not reached a published archive.
 - Stable builds since v0.7.0 and compatible Nightly builds include pp update and protopeek update for verified direct installs on Windows, macOS and Linux. Settings > Updates provides manual checks, confirmation, cancellation and restart guidance. Managed installs show their package-manager commands. Older binaries, including v0.6.1, need one installer upgrade first.
 - Legacy Edge (v0.0.0-edge) is an older manual prerelease retained with dated browser evidence. It is not the rolling preview channel; stable installers do not select it. Historical acceptance: ${siteRoot}/workspace-ui/.
 - Stable Inspect provides gRPC, HTTP saved requests, WebSocket/SSE, Cap’n Proto bootstrap RPC and bounded capability plans and explicit website/TLS/header/path evidence. Stable Network includes bounded diagnostics, Linux/Windows/macOS paths, TCP port scans, private discovery, Nmap input, packet metadata with opt-in TCP payload evidence, snapshots and device evidence. See each guide for platform and local-tool requirements.
 - Stable Cloudflare Tunnel provides host/config inspection and guarded canonical service operations. Reviewed config writes and Windows/Linux publishing have separate native/provider prerequisites; account administration remains user-owned.
-- Built-in HTTP(S) downloads work without aria2. Safe resume requires a strong ETag. In v0.9.0, Windows x64 can add pinned aria2 1.37.0 as a verified separate companion or reuse its verified v0.7.0 cache.
-- Current source: Downloads combines files and media in one queue with Check link, Save as, speed, ETA and desktop folder actions. Pick images, video, audio, documents or archives from a page. Extensions offers an optional Chrome and Edge helper for links loaded in a tab. Standard builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86. ProtoPeek prepares it offline on first use unless built-in HTTP only is selected. Expand a completed row for the path and checksum, or use Share to select a file for local transfer.
-- Current source: pp download supports inspection, batches and media. pp share nearby, receive and send work in a terminal. The 29 paired CLI/MCP tools include download_inspect, download_engine and local_transfer_cancel. See ${siteRoot}/ai-agents/.
+- Downloads combines files and media in one local queue. Press Enter for one direct file, or Ctrl/Command + Enter for up to 32 links. Pasting alone makes no request. Check link requests a page and lets you select images, video, audio, documents or archives. Extensions offers an optional Chrome and Edge helper for links loaded in a tab. See ${siteRoot}/media-downloads/#capture-from-a-tab.
+- Built-in HTTP(S) downloads work without aria2. Safe resume requires a strong ETag. Standard builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86. ProtoPeek prepares it offline on first use unless built-in HTTP only is selected. Expand a completed row for the path and checksum, or use Share to select a file for local transfer.
+- pp download supports inspection, batches and media. pp share nearby, receive and send work in a terminal. The 29 paired CLI/MCP tools include download_inspect, download_engine and local_transfer_cancel. See ${siteRoot}/ai-agents/.
 - The verified resolvers install latest stable from checksum-pinned archives. Homebrew and Scoop manifests identify their package versions and supply aria2 as a dependency.
 - Plain launches prefer http://127.0.0.1:8844/. Drafts, saved HTTP recipes, appearance and path snapshots use browser-origin storage. Host download settings, queue and bounded history use local files. Settings > Workspace data links to existing tools and exports. Closing the browser leaves jobs running while the server stays open.
 - Nmap, dumpcap, Tailscale and cloudflared require their respective installed tools. Cap’n Proto source compilation uses the optional capnp compiler; compiled schemas work without it.
@@ -240,7 +240,7 @@ Home prepares unsent HTTP, gRPC, Next hop and Network path drafts. Discovery is 
 
 ${currentCapabilities}
 
-Extensions in v0.9.0 contains 37 entries, including six native workbenches and 20 managed companions. Current source adds managed kubectl (21 managed companions in the same 37 entries). Search by task or tool, choose Get beside the download size, then open the workbench or copy a terminal command. Filter by Installed to remove a verified copy. Opening the library reads local availability once without polling, opening the media queue, installing tools or signing in. Drivers, services and accounts use separate setup. Pins and setup-platform choices stay in this browser. ChatGPT web has no direct ProtoPeek stdio connector or hosted relay; local Codex setup is separate. Guide: ${siteRoot}/extensions/.
+Extensions has 37 entries, including six native workbenches and 21 managed companions. Search by task or tool, choose Get beside the download size, then open the workbench or copy a terminal command. Filter by Installed to remove a verified copy. Opening the library reads local availability once without polling, opening the media queue, installing tools or signing in. Drivers, services and accounts use separate setup. Pins and setup-platform choices stay in this browser. ChatGPT web has no direct ProtoPeek stdio connector or hosted relay; local Codex setup is separate. Guide: ${siteRoot}/extensions/.
 
 Native macOS socket/process ownership and foreground publishing remain unavailable. Integrated sign-in/elevation and provider administration remain user-owned. Local AI setup and activity: ${siteRoot}/ai-agents/.
 
@@ -272,6 +272,15 @@ ${pages}
 async function writeDownloaderPage() {
   const downloaderCanonicalURL = `${siteRoot}${downloaderPage.path}`;
   const downloaderDescription = downloaderPage.description;
+  const [desktop, mobile] = ['downloads', 'downloads-mobile'].map((name) => {
+    const capture = screenshots.find(
+      (item) =>
+        item.releaseStatus === `published-${stableTag}` &&
+        path.basename(item.file) === `protopeek-${stableTag}-${name}-${item.capturedAt.replaceAll('-', '')}.webp`
+    );
+    if (!capture) throw new Error(`Missing published ${name} capture for ${stableTag}`);
+    return { ...capture, src: `${siteBase}/assets/${path.basename(capture.file)}` };
+  });
   const destination = path.join(docsRoot, 'downloader', 'index.html');
   await fs.mkdir(path.dirname(destination), { recursive: true });
 
@@ -287,23 +296,21 @@ async function writeDownloaderPage() {
     isAccessibleForFree: true,
     softwareVersion: latestRelease.version,
     softwareRequirements:
-      'Standard HTTP(S) downloads use the built-in engine when aria2 is unavailable. Windows x64 offers a separate verified aria2 companion.',
-    screenshot: [
-      `${siteRoot}/assets/protopeek-downloader-development.jpg`,
-      `${siteRoot}/assets/protopeek-downloader-development-mobile.jpg`,
-    ],
+      'Built-in HTTP(S) works on its own. Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2. Some sites require optional media tools.',
+    screenshot: [desktop, mobile].map(({ src }) => `${siteRoot}${src}`),
     featureList: [
+      'Choose image, video, audio and file links from a page or a Chrome or Edge tab',
       'One to 32 independent HTTP and HTTPS transfer jobs with partial-success reporting',
       'Per-job and whole-queue pause and resume controls, plus retry and cancel',
       'Explicit destination, bounded request headers, and User-Agent',
       'Single-job output naming and expected SHA-256 enforcement',
-      'One-shot pp download command',
+      'Standalone pp download and pp share commands, paired CLI and MCP controls',
     ],
     additionalProperty: [
       {
         '@type': 'PropertyValue',
         name: 'Release status',
-        value: 'Shipped in ProtoPeek v0.5.0',
+        value: `Stable ProtoPeek ${stableTag}`,
       },
       {
         '@type': 'PropertyValue',
@@ -350,17 +357,17 @@ async function writeDownloaderPage() {
     <meta property="og:description" content="${escapeAttr(downloaderDescription)}" />
     <meta property="og:url" content="${downloaderCanonicalURL}" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:image" content="${siteRoot}/assets/protopeek-downloader-development.jpg" />
-    <meta property="og:image:secure_url" content="${siteRoot}/assets/protopeek-downloader-development.jpg" />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="1487" />
-    <meta property="og:image:height" content="1058" />
-    <meta property="og:image:alt" content="ProtoPeek v0.5.0 Downloader with completed local aria2 transfers and expected SHA-256 evidence" />
+    <meta property="og:image" content="${siteRoot}${desktop.src}" />
+    <meta property="og:image:secure_url" content="${siteRoot}${desktop.src}" />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="${desktop.width}" />
+    <meta property="og:image:height" content="${desktop.height}" />
+    <meta property="og:image:alt" content="${escapeAttr(desktop.alt)}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeAttr(downloaderPage.documentTitle)}" />
     <meta name="twitter:description" content="${escapeAttr(downloaderDescription)}" />
-    <meta name="twitter:image" content="${siteRoot}/assets/protopeek-downloader-development.jpg" />
-    <meta name="twitter:image:alt" content="ProtoPeek v0.5.0 Downloader with completed local aria2 transfers and expected SHA-256 evidence" />
+    <meta name="twitter:image" content="${siteRoot}${desktop.src}" />
+    <meta name="twitter:image:alt" content="${escapeAttr(desktop.alt)}" />
     <script type="application/ld+json">${structuredData}</script>
   </head>
   <body>
@@ -373,18 +380,16 @@ async function writeDownloaderPage() {
           ${renderBreadcrumb(downloaderPage)}
           <section class="pp-download-hero" aria-labelledby="downloader-title">
             <div class="pp-download-hero-copy">
-              <h1 id="downloader-title">Download locally. Keep every decision visible.</h1>
+              <h1 id="downloader-title">Paste a link. Save a file.</h1>
               <p>
-                ProtoPeek gives you one local queue for
-                HTTP(S) transfers: queue one or up to 32 independent jobs, see partial success,
-                pause or resume one job or the whole queue, retry, cancel, choose the destination,
-                and enforce a single-job expected SHA-256 without sending transfer details to a hosted service.
+                Press Enter to download a direct link. For a webpage, pick the images,
+                video, audio or documents you want. Follow every download in one local queue.
               </p>
               ${renderStatus(downloaderPage.status)}
               <p class="pp-download-boundary">${escapeHtml(downloaderPage.status.detail)}</p>
               <div class="pp-download-actions">
-                <a class="pp-download-action-primary" href="${escapeAttr(latestRelease.url)}" rel="noreferrer" target="_blank">Open ${stableTag} release</a>
-                <a class="pp-download-action-secondary" href="${siteBase}/install/">Read installation boundaries</a>
+                <a class="pp-download-action-primary" href="${siteBase}/install/">Install ProtoPeek</a>
+                <a class="pp-download-action-secondary" href="${escapeAttr(latestRelease.url)}" rel="noreferrer" target="_blank">Download ${stableTag}</a>
               </div>
               <dl class="pp-download-truth">
                 <div>
@@ -393,26 +398,28 @@ async function writeDownloaderPage() {
                 </div>
                 <div>
                   <dt>Package channels</dt>
-                  <dd>Homebrew and Scoop</dd>
+                  <dd>APT, Homebrew and Scoop</dd>
                 </div>
                 <div>
                   <dt>Transfer engine</dt>
-                  <dd>Built-in HTTP(S); optional aria2</dd>
+                  <dd>Built-in HTTP(S) or aria2</dd>
                 </div>
               </dl>
             </div>
 
             <figure class="pp-download-media pp-download-media-hero">
-              <img
-                src="${siteBase}/assets/protopeek-downloader-development.jpg"
-                alt="ProtoPeek v0.5.0 Downloader desktop with completed local aria2 transfers and expected SHA-256 evidence"
-                width="1487"
-                height="1058"
-                decoding="async"
-              />
+              <a href="${desktop.src}" target="_blank" rel="noreferrer">
+                <img
+                  src="${desktop.src}"
+                  alt="${escapeAttr(desktop.alt)}"
+                  width="${desktop.width}"
+                  height="${desktop.height}"
+                  fetchpriority="high"
+                  decoding="async"
+                />
+              </a>
               <figcaption>
-                Real Chrome capture of the feature source promoted into v0.5.0. The two local fixture
-                transfers completed through system aria2c; the selected item shows expected SHA-256 enforcement.
+                Select a cover image and captions while an audio file downloads. Linux ${stableTag}, local example page.
               </figcaption>
             </figure>
           </section>
@@ -422,20 +429,23 @@ async function writeDownloaderPage() {
           <section class="pp-download-section" aria-labelledby="media-source-title">
             <div class="pp-download-section-heading">
               <h2 id="media-source-title">Media, galleries and webpages.</h2>
-              <p><strong>Current source:</strong> Paste a link in Downloads and press Enter. Change <strong>Save as</strong> to choose a file, video, audio or webpage. Use <strong>Check link</strong> to pick images, videos, audio and files from a page. For links loaded in the browser, try <a href="/media-downloads/#capture-from-a-tab">Capture from a tab</a>. See <a href="/media-downloads/">media, galleries and webpage capture</a> for built-in formats and optional yt-dlp, FFmpeg and gallery-dl setup.</p>
-              <p>On desktop, choose a folder beside the searchable queue. On a phone the form folds down as work starts. Watch speed and time left for each transfer, then choose <strong>Open folder</strong> or <strong>Share</strong>. <a href="/download-and-share/">Follow the current-source walkthrough</a>.</p>
+              <p>Pasting stays local. In <strong>Files → Downloads</strong>, use <strong>Check link</strong> to request a page. Filter by type and download your selection. Choose <strong>Save as</strong> for original HTML, a gallery, video quality or audio only.</p>
+            </div>
+            <div class="pp-download-section-heading">
+              <p>Missing something the browser loaded? In Extensions, open <a href="/media-downloads/#capture-from-a-tab">Capture from a tab</a> to get the Chrome or Edge helper. Copy selected links from the popup and paste them into Downloads.</p>
+              <p>For supported sites, choose <strong>Get</strong> beside a missing tool. See <a href="/media-downloads/">formats and setup</a> for yt-dlp, FFmpeg and gallery-dl.</p>
             </div>
           </section>
 
           <section class="pp-download-section" aria-labelledby="workflow-title">
             <div class="pp-download-section-heading">
               <h2 id="workflow-title">Download a file and check the result.</h2>
-              <p>Open Files → Downloads (Downloader in v0.9.0). The engine starts when you start a job or restore a saved queue.</p>
+              <p>Choose a folder beside the queue. On a phone the form folds down when work starts. <a href="/download-and-share/">Follow the walkthrough</a>.</p>
             </div>
             <ol class="pp-download-steps">
-              <li><strong>Enter the URL.</strong><span>Use one URL to set an output name and expected SHA-256, or paste up to 32 independent URLs, one per line. The destination, bounded headers, and User-Agent apply to every URL in a batch.</span></li>
-              <li><strong>Check the engine.</strong><span>Look beside New download for the running engine. For direct files, pause or resume one job or the whole queue.</span></li>
-              <li><strong>Verify the file.</strong><span>Select the job and compare its destination and integrity result with your expected file. A completed job may have no checksum requested.</span></li>
+              <li><strong>Paste one or more links.</strong><span>Press Enter for one direct file or Ctrl/⌘ + Enter for up to 32 independent jobs, one link per line. The destination, bounded headers, and User-Agent apply to every URL in a pasted batch.</span></li>
+              <li><strong>Watch progress.</strong><span>Search the queue by name. Check speed and time left. For direct files, pause or resume one job or the whole queue.</span></li>
+              <li><strong>Check the result.</strong><span>For a single file, enter the expected SHA-256 under Options before downloading. Expand the row for the saved path and checksum result, then choose Open folder or Share.</span></li>
             </ol>
           </section>
 
@@ -445,7 +455,7 @@ async function writeDownloaderPage() {
             over encrypted LAN or existing VPN connections, with progress, cancellation, and SHA-256
             verification. Enable a temporary session on both workbenches. Compare the receiver’s fingerprint
             and approve each file on the receiving device.</p>
-            <p><strong>Current source:</strong> A receiver can also run <code>pp share receive</code>
+            <p>A receiver can also run <code>pp share receive</code>
             and accept offers in the terminal. On the sending computer, use <code>pp share nearby</code>,
             then <code>pp share send -to "$CONNECTION" build.zip</code> with the verified connection text.</p>
             <p><a href="/local-transfer/">Read the local transfer guide</a> or <a href="/file-checksums/">compare download and transfer checksums</a>.</p>
@@ -454,29 +464,30 @@ async function writeDownloaderPage() {
           <section class="pp-download-split" aria-labelledby="cli-title">
             <figure class="pp-download-media pp-download-media-mobile">
               <img
-                src="${siteBase}/assets/protopeek-downloader-development-mobile.jpg"
-                alt="ProtoPeek v0.5.0 Downloader queue at a 390 by 844 responsive viewport"
-                width="390"
-                height="844"
+                src="${mobile.src}"
+                alt="${escapeAttr(mobile.alt)}"
+                width="${mobile.width}"
+                height="${mobile.height}"
                 loading="lazy"
                 decoding="async"
               />
-              <figcaption>Real Chrome capture at 390 × 844. The responsive queue preserves status and controls without inventing a mobile-only workflow.</figcaption>
+              <figcaption>Downloads at 390 × 844. Tap Paste a link to start another job.</figcaption>
             </figure>
 
             <div class="pp-download-cli">
               <h2 id="cli-title">Download from the command line.</h2>
               <p>
-                The one-shot command for scripts and terminals
-                owns its local engine session, writes progress to stderr, prints the completed path
-                to stdout, and preserves partial data if interrupted.
+                Run <code>pp download</code> with a direct link or inspect a page before choosing a range.
+                Progress goes to stderr and completed paths go to stdout.
               </p>
-              <pre tabindex="0" role="group" aria-labelledby="cli-title"><code>pp download [--output NAME] [--sha256 64_HEX] URL</code></pre>
+              <pre tabindex="0" role="group" aria-labelledby="cli-title"><code>pp download "$URL"
+pp download -inspect "$PAGE"
+pp download -as images -start 1 -end 3 "$PAGE"
+pp download -as audio "$VIDEO"</code></pre>
               <p class="pp-download-note">
-                It does not attach to an already-running ProtoPeek browser process. URL support is
-                limited to HTTP and HTTPS. Current source adds <code>pp download -inspect URL</code>,
-                <code>-as</code>, <code>-dir</code>, <code>-choose-folder</code> and <code>-open-folder</code>.
-                Use the <a href="/ai-agents/">paired CLI or MCP</a> to control a running queue.
+                Use <code>-dir</code> for an existing directory or <code>-choose-folder</code> for the desktop picker.
+                To control a running queue, use <code>download_inspect</code> and <code>download_add</code>
+                through the <a href="/ai-agents/">paired CLI or MCP</a>.
               </p>
               <div class="pp-download-link-list" aria-label="Downloader documentation">
                 <a href="${siteBase}/man/pp.1">Read the pp(1) manual</a>
@@ -491,14 +502,13 @@ async function writeDownloaderPage() {
               <h2 id="requirements-title">Which download engine runs?</h2>
               <p>
                 The built-in engine uses one connection per download and needs a strong ETag for safe
-                resume. A configured or installed aria2 provides advanced settings. In v0.9.0, Windows x64 can
-                add the pinned companion on demand or use the verified ZIP beside the executable.
-                Closing the browser leaves downloads running while ProtoPeek stays open. Queue
-                state and bounded history persist on the local host.
+                resume. Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2.
+                Select <strong>Use built-in HTTP only</strong> to skip aria2. See
+                <a href="/aria2-downloads/">engine settings and resume</a>.
               </p>
-              <p><strong>Current source:</strong> Standard Windows x64 and Linux x64, arm64 and x86 builds
-                include aria2. Paste a link, check Save to and select Download. Expand a row for its path and
-                SHA-256, or select Share to choose a file and a nearby device. The receiver approves each file.</p>
+              <p>Downloads continue after you close the browser while ProtoPeek stays open.
+                Each media job gets a folder named by host, date and ID.
+                Removing history keeps the saved files.</p>
             </div>
             <div class="pp-download-requirement-links">
               <a href="/markdown/downloader.md">Read Markdown</a>
@@ -541,21 +551,24 @@ One URL per line creates independent jobs, not mirrors. File naming and expected
 
 The built-in engine uses one connection per download. Safe resume requires a strong ETag. A configured or installed aria2 enables advanced connection settings. Review [host settings](${siteRoot}/settings/#configure-downloader-on-the-host) before changing engines.
 
-Check the active engine beside New download in current source. Select a job to review its destination and integrity result before [sending the file to another device](${siteRoot}/file-checksums/).
+Check the active engine beside New download. Select a job to review its destination and integrity result before [sending the file to another device](${siteRoot}/file-checksums/).
 
-**Current source:** Paste a link in Downloads. Use Save as to choose the format, or Check link to pick images, video, audio and files from a page. For links loaded in the browser, try [Capture from a tab](${siteRoot}/media-downloads/#capture-from-a-tab). Choose a desktop folder, watch speed and ETA in one queue, then Open folder or Share. Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2. Choose Use built-in HTTP only to skip extraction.
+Pasting stays local. Check link requests the page. Use Save as to choose the format. For links loaded in Chrome or Edge, try [Capture from a tab](${siteRoot}/media-downloads/#capture-from-a-tab). Choose a desktop folder, watch speed and ETA in one queue, then Open folder or Share. Each media job gets a folder named by host, date and ID. Standard Windows x64 and Linux x64, arm64 and x86 builds include aria2. Choose Use built-in HTTP only to skip extraction.
 
 ## One-shot CLI
 
 \`\`\`sh
-pp download [--output NAME] [--sha256 64_HEX] URL
+pp download "$URL"
+pp download -inspect "$PAGE"
+pp download -as images -start 1 -end 3 "$PAGE"
+pp download -as audio "$VIDEO"
 \`\`\`
 
 This command runs its own HTTP(S) download session. It writes progress to stderr and the completed path to stdout. See the [pp manual](${siteRoot}/man/pp.1).
 
-Current source adds \`pp download -inspect URL\`, \`-dir\`, \`-choose-folder\`, \`-open-folder\` and [media and webpage modes](${siteRoot}/media-downloads/) with \`-as\`. Use the [paired CLI or MCP](${siteRoot}/ai-agents/) to control a running queue.
+Use \`-dir\`, \`-choose-folder\`, \`-open-folder\` and [media and webpage modes](${siteRoot}/media-downloads/) with \`-as\`. Control a running queue via \`download_inspect\` and \`download_add\` in the [paired CLI or MCP](${siteRoot}/ai-agents/).
 
-For [direct file sharing](${siteRoot}/local-transfer/) enable Local transfer on both devices and [compare the checksums](${siteRoot}/file-checksums/). In current source, run \`pp share receive\` on the receiver. On the sender, use \`pp share nearby\`, check the receiver's fingerprint, then run \`pp share send -to "$CONNECTION" build.zip\`. Approve each offer on the receiver.`
+For [direct file sharing](${siteRoot}/local-transfer/) enable Local transfer on both devices and [compare the checksums](${siteRoot}/file-checksums/). In the terminal run \`pp share receive\` on the receiver. On the sender, use \`pp share nearby\`, check the receiver's fingerprint, then run \`pp share send -to "$CONNECTION" build.zip\`. Approve each offer on the receiver.`
   );
 }
 
