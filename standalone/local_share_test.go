@@ -204,6 +204,65 @@ func TestLocalShareHandlersShareTheInjectedSession(t *testing.T) {
 	}
 }
 
+type awaitingApproval struct {
+	localShareStateStub
+	entered chan context.Context
+}
+
+func (s *awaitingApproval) Send(ctx context.Context, _, _ string, _ int64, _ io.Reader) error {
+	s.entered <- ctx
+	<-ctx.Done()
+	return ctx.Err()
+}
+
+func TestBrowserCanWithdrawOnlyItsOwnUnreadSend(t *testing.T) {
+	s := &awaitingApproval{entered: make(chan context.Context, 2)}
+	handler := Handler(nil, "", nil, nil, WithLocalShareService(s))
+	cookie := handlerCSRFCookie(t, handler)
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	post := func(action, key, body string) int {
+		r := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/local-share/"+action, strings.NewReader(body))
+		r.RemoteAddr = "127.0.0.1:4321"
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set("X-ProtoPeek-Send", key)
+		r.AddCookie(cookie)
+		r.Header.Set(csrfHeaderName, cookie.Value)
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, r)
+		return w.Code
+	}
+	done := make(chan string, 2)
+	start := func(key string) context.Context {
+		go func() {
+			post("send?name=same.txt&peer=same", key, "unread")
+			done <- key
+		}()
+		select {
+		case request := <-s.entered:
+			return request
+		case <-ctx.Done():
+			t.Fatal("send not admitted")
+			return nil
+		}
+	}
+	first, second := strings.Repeat("a", 36), strings.Repeat("b", 36)
+	a, b := start(first), start(second)
+	for _, key := range []string{first, second} {
+		if code := post("cancel", "", `{"sendKey":"`+key+`"}`); code != http.StatusNoContent {
+			t.Fatalf("withdrawal failed: HTTP %d", code)
+		}
+		select {
+		case stopped := <-done:
+			if stopped != key || a.Err() == nil || (key == first && b.Err() != nil) {
+				t.Fatal("withdrawal affected the wrong request")
+			}
+		case <-ctx.Done():
+			t.Fatal("request still waiting after withdrawal")
+		}
+	}
+}
+
 func TestLocalShareCancellationUnblocksStalledBrowserBody(t *testing.T) {
 	done := make(chan error, 1)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

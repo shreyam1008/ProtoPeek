@@ -152,8 +152,8 @@ func (s *Service) upload(w http.ResponseWriter, r *http.Request) {
 		}
 		_ = http.NewResponseController(w).SetReadDeadline(deadline)
 	}
-	stop := context.AfterFunc(j.ctx, func() { setReadDeadline(); _ = r.Body.Close() })
-	defer stop()
+	stopInterrupt := interruptOnCancel(j.ctx, func() { setReadDeadline(); _ = r.Body.Close() })
+	defer stopInterrupt()
 	root, err := os.OpenRoot(directory)
 	if err != nil {
 		s.finish(j.ID, err, "", "")
@@ -328,6 +328,21 @@ func (s *Service) Connect(ctx context.Context, address, fingerprint string) (Pee
 	return p, nil
 }
 
+// Both upload paths can use a response controller to interrupt a blocked
+// body read. A callback that has started must finish before ServeHTTP returns.
+func interruptOnCancel(ctx context.Context, interrupt func()) func() {
+	done := make(chan struct{})
+	stop := context.AfterFunc(ctx, func() {
+		defer close(done)
+		interrupt()
+	})
+	return func() {
+		if !stop() {
+			<-done
+		}
+	}
+}
+
 // Send streams the request body to the peer without staging or loading the file in RAM.
 func (s *Service) Send(ctx context.Context, peerID, name string, size int64, body io.Reader) error {
 	if !validFile(name, size) {
@@ -349,10 +364,14 @@ func (s *Service) Send(ctx context.Context, peerID, name string, size int64, bod
 		return err
 	}
 	if closer, ok := body.(io.ReadCloser); ok {
-		stop := context.AfterFunc(ctx, func() { _ = closer.Close() })
-		defer stop()
+		stopInterrupt := interruptOnCancel(ctx, func() { _ = closer.Close() })
+		defer stopInterrupt()
 	}
 	digest, err := transmit(ctx, p, offerRequest{Name: name, Size: size, Sender: sender}, body, s.progress(j.ID))
+	if err != nil && ctx.Err() != nil {
+		_ = s.Cancel(j.ID)
+		return ctx.Err()
+	}
 	s.finish(j.ID, err, digest, "")
 	return err
 }

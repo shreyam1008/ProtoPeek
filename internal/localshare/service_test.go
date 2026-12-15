@@ -201,6 +201,27 @@ func TestRejectAndCancelOffer(t *testing.T) {
 		})
 	}
 }
+func TestSenderWithdrawalEndsPendingOffer(t *testing.T) {
+	a, b, p := pair(t)
+	ctx, withdraw := context.WithCancel(t.Context())
+	defer withdraw()
+	done := make(chan error, 1)
+	go func() { done <- a.Send(ctx, p.ID, "report.txt", 4, strings.NewReader("data")) }()
+	offer := waitJob(t, b, "pending")
+	withdraw()
+	select {
+	case err := <-done:
+		if err != context.Canceled || a.Snapshot().Jobs[0].State != "cancelled" {
+			t.Fatalf("withdrawal not reflected by sender: %v %+v", err, a.Snapshot().Jobs)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("sender still waiting for approval")
+	}
+	if waitJob(t, b, "failed").ID != offer.ID || b.Decide(offer.ID, true) == nil {
+		t.Fatal("receiver could still accept a withdrawn offer")
+	}
+}
+
 func TestCancelActiveUploadRemovesPartial(t *testing.T) {
 	a, b, p := pair(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)

@@ -264,7 +264,14 @@ it('cancels the active file upload and keeps unsent files available to retry', a
     'Sending cancelled. Completed files remain on the receiver.'
   );
   expect(screen.getByRole('button', { name: 'Send 1 file' })).toBeEnabled();
-  expect(fetch.mock.calls.filter(([url]) => url.includes('/send?'))).toHaveLength(1);
+  const uploads = fetch.mock.calls.filter(([url]) => url.includes('/send?'));
+  expect(uploads).toHaveLength(1);
+  const key = new Headers(uploads[0][1].headers).get('X-ProtoPeek-Send');
+  expect(key).toHaveLength(36);
+  expect(fetch).toHaveBeenCalledWith(
+    expect.stringMatching(/\/cancel$/),
+    expect.objectContaining({ keepalive: true, body: JSON.stringify({ sendKey: key }) })
+  );
   expect(screen.queryByText('Files received and checksums matched.')).not.toBeInTheDocument();
 });
 

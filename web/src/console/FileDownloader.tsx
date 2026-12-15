@@ -73,6 +73,12 @@ function checksumError(job: TransferJob) {
   return job.verificationStatus === 'mismatch' || job.verificationStatus === 'failed';
 }
 
+function completed(job: TransferJob) {
+  return (
+    job.status === 'completed' && job.verificationStatus !== 'verifying' && !checksumError(job)
+  );
+}
+
 function inProgress(job: TransferJob) {
   return (
     job.status === 'downloading' ||
@@ -183,12 +189,7 @@ export function FileDownloader({
       All,
       Active: All.filter(inProgress),
       Paused: All.filter((job) => job.status === 'paused'),
-      Completed: All.filter(
-        (job) =>
-          job.status === 'completed' &&
-          job.verificationStatus !== 'verifying' &&
-          !checksumError(job)
-      ),
+      Completed: All.filter(completed),
       Failed: All.filter((job) => job.status === 'failed' || checksumError(job)),
     };
   }, [snapshot?.jobs, search]);
@@ -969,7 +970,7 @@ const TransferRow = memo(function TransferRow({
 }: JobProps & { selected: boolean; onSelect: (id: string) => void }) {
   const { job } = props;
   const moving = job.status === 'downloading';
-  const done = job.status === 'completed' && !inProgress(job) && !checksumError(job);
+  const done = completed(job);
   const kind = job.name.match(/\.([a-z0-9]{1,4})$/i)?.[1] ?? job.media?.format;
   return (
     <article className={selected ? 'is-selected' : ''} aria-current={selected || undefined}>
@@ -1106,13 +1107,7 @@ function TransferInspector(props: JobProps) {
       {job.historical ? (
         <section>
           <strong>Saved completion</strong>
-          <p>
-            Recorded{' '}
-            {job.completedAt && Number.isFinite(Date.parse(job.completedAt))
-              ? new Date(job.completedAt).toLocaleString()
-              : 'previously'}
-            . The file has not been rechecked.
-          </p>
+          <p>The file has not been rechecked.</p>
         </section>
       ) : null}
 
@@ -1120,10 +1115,7 @@ function TransferInspector(props: JobProps) {
         <dl>
           <StatusFact
             label={job.media ? 'Folder' : 'File path'}
-            value={
-              (job.media ? job.directory : job.outputPath) ||
-              'Assigned when the engine accepts the transfer.'
-            }
+            value={(job.media ? job.directory : job.outputPath) || 'Not yet assigned'}
           />
         </dl>
         {job.outputPath ? (
@@ -1203,28 +1195,30 @@ export function transferProgressLabel(job: TransferJob) {
 export { batchResultMessage, safeSourceLabel };
 
 function formatProgress(completed: number, total: number) {
-  if (!total) return `${formatBytes(completed)} / unknown`;
-  return `${formatBytes(completed)} / ${formatBytes(total)}`;
+  return `${formatBytes(completed)} / ${total ? formatBytes(total) : 'unknown'}`;
 }
 
 function formatRate(value: number) {
-  return value ? `${formatBytes(value)}/s` : '0 B/s';
+  return `${formatBytes(value)}/s`;
 }
 
+const integrityLabels: Record<TransferJob['verificationStatus'], string> = {
+  verified: 'Checksum verified.',
+  verifying: 'Verifying…',
+  failed: 'Checksum verification failed.',
+  mismatch: 'Mismatch — do not trust this file.',
+  pending: 'Verification pending.',
+  unavailable: 'Verification unavailable.',
+  not_requested: 'Not requested.',
+};
+
 function integrityLabel(job: TransferJob) {
-  if (job.verificationStatus === 'verified') {
-    return job.verificationMessage || 'Checksum verified.';
-  }
-  if (job.verificationStatus === 'verifying') return 'Verifying the downloaded bytes.';
-  if (job.verificationStatus === 'failed') return 'Checksum verification failed.';
-  if (job.verificationStatus === 'mismatch') return 'Mismatch — do not trust this artifact.';
-  if (job.verificationStatus === 'pending') return 'Verification pending.';
-  if (job.verificationStatus === 'unavailable') return 'Verification unavailable.';
-  return 'Not requested for this transfer.';
+  return job.verificationStatus === 'verified' && job.verificationMessage
+    ? job.verificationMessage
+    : integrityLabels[job.verificationStatus];
 }
 
 async function copyText(value: string) {
-  if (!navigator.clipboard) return false;
   try {
     await navigator.clipboard.writeText(value);
     return true;

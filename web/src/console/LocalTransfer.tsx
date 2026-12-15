@@ -58,6 +58,7 @@ const command = (action: string, body: object = {}, signal?: AbortSignal) =>
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    keepalive: action === 'cancel',
     signal,
   });
 
@@ -124,22 +125,22 @@ function Sharing() {
   }, [snapshot?.running, selected, peer, sending]);
   const refresh = useCallback(async (signal?: AbortSignal, after?: number) => {
     const revision = ++snapshotRevision.current;
+    const current = () =>
+      !signal?.aborted && mounted.current && revision === snapshotRevision.current;
     try {
       const next = after
         ? await command('watch', { after }, signal)
         : await command('snapshot', {}, signal);
-      if (!signal?.aborted && mounted.current && revision === snapshotRevision.current) {
-        setSnapshot(next);
-        if (next.name) setName(next.name);
-        if (next.directory) setDirectory(next.directory);
-        setReadError('');
-      }
+      if (!current()) return;
+      setSnapshot(next);
+      if (next.name) setName(next.name);
+      if (next.directory) setDirectory(next.directory);
+      setReadError('');
     } catch (cause) {
-      if (!signal?.aborted && mounted.current && revision === snapshotRevision.current)
+      if (current())
         setReadError(cause instanceof Error ? cause.message : 'Could not read transfers.');
     } finally {
-      if (!signal?.aborted && mounted.current && revision === snapshotRevision.current)
-        setLoading(false);
+      if (current()) setLoading(false);
     }
   }, []);
   useEffect(() => {
@@ -219,18 +220,24 @@ function Sharing() {
   async function send() {
     if (sendController.current || !peer || !files.length || readError || busy) return;
     const controller = new AbortController();
+    const { signal } = controller;
     sendController.current = controller;
+    const leave = () => controller.abort();
+    window.addEventListener('pagehide', leave);
     setSending(true);
     setError('');
     setNotice('');
+    let sendKey = '';
     try {
       for (const { file, id } of files) {
-        controller.signal.throwIfAborted();
+        signal.throwIfAborted();
         const query = new URLSearchParams({ peer: peer.id, name: file.name });
+        sendKey = crypto.randomUUID();
         const result = await fetchJSON<{ sent: boolean }>(`api/local-share/send?${query}`, {
           method: 'POST',
+          headers: { 'X-ProtoPeek-Send': sendKey },
           body: file,
-          signal: controller.signal,
+          signal,
         });
         if (result.sent !== true) throw new Error('Delivery unconfirmed. Check with the receiver.');
         if (mounted.current) setFiles((remaining) => remaining.filter((item) => item.id !== id));
@@ -239,15 +246,19 @@ function Sharing() {
         setNotice('Files received and checksums matched.');
       }
     } catch (cause) {
+      // During approval the host hasn't read the body and may not notice
+      // a disconnect. Withdraw this request even if the tab is closing.
+      if (signal.aborted && sendKey) void command('cancel', { sendKey }).catch(() => {});
       if (mounted.current)
         setError(
-          controller.signal.aborted
+          signal.aborted
             ? 'Sending cancelled. Completed files remain on the receiver.'
             : cause instanceof Error
               ? cause.message
               : 'Send failed.'
         );
     } finally {
+      window.removeEventListener('pagehide', leave);
       if (mounted.current) {
         setSending(false);
         void refresh();
@@ -331,7 +342,7 @@ function Sharing() {
         ) : !snapshot ? (
           <section className="pp-share-setup">
             <h2>Unavailable</h2>
-            <p>Check that the safe local ProtoPeek launcher is running, then retry.</p>
+            <p>Start the local ProtoPeek launcher, then retry.</p>
             <button
               type="button"
               onClick={() => {
@@ -414,7 +425,7 @@ function Sharing() {
                 <p>Receive folder: {snapshot.directory}</p>
                 <p>
                   {snapshot.addresses.length
-                    ? 'Share a connection with the sender for manual pairing.'
+                    ? 'Send this connection text to pair manually.'
                     : 'No local address found. Check your LAN or VPN.'}
                 </p>
                 {snapshot.addresses.map((address) => (

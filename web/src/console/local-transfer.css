@@ -236,6 +236,8 @@
 }
 .pp-share-job-title span {
   font-size: 12px;
+}
+.pp-share-job-title span::first-letter {
   text-transform: capitalize;
 }
 .pp-share-job summary {
