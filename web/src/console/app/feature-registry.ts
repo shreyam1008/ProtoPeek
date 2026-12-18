@@ -227,6 +227,14 @@ export const featureRegistry = [
     },
   },
   {
+    id: 'desktop',
+    destination: 'inspect',
+    label: 'Inspect for Desktop',
+    route: '/desktop',
+    order: 139,
+    inspectEntry: true,
+  },
+  {
     id: 'security',
     destination: 'inspect',
     label: 'Security',

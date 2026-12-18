@@ -473,6 +473,18 @@ export const consoleBundleBudgets: BundleBudget[] = [
     maxGzipBytes: 2 * kibibyte,
   },
   {
+    label: 'Inspect for Desktop JavaScript',
+    pattern: /^Desktop-.+\.js$/,
+    maxRawBytes: 19 * kibibyte,
+    maxGzipBytes: 7 * kibibyte,
+  },
+  {
+    label: 'Inspect for Desktop CSS',
+    pattern: /^Desktop-.+\.css$/,
+    maxRawBytes: 6 * kibibyte,
+    maxGzipBytes: 2 * kibibyte,
+  },
+  {
     label: 'Security workspace JavaScript',
     pattern: /^Security-.+\.js$/,
     maxRawBytes: 36 * kibibyte,
@@ -618,12 +630,13 @@ export const consoleBundleBudgets: BundleBudget[] = [
     // v0.9: drafts and response search, peer explorer, integrity handoff, offline
     // review and the roadmap bring all routes to ~1,499,000 raw / 511,000 gzip.
     // Home including CSS is now independently capped below the v0.8 first view.
-    maxRawBytes: 1470 * kibibyte,
+    maxRawBytes: 1490 * kibibyte,
     // v0.10: page selection, paste/drop detection and tab capture setup add
     // ~1.6 KiB gzip across lazy routes. The helper runs only in its own popup.
     // Store search ranking, install feedback and one-click updates bring all
     // console scripts to 514,776 gzip bytes. Startup caps stay fixed.
-    maxGzipBytes: 503 * kibibyte,
+    // Inspect for Desktop adds a lazy 17.8 KB script. Total: 1,523,685 / 521,213.
+    maxGzipBytes: 510 * kibibyte,
   },
   {
     label: 'all console CSS',
@@ -644,8 +657,9 @@ export const consoleBundleBudgets: BundleBudget[] = [
     // Responsive extension filters and download recovery bring the suite to 400,238 raw bytes.
     // Splitting protocol styles reduces Home CSS by 39 KB. All lazy workspaces,
     // including peer and file review, now measure 404,985 raw / 86,068 gzip.
-    maxRawBytes: 397 * kibibyte,
-    maxGzipBytes: 85 * kibibyte,
+    // Desktop's responsive process and tab views bring CSS to 407,304 / 87,978.
+    maxRawBytes: 399 * kibibyte,
+    maxGzipBytes: 87 * kibibyte,
   },
 ];
 

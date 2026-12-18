@@ -44,6 +44,9 @@ func dispatchSubcommand(arguments []string) (int, bool) {
 	if len(arguments) == 0 {
 		return 0, false
 	}
+	if arguments[0] == "inspect" {
+		return inspectCommand(arguments[1:], os.Stdin, os.Stdout, os.Stderr), true
+	}
 	if arguments[0] == "update" {
 		return updateCommand(arguments[1:], os.Stdout, os.Stderr), true
 	}

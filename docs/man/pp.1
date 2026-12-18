@@ -1,4 +1,4 @@
-.TH PP 1 "December 2026" "ProtoPeek 0.10.0" "User Commands"
+.TH PP 1 "December 2026" "ProtoPeek 0.11.0" "User Commands"
 .SH NAME
 pp \- short executable name for ProtoPeek
 .SH SYNOPSIS
@@ -56,6 +56,15 @@ or
 .B pp agent schema local_transfer_status
 to inspect the installed catalog offline. Pair in Settings > AI agents before
 making calls. Only the receiving device can approve a peer transfer.
+.SH INSPECT FOR DESKTOP
+.B pp inspect --apps
+lists this user's processes on Linux and Windows.
+.B pp inspect --pid PID [--instance STAMP] [--children] [--seconds N]
+reads socket owners and endpoints once or for up to 120 seconds.
+Linux TCP byte counters depend on kernel support. Short connections may be missed.
+.B pp inspect --har FILE
+reviews a DevTools HAR or ProtoPeek request export. Use - for stdin.
+Add --json for a final report.
 .SH DOWNLOADER COMMAND
 ProtoPeek provides
 .BR "pp download" .

@@ -402,11 +402,12 @@ describe('connected public feature guides', () => {
 
   it('places Event streams between gRPC and Capnp with its real finite-session contract', () => {
     const protocols = registry.pages.filter((page) => page.group === 'protocols');
-    expect(protocols.slice(0, 5).map((page) => page.id)).toEqual([
+    expect(protocols.slice(0, 6).map((page) => page.id)).toEqual([
       'http-workbench',
       'grpc-workbench',
       'event-streams',
       'capnp-workbench',
+      'desktop',
       'security',
     ]);
     const event = parseHtml('docs/event-streams/index.html');

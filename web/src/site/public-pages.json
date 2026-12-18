@@ -51,6 +51,7 @@
     "events": "/event-streams/",
     "capnp": "/capnp-workbench/",
     "security": "/security/",
+    "desktop": "/inspect-desktop/",
     "network": "/network-workbench/#choose-the-evidence-you-need",
     "network-local": "/network-workbench/#start-with-nearby-devices",
     "network-ports": "/network-workbench/#current-source-host-port-scanner",
@@ -357,6 +358,60 @@
         "priority": "0.7"
       },
       "lastModified": "2026-12-15"
+    },
+    {
+      "id": "desktop",
+      "path": "/inspect-desktop/",
+      "slug": "inspect-desktop",
+      "kind": "feature",
+      "generator": "markdown",
+      "group": "protocols",
+      "title": "Inspect for Desktop",
+      "documentTitle": "Inspect Desktop App Traffic and Browser Tabs | ProtoPeek",
+      "description": "Watch a desktop app’s TCP and UDP connections on Linux or Windows, or review HTTP requests from one browser tab with DevTools, CLI and MCP.",
+      "question": "Which connections belong to my app, and which requests came from this tab?",
+      "section": "Current source",
+      "sourcePath": "guides/inspect-desktop.md",
+      "lastModified": "2026-12-18",
+      "keywords": [
+        "Inspect for Desktop",
+        "app traffic",
+        "PID",
+        "browser tab",
+        "DevTools HAR",
+        "TCP sent received",
+        "desktop_inspect",
+        "site_inspect"
+      ],
+      "status": {
+        "label": "Current source",
+        "tone": "current",
+        "detail": "Watch one process tree or review the requests recorded by a browser. Published v0.10.0 predates this workbench."
+      },
+      "highlights": [
+        "Process and child PIDs",
+        "TCP byte changes on Linux",
+        "Tab request measurements"
+      ],
+      "visual": "this-pc",
+      "flow": [
+        {
+          "verb": "Choose",
+          "title": "Find the right app",
+          "detail": "Search running processes by name or PID. Include child processes for apps with network helpers."
+        },
+        {
+          "verb": "Watch",
+          "title": "Repeat the action",
+          "detail": "Watch peers and socket changes as you reproduce the issue. On Linux, compare sent and received TCP bytes."
+        },
+        {
+          "verb": "Review",
+          "title": "Narrow it to a tab",
+          "detail": "Open a DevTools export to group HTTP requests by origin, then filter for a failed response or a slow request."
+        }
+      ],
+      "sitemap": { "changefreq": "weekly", "priority": "0.8" }
     },
     {
       "id": "security",

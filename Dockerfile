@@ -4,6 +4,7 @@ FROM oven/bun:1.4.5-alpine AS web-builder
 WORKDIR /src
 COPY package.json bun.lock biome.json ./
 COPY internal/communitytools/catalog.json ./internal/communitytools/catalog.json
+COPY standalone/capture/project.js ./standalone/capture/project.js
 COPY scripts/generate-community-catalog.mjs scripts/pack-console.mjs ./scripts/
 COPY web/console ./web/console
 COPY web/src/console ./web/src/console

@@ -174,6 +174,12 @@ const routesRoute = createRoute({
   path: '/network/route',
   component: lazyRouteComponent(() => import('./RoutesWorkbench'), 'RoutesWorkbench'),
 });
+const desktopRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/desktop',
+  component: lazyRouteComponent(() => import('./Desktop'), 'Desktop'),
+});
+
 const securityRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/security',
@@ -316,6 +322,7 @@ const routeTree = rootRoute.addChildren([
   downloaderRoute,
   localTransferRoute,
   routesRoute,
+  desktopRoute,
   securityRoute,
   settingsRoute,
   agentsRoute,

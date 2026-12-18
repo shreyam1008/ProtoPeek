@@ -1,4 +1,4 @@
-.TH PROTOPEEK 1 "December 2026" "ProtoPeek 0.10.0" "User Commands"
+.TH PROTOPEEK 1 "December 2026" "ProtoPeek 0.11.0" "User Commands"
 .SH NAME
 protopeek \- open the local ProtoPeek gRPC and HTTP workbench
 .SH SYNOPSIS
@@ -138,6 +138,18 @@ Enable or disable automatic browser opening.
 Permit a non-loopback browser listener and accept non-loopback browser Hosts.
 The listener has no built-in user authentication; use only behind an explicit
 TLS, authentication, and rate-limit boundary.
+.SH INSPECT FOR DESKTOP
+.B protopeek inspect --apps
+lists local processes for the current user on Linux and Windows.
+.B protopeek inspect --pid PID [--instance STAMP] [--children] [--seconds N]
+reads visible sockets once or watches for up to 120 seconds. The optional
+creation stamp comes from --apps. Children includes current descendants.
+Linux TCP byte counters are socket totals; changes cover observed intervals.
+Samples can miss short connections and cannot identify browser tabs.
+.B protopeek inspect --har FILE
+reads a DevTools HAR or ProtoPeek request export, up to 16 MiB and 2,000
+entries. Use - for stdin. Output shows origins and measurements only.
+Add --json to any mode to print a final report.
 .SH DOWNLOADER COMMAND
 The
 .B download

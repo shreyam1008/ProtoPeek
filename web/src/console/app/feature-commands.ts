@@ -123,6 +123,12 @@ const commands = [
       'local transfer lan send receive peer to peer p2p vpn wifi share files device wireless',
   },
   {
+    id: 'desktop',
+    label: 'Inspect for Desktop',
+    keywords:
+      'app traffic process pid sockets connections browser tab website devtools HAR sent received TCP UDP',
+  },
+  {
     id: 'security',
     label: 'Open Security evidence',
     keywords:

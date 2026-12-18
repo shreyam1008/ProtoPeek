@@ -87,7 +87,7 @@ describe('feature registry', () => {
     expect(new Set(aliases).size).toBe(aliases.length);
     expect(commandDestinationFeatures.map((feature) => feature.order)).toEqual([
       10, 20, 30, 40, 45, 47, 54, 55, 60, 65, 66, 67, 70, 80, 90, 100, 110, 115, 120, 122, 125, 128,
-      130, 140, 150, 155, 156, 160,
+      130, 139, 140, 150, 155, 156, 160,
     ]);
     expect(aliases.every((alias) => !routeSet.has(alias))).toBe(true);
   });
@@ -152,6 +152,7 @@ describe('feature registry', () => {
       'Open Extensions',
       'Share a local service',
       'Open Cloudflare tunnel operations',
+      'Inspect for Desktop',
       'Open Security evidence',
       'Open Settings',
       'Connect an AI agent',
@@ -173,6 +174,7 @@ describe('feature registry', () => {
       'HTTP',
       'Event streams',
       'Cap’n Proto',
+      'Inspect for Desktop',
       'Security',
     ]);
     expect(featureRegistry.every((feature) => !('navigation' in feature))).toBe(true);

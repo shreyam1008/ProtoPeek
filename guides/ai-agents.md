@@ -1,6 +1,11 @@
 # Local AI agents
 
 **ProtoPeek v0.10.0** has 29 local tools available through MCP over stdio and `pp agent`.
+
+The **v0.11.0 candidate** adds two read-only tools for [Inspect for Desktop](inspect-desktop.md#paired-cli-and-mcp).
+`desktop_inspect` lists same-user apps or samples one process tree after an explicit
+local inspection request. `site_inspect` groups origin-only measurements from a tab.
+Use `pp agent tools` to check the running build before choosing among the 31 tools.
 New in this release: `download_inspect`, `download_engine` and `local_transfer_cancel`.
 Use `local_transfer_status` to check receiver decisions and transfer progress. Use `download_queue`
 for engine status, job progress and verification evidence, with optional lookup by job ID.
@@ -233,6 +238,8 @@ during initialization and by `workbench_info`. Ctrl+C or MCP cancellation stops 
 | `workbench_info` | Version, scope, `allowWrites`, limits and instructions | Inspection |
 | `device_snapshot` | Local identity and interfaces | Inspection |
 | `device_listeners` | Listeners, connections and process evidence | Explicit local-inspection acknowledgement |
+| `desktop_inspect` | List local apps or sample one PID and optional descendants for up to 30 seconds | Explicit local-inspection acknowledgement |
+| `site_inspect` | Group selected browser measurements by origin, status and known body sizes | Read-only input, up to 512 entries within 128 KiB |
 | `http_request` | HTTP(S), body, headers, TLS and timings | GET/HEAD/OPTIONS; other methods need writes |
 | `scan_ports` | One host, at most 1,024 selected TCP ports | Inspection with active probes |
 | `route_lookup` | Selected local next-hop route; may resolve DNS | Inspection |

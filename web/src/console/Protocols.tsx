@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, Globe2, Radar, Radio, Server, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Globe2, Monitor, Radar, Radio, Server, ShieldCheck } from 'lucide-react';
 import { PageHeader } from '@/console/shell/PageHeader';
 
 import { type InspectEntryFeature, inspectEntryFeatures } from './app/feature-registry';
@@ -12,6 +12,7 @@ const inspectDetails = {
   events: 'Connect to WebSocket or server-sent events, send messages, and inspect live events.',
   capnp:
     'Load source or compiled schemas, call bootstrap methods over TCP or verified TLS, and inspect typed JSON.',
+  desktop: 'Watch one app’s connections or review requests from a browser tab.',
   security: 'DNS, HTTP, TLS, and certificate evidence for one public website.',
 } satisfies Record<InspectEntryFeature['id'], string>;
 
@@ -20,6 +21,7 @@ const inspectIcons = {
   http: Globe2,
   events: Radio,
   capnp: Server,
+  desktop: Monitor,
   security: ShieldCheck,
 } as const;
 

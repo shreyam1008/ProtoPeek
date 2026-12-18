@@ -50,6 +50,12 @@ const taskTracks = [
         href: publicPagePath('http-workbench'),
       },
       {
+        question: 'Which connections belong to this app?',
+        answer: 'Current source: watch one app or review the requests made by a browser tab.',
+        action: 'Inspect for Desktop',
+        href: publicPagePath('desktop'),
+      },
+      {
         question: 'What can I verify about this public website?',
         answer: 'See DNS, TLS, and response-header evidence when you ask.',
         action: 'See website evidence',

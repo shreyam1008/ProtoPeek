@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inspect Desktop App Traffic and Browser Tabs | ProtoPeek</title>
+    <meta name="description" content="Watch a desktop app’s TCP and UDP connections on Linux or Windows, or review HTTP requests from one browser tab with DevTools, CLI and MCP." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/inspect-desktop/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/inspect-desktop.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="Inspect Desktop App Traffic and Browser Tabs | ProtoPeek" />
+    <meta property="og:description" content="Watch a desktop app’s TCP and UDP connections on Linux or Windows, or review HTTP requests from one browser tab with DevTools, CLI and MCP." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/inspect-desktop/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Inspect Desktop App Traffic and Browser Tabs | ProtoPeek" />
+    <meta name="twitter:description" content="Watch a desktop app’s TCP and UDP connections on Linux or Windows, or review HTTP requests from one browser tab with DevTools, CLI and MCP." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Inspect for Desktop","description":"Watch a desktop app’s TCP and UDP connections on Linux or Windows, or review HTTP requests from one browser tab with DevTools, CLI and MCP.","url":"https://protopeek.shreyam1008.com.np/inspect-desktop/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/inspect-desktop/","dateModified":"2026-12-18","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/inspect-desktop.md","keywords":["Inspect for Desktop","app traffic","PID","browser tab","DevTools HAR","TCP sent received","desktop_inspect","site_inspect"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Inspect for Desktop","item":"https://protopeek.shreyam1008.com.np/inspect-desktop/"}]}}</script>
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Inspect for Desktop</span>
+    </nav>
+
+          <section class="pp-doc-hero" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Inspect for Desktop</h1>
+              <p>Which connections belong to my app, and which requests came from this tab?</p>
+
+    <span class="pp-page-status is-current is-full">
+      <i aria-hidden="true"></i>Current source
+    </span>
+
+              <ul class="pp-doc-highlights" aria-label="Page highlights">
+                    <li>Process and child PIDs</li><li>TCP byte changes on Linux</li><li>Tab request measurements</li>
+                  </ul>
+            </div>
+
+    <figure class="pp-doc-visual pp-visual-this-pc">
+      <div class="pp-doc-visual-heading">
+        <span>Evidence path</span>
+        <strong>Which connections belong to my app, and which requests came from this tab?</strong>
+      </div>
+      <svg viewBox="0 0 420 172" role="img" aria-labelledby="visual-desktop-title visual-desktop-description">
+        <title id="visual-desktop-title">Inspect for Desktop evidence path</title>
+        <desc id="visual-desktop-description">Local to Public to Quality</desc>
+        <path class="pp-visual-link" d="M 130 94 H 162" /><path class="pp-visual-link" d="M 266 94 H 298" />
+
+        <g class="pp-visual-node">
+          <rect x="20" y="56" width="116" height="76" rx="10" />
+          <circle cx="38" cy="75" r="5" />
+          <text x="34" y="108">Local</text>
+        </g>
+
+        <g class="pp-visual-node">
+          <rect x="156" y="56" width="116" height="76" rx="10" />
+          <circle cx="174" cy="75" r="5" />
+          <text x="170" y="108">Public</text>
+        </g>
+
+        <g class="pp-visual-node">
+          <rect x="292" y="56" width="116" height="76" rx="10" />
+          <circle cx="310" cy="75" r="5" />
+          <text x="306" y="108">Quality</text>
+        </g>
+
+      </svg>
+      <figcaption>One local path. Each boundary stays visible.</figcaption>
+    </figure>
+
+          </div>
+          </section>
+
+
+
+    <section class="pp-feature-flow" aria-label="Workflow steps">
+
+            <article>
+              <span>01 · Choose</span>
+              <h2>Find the right app</h2>
+              <p>Search running processes by name or PID. Include child processes for apps with network helpers.</p>
+            </article>
+
+            <article>
+              <span>02 · Watch</span>
+              <h2>Repeat the action</h2>
+              <p>Watch peers and socket changes as you reproduce the issue. On Linux, compare sent and received TCP bytes.</p>
+            </article>
+
+            <article>
+              <span>03 · Review</span>
+              <h2>Narrow it to a tab</h2>
+              <p>Open a DevTools export to group HTTP requests by origin, then filter for a failed response or a slow request.</p>
+            </article>
+
+    </section>
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p><strong>Current source · v0.11.0 candidate.</strong> The v0.10.0 release predates this workbench.</p>
+<p>If a desktop app slows down when you click <strong>Sync</strong>, start with <strong>Desktop app</strong>. If a website fails when you submit a form, use <strong>Website</strong>. A browser may reuse one connection for several tabs, and many sites can share one IP. The two views answer different questions.</p>
+<h2 id="watch-an-app">Watch an app</h2>
+<ol><li><div class="pp-doc-list-title">Open <strong>Inspect → Inspect for Desktop → Show apps</strong>. Search by process name or PID.</div><p>If several names match, compare their parent PIDs. Parents with children appear first.</p></li><li><div class="pp-doc-list-title">Leave <strong>Include child processes</strong> on to follow helpers. Choose a duration or</div><p><strong>One snapshot</strong>, then select the app. Selecting it starts the observation.</p></li><li><div class="pp-doc-list-title">Reproduce the action and choose <strong>Stop</strong>. Filter by port, peer, process or state.</div><p>Expand a row to compare the local address, peer and owner. <strong>Earlier only</strong> keeps sockets that disappeared between readings.</p></li><li><div class="pp-doc-list-title"><strong>Save JSON</strong> exports the full observation, including PIDs and IP addresses.</div><p><strong>Clear</strong>, changing views or leaving the workbench discards its in-memory results.</p></li></ol>
+<p>When you know only a port, start with <a href="/this-pc/">This Device</a> to find the listener. A listener is a local binding, not proof of reachability. In the app view, <strong>connecting</strong> and <strong>accepting</strong> describe observed TCP handshake states. A <strong>listener match</strong> means the local address and port fit a listener in the selected tree. It suggests an incoming connection. <strong>Peer</strong> by itself does not say which side opened it.</p>
+<h3 id="what-the-operating-system-can-tell-you">What the operating system can tell you</h3>
+<table tabindex="0" aria-labelledby="what-the-operating-system-can-tell-you"><thead><tr><th>Source</th><th>Identity</th><th>Traffic</th></tr></thead><tbody><tr><td>Linux</td><td>Effective user, PID, process start ticks, executable basename or thread label, socket inode and kernel cookie where available</td><td>TCP and UDP endpoints in the visible network namespace. Linux TCP counters where supported. Restricted systems can fall back to endpoint-only procfs.</td></tr><tr><td>Windows</td><td>User SID checked locally, PID, creation time and executable basename, native IP Helper owner tables</td><td>TCP endpoints and local UDP bindings. No per-process byte totals. A bound UDP socket may only send.</td></tr><tr><td>macOS</td><td>App ownership unavailable</td><td>Use a browser export for requests, or <a href="/this-pc/">This Device</a> for aggregate interface counters.</td></tr></tbody></table>
+<p>On Linux, <strong>Sent</strong> and <strong>Received</strong> on a row are socket lifetime TCP counters. Watch totals include only changes between consecutive readings of measured sockets. For example, 64 KiB at the first reading and 72 KiB at the next adds 8 KiB to the watch. A dash means unavailable. Kernel TCP counters can include retransmissions or protocol bookkeeping. They are not HTTP body sizes or billable network usage. Loopback traffic can appear at both ends if both processes are selected.</p>
+<p>The creation stamp guards against PID reuse. Child membership is checked each sample; helpers outside the current tree are not inferred from a name. Shared descriptors seen within the tree are counted once with a representative owner. Other processes may also use that socket. Windows rows with identical endpoints can be indistinguishable. Browser tabs are never guessed from these records.</p>
+<p>The workbench runs only while requested. One observation samples roughly once a second for at most 120 seconds, with a two-second budget per read. Short connections, the final bytes before a close, inaccessible processes and other network namespaces can be missed. Limits include 768 listed processes, 128 in one tree, 16,384 Linux descriptors, 4,096 sockets per source table and 256 retained rows. Partial results are marked. There is no packet payload capture, proxy, certificate installation, decryption or background history.</p>
+<h2 id="record-one-tab">Record one tab</h2>
+<p><strong>Use an existing browser.</strong> On the page, open DevTools → <strong>Network</strong>, clear the log, reload and reproduce the problem. Export a sanitized HAR. In ProtoPeek, choose <strong>Website → Open HAR or JSON</strong>. A HAR can still contain private data. Only the projected measurements go to the local workbench. Keep the original file local.</p>
+<p><strong>Watch live in Chrome or Edge.</strong> Download the browser helper ZIP from <strong>Website</strong> or <strong>Extensions</strong>, unzip it and load that folder from <strong>Extensions → Developer mode → Load unpacked</strong>. If you installed the earlier Downloads helper, reload the updated folder. Reopen DevTools on the target tab. Choose <strong>ProtoPeek → Start recording</strong>, then reload or repeat the action. Choose <strong>Stop → Save JSON</strong>. Open this file in <strong>Website</strong>. You can uninstall the helper in the browser’s Extensions page.</p>
+<p>The DevTools panel listens only while recording. It stops after 120 seconds or 512 finished HTTP(S) requests. It can include requests from frames, third parties and later navigations in the inspected tab. The panel cannot recover earlier requests, unfinished streams or individual WebSocket messages. Import accepts up to 2,000 entries in a 16 MiB file. Non-HTTP(S) entries are skipped.</p>
+<p>Filter by origin, method or status. Sort by duration or response size. <strong>Known out</strong> and <strong>Known in</strong> sum recorded request and response body sizes for matching rows. Missing sizes are unknown; cached responses may report zero. Status zero means no HTTP status was recorded. These measurements exclude headers and do not measure wire traffic. The export retains origins, methods, status, duration and body sizes, excluding URL paths, credentials, query strings, headers, cookies and content.</p>
+<h2 id="terminal">Terminal</h2>
+<pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="terminal"><code data-lang="sh">pp inspect --apps
+pp inspect --pid 1234 --children --seconds 30
+pp inspect --pid 1234 --instance 456789 --json
+pp inspect --har capture.har --json</code></pre>
+<p>Replace the PID and optional start stamp with values from <code>--apps</code>. Without <code>--seconds</code>, the command reads once. Text output follows each sample; <code>--json</code> returns a final report including earlier sockets. <code>sent</code> and <code>received</code> are lifetime byte counts; <code>up</code> and <code>down</code> are measured changes. All four are decimal strings. <code>first</code> and <code>last</code> are sample numbers. Interrupt with Ctrl+C. <code>--har -</code> reads standard input. The long command name <code>protopeek</code> works identically.</p>
+<h2 id="paired-cli-and-mcp">Paired CLI and MCP</h2>
+<p><a href="/ai-agents/">Pair a local client</a> and use the same read-only tools over stdio or <code>pp agent call</code>. App names, addresses and request origins will be visible to the client. The usual bounded, in-memory agent receipts apply.</p>
+<pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="paired-cli-and-mcp"><code data-lang="sh">echo &#39;{&quot;acknowledgeLocalInspection&quot;:true}&#39; | pp agent call desktop_inspect
+echo &#39;{&quot;acknowledgeLocalInspection&quot;:true,&quot;pid&quot;:1234,&quot;instance&quot;:&quot;456789&quot;,&quot;children&quot;:true,&quot;seconds&quot;:5}&#39; | pp agent call desktop_inspect
+echo &#39;{&quot;entries&quot;:[{&quot;origin&quot;:&quot;https://example.org&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;status&quot;:200,&quot;received&quot;:1024,&quot;ms&quot;:42}]}&#39; | pp agent call site_inspect</code></pre>
+<p>Omit <code>pid</code> to list apps. A paired watch returns one report after up to 30 seconds. <code>site_inspect</code> groups up to 512 selected measurements within the 128 KiB argument limit. Use the <code>entries</code> from the helper export, never a raw HAR or file path. <code>sentKnown</code> and <code>receivedKnown</code> count the sizes actually reported for each origin.</p>
+<h2 id="evidence-sources">Evidence sources</h2>
+<p>The Linux reader uses <a href="https://man7.org/linux/man-pages/man7/sock_diag.7.html" rel="noreferrer" target="_blank">socket diagnostics</a> and <a href="https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html" rel="noreferrer" target="_blank">process start time</a>. Windows uses <a href="https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getextendedtcptable" rel="noreferrer" target="_blank">IP Helper</a> and <a href="https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes" rel="noreferrer" target="_blank">process times</a>. Windows <a href="https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getpertcpconnectionestats" rel="noreferrer" target="_blank">extended TCP statistics</a> can require enabling collection. ProtoPeek leaves those settings alone. The tab panel uses the browser’s <a href="https://developer.chrome.com/docs/extensions/reference/api/devtools/network" rel="noreferrer" target="_blank">DevTools network API</a> and never requests response content.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#watch-an-app">Watch an app</a><a class="level-3" href="#what-the-operating-system-can-tell-you">What the operating system can tell you</a><a class="level-2" href="#record-one-tab">Record one tab</a><a class="level-2" href="#terminal">Terminal</a><a class="level-2" href="#paired-cli-and-mcp">Paired CLI and MCP</a><a class="level-2" href="#evidence-sources">Evidence sources</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/inspect-desktop.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/inspect-desktop.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/inspect-desktop.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Watch one process tree or review the requests recorded by a browser. Published v0.10.0 predates this workbench.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/capnp-workbench/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Previous guide</span>
+        <strong>Cap’n Proto workbench</strong>
+      </a>
+      <a href="/security/">
+        <span>Next guide <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Website security evidence</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

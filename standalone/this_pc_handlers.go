@@ -34,6 +34,9 @@ func registerThisPCHandlers(mux *http.ServeMux, service ThisPCService) {
 		return
 	}
 	admission := newThisPCAdmissionLimiter(maxConcurrentThisPCOps)
+	if observer, ok := service.(appObserver); ok {
+		registerDesktopHandlers(mux, admission, observer)
+	}
 
 	registerThisPCGET(mux, "/api/this-pc/capabilities", func(writer http.ResponseWriter, request *http.Request) {
 		writeThisPCJSON(writer, http.StatusOK, service.Capabilities(request.Context()))

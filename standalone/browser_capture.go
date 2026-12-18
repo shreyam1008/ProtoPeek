@@ -6,10 +6,10 @@ import (
 	"net/http"
 )
 
-// No bridge into the workbench: the optional browser popup copies selected
-// URLs. Deliver the exact sources from this build, without a remote store.
+// The popup copies selected links and the DevTools panel exports a file.
+// Neither opens a bridge into the workbench.
 //
-//go:embed capture/manifest.json capture/popup.html capture/popup.js
+//go:embed capture/manifest.json capture/*.html capture/*.js
 var captureSources embed.FS
 
 func browserCapture(w http.ResponseWriter, r *http.Request) {
@@ -26,7 +26,7 @@ func browserCapture(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	archive := zip.NewWriter(w)
 	defer archive.Close()
-	for _, name := range []string{"manifest.json", "popup.html", "popup.js"} {
+	for _, name := range []string{"manifest.json", "popup.html", "popup.js", "devtools.html", "devtools.js", "panel.html", "panel.js", "project.js"} {
 		data, err := captureSources.ReadFile("capture/" + name)
 		if err != nil {
 			return

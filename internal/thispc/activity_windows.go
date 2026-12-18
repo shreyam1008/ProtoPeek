@@ -26,6 +26,23 @@ type windowsActivityDependencies struct {
 	now         func() time.Time
 }
 
+type windowsSocketSource struct {
+	label      string
+	call       windowsTableCall
+	family     uint32
+	tableClass uint32
+	parse      func([]byte, int) (windowsParsedSocketTable, error)
+}
+
+func windowsSources(tcp, udp windowsTableCall) []windowsSocketSource {
+	return []windowsSocketSource{
+		{"tcp4", tcp, windows.AF_INET, windowsTCPTableOwnerPIDAll, parseWindowsTCPTable},
+		{"tcp6", tcp, windows.AF_INET6, windowsTCPTableOwnerPIDAll, parseWindowsTCP6Table},
+		{"udp4", udp, windows.AF_INET, windowsUDPTableOwnerPID, parseWindowsUDPTable},
+		{"udp6", udp, windows.AF_INET6, windowsUDPTableOwnerPID, parseWindowsUDP6Table},
+	}
+}
+
 type windowsProcessDependencies struct {
 	openProcess func(uint32, bool, uint32) (windows.Handle, error)
 	queryImage  func(windows.Handle, uint32, *uint16, *uint32) error
@@ -84,18 +101,7 @@ func (dependencies windowsActivityDependencies) collect(parent context.Context) 
 		},
 	}
 
-	tables := []struct {
-		label      string
-		call       windowsTableCall
-		family     uint32
-		tableClass uint32
-		parse      func([]byte, int) (windowsParsedSocketTable, error)
-	}{
-		{label: "tcp4", call: dependencies.tcpTable, family: windows.AF_INET, tableClass: windowsTCPTableOwnerPIDAll, parse: parseWindowsTCPTable},
-		{label: "tcp6", call: dependencies.tcpTable, family: windows.AF_INET6, tableClass: windowsTCPTableOwnerPIDAll, parse: parseWindowsTCP6Table},
-		{label: "udp4", call: dependencies.udpTable, family: windows.AF_INET, tableClass: windowsUDPTableOwnerPID, parse: parseWindowsUDPTable},
-		{label: "udp6", call: dependencies.udpTable, family: windows.AF_INET6, tableClass: windowsUDPTableOwnerPID, parse: parseWindowsUDP6Table},
-	}
+	tables := windowsSources(dependencies.tcpTable, dependencies.udpTable)
 	records := make([]windowsSocketRecord, 0)
 	successfulTables := 0
 	unknownStates := 0
@@ -292,11 +298,14 @@ func (dependencies windowsProcessDependencies) processName(pid uint32) (string, 
 		return "", fmt.Errorf("open process %d for its image name: %w", pid, err)
 	}
 	defer func() { _ = dependencies.closeHandle(handle) }()
+	return windowsImageName(pid, handle, dependencies.queryImage)
+}
 
+func windowsImageName(pid uint32, handle windows.Handle, query func(windows.Handle, uint32, *uint16, *uint32) error) (string, error) {
 	for characters := initialWindowsProcessImageChars; characters <= maxWindowsProcessImageChars; characters *= 2 {
 		buffer := make([]uint16, characters)
 		written := uint32(len(buffer))
-		err = dependencies.queryImage(handle, 0, &buffer[0], &written)
+		err := query(handle, 0, &buffer[0], &written)
 		if err == nil {
 			if written == 0 || written > uint32(len(buffer)) {
 				return "", fmt.Errorf("process %d returned an invalid image-name length", pid)
