@@ -49,10 +49,10 @@ func TestCaptureBundleIsLocalSelfContainedAndOnDemand(t *testing.T) {
 			t.Fatal(w.Header())
 		}
 		bundle, err := zip.NewReader(bytes.NewReader(w.Body.Bytes()), int64(w.Body.Len()))
-		if err != nil || len(bundle.File) != 3 {
+		if err != nil || len(bundle.File) != 8 {
 			t.Fatalf("unexpected bundle: %v", err)
 		}
-		for _, name := range []string{"manifest.json", "popup.html", "popup.js"} {
+		for _, name := range []string{"manifest.json", "popup.html", "popup.js", "devtools.html", "devtools.js", "panel.html", "panel.js", "project.js"} {
 			data, err := fs.ReadFile(bundle, name)
 			if err != nil || len(data) == 0 {
 				t.Fatalf("%s: %v", name, err)

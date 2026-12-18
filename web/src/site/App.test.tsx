@@ -112,6 +112,7 @@ describe('public site', () => {
         .map((heading) => heading.textContent)
     ).toEqual([
       'Can I reach this service?',
+      'Which connections belong to this app?',
       'What can I verify about this public website?',
       'Why is this request slow?',
       'What is happening on this device?',

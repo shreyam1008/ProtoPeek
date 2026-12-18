@@ -34,6 +34,7 @@ describe('Inspect landing', () => {
       '/protocols/http',
       '/protocols/events',
       '/protocols/capnp',
+      '/desktop',
       '/security',
     ]);
 

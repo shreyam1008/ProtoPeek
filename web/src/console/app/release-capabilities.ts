@@ -122,6 +122,7 @@ export const releaseCapabilities = [
   { featureId: 'network-nmap', releaseStatus: 'stable', docsSlug: 'route-and-nmap-evidence' },
   { featureId: 'network-packets', releaseStatus: 'stable', docsSlug: 'pcap-reader' },
   { featureId: 'network-history', releaseStatus: 'stable', docsSlug: 'network-snapshots' },
+  { featureId: 'desktop', releaseStatus: 'source', docsSlug: 'inspect-desktop' },
   {
     featureId: 'security',
     releaseStatus: 'stable',

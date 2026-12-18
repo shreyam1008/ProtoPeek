@@ -439,6 +439,9 @@ func (m *agentManager) execute(ctx context.Context, tool agentlink.Tool, input j
 		return agentlink.Result{Status: http.StatusBadRequest, Preview: err.Error()}
 	}
 	request.RemoteAddr = "127.0.0.1:0"
+	if tool.Name == "desktop_inspect" || tool.Name == "site_inspect" {
+		request.Host = "127.0.0.1:0"
+	}
 	// An already authenticated, allowlisted internal dispatch. It traverses the
 	// existing operation handlers and their admission/validation limits.
 	request.AddCookie(&http.Cookie{Name: csrfCookieName, Value: "agent-internal"})

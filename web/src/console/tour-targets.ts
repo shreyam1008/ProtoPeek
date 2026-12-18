@@ -86,6 +86,7 @@ export const tourTargets: Record<FeatureId, readonly string[]> = {
     ':is(#share-directory, .pp-share-peers button, .pp-share-nearby .pp-files-title button, .pp-share-incoming)',
     ':is(.pp-share-setup > button, .pp-share-identity > button)',
   ],
+  desktop: ['.desktop-modes', '.desktop-source'],
   security: ['.pp-security-website input', '.pp-security-website button[type="submit"]'],
   settings: ['#settings-tab-appearance', '[aria-label="Settings sections"]'],
   agents: ['.pp-agent-client select', '.pp-agent-primary'],

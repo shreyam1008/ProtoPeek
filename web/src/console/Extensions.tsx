@@ -157,7 +157,9 @@ export function Extensions() {
     (!group || group === 'Media') &&
     (filter === 'All' || filter === 'Setup') &&
     tokens.every((token) =>
-      'browser extension helper chrome edge capture media download images video tab'.includes(token)
+      'browser extension helper chrome edge capture media download images video tab devtools requests website desktop'.includes(
+        token
+      )
     );
   function rank(entry: LibraryEntry) {
     if (term && (entry.id === term || entry.name.toLowerCase() === term)) return -3;

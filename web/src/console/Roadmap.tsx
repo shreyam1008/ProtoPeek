@@ -19,6 +19,11 @@ const roadmap: Milestone[] = [
     version: 'Current source · After v0.10.0',
     items: [
       [
+        'Inspect for Desktop',
+        'Watch app connections on Linux and Windows or review requests from a browser tab. Use pp inspect or the paired CLI and MCP tools.',
+        '/desktop',
+      ],
+      [
         'Extension store',
         'Find tools by task, pin favorites and see versions and download sizes before installing.',
         '/extensions',

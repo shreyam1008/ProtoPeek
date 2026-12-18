@@ -55,6 +55,9 @@ and management tools.
 
 ## Start with a question
 
+- **Which connections belong to this app?** In the **v0.11.0 candidate**, open
+  [Inspect for Desktop](guides/inspect-desktop.md). Choose an app and reproduce the
+  action, or select **Website** and open a DevTools HAR from one tab.
 - **Why does a name work on one computer but not another?** [Compare DNS answers](guides/dns-lookup.md),
   [check IPv4 and IPv6](guides/connection-check.md) and compare the [next hop with the measured path](guides/route-evidence.md).
 - **Is the private service reachable?** In **Extensions**, inspect the installed Tailscale or
@@ -72,6 +75,13 @@ and management tools.
   `download_queue` or check receiver decisions with `local_transfer_status`.
 
 ## Choose the evidence you need
+
+**Inspect for Desktop · current source** — `pp inspect --apps` lists your processes.
+Run `pp inspect --pid 1234 --children --seconds 30` with the PID you chose, or
+`pp inspect --har capture.har --json` for browser requests. Linux and Windows show
+socket owners and peers; Linux can also measure TCP bytes. Samples can miss short
+connections. For per-tab evidence use the [DevTools panel](guides/inspect-desktop.md#record-one-tab).
+The paired tools are `desktop_inspect` and `site_inspect`.
 
 | Task | Start here | What you can inspect |
 | --- | --- | --- |

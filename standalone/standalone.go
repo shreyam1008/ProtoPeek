@@ -64,7 +64,7 @@ const (
 
 func isSPADeepLink(requestPath string) bool {
 	switch requestPath {
-	case "/files/local", "/protocols", "/protocols/grpc", "/protocols/http", "/protocols/events", "/protocols/capnp", "/network/packets", "/network/ports", "/network/nmap", "/network/tailnet", "/downloader", "/this-pc", "/tunnels", "/extensions", "/agents", "/network/route", "/security", "/settings",
+	case "/desktop", "/files/local", "/protocols", "/protocols/grpc", "/protocols/http", "/protocols/events", "/protocols/capnp", "/network/packets", "/network/ports", "/network/nmap", "/network/tailnet", "/downloader", "/this-pc", "/tunnels", "/extensions", "/agents", "/network/route", "/security", "/settings",
 		"/grpc", "/http", "/downloads", "/routes", "/network", "/network/path", "/network/local", "/network/map", "/network/history", "/network/diagnostics", "/extensions/netbird", "/extensions/publish", "/roadmap", "/updates":
 		return true
 	default:

@@ -198,6 +198,13 @@ export const toolHelp: Record<FeatureId, ToolHelp> = {
     boundary:
       'Receiver approval is required. Network reachability and firewall rules depend on your devices.',
   },
+  desktop: {
+    steps: [
+      'Choose Desktop app for process sockets or Website for one browser tab.',
+      'Show apps and choose a process to start watching, or open a DevTools HAR or ProtoPeek request export.',
+    ],
+    boundary: 'Short connections can fall between samples. A browser PID cannot identify a tab.',
+  },
   security: {
     steps: [
       'Enter a public website and choose the evidence to collect.',

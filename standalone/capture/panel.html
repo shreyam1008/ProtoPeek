@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inspect tab requests</title>
+<style>
+  :root {color-scheme:light dark;font:13px/1.5 system-ui}
+  body {margin:16px}
+  nav {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button {padding:6px 12px;border:1px solid GrayText;border-radius:6px;cursor:pointer}
+  #record {background:#14634e;color:white;border-color:transparent}
+  table {text-align:left;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+  th,td {padding:6px;border-bottom:1px solid #8885;overflow-wrap:anywhere}
+  th {position:sticky;top:0;background:Canvas}
+  @media(max-width:460px){th,td{padding:3px;font-size:11px}}
+</style>
+<nav>
+  <button id="record">Start recording</button><button id="save" disabled>Save JSON</button>
+  <button id="clear" disabled>Clear</button><strong id="count" role="status">Ready</strong>
+</nav>
+<p>Record, then reload this tab. Only finished HTTP(S) requests appear. Stops after 2 minutes or 512 entries, even if you switch panels. Import JSON in Inspect for Desktop → Website.</p>
+<table><thead><tr><th>Origin</th><th>Method</th><th>Status</th><th>Out B</th><th>In B</th><th>ms</th></tr></thead><tbody></tbody></table>
+<script type="module" src="panel.js"></script>
+</html>

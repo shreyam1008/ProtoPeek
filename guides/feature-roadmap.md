@@ -1,6 +1,6 @@
 # ProtoPeek roadmap
 
-**Updated 15 December 2026.** The default installers deliver **v0.10.0**. Use the running
+**Updated 18 December 2026.** The default installers deliver **v0.10.0**. Use the running
 version and the [distribution log](distribution-log.md) to check what a particular channel
 actually supplies. The versions below describe the order of work, not release dates.
 
@@ -11,11 +11,15 @@ actually supplies. The versions below describe the order of work, not release da
 | v0.8.0 | Published history | Consistent local address, guided tools, built-in downloads and optional companions |
 | v0.9.0 | Published history | Carry a target between tools, see the outcome and recover the next draft |
 | v0.10.0 | Published stable | Download files and media in one queue and share them from the workbench or terminal |
+| v0.11.0 | Candidate | Inspect an app or browser tab, find tools and update direct installations |
 | Next | Proposed | Repeat a diagnosis and recover work across interruptions |
 | v1.0 | Candidates | Documented compatibility, tested upgrades and support boundaries |
 
 ## Current source after v0.10.0
 
+- [Inspect for Desktop](inspect-desktop.md) follows a process tree on Linux or Windows.
+  See individual tab requests from the DevTools panel or HAR, use `pp inspect` in a
+  terminal, or pair `desktop_inspect` and `site_inspect` for 31 tools in total.
 - The [Extension store](extensions.md) groups versions, sizes, install actions and
   pinned tools in a responsive catalog.
 - Select the running version for [Updates](settings.md#updates). Direct installs can

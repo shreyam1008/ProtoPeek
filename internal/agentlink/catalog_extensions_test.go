@@ -8,7 +8,7 @@ import (
 )
 
 func TestExtensionAgentCatalogOnlyAllowsFixedReadOnlyMetadataTools(t *testing.T) {
-	if len(Tools()) != 29 {
+	if len(Tools()) != 31 {
 		t.Fatalf("tool count=%d", len(Tools()))
 	}
 	list, err := Lookup("extensions_list", json.RawMessage(`{}`))

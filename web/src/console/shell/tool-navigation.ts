@@ -13,7 +13,7 @@ export const toolGroups: Record<
   home: [{ label: 'Workspace', ids: ['overview'] }],
   inspect: [
     { label: 'Requests', ids: ['protocols', 'http', 'grpc', 'events', 'capnp'] },
-    { label: 'Website', ids: ['security'] },
+    { label: 'Apps & websites', ids: ['desktop', 'security'] },
   ],
   network: [
     { label: 'Your network', ids: ['network-local', 'this-pc'] },
