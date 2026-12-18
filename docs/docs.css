@@ -1281,6 +1281,40 @@ a:hover {
   font-size: 0.74rem;
 }
 
+.pp-guide-shortcuts a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  gap: 3px 12px;
+  padding: 14px 18px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.pp-guide-shortcuts a + a {
+  border-top: 1px solid #354159;
+}
+
+.pp-guide-shortcuts a::after {
+  content: "↓";
+  grid-area: 1 / 2;
+  color: #83a8ff;
+}
+
+.pp-guide-shortcuts span {
+  grid-column: 1 / -1;
+  color: #c7d1e1;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.pp-guide-shortcuts a:is(:hover, :focus-visible) {
+  background: #202e47;
+  outline-offset: -3px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .pp-feature-flow {
   display: grid;
   overflow: hidden;
@@ -1756,6 +1790,15 @@ a:hover {
 
   .pp-doc-visual {
     box-shadow: 7px 7px 0 var(--pp-blue-soft);
+  }
+
+  .pp-guide-shortcuts a {
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+
+  .pp-guide-shortcuts span {
+    display: none;
   }
 
   .pp-doc-prose .pp-guide-row {

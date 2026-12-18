@@ -33,7 +33,7 @@
     <meta name="twitter:description" content="Diagnose an address already in use on Linux or Windows. Match local ports to PIDs, distinguish TCP listeners from UDP bindings and read wildcard addresses." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Find the process using a local port","description":"Diagnose an address already in use on Linux or Windows. Match local ports to PIDs, distinguish TCP listeners from UDP bindings and read wildcard addresses.","url":"https://protopeek.shreyam1008.com.np/local-listeners/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/local-listeners/","dateModified":"2026-12-15","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/local-listeners.md","keywords":["port in use","PID","socket owner","TCP listener","UDP binding"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"This Device evidence","item":"https://protopeek.shreyam1008.com.np/this-pc/"},{"@type":"ListItem","position":4,"name":"Find the process using a local port","item":"https://protopeek.shreyam1008.com.np/local-listeners/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Find the process using a local port","description":"Diagnose an address already in use on Linux or Windows. Match local ports to PIDs, distinguish TCP listeners from UDP bindings and read wildcard addresses.","url":"https://protopeek.shreyam1008.com.np/local-listeners/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/local-listeners/","dateModified":"2026-12-18","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/local-listeners.md","keywords":["port in use","PID","socket owner","TCP listener","UDP binding"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"This Device evidence","item":"https://protopeek.shreyam1008.com.np/this-pc/"},{"@type":"ListItem","position":4,"name":"Find the process using a local port","item":"https://protopeek.shreyam1008.com.np/local-listeners/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,7 +69,7 @@
               <p>Which local process is using port 8080?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.10.0
+      <i aria-hidden="true"></i>Stable · v0.11.0
     </span>
 
 
@@ -89,6 +89,7 @@
 <p>On Linux or Windows, open <strong>Network → This Device → Listeners</strong> and choose <strong>Inspect local listeners</strong>. This reads a local snapshot without sending packets. Search by port, process name, PID or address. For a conflict on <code>8080</code>, confirm the exact local port, transport and address on the matching row before acting.</p>
 <table tabindex="0" aria-labelledby="match-a-port-to-a-process"><thead><tr><th>Example row</th><th>What it tells you</th></tr></thead><tbody><tr><td>TCP <code>127.0.0.1:8080</code></td><td>A listener on IPv4 loopback. It does not establish an IPv6 listener on <code>[::1]</code>.</td></tr><tr><td>TCP <code>0.0.0.0:8080</code></td><td>A wildcard IPv4 bind. It can overlap a more specific bind, but does not prove Internet reachability.</td></tr><tr><td>TCP <code>10.20.0.42:8080</code></td><td>A listener bound to that local address. A loopback connection may reach a different service or none.</td></tr><tr><td>UDP <code>127.0.0.1:8080</code></td><td>A bound UDP endpoint. Sharing the same number does not by itself explain a TCP conflict.</td></tr></tbody></table>
 <p>Use <strong>Activity</strong> for current connections. An outgoing connection with remote port <code>8080</code> is different from a local listener on <code>8080</code>. Choose <strong>Inspect again</strong> after restarting your own development service. The table is a snapshot and PIDs can be reused.</p>
+<p>To follow your app over time, open <a href="/inspect-desktop/#watch-an-app">Inspect for Desktop</a>, select <strong>Show apps</strong> and search for the PID. Include child processes to see connections owned by helpers.</p>
 <h2 id="if-the-owner-is-missing">If the owner is missing</h2>
 <p>Linux reports from the process&#39;s network namespace, with best-effort ownership for the same effective user. In a container the host process that publishes a port can be outside that view. Windows can report a PID without permission to read the process name. Check the observation notes for restricted, partial or truncated results.</p>
 <p>ProtoPeek does not offer socket or process ownership on macOS. Interface counters measure aggregate traffic and cannot fill that gap. See the <a href="/this-pc/#local-listeners-and-current-connections">This Device platform details</a>.</p>
@@ -142,7 +143,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.11.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

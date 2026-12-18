@@ -1,5 +1,14 @@
 # Microsoft Store preparation
 
+## v0.11.0 candidate · 18 December 2026
+
+The [x64 package build](https://github.com/shreyam1008/ProtoPeek/actions/runs/50323158214) produced
+`ProtoPeek_0.11.0.0_x64.msix`, SHA-256
+`b818f759393765f5d6df7dc1b5a934b57df93e21ebac465faf58800bc5e0116c`.
+Both executables, notices and manuals match the public Windows x64 archive. This
+version includes aria2 in the executable. Submission, certification and a Store-signed
+runtime check are pending. The last verified Store delivery remains v0.7.0.0.
+
 ## v0.10.0 candidate · 15 December 2026
 
 The [x64 package build](https://github.com/shreyam1008/ProtoPeek/actions/runs/49605538370) produced

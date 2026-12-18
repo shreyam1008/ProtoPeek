@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/cloudflare-tunnels/)
 
-**Stable · v0.10.0.** Review config writes and temporary Windows/Linux publishing before acting. Installed tools, supported native lifetimes and real provider accounts remain prerequisites.
+**Stable · v0.11.0.** Review config writes and temporary Windows/Linux publishing before acting. Installed tools, supported native lifetimes and real provider accounts remain prerequisites.
 
 ProtoPeek’s **Cloudflare Tunnel** workspace gives a local machine one clear operations view without
 creating another repository, daemon, or dashboard. It reads the real Cloudflare primitives already
@@ -337,4 +337,4 @@ search strategy are in the
 
 ## Task guides
 
-- [Share a local service temporarily](https://protopeek.shreyam1008.com.np/share-local-service/) — Stable · v0.10.0
+- [Share a local service temporarily](https://protopeek.shreyam1008.com.np/share-local-service/) — Stable · v0.11.0

@@ -6,7 +6,7 @@
 
 Overview: [HTTP workbench](https://protopeek.shreyam1008.com.np/http-workbench/)
 
-**Stable · v0.10.0.** The drawer provides read-only monitoring of explicit requests in this tab. It performs no passive capture and cannot stop running calls.
+**Stable · v0.11.0.** The drawer provides read-only monitoring of explicit requests in this tab. It performs no passive capture and cannot stop running calls.
 
 Open **Session activity** from any workbench. Check whether a request
 is still running, filter recent failures or return to an endpoint without resending data.

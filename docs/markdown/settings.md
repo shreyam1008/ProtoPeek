@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/settings/)
 
-**Stable · v0.10.0.** Workspace data links to browser exports and the host queue. Updates are manual; managed installs use their package manager.
+**Stable · v0.11.0.** Workspace data links to browser exports and the host queue. Updates are manual; managed installs use their package manager.
 
 ProtoPeek separates browser-only preferences from private host configuration. Stable v0.5.0 includes appearance, local interface preferences, and the reversible GoBarryGo bridge; Downloader host controls are included in v0.6.1 and v0.7.0.
 
@@ -89,7 +89,7 @@ manager command. `pp update` and `protopeek update` use the same backend on Wind
 and Linux. See the [installation guide](https://protopeek.shreyam1008.com.np/install/) for first-time bootstrap and recovery.
 **Install ProtoPeek version** confirms the displayed release in one step.
 
-**Current source, after v0.10.0:** Select the version in the status bar to read bundled
+**In v0.11.0:** Select the version in the status bar to read bundled
 changes offline. On a direct installation, choose **Update now** to check and install a
 newer release on the same channel. To review first or change channels, use **Check for
 updates**. Finish active work before restarting the server. Reloading the tab alone keeps

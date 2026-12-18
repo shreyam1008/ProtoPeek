@@ -1,12 +1,12 @@
 # Feature roadmap
 
-> See what shipped in ProtoPeek v0.10.0, compare earlier releases and review proposed work on recovery, compatibility and upgrade checks.
+> See what shipped in ProtoPeek v0.11.0, compare earlier releases and review proposed work on recovery, compatibility and upgrade checks.
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/feature-roadmap/)
 
-**Stable + proposals.** v0.10.0 is the published stable release. The recovery and compatibility proposals have no scheduled release dates.
+**Stable + proposals.** v0.11.0 is the published stable release. The recovery and compatibility proposals have no scheduled release dates.
 
-**Updated 18 December 2026.** The default installers deliver **v0.10.0**. Use the running
+**Updated 18 December 2026.** The default installers deliver **v0.11.0**. Use the running
 version and the [distribution log](https://github.com/shreyam1008/ProtoPeek/blob/master/guides/distribution-log.md) to check what a particular channel
 actually supplies. The versions below describe the order of work, not release dates.
 
@@ -16,16 +16,18 @@ actually supplies. The versions below describe the order of work, not release da
 | v0.7.0 | Published history | Local transfer, private clients, expanded diagnostics and agent workflows |
 | v0.8.0 | Published history | Consistent local address, guided tools, built-in downloads and optional companions |
 | v0.9.0 | Published history | Carry a target between tools, see the outcome and recover the next draft |
-| v0.10.0 | Published stable | Download files and media in one queue and share them from the workbench or terminal |
-| v0.11.0 | Candidate | Inspect an app or browser tab, find tools and update direct installations |
+| v0.10.0 | Published history | Download files and media in one queue and share them from the workbench or terminal |
+| v0.11.0 | Published stable | Inspect an app or browser tab, find tools and update direct installations |
 | Next | Proposed | Repeat a diagnosis and recover work across interruptions |
 | v1.0 | Candidates | Documented compatibility, tested upgrades and support boundaries |
 
-## Current source after v0.10.0
+<a id="current-source-after-v0-10-0"></a>
+## v0.11.0 · Inspect for Desktop
 
 - [Inspect for Desktop](https://protopeek.shreyam1008.com.np/inspect-desktop/) follows a process tree on Linux or Windows.
   See individual tab requests from the DevTools panel or HAR, use `pp inspect` in a
-  terminal, or pair `desktop_inspect` and `site_inspect` for 31 tools in total.
+  terminal, or use `desktop_inspect` and `site_inspect` through the paired CLI or
+  MCP. These additions bring the catalog to 31 tools.
 - The [Extension store](https://protopeek.shreyam1008.com.np/extensions/) groups versions, sizes, install actions and
   pinned tools in a responsive catalog.
 - Select the running version for [Updates](https://protopeek.shreyam1008.com.np/settings/#updates). Direct installs can
@@ -213,7 +215,7 @@ Six permanent destinations keep related tools together. Existing deep links rema
 | 1 | Exact-commit native acceptance | Windows/Linux/macOS CI, actual macOS loopback/counters and real-router checks; installed dumpcap/Npcap capture and cancellation on each supported OS |
 | 1 | Installed accounts and publishing | Exercise actual Headscale/NetBird accounts, canonical cloudflared service/config ownership and private Serve/public Quick Tunnel/Funnel. Verify origin, endpoint and Stop/expiry/shutdown cleanup independently |
 | 1 | Release/package acceptance | Validate final archives/installers/checksums and the pushed commit. Source/build success does not publish a release or complete Store/Snap/WinGet owner approval |
-| 2 | Broader aria2 availability | v0.10.0 includes aria2 on Windows x64 and Linux x64, arm64 and x86. Verify architecture-specific builds, notices, sources and native transfers before adding more targets. |
+| 2 | Broader aria2 availability | v0.11.0 includes aria2 on Windows x64 and Linux x64, arm64 and x86. Verify architecture-specific builds, notices, sources and native transfers before adding more targets. |
 | 3 | Optional native service lifecycle | Separate explicit installation, recovery, privileges and removal design; foreground launch/reuse does not install a system service |
 | 3 | Persistent capability or advanced QUIC workflows | Current Cap’n Proto plans and HTTP/3 HEAD are bounded slices; durable capabilities and broader QUIC analysis need distinct lifetime/evidence contracts |
 
@@ -254,14 +256,26 @@ Browser file selection was exercised through actual PCAP and compiled Cap’n Pr
 capture still needs an installed capture backend and native acceptance; parser tests alone do not prove it.
 
 Run the frontend type/lint/tests, all Go packages, generated-site checks, bundle budgets and applicable
-installer/package tests. The default matrix includes Windows, Linux and macOS. For v0.10.0,
+installer/package tests. The default matrix includes Windows, Linux and macOS. For v0.11.0,
 native source CI and direct installer checks on macOS were deferred. Both macOS
-archives passed static verification and Homebrew passed on macOS. Windows and Linux passed source,
+archives passed static verification. Homebrew passed on Linux and macOS. Windows and Linux passed source,
 fresh install and upgrade checks. See the [distribution log](https://github.com/shreyam1008/ProtoPeek/blob/master/guides/distribution-log.md) for exact runs.
 
 Keep the runtime local-first, route-lazy and quiet when idle. Measure binary and initial/aggregate web
 size, avoid unnecessary polling and bound every operation’s time, concurrency and retained evidence.
 The detailed architectural contracts remain linked from the [documentation index](https://github.com/shreyam1008/ProtoPeek/blob/master/README.md).
+
+### Inspect for Desktop in v0.11.0
+
+The public Linux x64 `pp` executable is 44,355,746 bytes, compared with 44,236,962
+in v0.10.0. The new route costs 6,233 gzip bytes of JavaScript and 1,552 of CSS.
+Home loaded neither file. Opening the route waited for **Show apps** before
+requesting a process list.
+
+In a controlled Linux x64 test, 16 loopback TCP streams sent 15 MiB during
+a two-minute watch. All 121 readings matched the cumulative bytes sent. The
+largest sampling interval was 1.016 seconds and peak observed server RSS was
+38.8 MiB. Short-lived connections can still fall between readings.
 
 ### Downloads in v0.10.0
 

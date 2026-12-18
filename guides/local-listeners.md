@@ -22,6 +22,10 @@ Use **Activity** for current connections. An outgoing connection with remote por
 is different from a local listener on `8080`. Choose **Inspect again** after restarting your
 own development service. The table is a snapshot and PIDs can be reused.
 
+To follow your app over time, open [Inspect for Desktop](inspect-desktop.md#watch-an-app),
+select **Show apps** and search for the PID. Include child processes to see connections
+owned by helpers.
+
 ## If the owner is missing
 
 Linux reports from the process's network namespace, with best-effort ownership for the same

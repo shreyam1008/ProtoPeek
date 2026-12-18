@@ -7,10 +7,11 @@ Your browser is the interface. No ProtoPeek account or database is required.
 
 [Website](https://protopeek.shreyam1008.com.np/) · [Guides](https://protopeek.shreyam1008.com.np/docs/) · [Releases](https://github.com/shreyam1008/ProtoPeek/releases) · [Issues](https://github.com/shreyam1008/ProtoPeek/issues)
 
-> **[New in v0.10.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0):**
-> Paste a link in [Files → Downloads](guides/downloader.md) and press Enter.
-> Save a file, pick images and media from a page or [capture links from a browser tab](guides/media-downloads.md#capture-from-a-tab).
-> Use `pp download` from a terminal or control a running queue with [CLI and MCP](guides/ai-agents.md).
+> **[New in v0.11.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.11.0):**
+> [Inspect for Desktop](guides/inspect-desktop.md) shows which processes own an app’s
+> connections. Choose **Inspect → Inspect for Desktop → Show apps** on Linux or Windows,
+> or open a browser HAR in **Website** to review one tab’s requests.
+> Try `pp inspect --apps` or use `desktop_inspect` and `site_inspect` over [CLI and MCP](guides/ai-agents.md).
 
 <a id="install"></a>
 
@@ -49,13 +50,13 @@ and management tools.
 
 [Homebrew, Scoop, APT, pinned installs and uninstall](guides/INSTALLING.md) · [HTTP guide](guides/http-workbench.md) · [gRPC guide](guides/grpc-workbench.md)
 
-![ProtoPeek v0.10.0 Downloads with selected page links beside a live audio download and three completed files](web/site/public/assets/protopeek-v0.10.0-downloads-20261215.webp)
+![Inspect for Desktop showing the Chromium child process that owns three TCP connections](web/site/public/assets/protopeek-v0.11.0-desktop-20261218.webp)
 
-*Published Linux v0.10.0, downloading from a local example page. [Screenshot record](guides/screenshots.json).*
+*Published Linux v0.11.0, watching three HTTP streams from a local test server. [Screenshot record](guides/screenshots.json).*
 
 ## Start with a question
 
-- **Which connections belong to this app?** In the **v0.11.0 candidate**, open
+- **Which connections belong to this app?** Open
   [Inspect for Desktop](guides/inspect-desktop.md). Choose an app and reproduce the
   action, or select **Website** and open a DevTools HAR from one tab.
 - **Why does a name work on one computer but not another?** [Compare DNS answers](guides/dns-lookup.md),
@@ -76,7 +77,7 @@ and management tools.
 
 ## Choose the evidence you need
 
-**Inspect for Desktop · current source** — `pp inspect --apps` lists your processes.
+**Inspect for Desktop · v0.11.0** — `pp inspect --apps` lists your processes.
 Run `pp inspect --pid 1234 --children --seconds 30` with the PID you chose, or
 `pp inspect --har capture.har --json` for browser requests. Linux and Windows show
 socket owners and peers; Linux can also measure TCP bytes. Samples can miss short
@@ -112,7 +113,7 @@ software that needs a system installer.
 Run `pp extensions status --json` to inspect versions or `pp agent search subnet` to discover an agent workflow.
 See the [extension guide](guides/extensions.md) for supported hosts.
 
-**Current source, after v0.10.0:** The Extension store puts pinned tools first and shows
+**In v0.11.0:** The Extension store puts pinned tools first and shows
 versions, download sizes and setup actions on each card. Select the running version in
 the status bar for the changelog and **Update now**.
 
@@ -141,7 +142,7 @@ aria2 entirely. See the [Downloads guide](guides/downloader.md).
 | **Stable** | Default installers select the [latest published stable archive](https://github.com/shreyam1008/ProtoPeek/releases/latest), never a draft or prerelease. |
 | **Package channels** | Homebrew, Scoop and APT pin independently promoted versions. Check the installed version and the channel's current manifest. |
 | **Nightly** | Manually refreshed opt-in preview from main/master; read the [release page](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly) for the archive’s source. Stable/package promotion is separate. |
-| **v0.10.0 build** | 29 workbenches, 37 extension entries and 29 local CLI/MCP tools. Run `pp -version` and `pp agent tools` to check your installation. |
+| **v0.11.0 build** | 30 workbenches, 37 extension entries and 31 local CLI/MCP tools. Run `pp -version` and `pp agent tools` to check your installation. |
 | **Source** | Check the [versioned roadmap](guides/feature-roadmap.md) for proposals and the checks required before they ship. |
 | **Legacy Edge** | Older manual preview archives and dated screenshots, retained as historical evidence. It is not the recommended rolling channel. |
 
@@ -151,15 +152,17 @@ Extensions. The [roadmap](guides/feature-roadmap.md) separates shipped features,
 and external acceptance. The [workspace guide](guides/ui-overhaul-2026-09.md) explains navigation.
 
 <details>
-<summary>Home, HTTP, Session activity and Extensions · published Linux v0.10.0</summary>
+<summary>Home, HTTP, Session activity, Extensions and Downloads · published Linux v0.11.0</summary>
 
-![ProtoPeek v0.10.0 Home with HTTP or gRPC draft entry](web/site/public/assets/protopeek-v0.10.0-home-20261215.webp)
+![ProtoPeek v0.11.0 Home with HTTP or gRPC draft entry](web/site/public/assets/protopeek-v0.11.0-home-20261218.webp)
 
-![ProtoPeek v0.10.0 HTTP workbench showing a 200 response from a local example service](web/site/public/assets/protopeek-v0.10.0-http-20261215.webp)
+![ProtoPeek v0.11.0 HTTP workbench showing a 200 response from a local example service](web/site/public/assets/protopeek-v0.11.0-http-20261218.webp)
 
-![ProtoPeek v0.10.0 Session activity comparing a 200 and a 503 response](web/site/public/assets/protopeek-v0.10.0-activity-20261215.webp)
+![ProtoPeek v0.11.0 Session activity comparing a 200 and a 503 response](web/site/public/assets/protopeek-v0.11.0-activity-20261218.webp)
 
-![ProtoPeek v0.10.0 Extensions with 37 entries](web/site/public/assets/protopeek-v0.10.0-extensions-20261215.webp)
+![ProtoPeek v0.11.0 Downloads with a live audio download](web/site/public/assets/protopeek-v0.11.0-downloads-20261218.webp)
+
+![ProtoPeek v0.11.0 Extensions with 37 entries](web/site/public/assets/protopeek-v0.11.0-extensions-20261218.webp)
 
 Captured on 15 December 2026 with isolated storage. The two HTTP responses came from a local
 example service. Opening Extensions did not install any tools.
@@ -245,7 +248,7 @@ containing it. To choose a preview deliberately, see [Nightly setup](guides/INST
 Nightly is refreshed manually from `main` or `master`. Stable releases and package updates
 require explicit, independent promotion. Legacy Edge is also refreshed manually.
 
-**Current source:** On direct installs, **Update now** checks and installs on your current
+**In v0.11.0:** On direct installs, **Update now** checks and installs on your current
 channel in one click. To review first, choose **Check for updates**. Run `pp update --current`
 for offline changes or `pp update --changelog` for the latest release notes. Restart ProtoPeek
 when active work finishes. Paired clients can read changes through `workbench_info`.
@@ -259,13 +262,13 @@ go install github.com/shreyam1008/ProtoPeek/cmd/pp@latest
 
 ## Distribution status
 
-GitHub Releases, signed APT, Homebrew and Scoop provide **v0.10.0**. The public installers
-passed fresh installs and upgrades from v0.9.0 on Linux x64 and Windows x64. Homebrew passed
-on macOS and Linux. The separate macOS direct installer and upgrade checks are pending.
+GitHub Releases, signed APT, Homebrew and Scoop provide **v0.11.0**. The public installers
+passed fresh installs and upgrades from v0.10.0 on Linux x64 and Windows x64. Homebrew passed
+on Linux and macOS. The separate macOS direct installer and upgrade checks are pending.
 
 The GitHub Snap passed installation and removal on hosted Ubuntu. Snap Store publication is
 pending. The [Microsoft Store](https://apps.microsoft.com/detail/9MXQ75XW900Q) last delivered
-v0.7.0.0 in our checks; [v0.10.0.0 is a package candidate](guides/microsoft-store.md).
+v0.7.0.0 in our checks; [v0.11.0.0 is a package candidate](guides/microsoft-store.md).
 See the [distribution log](guides/distribution-log.md) for the checks behind each channel and
 the [distribution tracker](https://shreyam1008.com.np/projects/#distribution-protopeek) for links.
 
@@ -315,7 +318,7 @@ acceptance. This release does not automatically promote package channels or a ne
   boundary](guides/cloudflare-tunnels.md#temporary-sharing-with-an-explicit-audience).
 
 [Local AI agents](guides/ai-agents.md) attach through `protopeek mcp` or the JSON CLI, using your
-own model. The 29-tool catalog includes bounded gRPC/Cap’n Proto, receive-only events, caller-shared
+own model. The 31-tool catalog includes bounded gRPC/Cap’n Proto, receive-only events, caller-shared
 packet metadata and read-only file status. Pair from **Settings → AI agents**; RPC mutations,
 connections, capture and downloads require write actions. Sanitized session activity keeps at most
 40 receipts in this tab’s memory and resumes endpoints as unsent manual drafts.
@@ -483,7 +486,7 @@ pp share send -to "$CONNECTION" build.zip
 
 Use the receiver's `IP:port#fingerprint` for `CONNECTION`. Compare the fingerprint
 before sending, then type `accept 1` or `decline 1` for the first offer on the receiver.
-The [29 paired CLI/MCP tools](guides/ai-agents.md) include `download_inspect`,
+The [31 paired CLI/MCP tools](guides/ai-agents.md) include `download_inspect`,
 `download_engine`, `local_transfer_status` and `local_transfer_cancel`.
 
 v0.5.0 also includes a read-first, non-destructive GoBarryGo state bridge:

@@ -379,7 +379,7 @@ describe('connected public feature guides', () => {
     expect(text).toContain('Safe resume requires a strong ETag');
     expect(text).toContain('Native-client/account acceptance remains separate');
     expect(text).toContain(
-      'Standard v0.10.0 builds include aria2 on Windows x64 and Linux x64, arm64 and x86'
+      'Standard v0.11.0 builds include aria2 on Windows x64 and Linux x64, arm64 and x86'
     );
     expect(text).toContain('Headscale administration and integrated sign-in/elevation');
     expect(text).not.toContain(

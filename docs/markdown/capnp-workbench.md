@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/capnp-workbench/)
 
-**Stable · v0.10.0.** Keep edited drafts for separate methods in a schema and review the call plan before running it.
+**Stable · v0.11.0.** Keep edited drafts for separate methods in a schema and review the call plan before running it.
 
 Open **Inspect → Cap’n Proto** for native Cap’n Proto RPC, implemented in Go. Stable v0.6.1
 supports concrete bootstrap calls. Published v0.7.0 also includes the generic bindings and bounded

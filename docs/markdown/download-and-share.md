@@ -6,7 +6,7 @@
 
 Overview: [Downloader](https://protopeek.shreyam1008.com.np/downloader/)
 
-**Stable · v0.10.0.** Select the saved file in your browser and confirm the intended device. The recipient must approve the transfer.
+**Stable · v0.11.0.** Select the saved file in your browser and confirm the intended device. The recipient must approve the transfer.
 
 Open **Files → Downloads**, paste an HTTP(S) link and press
 Enter. Files, videos, audio, galleries and webpages share the same destination
@@ -63,7 +63,7 @@ for work to continue after you leave.
 
 ## Use aria2 or automatic selection
 
-Standard v0.10.0 builds for Windows x64 and Linux x64, arm64 and x86 include
+Standard v0.11.0 builds for Windows x64 and Linux x64, arm64 and x86 include
 aria2. **aria2 included** means it is available, not running. Automatic selection checks
 your configured executable, then PATH, then the embedded copy. If none is available,
 a new queue uses built-in HTTP(S) with one connection per transfer. Unfinished built-in jobs

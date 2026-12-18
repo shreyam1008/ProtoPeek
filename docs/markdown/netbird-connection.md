@@ -6,7 +6,7 @@
 
 Overview: [Extensions and setup](https://protopeek.shreyam1008.com.np/extensions/)
 
-**Stable · v0.10.0.** Inspect the installed NetBird client on demand. Reconnect requires an eligible saved profile. Enrollment stays in the native client.
+**Stable · v0.11.0.** Inspect the installed NetBird client on demand. Reconnect requires an eligible saved profile. Enrollment stays in the native client.
 
 The NetBird client can report a working connection to Management while a particular peer
 is disconnected. It can also list an available relay while your traffic goes directly to

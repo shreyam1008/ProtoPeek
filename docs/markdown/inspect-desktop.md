@@ -1,17 +1,21 @@
 # Inspect for Desktop
 
-> Watch a desktop app’s TCP and UDP connections on Linux or Windows, or review HTTP requests from one browser tab with DevTools, CLI and MCP.
+> Watch an app’s TCP connections and UDP sockets on Linux or Windows. Review requests from one browser tab with DevTools, the CLI or MCP.
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/inspect-desktop/)
 
-**Current source.** Watch one process tree or review the requests recorded by a browser. Published v0.10.0 predates this workbench.
+**Stable · v0.11.0.** Watch a process tree on Linux or Windows. Use a DevTools recording to review individual tab requests on any platform.
 
-**Current source · v0.11.0 candidate.** The v0.10.0 release predates this workbench.
+Available in [ProtoPeek v0.11.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.11.0).
 
 If a desktop app slows down when you click **Sync**, start with **Desktop app**.
 If a website fails when you submit a form, use **Website**. A browser may reuse one
 connection for several tabs, and many sites can share one IP. The two views answer
 different questions.
+
+Open the workbench on this PC at its local loopback address, for example
+`http://127.0.0.1:8844/`. If you opened ProtoPeek from another device, run `pp`
+on the computer you want to inspect.
 
 ## Watch an app
 
@@ -25,7 +29,13 @@ different questions.
 4. **Save JSON** exports the full observation, including PIDs and IP addresses.
    **Clear**, changing views or leaving the workbench discards its in-memory results.
 
-When you know only a port, start with [This Device](https://protopeek.shreyam1008.com.np/this-pc/) to find the
+![Inspect for Desktop showing a Chromium helper receiving data on three connections](https://protopeek.shreyam1008.com.np/assets/protopeek-v0.11.0-desktop-20261218.webp)
+
+In the screenshot, Chromium’s main process is PID `1301272`. The **Owner** column
+shows PID `1301321` on all three connections to the local test server. That’s a
+network helper. Watching only the main process would miss all three connections.
+
+When you know only a port, start with [This Device](https://protopeek.shreyam1008.com.np/local-listeners/) to find the
 listener. A listener is a local binding, not proof of reachability. In the app view,
 **connecting** and **accepting** describe observed TCP handshake states. A **listener
 match** means the local address and port fit a listener in the selected tree. It

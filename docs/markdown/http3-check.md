@@ -6,7 +6,7 @@
 
 Overview: [Network diagnostics](https://protopeek.shreyam1008.com.np/network-diagnostics/)
 
-**Stable · v0.10.0.** The diagnostic sends HEAD /, even for a URL with another path. It does not follow redirects or fall back to TCP.
+**Stable · v0.11.0.** The diagnostic sends HEAD /, even for a URL with another path. It does not follow redirects or fall back to TCP.
 
 An ordinary HTTPS request can succeed over TCP while the same service fails over QUIC.
 Use **Network → Diagnostics → HTTP/3 over QUIC** when you need a result that cannot silently

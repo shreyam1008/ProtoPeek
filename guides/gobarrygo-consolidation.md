@@ -1,7 +1,7 @@
 # GoBarryGo consolidation
 
 Windows x64 bundled aria2 in v0.7.0 and offered it separately in v0.8.0 and v0.9.0.
-Standard v0.10.0 builds include it on Windows x64 and Linux x64, arm64 and x86.
+Since v0.10.0, standard builds include it on Windows x64 and Linux x64, arm64 and x86.
 HTTP(S) downloads also work without it. The original v0.5.0 migration
 design and product-area names below are retained as historical context; see the [current roadmap](feature-roadmap.md).
 

@@ -6,7 +6,7 @@
 
 Overview: [Manage Cloudflare Tunnel locally](https://protopeek.shreyam1008.com.np/cloudflare-tunnels/)
 
-**Stable · v0.10.0.** Foreground sharing needs a compatible native client on Windows or Linux. Leaving the page does not stop an accepted session.
+**Stable · v0.11.0.** Foreground sharing needs a compatible native client on Windows or Linux. Leaving the page does not stop an accepted session.
 
 For a short review of your own development app, decide who should be able to reach it
 before choosing a connector. In **Extensions → Share a local service**, Tailscale Serve is

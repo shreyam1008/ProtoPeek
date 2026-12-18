@@ -26,7 +26,7 @@ describe('Roadmap', () => {
       '/downloader'
     );
     expect(screen.queryByText('Transfer recovery')).toBeNull();
-    fireEvent.change(field, { target: { value: 'current changelog' } });
+    fireEvent.change(field, { target: { value: '0.11 changelog' } });
     expect(screen.getByRole('link', { name: 'Updates and changelog' })).toHaveAttribute(
       'href',
       '/updates'

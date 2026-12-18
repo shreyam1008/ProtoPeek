@@ -6,7 +6,7 @@
 
 Overview: [HTTP workbench](https://protopeek.shreyam1008.com.np/http-workbench/)
 
-**Stable · v0.10.0.** A URL import fetches the document. Selecting an operation prepares a request without calling that operation.
+**Stable · v0.11.0.** A URL import fetches the document. Selecting an operation prepares a request without calling that operation.
 
 Use **Inspect → HTTP → Request tools → Import OpenAPI** to turn an API definition into a
 searchable list of operations. Importing lists the operations. Selecting one fills the

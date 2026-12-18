@@ -16,11 +16,11 @@ const roadmap: Milestone[] = [
   {
     state: 'New in this build',
     slug: 'new',
-    version: 'Current source · After v0.10.0',
+    version: 'v0.11.0 · Inspect for Desktop',
     items: [
       [
         'Inspect for Desktop',
-        'Watch app connections on Linux and Windows or review requests from a browser tab. Use pp inspect or the paired CLI and MCP tools.',
+        'Watch app connections on Linux and Windows or review requests from a browser tab. Use pp inspect or the read-only desktop_inspect and site_inspect tools over CLI and MCP.',
         '/desktop',
       ],
       [
@@ -36,9 +36,9 @@ const roadmap: Milestone[] = [
     ],
   },
   {
-    state: 'Stable',
-    slug: 'stable',
-    version: 'v0.10.0 · Downloads and sharing',
+    state: 'v0.10.0',
+    slug: 'downloads',
+    version: 'Downloads and sharing',
     items: [
       [
         'Optional extension library',
@@ -52,7 +52,7 @@ const roadmap: Milestone[] = [
       ],
       [
         'Terminal and agent controls',
-        'Use pp download for files and media or pp share for local transfers. Paired CLI and MCP clients have 29 tools, including link inspection and transfer cancellation.',
+        'Use pp download for files and media or pp share for local transfers. This release added three paired tools for a total of 29, including link inspection and transfer cancellation.',
         '/agents',
       ],
     ],

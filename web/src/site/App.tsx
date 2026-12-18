@@ -51,7 +51,7 @@ const taskTracks = [
       },
       {
         question: 'Which connections belong to this app?',
-        answer: 'Current source: watch one app or review the requests made by a browser tab.',
+        answer: 'Watch a process and its helpers, or review requests from one browser tab.',
         action: 'Inspect for Desktop',
         href: publicPagePath('desktop'),
       },
@@ -151,38 +151,38 @@ const networkJourneys = [
 ] as const;
 
 const requestScreenshot = {
-  src: '/assets/protopeek-v0.10.0-http-20261215.webp',
-  alt: 'ProtoPeek v0.10.0 HTTP workbench showing a 200 response from a local example service',
+  src: '/assets/protopeek-v0.11.0-http-20261218.webp',
+  alt: 'ProtoPeek v0.11.0 HTTP workbench showing a 200 response from a local example service',
   width: 1440,
   height: 900,
-  label: 'v0.10.0 Linux · HTTP request and response',
+  label: 'v0.11.0 Linux · HTTP request and response',
 } as const;
 
 const verifiedScreenshots = [
   {
-    src: '/assets/protopeek-v0.10.0-downloads-20261215.webp',
-    alt: 'ProtoPeek v0.10.0 Downloads with selected page links beside a live audio download and three completed files',
+    src: '/assets/protopeek-v0.11.0-downloads-20261218.webp',
+    alt: 'ProtoPeek v0.11.0 Downloads with selected page links beside a live audio download and three completed files',
     width: 1440,
     height: 900,
     label: 'Downloads · Pick files from a page',
   },
   {
-    src: '/assets/protopeek-v0.10.0-home-20261215.webp',
-    alt: 'ProtoPeek v0.10.0 Home with unsent HTTP and gRPC drafts and quick starts',
+    src: '/assets/protopeek-v0.11.0-desktop-20261218.webp',
+    alt: 'ProtoPeek v0.11.0 Inspect for Desktop showing live TCP traffic for a Chromium process tree',
     width: 1440,
     height: 900,
-    label: 'Home · Start with an address',
+    label: 'Inspect for Desktop · Find the process behind a connection',
   },
   {
-    src: '/assets/protopeek-v0.10.0-activity-20261215.webp',
-    alt: 'ProtoPeek v0.10.0 Session activity showing a successful HTTP request and a 503 response',
+    src: '/assets/protopeek-v0.11.0-activity-20261218.webp',
+    alt: 'ProtoPeek v0.11.0 Session activity showing a successful HTTP request and a 503 response',
     width: 1440,
     height: 900,
     label: 'Session activity · Compare outcomes',
   },
   {
-    src: '/assets/protopeek-v0.10.0-extensions-20261215.webp',
-    alt: 'ProtoPeek v0.10.0 Extensions with search, filters, browser capture setup and optional tools',
+    src: '/assets/protopeek-v0.11.0-extensions-20261218.webp',
+    alt: 'ProtoPeek v0.11.0 Extension store with search, filters and tool versions',
     width: 1440,
     height: 900,
     label: 'Extensions · Check requirements',
@@ -331,8 +331,15 @@ function Hero() {
             Find, reach, and inspect services <span className="text-wire-soft">locally.</span>
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-300 sm:text-lg">
-            Send an HTTP request, call gRPC or watch a live stream. Trace a slow connection from DNS
-            to the response. A local Go app does the work; your browser provides the interface.
+            Send an HTTP request, call gRPC or watch a live stream. Use{' '}
+            <a
+              className="text-wire-soft underline underline-offset-4"
+              href={publicPagePath('desktop')}
+            >
+              Inspect for Desktop
+            </a>{' '}
+            to trace app connections or review a tab’s requests. A local Go app does the work; your
+            browser provides the interface.
           </p>
           <div className="mt-7 flex max-w-md flex-wrap gap-3">
             <a
@@ -362,7 +369,7 @@ function Hero() {
                 <span className="size-1.5 shrink-0 rounded-full bg-ok" />
                 <span className="truncate">Inspect · HTTP</span>
               </span>
-              <span className="shrink-0">v0.10.0 · Linux</span>
+              <span className="shrink-0">v{stableVersion} · Linux</span>
             </p>
             <a
               href={requestScreenshot.src}
@@ -714,8 +721,8 @@ function Evidence() {
             </h2>
           </div>
           <p className="max-w-xl text-base leading-relaxed text-neutral-400 lg:justify-self-end">
-            Pick files from a page, start a request or check a result. Captured from the published
-            v0.10.0 Linux package on 15 December 2026.
+            Pick files from a page, watch app traffic or check a result. Captured from the published
+            v0.11.0 Linux package on 18 December 2026.
           </p>
         </div>
 
@@ -827,7 +834,7 @@ function Install() {
                 </span>
                 <span data-note="unix">
                   Tested on Linux x64. Homebrew passed on macOS. The macOS direct installer and
-                  upgrade checks for v0.10.0 are pending.
+                  upgrade checks for v0.11.0 are pending.
                 </span>
               </p>
               <noscript>

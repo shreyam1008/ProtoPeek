@@ -6,7 +6,7 @@
 
 Overview: [gRPC workbench](https://protopeek.shreyam1008.com.np/grpc-workbench/)
 
-**Stable · v0.10.0.** A local descriptor provides the method list. The running server determines whether a call is implemented.
+**Stable · v0.11.0.** A local descriptor provides the method list. The running server determines whether a call is implemented.
 
 Server reflection supplies the method list and message types. An internal service can accept
 RPCs while withholding that schema. If you own the service, use the contract from the deployed

@@ -218,18 +218,18 @@ Repository: ${repoRootURL}
 - Downloader product page: ${siteRoot}/downloader/
 
 - ${stableTag} is the current stable release with Home, Inspect, Network, Extensions, Files and Settings. Release notes: ${latestRelease.url}
-- ${stableTag} direct installs and upgrades from v0.9.0 passed on Linux x64 and Windows x64. Homebrew passed on Linux and macOS. Native macOS direct installer and upgrade checks are pending. See ${siteRoot}/install/.
+- ${stableTag} direct installs and upgrades from v0.10.0 passed on Linux x64 and Windows x64. Homebrew passed on Linux and macOS. Native macOS direct installer and upgrade checks are pending. See ${siteRoot}/install/.
 - See ${siteRoot}/feature-roadmap/ for the release history, proposed changes and remaining platform checks.
 - Nightly is the opt-in rolling preview built from main/master, not a stable promotion. Read its release page for the source in the current archive: ${repoRootURL}/releases/tag/v0.0.0-nightly. Source guides can describe changes that have not reached a published archive.
 - Stable builds since v0.7.0 and compatible Nightly builds include pp update and protopeek update for verified direct installs on Windows, macOS and Linux. Settings > Updates provides manual checks, confirmation, cancellation and restart guidance. Managed installs show their package-manager commands. Older binaries, including v0.6.1, need one installer upgrade first.
-- Current source after v0.10.0: the Extension store shows versions and sizes on tool cards. Select the running version for Update now on direct installs. Read changes offline with pp update --current or check GitHub with pp update --changelog. The paired workbench_info tool accepts changelog: current or latest.
-- Inspect for Desktop (v0.11.0 candidate): pp inspect --apps, --pid PID --children --seconds 30, or --har FILE. Linux and Windows expose process ownership, Linux can report TCP bytes, browser DevTools reports individual requests. The 31 tools include desktop_inspect and site_inspect. See ${siteRoot}/inspect-desktop/.
+- The Extension store shows versions and sizes on tool cards. Select the running version for Update now on direct installs. Read changes offline with pp update --current or check GitHub with pp update --changelog. The paired workbench_info tool accepts changelog: current or latest.
+- Inspect for Desktop: pp inspect --apps, --pid PID --children --seconds 30, or --har FILE. Linux and Windows expose process ownership, Linux can report TCP bytes, browser DevTools reports individual requests. The 31 tools include desktop_inspect and site_inspect. See ${siteRoot}/inspect-desktop/.
 - Legacy Edge (v0.0.0-edge) is an older manual prerelease retained with dated browser evidence. It is not the rolling preview channel; stable installers do not select it. Historical acceptance: ${siteRoot}/workspace-ui/.
 - Stable Inspect provides gRPC, HTTP saved requests, WebSocket/SSE, Cap’n Proto bootstrap RPC and bounded capability plans and explicit website/TLS/header/path evidence. Stable Network includes bounded diagnostics, Linux/Windows/macOS paths, TCP port scans, private discovery, Nmap input, packet metadata with opt-in TCP payload evidence, snapshots and device evidence. See each guide for platform and local-tool requirements.
 - Stable Cloudflare Tunnel provides host/config inspection and guarded canonical service operations. Reviewed config writes and Windows/Linux publishing have separate native/provider prerequisites; account administration remains user-owned.
 - Downloads combines files and media in one local queue. Press Enter for one direct file, or Ctrl/Command + Enter for up to 32 links. Pasting alone makes no request. Check link requests a page and lets you select images, video, audio, documents or archives. Extensions offers an optional Chrome and Edge helper for links loaded in a tab. See ${siteRoot}/media-downloads/#capture-from-a-tab.
 - Built-in HTTP(S) downloads work without aria2. Safe resume requires a strong ETag. Standard builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86. ProtoPeek prepares it offline on first use unless built-in HTTP only is selected. Expand a completed row for the path and checksum, or use Share to select a file for local transfer.
-- pp download supports inspection, batches and media. pp share nearby, receive and send work in a terminal. The 29 paired CLI/MCP tools include download_inspect, download_engine and local_transfer_cancel. See ${siteRoot}/ai-agents/.
+- pp download supports inspection, batches and media. pp share nearby, receive and send work in a terminal. The 31 paired CLI/MCP tools include download_inspect, download_engine and local_transfer_cancel. See ${siteRoot}/ai-agents/.
 - The verified resolvers install latest stable from checksum-pinned archives. Homebrew and Scoop manifests identify their package versions and supply aria2 as a dependency.
 - Plain launches prefer http://127.0.0.1:8844/. Drafts, saved HTTP recipes, appearance and path snapshots use browser-origin storage. Host download settings, queue and bounded history use local files. Settings > Workspace data links to existing tools and exports. Closing the browser leaves jobs running while the server stays open.
 - Nmap, dumpcap, Tailscale and cloudflared require their respective installed tools. Cap’n Proto source compilation uses the optional capnp compiler; compiled schemas work without it.
@@ -1164,6 +1164,21 @@ function renderPageTemplate({
 }
 
 function renderFeatureVisual(page) {
+  if (page.shortcuts?.length) {
+    return `
+      <nav class="pp-doc-visual pp-guide-shortcuts" aria-label="${escapeAttr(page.title)} shortcuts">
+        ${page.shortcuts
+          .map(
+            ({ section, label, detail }) => `
+              <a href="#${escapeAttr(section)}">
+                <strong>${escapeHtml(label)}</strong>
+                <span>${escapeHtml(detail)}</span>
+              </a>`
+          )
+          .join('')}
+      </nav>
+    `;
+  }
   const specs = {
     hub: ['Request', 'Path', 'Machine', 'Transfer'],
     install: ['Channel', 'Checksum', 'Binary'],
