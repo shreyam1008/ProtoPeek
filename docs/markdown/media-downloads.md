@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/media-downloads/)
 
-**Stable · v0.10.0.** Save media or pages with native Go or optional site engines. Review the result and select a saved file before sharing it.
+**Stable · v0.11.0.** Save media or pages with native Go or optional site engines. Review the result and select a saved file before sharing it.
 
 Paste a link in **Files → Downloads**. The [same queue](https://protopeek.shreyam1008.com.np/download-and-share/)
 shows ordinary files and media.

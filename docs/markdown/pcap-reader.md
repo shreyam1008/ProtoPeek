@@ -6,7 +6,7 @@
 
 Overview: [Network workbench](https://protopeek.shreyam1008.com.np/network-workbench/)
 
-**Stable · v0.10.0.** The built-in file reader contacts no captured endpoints. Payload reconstruction is opt-in and cannot decrypt traffic.
+**Stable · v0.11.0.** The built-in file reader contacts no captured endpoints. Payload reconstruction is opt-in and cannot decrypt traffic.
 
 Open **Network → Packets**, choose a `.pcap`, `.pcapng` or `.cap` file from your own test
 environment and select **Inspect file**. ProtoPeek sends the file to its local server for

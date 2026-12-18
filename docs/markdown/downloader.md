@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/downloader/)
 
-**Stable · v0.10.0.** Pasting stays local. Check link requests the page. Some sites need an optional media tool.
+**Stable · v0.11.0.** Pasting stays local. Check link requests the page. Some sites need an optional media tool.
 
 ## Download a file
 
@@ -37,5 +37,5 @@ For [direct file sharing](https://protopeek.shreyam1008.com.np/local-transfer/) 
 
 ## Task guides
 
-- [Choose aria2 or built-in downloads](https://protopeek.shreyam1008.com.np/aria2-downloads/) — Stable · v0.10.0
-- [Send a completed download to another device](https://protopeek.shreyam1008.com.np/download-and-share/) — Stable · v0.10.0
+- [Choose aria2 or built-in downloads](https://protopeek.shreyam1008.com.np/aria2-downloads/) — Stable · v0.11.0
+- [Send a completed download to another device](https://protopeek.shreyam1008.com.np/download-and-share/) — Stable · v0.11.0

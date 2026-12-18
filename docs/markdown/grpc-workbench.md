@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/grpc-workbench/)
 
-**Stable · v0.10.0.** Inspect a method, edit and undo JSON, then filter streamed messages. Headers, trailers and the final gRPC status stay separate.
+**Stable · v0.11.0.** Inspect a method, edit and undo JSON, then filter streamed messages. Headers, trailers and the final gRPC status stay separate.
 
 ProtoPeek keeps a gRPC request, its schema, and the evidence returned by the selected service in one local workspace. The workbench ships in stable v0.5.0.
 
@@ -110,4 +110,4 @@ When the selected service exposes canonical `grpc.health.v1.Health`, ProtoPeek c
 
 ## Task guides
 
-- [Use gRPC without reflection](https://protopeek.shreyam1008.com.np/grpc-reflection/) — Stable · v0.10.0
+- [Use gRPC without reflection](https://protopeek.shreyam1008.com.np/grpc-reflection/) — Stable · v0.11.0

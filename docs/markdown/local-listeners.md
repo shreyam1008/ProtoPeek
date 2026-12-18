@@ -6,7 +6,7 @@
 
 Overview: [This Device evidence](https://protopeek.shreyam1008.com.np/this-pc/)
 
-**Stable · v0.10.0.** Linux and Windows owner details depend on permissions. macOS socket ownership is unavailable in this release.
+**Stable · v0.11.0.** Linux and Windows owner details depend on permissions. macOS socket ownership is unavailable in this release.
 
 If your development server reports "address already in use", check the local socket table
 on the machine where it tried to start. A TCP connection from another device cannot identify
@@ -29,6 +29,10 @@ address on the matching row before acting.
 Use **Activity** for current connections. An outgoing connection with remote port `8080`
 is different from a local listener on `8080`. Choose **Inspect again** after restarting your
 own development service. The table is a snapshot and PIDs can be reused.
+
+To follow your app over time, open [Inspect for Desktop](https://protopeek.shreyam1008.com.np/inspect-desktop/#watch-an-app),
+select **Show apps** and search for the PID. Include child processes to see connections
+owned by helpers.
 
 ## If the owner is missing
 

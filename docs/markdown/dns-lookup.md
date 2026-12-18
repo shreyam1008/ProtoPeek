@@ -6,7 +6,7 @@
 
 Overview: [Network diagnostics](https://protopeek.shreyam1008.com.np/network-diagnostics/)
 
-**Stable · v0.10.0.** Explicit queries send the name to the chosen DNS server. The system resolver does not expose raw TTLs or response codes.
+**Stable · v0.11.0.** Explicit queries send the name to the chosen DNS server. The system resolver does not expose raw TTLs or response codes.
 
 When a service works on one development machine but another connects to the old deployment,
 compare the answers **for the same name and record type**. Start on the machine running

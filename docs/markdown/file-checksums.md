@@ -6,7 +6,7 @@
 
 Overview: [Local transfer](https://protopeek.shreyam1008.com.np/local-transfer/)
 
-**Stable · v0.10.0.** The transfer receipt compares streamed bytes. Authenticating the original release requires a separately trusted digest.
+**Stable · v0.11.0.** The transfer receipt compares streamed bytes. Authenticating the original release requires a separately trusted digest.
 
 A download checksum and a transfer receipt answer different questions. **Downloader** can
 compare an archive with a digest you already trust. **Local transfer** compares what the

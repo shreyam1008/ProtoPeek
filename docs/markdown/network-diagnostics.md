@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/network-diagnostics/)
 
-**Stable · v0.10.0.** Choose from 13 checks. A next-hop or path draft carries the target forward and waits for you to run the next check.
+**Stable · v0.11.0.** Choose from 13 checks. A next-hop or path draft carries the target forward and waits for you to run the next check.
 
 Published v0.7.0 includes **Network → Diagnostics** at `/network/diagnostics`. Choose a question,
 enter one target and run it explicitly. The page makes no network requests on opening or
@@ -114,10 +114,10 @@ remain distinct CI gates; a successful web build alone is not native runtime evi
 
 ## Task guides
 
-- [Check IPv4 and IPv6 connectivity](https://protopeek.shreyam1008.com.np/connection-check/) — Stable · v0.10.0
-- [Look up DNS records and compare resolvers](https://protopeek.shreyam1008.com.np/dns-lookup/) — Stable · v0.10.0
-- [Check a TLS certificate chain](https://protopeek.shreyam1008.com.np/tls-certificate-check/) — Stable · v0.10.0
-- [Check HTTP/3 over QUIC](https://protopeek.shreyam1008.com.np/http3-check/) — Stable · v0.10.0
-- [Compare TCP and UDP replies](https://protopeek.shreyam1008.com.np/tcp-udp-exchange/) — Stable · v0.10.0
-- [Test HTTP CONNECT and SOCKS5 proxies](https://protopeek.shreyam1008.com.np/proxy-check/) — Stable · v0.10.0
-- [Calculate an IPv4 or IPv6 subnet](https://protopeek.shreyam1008.com.np/subnet-calculator/) — Stable · v0.10.0
+- [Check IPv4 and IPv6 connectivity](https://protopeek.shreyam1008.com.np/connection-check/) — Stable · v0.11.0
+- [Look up DNS records and compare resolvers](https://protopeek.shreyam1008.com.np/dns-lookup/) — Stable · v0.11.0
+- [Check a TLS certificate chain](https://protopeek.shreyam1008.com.np/tls-certificate-check/) — Stable · v0.11.0
+- [Check HTTP/3 over QUIC](https://protopeek.shreyam1008.com.np/http3-check/) — Stable · v0.11.0
+- [Compare TCP and UDP replies](https://protopeek.shreyam1008.com.np/tcp-udp-exchange/) — Stable · v0.11.0
+- [Test HTTP CONNECT and SOCKS5 proxies](https://protopeek.shreyam1008.com.np/proxy-check/) — Stable · v0.11.0
+- [Calculate an IPv4 or IPv6 subnet](https://protopeek.shreyam1008.com.np/subnet-calculator/) — Stable · v0.11.0

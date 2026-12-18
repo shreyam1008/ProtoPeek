@@ -4,8 +4,8 @@ The default resolver installs the [latest published stable release](https://gith
 from immutable, checksum-verified GitHub assets. It never falls back to a draft or prerelease.
 A source tag or candidate build does not make an archive available.
 
-**v0.10.0:** Fresh installs and upgrades from v0.9.0 passed on Linux x64 and Windows x64.
-Homebrew installation passed on macOS and Linux. Both macOS release archives were checked
+**v0.11.0:** Fresh installs and upgrades from v0.10.0 passed on Linux x64 and Windows x64.
+Homebrew installation passed on Linux and macOS. Both macOS release archives were checked
 against the tagged source. The direct installer and upgrade on macOS still need a native run.
 
 ## Install through an owned package channel
@@ -46,7 +46,7 @@ command unless an unrelated `pp` already occupies the install directory; that
 file is never overwritten. Older verified archives that contain only
 `protopeek` are supported by deriving the alias from that verified binary.
 
-Standard v0.10.0 Windows x64 and Linux x64, arm64 and x86 builds include
+Standard v0.11.0 Windows x64 and Linux x64, arm64 and x86 builds include
 aria2 1.37.0. No additional ZIP or install step is needed. ProtoPeek checks the
 configured executable and PATH first. The included engine is verified and extracted
 into the user cache on first use. Existing unfinished built-in jobs keep their engine.
@@ -156,7 +156,7 @@ notice and a checked release preview. Checking contacts GitHub only when request
 Choose **Install ProtoPeek version** to confirm the displayed release. Cancel stops checking or
 downloading; once file replacement starts, it completes or rolls back safely.
 
-**Current source, after v0.10.0:** Click the version in the status bar to see the changelog.
+**In v0.11.0:** Click the version in the status bar to see the changelog.
 On direct installs, **Update now** checks GitHub and installs a newer release on your
 current channel in one click, just like `pp update`. If you prefer to read the notes first,
 choose **Check for updates**. Changing channels requires a check and the named install

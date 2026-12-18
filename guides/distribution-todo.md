@@ -1,17 +1,17 @@
 # Linux publication gates
 
-Updated: 2026-12-15.
+Updated: 2026-12-18.
 
 - [x] Prepare GoReleaser Debian packaging for the next stable release, including
   `protopeek`, `pp`, license notices and man pages.
 - [x] Configuration validated in `Check Linux package configuration`, run 34028750448.
-- [x] Build checksummed v0.10.0 `.deb` packages for amd64, arm64 and i386.
+- [x] Build checksummed v0.11.0 `.deb` packages for amd64, arm64 and i386.
 - [x] Test actual Ubuntu amd64 installation, both CLI aliases, HTTP/embedded assets,
-  real v0.9.0 upgrade and removal. The hosted verification recipe records lifecycle
-  and cleanup separately; full [49606538075](https://github.com/shreyam1008/ProtoPeek/actions/runs/49606538075)
+  real v0.10.0 upgrade and removal. The hosted verification recipe records lifecycle
+  and cleanup separately; full [50324053630](https://github.com/shreyam1008/ProtoPeek/actions/runs/50324053630)
   passed, including receipt upload.
 - [ ] Verify Linux desktop default-browser launch and native arm64/i386 installation.
-- [x] Publish checksummed packages with v0.10.0 and GitHub provenance. Existing
+- [x] Publish checksummed packages with v0.11.0 and GitHub provenance. Existing
   stable assets and tags were not rewritten.
 - [x] Establish a persistent APT signing key and signed repository, preserving
   it across website deployments; test anonymous HTTPS installation.
@@ -21,8 +21,8 @@ Updated: 2026-12-15.
 - [ ] Test the Snap candidate on a supported Linux desktop and publish it to
   the Snap Store candidate channel with maintainer credentials.
 
-GitHub Releases, signed APT, Homebrew and Scoop provide stable v0.10.0.
-The v0.10.0 Snap also passed hosted Linux install and removal checks, but a
+GitHub Releases, signed APT, Homebrew and Scoop provide stable v0.11.0.
+The v0.11.0 Snap also passed hosted Linux install and removal checks, but a
 desktop check and Store publication remain separate. The Snap manifest is a classic-confinement candidate because ProtoPeek
 invokes local network tools and host files; Store publication remains gated on a
 real desktop smoke test and review. Flathub is not a lane for the terminal-first

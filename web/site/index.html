@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Inspect HTTP, gRPC, WebSocket/SSE and Cap’n Proto locally. Follow network evidence and manage downloads without an account. Stable and opt-in Nightly builds."
+      content="Inspect desktop app connections and browser requests locally. Test HTTP, gRPC, WebSocket/SSE and Cap’n Proto, diagnose networks and manage downloads."
     />
     <meta name="author" content="Shreyam Adhikari" />
     <meta name="creator" content="Shreyam Adhikari" />
@@ -29,7 +29,7 @@
     <meta property="og:title" content="ProtoPeek | Local gRPC, HTTP &amp; Network Workbench" />
     <meta
       property="og:description"
-      content="Trace a service from a private peer to an HTTP or gRPC response. Monitor requests and share verified downloads locally with ProtoPeek v0.10.0."
+      content="See which process owns a connection or which browser request failed. Inspect app traffic, HTTP and gRPC locally with ProtoPeek v0.11.0."
     />
     <meta property="og:url" content="https://protopeek.shreyam1008.com.np/" />
     <meta property="og:locale" content="en_US" />
@@ -44,7 +44,7 @@
     <meta name="twitter:title" content="ProtoPeek | Local gRPC, HTTP &amp; Network Workbench" />
     <meta
       name="twitter:description"
-      content="Inspect HTTP, gRPC, WebSocket/SSE and Cap’n Proto locally. Check running requests, peer connections and file transfers in ProtoPeek v0.10.0."
+      content="Inspect HTTP, gRPC, WebSocket/SSE and Cap’n Proto locally. Trace desktop app connections and review browser requests in ProtoPeek v0.11.0."
     />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local protocol workbench with gRPC, HTTP, health, and discovery evidence" />
@@ -65,7 +65,7 @@
             "alternateName": "protopeek.shreyam1008.com.np",
             "url": "https://protopeek.shreyam1008.com.np/",
             "description": "ProtoPeek is a local systems workbench with six areas: Home, Inspect, Network, Extensions, Files, and Settings.",
-            "dateModified": "2026-12-15",
+            "dateModified": "2026-12-18",
             "publisher": {
               "@id": "https://shreyam1008.com.np/#person"
             }
@@ -76,20 +76,21 @@
             "name": "ProtoPeek",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": ["Linux", "macOS", "Windows"],
-            "softwareVersion": "0.10.0",
+            "softwareVersion": "0.11.0",
             "isAccessibleForFree": true,
             "url": "https://protopeek.shreyam1008.com.np/",
-            "downloadUrl": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0",
-            "releaseNotes": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0",
-            "description": "ProtoPeek v0.10.0 is a local workbench for HTTP, gRPC, WebSocket, SSE and Cap’n Proto with request monitoring, network diagnostics, media downloads and direct file transfers.",
+            "downloadUrl": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.11.0",
+            "releaseNotes": "https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.11.0",
+            "description": "ProtoPeek v0.11.0 is a local workbench for HTTP, gRPC, WebSocket, SSE and Cap’n Proto with desktop app and browser request inspection, network diagnostics, media downloads and direct file transfers.",
             "softwareRequirements": "Standard HTTP(S) downloads work with the built-in engine. Windows x64 and Linux x64, arm64 and x86 packages include aria2. Supported site downloads can require optional media engines.",
             "screenshot": [
-              "https://protopeek.shreyam1008.com.np/assets/protopeek-v0.10.0-http-20261215.webp",
-              "https://protopeek.shreyam1008.com.np/assets/protopeek-v0.10.0-home-20261215.webp",
-              "https://protopeek.shreyam1008.com.np/assets/protopeek-v0.10.0-activity-20261215.webp",
-              "https://protopeek.shreyam1008.com.np/assets/protopeek-v0.10.0-extensions-20261215.webp",
-              "https://protopeek.shreyam1008.com.np/assets/protopeek-v0.10.0-downloads-20261215.webp",
-              "https://protopeek.shreyam1008.com.np/assets/protopeek-v0.10.0-downloads-mobile-20261215.webp"
+              "https://protopeek.shreyam1008.com.np/assets/protopeek-v0.11.0-http-20261218.webp",
+              "https://protopeek.shreyam1008.com.np/assets/protopeek-v0.11.0-desktop-20261218.webp",
+              "https://protopeek.shreyam1008.com.np/assets/protopeek-v0.11.0-home-20261218.webp",
+              "https://protopeek.shreyam1008.com.np/assets/protopeek-v0.11.0-activity-20261218.webp",
+              "https://protopeek.shreyam1008.com.np/assets/protopeek-v0.11.0-extensions-20261218.webp",
+              "https://protopeek.shreyam1008.com.np/assets/protopeek-v0.11.0-downloads-20261218.webp",
+              "https://protopeek.shreyam1008.com.np/assets/protopeek-v0.11.0-downloads-mobile-20261218.webp"
             ],
             "featureList": [
               "Protocol-native gRPC request and response inspection",
@@ -103,7 +104,8 @@
               "Offline Nmap XML import, reviewed map conversion and immutable snapshot comparison",
               "Local HTTP(S) downloads with built-in or aria2 transfers, page and browser capture, and optional media engines",
               "Direct encrypted file transfers with recipient approval in the workbench and CLI",
-              "29 paired CLI and MCP tools for local workbench access",
+              "Inspect for Desktop: app connections, process trees and browser request reports",
+              "31 paired CLI and MCP tools for local workbench access",
               "Repeat launches prefer the same local address; Workspace data links to existing browser and host data controls",
               "Disclosed historical certificate-name lookup and one consented public website observation",
               "Read-first, copy-only GoBarryGo preference and session bridge with guarded rollback"

@@ -6,10 +6,10 @@
 
 Overview: [Downloader](https://protopeek.shreyam1008.com.np/downloader/)
 
-**Stable · v0.10.0.** The built-in HTTP(S) engine uses one connection per file. Unfinished downloads stay with their original engine.
+**Stable · v0.11.0.** The built-in HTTP(S) engine uses one connection per file. Unfinished downloads stay with their original engine.
 
 For a normal HTTP or HTTPS download, paste a link in **Files → Downloads**.
-Standard v0.10.0 builds include aria2 1.37.0 on Windows x64 and Linux x64,
+Standard v0.11.0 builds include aria2 1.37.0 on Windows x64 and Linux x64,
 arm64 and x86. There is no separate installation. On first use ProtoPeek checks
 your configured executable, then PATH, then the included engine, which it verifies
 and extracts into the user cache. Opening the page does not extract or start it.

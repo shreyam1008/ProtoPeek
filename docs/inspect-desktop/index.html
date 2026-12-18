@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Inspect Desktop App Traffic and Browser Tabs | ProtoPeek</title>
-    <meta name="description" content="Watch a desktop app’s TCP and UDP connections on Linux or Windows, or review HTTP requests from one browser tab with DevTools, CLI and MCP." />
+    <meta name="description" content="Watch an app’s TCP connections and UDP sockets on Linux or Windows. Review requests from one browser tab with DevTools, the CLI or MCP." />
     <meta name="author" content="Shreyam Adhikari" />
     <meta name="creator" content="Shreyam Adhikari" />
     <meta name="application-name" content="ProtoPeek" />
@@ -19,7 +19,7 @@
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="ProtoPeek" />
     <meta property="og:title" content="Inspect Desktop App Traffic and Browser Tabs | ProtoPeek" />
-    <meta property="og:description" content="Watch a desktop app’s TCP and UDP connections on Linux or Windows, or review HTTP requests from one browser tab with DevTools, CLI and MCP." />
+    <meta property="og:description" content="Watch an app’s TCP connections and UDP sockets on Linux or Windows. Review requests from one browser tab with DevTools, the CLI or MCP." />
     <meta property="og:url" content="https://protopeek.shreyam1008.com.np/inspect-desktop/" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
@@ -30,10 +30,10 @@
     <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Inspect Desktop App Traffic and Browser Tabs | ProtoPeek" />
-    <meta name="twitter:description" content="Watch a desktop app’s TCP and UDP connections on Linux or Windows, or review HTTP requests from one browser tab with DevTools, CLI and MCP." />
+    <meta name="twitter:description" content="Watch an app’s TCP connections and UDP sockets on Linux or Windows. Review requests from one browser tab with DevTools, the CLI or MCP." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Inspect for Desktop","description":"Watch a desktop app’s TCP and UDP connections on Linux or Windows, or review HTTP requests from one browser tab with DevTools, CLI and MCP.","url":"https://protopeek.shreyam1008.com.np/inspect-desktop/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/inspect-desktop/","dateModified":"2026-12-18","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/inspect-desktop.md","keywords":["Inspect for Desktop","app traffic","PID","browser tab","DevTools HAR","TCP sent received","desktop_inspect","site_inspect"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Inspect for Desktop","item":"https://protopeek.shreyam1008.com.np/inspect-desktop/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Inspect for Desktop","description":"Watch an app’s TCP connections and UDP sockets on Linux or Windows. Review requests from one browser tab with DevTools, the CLI or MCP.","url":"https://protopeek.shreyam1008.com.np/inspect-desktop/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/inspect-desktop/","dateModified":"2026-12-18","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/inspect-desktop.md","keywords":["Inspect for Desktop","app traffic","PID","browser tab","DevTools HAR","TCP sent received","desktop_inspect","site_inspect"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Inspect for Desktop","item":"https://protopeek.shreyam1008.com.np/inspect-desktop/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -66,85 +66,54 @@
           <div class="pp-doc-hero-grid">
             <div class="pp-doc-hero-copy">
               <h1 id="page-title">Inspect for Desktop</h1>
-              <p>Which connections belong to my app, and which requests came from this tab?</p>
+              <p>Where does my app connect? What did this tab request?</p>
 
-    <span class="pp-page-status is-current is-full">
-      <i aria-hidden="true"></i>Current source
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.11.0
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
-                    <li>Process and child PIDs</li><li>TCP byte changes on Linux</li><li>Tab request measurements</li>
+                    <li>Apps on Linux and Windows</li><li>TCP byte changes on Linux</li><li>Tab requests from DevTools</li>
                   </ul>
             </div>
 
-    <figure class="pp-doc-visual pp-visual-this-pc">
-      <div class="pp-doc-visual-heading">
-        <span>Evidence path</span>
-        <strong>Which connections belong to my app, and which requests came from this tab?</strong>
-      </div>
-      <svg viewBox="0 0 420 172" role="img" aria-labelledby="visual-desktop-title visual-desktop-description">
-        <title id="visual-desktop-title">Inspect for Desktop evidence path</title>
-        <desc id="visual-desktop-description">Local to Public to Quality</desc>
-        <path class="pp-visual-link" d="M 130 94 H 162" /><path class="pp-visual-link" d="M 266 94 H 298" />
+      <nav class="pp-doc-visual pp-guide-shortcuts" aria-label="Inspect for Desktop shortcuts">
 
-        <g class="pp-visual-node">
-          <rect x="20" y="56" width="116" height="76" rx="10" />
-          <circle cx="38" cy="75" r="5" />
-          <text x="34" y="108">Local</text>
-        </g>
-
-        <g class="pp-visual-node">
-          <rect x="156" y="56" width="116" height="76" rx="10" />
-          <circle cx="174" cy="75" r="5" />
-          <text x="170" y="108">Public</text>
-        </g>
-
-        <g class="pp-visual-node">
-          <rect x="292" y="56" width="116" height="76" rx="10" />
-          <circle cx="310" cy="75" r="5" />
-          <text x="306" y="108">Quality</text>
-        </g>
-
-      </svg>
-      <figcaption>One local path. Each boundary stays visible.</figcaption>
-    </figure>
+              <a href="#watch-an-app">
+                <strong>Watch an app</strong>
+                <span>Find the process behind a connection.</span>
+              </a>
+              <a href="#record-one-tab">
+                <strong>Review a browser tab</strong>
+                <span>Open a HAR or record requests with the DevTools panel.</span>
+              </a>
+              <a href="#terminal">
+                <strong>Run pp inspect</strong>
+                <span>List apps, watch a PID or read a HAR.</span>
+              </a>
+              <a href="#paired-cli-and-mcp">
+                <strong>Use paired CLI or MCP</strong>
+                <span>Inspect app or tab activity with read-only tools.</span>
+              </a>
+      </nav>
 
           </div>
           </section>
 
 
 
-    <section class="pp-feature-flow" aria-label="Workflow steps">
-
-            <article>
-              <span>01 · Choose</span>
-              <h2>Find the right app</h2>
-              <p>Search running processes by name or PID. Include child processes for apps with network helpers.</p>
-            </article>
-
-            <article>
-              <span>02 · Watch</span>
-              <h2>Repeat the action</h2>
-              <p>Watch peers and socket changes as you reproduce the issue. On Linux, compare sent and received TCP bytes.</p>
-            </article>
-
-            <article>
-              <span>03 · Review</span>
-              <h2>Narrow it to a tab</h2>
-              <p>Open a DevTools export to group HTTP requests by origin, then filter for a failed response or a slow request.</p>
-            </article>
-
-    </section>
-
 
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p><strong>Current source · v0.11.0 candidate.</strong> The v0.10.0 release predates this workbench.</p>
+                <p>Available in <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.11.0" rel="noreferrer" target="_blank">ProtoPeek v0.11.0</a>.</p>
 <p>If a desktop app slows down when you click <strong>Sync</strong>, start with <strong>Desktop app</strong>. If a website fails when you submit a form, use <strong>Website</strong>. A browser may reuse one connection for several tabs, and many sites can share one IP. The two views answer different questions.</p>
+<p>Open the workbench on this PC at its local loopback address, for example <code>http://127.0.0.1:8844/</code>. If you opened ProtoPeek from another device, run <code>pp</code> on the computer you want to inspect.</p>
 <h2 id="watch-an-app">Watch an app</h2>
 <ol><li><div class="pp-doc-list-title">Open <strong>Inspect → Inspect for Desktop → Show apps</strong>. Search by process name or PID.</div><p>If several names match, compare their parent PIDs. Parents with children appear first.</p></li><li><div class="pp-doc-list-title">Leave <strong>Include child processes</strong> on to follow helpers. Choose a duration or</div><p><strong>One snapshot</strong>, then select the app. Selecting it starts the observation.</p></li><li><div class="pp-doc-list-title">Reproduce the action and choose <strong>Stop</strong>. Filter by port, peer, process or state.</div><p>Expand a row to compare the local address, peer and owner. <strong>Earlier only</strong> keeps sockets that disappeared between readings.</p></li><li><div class="pp-doc-list-title"><strong>Save JSON</strong> exports the full observation, including PIDs and IP addresses.</div><p><strong>Clear</strong>, changing views or leaving the workbench discards its in-memory results.</p></li></ol>
-<p>When you know only a port, start with <a href="/this-pc/">This Device</a> to find the listener. A listener is a local binding, not proof of reachability. In the app view, <strong>connecting</strong> and <strong>accepting</strong> describe observed TCP handshake states. A <strong>listener match</strong> means the local address and port fit a listener in the selected tree. It suggests an incoming connection. <strong>Peer</strong> by itself does not say which side opened it.</p>
+<p><a href="/assets/protopeek-v0.11.0-desktop-20261218.webp" aria-label="Open full-size screenshot: Inspect for Desktop showing a Chromium helper receiving data on three connections"><img src="/assets/protopeek-v0.11.0-desktop-20261218.webp" alt="Inspect for Desktop showing a Chromium helper receiving data on three connections" width="1440" height="900" loading="lazy" decoding="async" style="max-width:100%;height:auto"></a></p>
+<p>In the screenshot, Chromium’s main process is PID <code>1301272</code>. The <strong>Owner</strong> column shows PID <code>1301321</code> on all three connections to the local test server. That’s a network helper. Watching only the main process would miss all three connections.</p>
+<p>When you know only a port, start with <a href="/local-listeners/">This Device</a> to find the listener. A listener is a local binding, not proof of reachability. In the app view, <strong>connecting</strong> and <strong>accepting</strong> describe observed TCP handshake states. A <strong>listener match</strong> means the local address and port fit a listener in the selected tree. It suggests an incoming connection. <strong>Peer</strong> by itself does not say which side opened it.</p>
 <h3 id="what-the-operating-system-can-tell-you">What the operating system can tell you</h3>
 <table tabindex="0" aria-labelledby="what-the-operating-system-can-tell-you"><thead><tr><th>Source</th><th>Identity</th><th>Traffic</th></tr></thead><tbody><tr><td>Linux</td><td>Effective user, PID, process start ticks, executable basename or thread label, socket inode and kernel cookie where available</td><td>TCP and UDP endpoints in the visible network namespace. Linux TCP counters where supported. Restricted systems can fall back to endpoint-only procfs.</td></tr><tr><td>Windows</td><td>User SID checked locally, PID, creation time and executable basename, native IP Helper owner tables</td><td>TCP endpoints and local UDP bindings. No per-process byte totals. A bound UDP socket may only send.</td></tr><tr><td>macOS</td><td>App ownership unavailable</td><td>Use a browser export for requests, or <a href="/this-pc/">This Device</a> for aggregate interface counters.</td></tr></tbody></table>
 <p>On Linux, <strong>Sent</strong> and <strong>Received</strong> on a row are socket lifetime TCP counters. Watch totals include only changes between consecutive readings of measured sockets. If a counter disappears or resets, earlier measured changes stay in the total. The next available reading starts a new baseline. For example, 64 KiB at the first reading and 72 KiB at the next adds 8 KiB to the watch. A dash means unavailable. Kernel TCP counters can include retransmissions or protocol bookkeeping. They are not HTTP body sizes or billable network usage. Loopback traffic can appear at both ends if both processes are selected.</p>
@@ -189,7 +158,7 @@ echo &#39;{&quot;entries&quot;:[{&quot;origin&quot;:&quot;https://example.org&qu
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
                     <div class="pp-doc-side-label">Scope</div>
-                    <p>Watch one process tree or review the requests recorded by a browser. Published v0.10.0 predates this workbench.</p>
+                    <p>Watch a process tree on Linux or Windows. Use a DevTools recording to review individual tab requests on any platform.</p>
                   </section>
             </aside>
           </div>
@@ -216,7 +185,7 @@ echo &#39;{&quot;entries&quot;:[{&quot;origin&quot;:&quot;https://example.org&qu
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.11.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

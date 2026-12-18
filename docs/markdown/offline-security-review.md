@@ -6,7 +6,7 @@
 
 Overview: [Website security evidence](https://protopeek.shreyam1008.com.np/security/)
 
-**Stable · v0.10.0.** Review pasted text in the browser without contacting your site or a package registry. The report describes only what you supplied.
+**Stable · v0.11.0.** Review pasted text in the browser without contacting your site or a package registry. The report describes only what you supplied.
 
 Open **Inspect → Security → Offline review**. Choose **Response headers**
 or **package.json**. You can start with a sanitized copy from your own project; no website URL

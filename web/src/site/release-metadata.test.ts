@@ -233,7 +233,7 @@ describe('release metadata', () => {
     );
     expect(llms).toContain('/media-downloads/#capture-from-a-tab');
     expect(llms).toContain(
-      'The 29 paired CLI/MCP tools include download_inspect, download_engine and local_transfer_cancel'
+      'The 31 paired CLI/MCP tools include download_inspect, download_engine and local_transfer_cancel'
     );
     expect(llms).toContain('Headscale HTTPS login-server flow and native NetBird');
     expect(llms).toContain(
@@ -409,22 +409,37 @@ describe('release metadata', () => {
         'd041a1e5c8ee32ba8c4d34a096d43e85f87b53cfba27e25415859dac313da2a4'
       );
     }
+    const downloadsRelease = manifest.screenshots.filter(
+      (item) => item.releaseStatus === 'published-v0.10.0'
+    );
+    expect(downloadsRelease.map(({ file }) => file)).toEqual(
+      ['http', 'home', 'extensions', 'activity', 'downloads', 'downloads-mobile'].map(
+        (name) => `../web/site/public/assets/protopeek-v0.10.0-${name}-20261215.webp`
+      )
+    );
+    for (const item of downloadsRelease) {
+      expect(item.sourceCommit).toBe('5520cec941e00399fb1909a25f8ff09ef7053b5b');
+      expect(item.artifactSha256).toBe(
+        '69421679a00afdd3e25562d1342e8d093d1928d32e315d1c0f503a43c3ceb1a9'
+      );
+    }
     const current = manifest.screenshots.filter(
       (item) => item.releaseStatus === `published-v${stableVersion}`
     );
     expect(current.map(({ file }) => file)).toEqual(
-      ['http', 'home', 'extensions', 'activity', 'downloads', 'downloads-mobile'].map(
-        (name) => `../web/site/public/assets/protopeek-v${stableVersion}-${name}-20261215.webp`
+      ['http', 'home', 'extensions', 'activity', 'downloads', 'downloads-mobile', 'desktop'].map(
+        (name) => `../web/site/public/assets/protopeek-v${stableVersion}-${name}-20261218.webp`
       )
     );
     const siteIndex = readRepositoryFile('web/site/index.html');
     for (const item of current) {
-      expect(item.sourceCommit).toBe('5520cec941e00399fb1909a25f8ff09ef7053b5b');
-      expect(item.artifactSha256).toMatch(/^[a-f0-9]{64}$/);
-      expect(item.artifactSha256).toBe(current[0].artifactSha256);
+      expect(item.sourceCommit).toBe('2bf5ed25d751b11d255e172d06485e20b702da6d');
+      expect(item.artifactSha256).toBe(
+        '7dcca543b88479b51e283a187cb5151a52f4558b793338610d0e981a0cd66a3b'
+      );
       expect(siteIndex).toContain(item.file.replace('../web/site/public', ''));
     }
-    for (const item of [...previous, ...published, ...current]) {
+    for (const item of [...previous, ...published, ...downloadsRelease, ...current]) {
       expect(item.captureStage).toBe('post-publication');
       const image = readRepositoryBytes(`guides/${item.file}`);
       expect(image.subarray(8, 16).toString()).toBe('WEBPVP8L');

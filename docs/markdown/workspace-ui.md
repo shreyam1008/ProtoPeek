@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/workspace-ui/)
 
-**Stable · v0.10.0.** The six destinations include Extensions. Dated legacy Edge and source preview captures document the builds they were taken from.
+**Stable · v0.11.0.** The six destinations include Extensions. Dated legacy Edge and source preview captures document the builds they were taken from.
 
 The historical UI overhaul was published in the [legacy Edge prerelease](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-edge) on 7 September 2026. Installers select the [latest stable release](https://github.com/shreyam1008/ProtoPeek/releases/latest). [Nightly](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly) is the separate rolling preview.
 
@@ -116,4 +116,4 @@ Stable v0.6.1 remains separate from the current-source edge build.
 
 ## Task guides
 
-- [Open a service from Home](https://protopeek.shreyam1008.com.np/open-a-service/) — Stable · v0.10.0
+- [Open a service from Home](https://protopeek.shreyam1008.com.np/open-a-service/) — Stable · v0.11.0

@@ -218,8 +218,8 @@ describe('public site', () => {
     }
     const images = Array.from(page.querySelectorAll('img'), (image) => image.getAttribute('src'));
     expect(images).toEqual(
-      ['http', 'downloads', 'home', 'activity', 'extensions'].map(
-        (name) => `/assets/protopeek-v${publishedVersion}-${name}-20261215.webp`
+      ['http', 'downloads', 'desktop', 'activity', 'extensions'].map(
+        (name) => `/assets/protopeek-v${publishedVersion}-${name}-20261218.webp`
       )
     );
     expect(page.querySelectorAll('script, iframe, video, audio, object, embed')).toHaveLength(0);
@@ -233,6 +233,9 @@ describe('public site', () => {
     ['Tailscale', '/tailscale-headscale/'],
     ['NetBird', '/netbird-connection/'],
     ['request monitoring', '/session-activity/'],
+    ['app traffic', '/inspect-desktop/'],
+    ['DevTools HAR', '/inspect-desktop/'],
+    ['desktop_inspect', '/inspect-desktop/'],
     ['gallery-dl', '/media-downloads/'],
     ['browser extension', '/media-downloads/'],
     ['extension store', '/extensions/'],
@@ -304,7 +307,7 @@ describe('public site', () => {
     expect(
       within(evidence).getByRole('img', { name: /Downloads with selected page links/ })
     ).toHaveAttribute('loading', 'lazy');
-    expect(evidence).toHaveTextContent('published v0.10.0 Linux package on 15 December 2026');
+    expect(evidence).toHaveTextContent('published v0.11.0 Linux package on 18 December 2026');
     for (const image of within(evidence).getAllByRole('img')) {
       expect(image).toHaveAttribute('width', '1440');
       expect(image).toHaveAttribute('height', '900');

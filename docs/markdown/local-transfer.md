@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/local-transfer/)
 
-**Stable · v0.10.0.** Select files and a destination device on an existing LAN or VPN. The recipient reviews the offer before an encrypted transfer starts.
+**Stable · v0.11.0.** Select files and a destination device on an existing LAN or VPN. The recipient reviews the offer before an encrypted transfer starts.
 
 Send a file directly between devices on a LAN or an existing VPN. Use the
 workbench, a [terminal](#send-and-receive-from-a-terminal) or one of each.
@@ -143,4 +143,4 @@ growth visible; the current production build reports the actual chunk sizes.
 
 ## Task guides
 
-- [Verify SHA-256 when sharing files](https://protopeek.shreyam1008.com.np/file-checksums/) — Stable · v0.10.0
+- [Verify SHA-256 when sharing files](https://protopeek.shreyam1008.com.np/file-checksums/) — Stable · v0.11.0

@@ -33,7 +33,7 @@
     <meta name="twitter:description" content="Choose a local HTTP download engine, configure aria2c without losing an existing queue and understand strong ETags, byte ranges and preserved partial files." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Choose aria2 or built-in downloads","description":"Choose a local HTTP download engine, configure aria2c without losing an existing queue and understand strong ETags, byte ranges and preserved partial files.","url":"https://protopeek.shreyam1008.com.np/aria2-downloads/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/aria2-downloads/","dateModified":"2026-12-15","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/aria2-downloads.md","keywords":["aria2c","resumable download","ETag","HTTP range","download manager"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Downloader","item":"https://protopeek.shreyam1008.com.np/downloader/"},{"@type":"ListItem","position":4,"name":"Choose aria2 or built-in downloads","item":"https://protopeek.shreyam1008.com.np/aria2-downloads/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Choose aria2 or built-in downloads","description":"Choose a local HTTP download engine, configure aria2c without losing an existing queue and understand strong ETags, byte ranges and preserved partial files.","url":"https://protopeek.shreyam1008.com.np/aria2-downloads/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/aria2-downloads/","dateModified":"2026-12-18","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/aria2-downloads.md","keywords":["aria2c","resumable download","ETag","HTTP range","download manager"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Downloader","item":"https://protopeek.shreyam1008.com.np/downloader/"},{"@type":"ListItem","position":4,"name":"Choose aria2 or built-in downloads","item":"https://protopeek.shreyam1008.com.np/aria2-downloads/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,7 +69,7 @@
               <p>When do I need aria2, and why won’t a partial download resume?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.10.0
+      <i aria-hidden="true"></i>Stable · v0.11.0
     </span>
 
 
@@ -84,7 +84,7 @@
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p>For a normal HTTP or HTTPS download, paste a link in <strong>Files → Downloads</strong>. Standard v0.10.0 builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86. There is no separate installation. On first use ProtoPeek checks your configured executable, then PATH, then the included engine, which it verifies and extracts into the user cache. Opening the page does not extract or start it.</p>
+                <p>For a normal HTTP or HTTPS download, paste a link in <strong>Files → Downloads</strong>. Standard v0.11.0 builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86. There is no separate installation. On first use ProtoPeek checks your configured executable, then PATH, then the included engine, which it verifies and extracts into the user cache. Opening the page does not extract or start it.</p>
 <p><strong>Earlier releases:</strong> Windows x64 used a separate companion in v0.8.0 and v0.9.0. On Linux those versions used an installed <code>aria2c</code> or built-in HTTP(S). The single-connection fallback also works in lightweight builds without aria2.</p>
 <h2 id="identify-the-active-engine">Identify the active engine</h2>
 <p>Check the label beside <strong>Options</strong> in <a href="/download-and-share/">Downloads</a>. <strong>Automatic</strong> and <strong>aria2 included</strong> describe a stopped queue. <strong>Built-in HTTP</strong> or <strong>aria2</strong> and its version tell you which engine is running. After an upgrade, finish or remove any unfinished built-in jobs before switching. Completed records move to local history before the included engine takes over; files stay in place.</p>
@@ -147,7 +147,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.11.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

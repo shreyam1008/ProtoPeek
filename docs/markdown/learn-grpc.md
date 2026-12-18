@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/learn-grpc/)
 
-**Stable · v0.10.0.** Read the guide for platform capabilities and local-tool requirements.
+**Stable · v0.11.0.** Read the guide for platform capabilities and local-tool requirements.
 
 This page is the long-form technical companion to the ProtoPeek console. It explains the transport concepts that actually matter when you are debugging a gRPC service under pressure.
 

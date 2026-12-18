@@ -1,5 +1,42 @@
 # ProtoPeek distribution log
 
+## v0.11.0 release checkpoint — 18 December 2026
+
+Stable [v0.11.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.11.0) was published from
+`2bf5ed25d751b11d255e172d06485e20b702da6d` (release `488062473`). All 25 public files matched the verified
+draft: 22 entries in `checksums.txt`, the separate Snap and its checksum, and the
+manifest itself. Verified 23 GitHub attestations against this commit, tag and
+release workflow on hosted runners. Each of the eight archives has an SPDX inventory.
+
+| Channel | Verification |
+| --- | --- |
+| Source | [PR #46](https://github.com/shreyam1008/ProtoPeek/pull/46) and [master CI](https://github.com/shreyam1008/ProtoPeek/actions/runs/50319983832) passed nine jobs each. Native macOS CI was deferred. |
+| Packaging | The [release workflow](https://github.com/shreyam1008/ProtoPeek/actions/runs/50320737726) checked the exact source, embedded aria2, archives, checksums, Snap lifecycle and Store package contract. |
+| Direct installers | [Draft](https://github.com/shreyam1008/ProtoPeek/actions/runs/50322562592) and [public](https://github.com/shreyam1008/ProtoPeek/actions/runs/50323220971) installs and v0.10.0 upgrades passed on Linux x64 and Windows x64. Both commands started with embedded assets. The public check also tested default stable resolution and the Windows shortcut. |
+| macOS | Both commands in the Intel and Apple Silicon archives matched the source, architecture and manual version. Native direct installer and upgrade checks are pending. |
+| Homebrew | [Formula](https://github.com/shreyam1008/homebrew-tap/pull/9) pins four archives. [Main CI](https://github.com/shreyam1008/homebrew-tap/actions/runs/50324275516) verified installation, commands, manuals and linkage on Linux and macOS. |
+| Scoop | [Manifest](https://github.com/shreyam1008/scoop-bucket/pull/18) pins three Windows archives. [Main CI](https://github.com/shreyam1008/scoop-bucket/actions/runs/50323912407) verified installation, both commands, update, removal and autoupdate. |
+| Signed APT | [Publication](https://github.com/shreyam1008/ProtoPeek/actions/runs/50323157376) and [Ubuntu amd64 acceptance](https://github.com/shreyam1008/ProtoPeek/actions/runs/50324053630) passed install, v0.10.0 upgrade and removal. Verified both signatures, all six indexes and all three package hashes. Each Debian package uses the matching archive executable with a `pp` symlink. |
+| Microsoft Store | The [x64 MSIX candidate](https://github.com/shreyam1008/ProtoPeek/actions/runs/50323158214) matches the Windows archive, including embedded aria2. [Store delivery](microsoft-store.md) remains at v0.7.0.0 pending submission and certification. |
+| Snap | The attached amd64 classic Snap passed installation, both commands and removal on Ubuntu. Snap Store publication requires desktop acceptance, credentials and approval. |
+
+Chromium opened all 30 workbenches from the public Linux x64 package at 1440,
+393 and 320 pixels. An upgrade from v0.10.0 kept a saved HTTP request and a completed
+download without replaying either. A page check and a live queue at desktop and
+phone widths used real CSV, PNG, MP4 and WAV files. All four matched the originals.
+Inspect for Desktop linked three HTTP streams to a Chromium child process. The
+[seven screenshots](screenshots.json) record the binary and image hashes.
+
+The first public Windows run exhausted the hosted runner’s anonymous GitHub
+API quota before installation. The [Windows retry](https://github.com/shreyam1008/ProtoPeek/actions/runs/50323220971/job/155234181793)
+passed against the same release and file digests.
+
+`pp update` upgraded the public v0.10.0 Linux x64 command pair. Both binaries
+matched the v0.11.0 archive, and a second check reported the installed version.
+The public build also passed read-only CLI and MCP app inspection, browser request
+review and pairing revocation. The Chrome DevTools panel recorded a POST and a 404
+from a local test page and stopped at the 512-request limit in a separate run.
+
 ## v0.10.0 release checkpoint — 15 December 2026
 
 Stable [v0.10.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.10.0) was published from

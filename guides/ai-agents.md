@@ -1,12 +1,13 @@
 # Local AI agents
 
-**ProtoPeek v0.10.0** has 29 local tools available through MCP over stdio and `pp agent`.
+**ProtoPeek v0.11.0** has 31 local tools available through MCP over stdio and `pp agent`.
 
-The **v0.11.0 candidate** adds two read-only tools for [Inspect for Desktop](inspect-desktop.md#paired-cli-and-mcp).
+This release adds two read-only tools for [Inspect for Desktop](inspect-desktop.md#paired-cli-and-mcp).
 `desktop_inspect` lists same-user apps or samples one process tree after an explicit
 local inspection request. `site_inspect` groups origin-only measurements from a tab.
-Use `pp agent tools` to check the running build before choosing among the 31 tools.
-New in this release: `download_inspect`, `download_engine` and `local_transfer_cancel`.
+Run `pp agent tools` to check the tool names and inputs in your local binary.
+
+Added in v0.10.0: `download_inspect`, `download_engine` and `local_transfer_cancel`.
 Use `local_transfer_status` to check receiver decisions and transfer progress. Use `download_queue`
 for engine status, job progress and verification evidence, with optional lookup by job ID.
 Older builds can return download settings, paths and source details. Check the version before
@@ -16,7 +17,7 @@ sharing queue evidence with a model.
 the running workbench. Use the same build and profile for both. ProtoPeek does not bundle a model,
 require an AI account or send telemetry. Your agent and browser share the running workbench's Go services.
 
-**Current source, after v0.10.0:** The optional `changelog` argument on `workbench_info`
+**In v0.11.0:** The optional `changelog` argument on `workbench_info`
 works over paired CLI and MCP. Use `current` to read bundled changes offline or `latest`
 to check GitHub for the running channel. An empty `{}` still only describes the workbench.
 
@@ -246,7 +247,7 @@ during initialization and by `workbench_info`. Ctrl+C or MCP cancellation stops 
 | `tailnet_inspect` | Installed Tailscale status and peers | Inspection |
 | `managed_tools` | Local status and versions of downloadable companions | Inspection |
 | `network_diagnose` | System DNS, a TLS handshake, or offline subnet math | One explicit target |
-| `extensions_list` | The 20 IDs and integration levels; no host lookup | Inspection |
+| `extensions_list` | Original extension IDs and integration levels; use `managed_tools` for companion availability | Inspection, no host lookup |
 | `extension_inspect` | One selected entry’s CLI-location evidence; ChatGPT web remains external | Inspection, explicit host lookup for detectable entries |
 | `download_queue` | Engine health, counts and job evidence, optionally by `id` | Inspection |
 | `download_inspect` | Check one URL for response kind and media, file and stream counts | Inspection with one explicit GET |

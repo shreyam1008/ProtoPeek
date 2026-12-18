@@ -4,9 +4,9 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/extensions/)
 
-**Stable · v0.10.0.** Find 37 entries, six native workbenches and 21 managed companions. Install verified tools on demand or get the optional Chrome and Edge helper.
+**Stable · v0.11.0.** Find 37 entries, six native workbenches and 21 managed companions. Install verified tools on demand or get the optional Chrome and Edge helper.
 
-**ProtoPeek v0.10.0** has **37 entries**, six native workbenches and
+**ProtoPeek v0.11.0** has **37 entries**, six native workbenches and
 **21 managed companions**, including kubectl. Availability depends on the host
 operating system and architecture. Native-client/account acceptance remains separate.
 
@@ -15,7 +15,7 @@ operating system and architecture. Native-client/account acceptance remains sepa
 Open **Extensions** or use **Find anything**. Try `filter JSON`, `gallery album`
 or `get kubectl`. Search results take you to a tool without installing it.
 
-**Current source, after v0.10.0:** The Extension store shows versions, download sizes
+**In v0.11.0:** The Extension store shows versions, download sizes
 and actions together on each card. Exact names come first in search. Pin favorites to
 move them to the top when browsing, or select **Pinned** to see just those tools.
 **On PATH** means ProtoPeek found an external copy. **Installed** filters to the
@@ -24,6 +24,8 @@ to copy the corresponding `pp extensions` commands.
 
 For a webpage that loads files after opening, search for `browser` in **Extensions**.
 Expand **Capture from a tab** to get the optional [Chrome or Edge helper](https://protopeek.shreyam1008.com.np/media-downloads/#capture-from-a-tab).
+Use its popup for download links or its [DevTools panel](https://protopeek.shreyam1008.com.np/inspect-desktop/#record-one-tab)
+to record request status, timing and known body sizes for one tab.
 The browser manages this helper separately from the host's tool inventory.
 
 1. **Built-in tools** opens shortcuts to tasks that work straight away. **Included** means
@@ -52,7 +54,7 @@ scan, capture, sign-in flow, model download or service. Cancelling a slow check 
 an OS filesystem lookup already waiting may still finish.
 
 Choose **Guide** to walk through the controls and prerequisites of the selected tool.
-Standard v0.10.0 builds include aria2 on Windows x64 and Linux x64, arm64 and x86.
+Standard v0.11.0 builds include aria2 on Windows x64 and Linux x64, arm64 and x86.
 Start a download to prepare it offline. For earlier lightweight Windows
 releases such as v0.9.0, the Store package builder included the verified
 offline ZIP inside the MSIX. See the
@@ -265,6 +267,6 @@ entry does not require a new ProtoPeek plugin or background service.
 
 ## Task guides
 
-- [Add a Headscale account in Tailscale](https://protopeek.shreyam1008.com.np/tailscale-headscale/) — Stable · v0.10.0
-- [Check a NetBird peer connection](https://protopeek.shreyam1008.com.np/netbird-connection/) — Stable · v0.10.0
-- [From a private peer to a service](https://protopeek.shreyam1008.com.np/private-networks/) — Stable · v0.10.0
+- [Add a Headscale account in Tailscale](https://protopeek.shreyam1008.com.np/tailscale-headscale/) — Stable · v0.11.0
+- [Check a NetBird peer connection](https://protopeek.shreyam1008.com.np/netbird-connection/) — Stable · v0.11.0
+- [From a private peer to a service](https://protopeek.shreyam1008.com.np/private-networks/) — Stable · v0.11.0
