@@ -12,6 +12,10 @@ export function BrowserCapture() {
         folder.
       </p>
       <p>On a page, press Alt+Shift+D. Copy selected links and paste in Downloads.</p>
+      <p>
+        To review requests, open DevTools → ProtoPeek → Start recording. Save the JSON and open it
+        in Inspect for Desktop → Website.
+      </p>
     </details>
   );
 }

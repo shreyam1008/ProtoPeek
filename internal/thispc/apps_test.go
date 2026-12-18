@@ -49,6 +49,20 @@ func TestAppFlowLifetimeAndObservationAreDistinct(t *testing.T) {
 	}
 }
 
+func TestAppWatchKeepsOnlyMeasuredIntervals(t *testing.T) {
+	var r AppReport
+	history := map[flowKey]int{}
+	for _, counts := range []*appCounts{{10, 3}, {20, 8}, nil, {400, 700}, {401, 702}, {1, 0}, {4, 1}} {
+		r.add([]appSocket{{counts: counts}}, history)
+		if counts == nil && (r.Flows[0].Sent != "" || r.Flows[0].Up != "10") {
+			t.Fatal("missing reading changed measured bytes", r.Flows)
+		}
+	}
+	if !r.Partial || r.Flows[0].Up != "14" || r.Flows[0].Down != "8" {
+		t.Fatal("missing or reset counters changed the watch totals", r.Flows)
+	}
+}
+
 func TestAppWatchRequiresIntentAndIdentity(t *testing.T) {
 	service := NewService()
 	for _, req := range []AppRequest{{PID: os.Getpid()}, {Acknowledge: true, Seconds: 1}, {Acknowledge: true, PID: 1, Seconds: 121}} {

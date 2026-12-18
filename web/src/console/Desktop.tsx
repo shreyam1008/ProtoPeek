@@ -106,7 +106,7 @@ function Connections({ report }: { report: Report }) {
       .includes(query.trim().toLowerCase());
   });
   const counted = flows.filter((f) => f.up !== undefined && f.down !== undefined);
-  const measured = flows.some((f) => f.sent !== undefined);
+  const measured = counted.length > 0 || flows.some((f) => f.sent !== undefined);
   const showTotals = measured && report.samples > 1;
   function total(key: 'up' | 'down') {
     return counted.length ? bytes(counted.reduce((n, f) => n + Number(f[key]), 0)) : '—';
@@ -144,7 +144,7 @@ function Connections({ report }: { report: Report }) {
       </div>
       <p>
         {showTotals
-          ? `Rows show socket lifetime bytes. Watch totals use changes on ${counted.length} measured TCP sockets.`
+          ? `Rows show socket lifetime bytes. Watch totals use measured changes only. TCP sockets with two readings: ${counted.length}.`
           : measured
             ? 'Rows show socket lifetime bytes. Changes need at least two readings.'
             : report.platform === 'windows'
@@ -211,10 +211,10 @@ function Connections({ report }: { report: Report }) {
                   PID {f.owner.pid} · Parent {f.owner.parent} · Start stamp {f.owner.instance} ·
                   Samples {f.first}–{f.last}
                 </div>
-                {f.sent !== undefined && (
+                {(f.sent !== undefined || f.up !== undefined) && (
                   <div>
-                    Socket bytes: {f.sent} sent / {f.received} received · Since first reading:{' '}
-                    {f.up ?? '—'} / {f.down ?? '—'}
+                    Socket bytes: {f.sent ?? '—'} sent / {f.received ?? '—'} received · Measured in
+                    watch: {f.up ?? '—'} / {f.down ?? '—'}
                   </div>
                 )}
                 {f.shared && (
@@ -485,7 +485,7 @@ function Requests({ report }: { report: SiteReport }) {
       </div>
       <p>
         Known body sizes only, excluding headers. A dash means unavailable.{' '}
-        {report.skipped ? `${report.skipped} unsupported entries skipped.` : ''}
+        {report.skipped ? `Unsupported entries skipped: ${report.skipped}.` : ''}
       </p>
       <div className="desktop-rows">
         <div className="desktop-grid desktop-heading">

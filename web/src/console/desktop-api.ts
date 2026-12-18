@@ -111,6 +111,8 @@ export async function watchApp(
         const report = JSON.parse(pending.slice(0, split));
         pending = pending.slice(split + 1);
         if (report.error) throw new Error(report.error);
+        if (report.target?.name !== app.name)
+          throw new Error('The selected app changed. Refresh the list and choose it again.');
         if (
           report.samples !== ++samples ||
           samples > seconds + 1 ||

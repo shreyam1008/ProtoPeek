@@ -16,7 +16,7 @@ function update() {
   record.disabled = entries.length >= 512;
   save.disabled = !entries.length;
   clear.disabled = Boolean(timer) || !(entries.length || skipped);
-  count.textContent = `${timer ? 'Recording' : 'Stopped'} · ${entries.length} requests · ${skipped} skipped`;
+  count.textContent = `${timer ? 'Recording' : 'Stopped'} · Requests: ${entries.length} · Skipped: ${skipped}`;
 }
 
 function stop() {

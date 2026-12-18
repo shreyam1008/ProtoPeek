@@ -93,6 +93,10 @@ func validMethod(method string) bool {
 	return true
 }
 
+func validStatus(status int) bool {
+	return status == 0 || status >= 100 && status <= 599
+}
+
 func size(n *int64) *int64 {
 	if n == nil || *n < 0 || *n > 1<<42 {
 		return nil
@@ -109,7 +113,7 @@ func Review(c Capture) (Report, error) {
 	for i := range r.Entries {
 		e := &r.Entries[i]
 		e.Origin = originOf(e.Origin, true)
-		if e.Origin == "" || !validMethod(e.Method) || e.Status < 0 || e.Status > 599 || e.Status != 0 && e.Status < 100 {
+		if e.Origin == "" || !validMethod(e.Method) || !validStatus(e.Status) {
 			return Report{}, ErrEntries
 		}
 		e.Sent, e.Received = size(e.Sent), size(e.Received)
@@ -199,7 +203,7 @@ func Read(reader io.Reader) (Report, error) {
 	}
 	c := Capture{Entries: []Entry{}, Skipped: file.Skipped}
 	for _, e := range file.Entries {
-		if e.Origin == "" || !validMethod(e.Method) {
+		if e.Origin == "" || !validMethod(e.Method) || !validStatus(e.Status) {
 			c.Skipped++
 			continue
 		}

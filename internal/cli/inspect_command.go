@@ -65,7 +65,7 @@ func inspectCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) in
 		if *asJSON {
 			return inspectJSON(stdout, report)
 		}
-		fmt.Fprintf(stdout, "%d requests · %d origins · %d skipped\nMETHOD\tSTATUS\tOUT BODY\tIN BODY\tTIME MS\tORIGIN\n", len(report.Entries), len(report.Origins), report.Skipped)
+		fmt.Fprintf(stdout, "Requests: %d · Origins: %d · Skipped: %d\nMETHOD\tSTATUS\tOUT BODY\tIN BODY\tTIME MS\tORIGIN\n", len(report.Entries), len(report.Origins), report.Skipped)
 		for _, e := range report.Entries {
 			fmt.Fprintf(stdout, "%s\t%d\t%s\t%s\t%s\t%s\n", e.Method, e.Status, inspectMeasure(e.Sent), inspectMeasure(e.Received), inspectMeasure(e.MS), e.Origin)
 		}
@@ -115,7 +115,7 @@ func inspectMeasure[T int64 | float64](n *T) string {
 }
 func printAppReport(w io.Writer, r thispc.AppReport) error {
 	var text strings.Builder
-	fmt.Fprintf(&text, "%s · %s (%d) · %d processes · sample %d\n", r.ObservedAt.Local().Format("15:04:05"), r.Target.Name, r.Target.PID, r.Processes, r.Samples)
+	fmt.Fprintf(&text, "%s · %s (%d) · Processes: %d · Sample %d\n", r.ObservedAt.Local().Format("15:04:05"), r.Target.Name, r.Target.PID, r.Processes, r.Samples)
 	fmt.Fprintln(&text, "OWNER\tTYPE\tLOCAL\tPEER\tSTATE\tROLE\tOUT B\tIN B\tΔOUT\tΔIN")
 	dash := func(s string) string {
 		if s == "" {

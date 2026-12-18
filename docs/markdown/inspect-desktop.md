@@ -41,6 +41,8 @@ suggests an incoming connection. **Peer** by itself does not say which side open
 
 On Linux, **Sent** and **Received** on a row are socket lifetime TCP counters.
 Watch totals include only changes between consecutive readings of measured sockets.
+If a counter disappears or resets, earlier measured changes stay in the total.
+The next available reading starts a new baseline.
 For example, 64 KiB at the first reading and 72 KiB at the next adds 8 KiB to
 the watch. A dash means unavailable. Kernel TCP counters can include retransmissions
 or protocol bookkeeping. They are not HTTP body sizes or billable network usage.

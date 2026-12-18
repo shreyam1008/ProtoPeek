@@ -635,7 +635,7 @@ export const consoleBundleBudgets: BundleBudget[] = [
     // ~1.6 KiB gzip across lazy routes. The helper runs only in its own popup.
     // Store search ranking, install feedback and one-click updates bring all
     // console scripts to 514,776 gzip bytes. Startup caps stay fixed.
-    // Inspect for Desktop adds a lazy 17.8 KB script. Total: 1,523,685 / 521,213.
+    // Inspect for Desktop adds a lazy 18.4 KB script. Total: 1,524,615 / 521,582.
     maxGzipBytes: 510 * kibibyte,
   },
   {
@@ -657,7 +657,7 @@ export const consoleBundleBudgets: BundleBudget[] = [
     // Responsive extension filters and download recovery bring the suite to 400,238 raw bytes.
     // Splitting protocol styles reduces Home CSS by 39 KB. All lazy workspaces,
     // including peer and file review, now measure 404,985 raw / 86,068 gzip.
-    // Desktop's responsive process and tab views bring CSS to 407,304 / 87,978.
+    // Desktop's responsive process and tab views bring CSS to 407,613 / 88,043.
     maxRawBytes: 399 * kibibyte,
     maxGzipBytes: 87 * kibibyte,
   },

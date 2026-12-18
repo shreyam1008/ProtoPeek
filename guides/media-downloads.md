@@ -61,6 +61,10 @@ background listener or remote service. The list hides query strings, but the
 clipboard includes them so signed links can work. Browser cookies are not copied.
 Remove the helper from the browser's Extensions page.
 
+For a tab’s request timing, status and body sizes, the v0.11.0 helper also adds
+a [ProtoPeek panel in DevTools](inspect-desktop.md#record-one-tab). Open that
+panel and start recording before you repeat the action.
+
 ## Storage and retry
 
 The default is the first matching item. Select positions 1–10000, at most 100 items per

@@ -300,20 +300,27 @@ func (r *AppReport) add(rows []appSocket, history map[flowKey]int) {
 		}
 		f.State, f.Last, f.Shared = s.State, r.Samples, row.shared || f.Shared
 		if row.counts != nil {
-			f.Up = counterChange(f.Sent, f.Up, row.counts.sent)
-			f.Down = counterChange(f.Received, f.Down, row.counts.received)
+			f.Up = r.counterChange(f.Sent, f.Up, row.counts.sent)
+			f.Down = r.counterChange(f.Received, f.Down, row.counts.received)
 			f.Sent = strconv.FormatUint(row.counts.sent, 10)
 			f.Received = strconv.FormatUint(row.counts.received, 10)
-		} else {
-			f.Up, f.Down, f.Sent, f.Received = "", "", "", ""
+		} else if f.Sent != "" {
+			// Keep measured changes, but never count across a missing reading.
+			f.Sent, f.Received = "", ""
+			r.Partial = true
 		}
 	}
 }
 
-func counterChange(previous, change string, now uint64) string {
-	if before, err := strconv.ParseUint(previous, 10, 64); err == nil && now >= before {
-		accumulated, _ := strconv.ParseUint(change, 10, 64)
-		return strconv.FormatUint(accumulated+(now-before), 10)
+func (r *AppReport) counterChange(previous, change string, now uint64) string {
+	if previous == "" {
+		return change
 	}
-	return ""
+	before, err := strconv.ParseUint(previous, 10, 64)
+	if err != nil || now < before {
+		r.Partial = true
+		return change
+	}
+	accumulated, _ := strconv.ParseUint(change, 10, 64)
+	return strconv.FormatUint(accumulated+(now-before), 10)
 }

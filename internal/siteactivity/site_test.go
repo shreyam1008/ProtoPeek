@@ -11,9 +11,10 @@ func TestHARProjectionOnlyReportsOriginAndKnownMeasurements(t *testing.T) {
 	{"request":{"method":"POST","url":"https://secret:secret@ExAmple.org:443/secret?t=secret#secret","bodySize":5,"headers":[{"value":"secret"}]},"time":10.2,"response":{"status":503,"bodySize":0,"content":{"text":"secret"}}},
 	{"request":{"method":"GET","url":"https://example.org/","bodySize":-1},"response":{"status":200,"bodySize":-1}},
 	{"request":{"method":"GET","url":"data:text/plain,secret"}},
+	{"request":{"method":"GET","url":"https://example.org/secret"},"response":{"status":-1}},
 	{"request":{"method":"GET","url":"http://[::1]:8080/secret"},"response":{"status":0}}
 	]}}`))
-	if err != nil || len(report.Entries) != 3 || len(report.Origins) != 2 || report.Skipped != 1 {
+	if err != nil || len(report.Entries) != 3 || len(report.Origins) != 2 || report.Skipped != 2 {
 		t.Fatal(err, report)
 	}
 	want := Origin{Origin: "https://example.org", Count: 2, Errors: 1, Sent: 5, SentKnown: 1, ReceivedKnown: 1}
