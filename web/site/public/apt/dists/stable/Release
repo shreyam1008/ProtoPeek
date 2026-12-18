@@ -5,18 +5,18 @@ Codename: stable
 Architectures: amd64 arm64 i386
 Components: main
 Description: APT repository for protopeek
-Date: Tue, 15 Dec 2026 17:42:08 +0000
+Date: Fri, 18 Dec 2026 15:09:56 +0000
 MD5Sum:
- 613cba25e1872bd5b49ddbc1f3557004              538 main/binary-amd64/Packages
- f8309f42e583ccb904c033bf685b0b2f              400 main/binary-amd64/Packages.gz
- cd83d98a57956e764f1b5fd6c2f88f6e              538 main/binary-arm64/Packages
- 996fb03fe813bbcdc51795af023e95f2              399 main/binary-arm64/Packages.gz
- d62ea22747b0a8f2f33ea56b33503e5e              536 main/binary-i386/Packages
- 99b6dd0da5269efd7d6eded179fd6cca              399 main/binary-i386/Packages.gz
+ d43c2e4c6fb5bc715d45315a4b862b37              538 main/binary-amd64/Packages
+ 1067ffce48427a331fece8975e14bc9e              397 main/binary-amd64/Packages.gz
+ 6d8cd7f4ca125cd8bb4281d359af9def              538 main/binary-arm64/Packages
+ e174743691ccc72fae43324679925cc9              399 main/binary-arm64/Packages.gz
+ 286840a8050dd5f31e2f638da1c55ba4              536 main/binary-i386/Packages
+ 813398e8a8efc84293373de06fef8eda              399 main/binary-i386/Packages.gz
 SHA256:
- a2c4fb5754009ccd601253c7720cd3752602de379fefe78e43e6c1f961154f34              538 main/binary-amd64/Packages
- c1890eb6558d1a082009afd923479fa44cb894be6164d0c126dd149825eaaadc              400 main/binary-amd64/Packages.gz
- 1bb1156e41eb69c38e068dc8ae5fcb6f155387b5dbb3a75a738ac86eb89cb7a5              538 main/binary-arm64/Packages
- a527d19e3c0a7a2271514ceab1af5c543930fbd52a8bace1a036082065be397b              399 main/binary-arm64/Packages.gz
- 0f4da8c423de191c3e6dddf478738db2cdece203ef9d72f00a2362d7de8ef06e              536 main/binary-i386/Packages
- 0fe4b7e26b176b697826595a1d90fbf210baee1ca1495c0027ff7002a491f70a              399 main/binary-i386/Packages.gz
+ 4e68e4660f7c719a39d2b1837b1db9d17aeaee5f103dea962e40d5893220b51f              538 main/binary-amd64/Packages
+ c57c0d3b12960e3a84084ae6d322a209f5a8dfae74f5279b32eb248f81623d06              397 main/binary-amd64/Packages.gz
+ a8295097f3e4e503fd3745648e3a877b89b6b51a874eb633b20bdcc34097f727              538 main/binary-arm64/Packages
+ 757660fd21d401add883e33bb44159b11920077b39daa67446dcb6994a5b1da2              399 main/binary-arm64/Packages.gz
+ 2f505b01aff96265736d1f8f22a700de996e7471d75e5b8a8b33f5d1fb72b9e4              536 main/binary-i386/Packages
+ a80689ba79212a36b164a5b1e37c1544d8667818000dba61806e35fc0d14e510              399 main/binary-i386/Packages.gz

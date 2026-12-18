@@ -1,13 +1,13 @@
 Package: protopeek
-Version: 0.10.0
+Version: 0.11.0
 Architecture: arm64
 Maintainer: Shreyam Adhikari <shreyam1008@gmail.com>
-Installed-Size: 40693
-Filename: pool/main/d/protopeek/protopeek_0.10.0_arm64.deb
-Size: 14711580
-MD5sum: 28e5da9b02ba316510d001c6a203e6ba
-SHA1: aa5ef45b755f23c66ec99df007a5f6d2e9dee8e0
-SHA256: 0fc12a727cfe73a9b7f7548af7d6d21eb5c63c43781b6d89d0397cb2f4b6c86b
+Installed-Size: 40822
+Filename: pool/main/d/protopeek/protopeek_0.11.0_arm64.deb
+Size: 14761164
+MD5sum: 0e0372422062b43b05434b063f672193
+SHA1: 71b8031d2be09214fdc860bcf6718d138129c4bc
+SHA256: f508055f9079c878933d059ead1e4330576ec4042961d3c25868c293d0a3a77d
 Section: net
 Priority: optional
 Homepage: https://protopeek.shreyam1008.com.np/
