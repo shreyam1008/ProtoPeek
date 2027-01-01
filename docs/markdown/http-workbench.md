@@ -1,10 +1,10 @@
 # HTTP workbench
 
-> Send bounded HTTP and REST requests locally with methods, headers, auth, bodies, TLS verification, redirect control, timing, response evidence, and cURL export.
+> Send HTTP and REST requests locally. Explore JSON responses as a graph, copy a JSON Pointer and inspect headers, redirects, TLS and timing.
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/http-workbench/)
 
-**Stable · v0.11.0.** Load cURL or OpenAPI into an unsent draft. Restore a replaced draft, find text in the response or check the outcome in Session activity.
+**Stable · v0.12.1.** Choose Graph beside a JSON response to follow linked cards, search nested values and copy a path. Open a local JSON file without sending a request.
 
 v0.7.0 places request settings and response evidence in vertical tabs beside the editors.
 Request and response remain visible together at desktop widths; narrow screens expose a pane
@@ -88,27 +88,38 @@ body. **Filter headers** checks names and values and keeps repeated fields in or
 
 ## Explore JSON as a graph
 
-**Current source · v0.12.1 candidate.** Choose **Graph** next to the response body.
-To inspect a file or clipboard sample, choose **Body** on the request side with
-an empty body or **None** selected, then **Open JSON**. Paste one JSON value
-and choose **Show graph**, or choose a UTF-8 JSON file. This does not edit the
-request or contact the service. The viewer runs in the tab and discards its
-snapshot when closed. Existing request history and storage settings still apply.
+**In v0.12.1:** Choose **Graph** next to the response body. To try it without
+sending a request, choose **Body → Open JSON** with an empty request body or
+**None** selected. Open a UTF-8 JSON file, or paste this example and choose
+**Show graph**:
 
-1. Select **+** or **−** on a row to expand or collapse it. Drag the background,
-   scroll or swipe to pan. Use the zoom controls or fit the graph in the window.
-   On phones, start with the root and open a branch. Long lists page eight rows
-   at a time.
-2. Search for a key or scalar value, or paste a JSON Pointer to jump to that
-   path. The first match appears as you type. Press **Enter** or **Shift+Enter**
-   to step through matches, including collapsed branches and other pages. Select a card
-   heading and choose **Focus** to start there. Use **Up** or **Root** to return.
-3. Select a row. **Source** shows the selected JSON, **Copy value** copies that
-   JSON, and **Copy path** copies an RFC 6901 JSON Pointer. For example,
-   `/orders/0/total` selects the first order's total. The root pointer is empty.
-   Duplicate keys stay separate; ambiguous pointers cannot be copied.
+```json
+{"orders":[{"total":19.90}]}
+```
+
+1. Find a field.
+   Type `total` in search. The first match appears as you type. Press **Enter**
+   or **Shift+Enter** to step through matches, including collapsed branches and
+   other pages. You can search keys and scalar values.
+2. Copy the path or value.
+   Choose **Copy path** to get `/orders/0/total`. Paste this JSON Pointer
+   into search to jump back to the field. **Source** shows the selected JSON
+   and **Copy value** copies it, including the trailing zero in `19.90`.
+   The root pointer is empty. Duplicate keys stay separate; ambiguous pointers
+   cannot be copied.
+3. Explore a branch.
+   Select **+** or **−** on a row to expand or collapse it. Select a card heading
+   and choose **Focus** to start there. Use **Up** or **Root** to return. Drag the
+   background, scroll or swipe to pan. Use the zoom controls to fit the graph in
+   the window. On phones, start with the root. Long lists show eight rows at a time.
 4. **SVG** saves a diagram of the open cards with shortened labels and values.
-   Review it for secrets before sharing. **Esc** returns to the original workbench.
+   Review it for secrets before sharing. Choose **Close JSON graph**
+   to return to the workbench. **Esc** also closes it, though your browser may
+   clear a focused search box on the first press.
+
+The viewer runs in the tab. Opening a file leaves the request unchanged.
+Closing the graph discards its snapshot. Existing request history and storage
+settings still apply.
 
 The same viewer opens JSON drafts, gRPC messages and error details, Cap’n Proto
 results, individual WebSocket and SSE messages, agent results and JSON reports.
@@ -118,7 +129,12 @@ truncated HTTP bodies stay in the body viewer. The graph accepts up to 2 MiB,
 50,000 values and 128 levels, with at most 40 cards open. If you reach the card
 limit, focus on one branch.
 
+![An order response opened in Graph, with delivery cost at /delivery/cost](https://protopeek.shreyam1008.com.np/assets/protopeek-v0.12.1-graph-20270101.webp)
+
 ### Explore the same response from a terminal
+
+Save the example above as `response.json`, or use the last command to try it
+without creating a file.
 
 ```sh
 pp graph response.json
@@ -137,6 +153,7 @@ source without launching a renderer. Output stops at 256 nodes or the 256 KiB
 node budget. Use `--path` for a smaller view. Keys are always visible. `--values`
 adds short previews; `--value` prints the selected JSON itself, including the
 original spelling of numbers. Keep private values out of shared terminal logs.
+For the paired CLI and MCP, use [json_graph](https://protopeek.shreyam1008.com.np/ai-agents/) with the JSON text.
 
 ## Reuse without hiding secrets
 
@@ -220,6 +237,6 @@ ProtoPeek does not currently provide automatic OpenAPI endpoint discovery, OpenA
 
 ## Task guides
 
-- [Import a cURL request](https://protopeek.shreyam1008.com.np/curl-import/) — Stable · v0.11.0
-- [Import OpenAPI or Swagger JSON](https://protopeek.shreyam1008.com.np/openapi-import/) — Stable · v0.11.0
-- [Monitor requests in Session activity](https://protopeek.shreyam1008.com.np/session-activity/) — Stable · v0.11.0
+- [Import a cURL request](https://protopeek.shreyam1008.com.np/curl-import/) — Stable · v0.12.1
+- [Import OpenAPI or Swagger JSON](https://protopeek.shreyam1008.com.np/openapi-import/) — Stable · v0.12.1
+- [Monitor requests in Session activity](https://protopeek.shreyam1008.com.np/session-activity/) — Stable · v0.12.1

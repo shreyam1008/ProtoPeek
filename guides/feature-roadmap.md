@@ -1,6 +1,6 @@
 # ProtoPeek roadmap
 
-**Updated 1 January 2027.** The default installers deliver **v0.11.0**. Use the running
+**Updated 1 January 2027.** The default installers deliver **v0.12.1**. Use the running
 version and the [distribution log](distribution-log.md) to check what a particular channel
 actually supplies. The versions below describe the order of work, not release dates.
 
@@ -11,8 +11,8 @@ actually supplies. The versions below describe the order of work, not release da
 | v0.8.0 | Published history | Consistent local address, guided tools, built-in downloads and optional companions |
 | v0.9.0 | Published history | Carry a target between tools, see the outcome and recover the next draft |
 | v0.10.0 | Published history | Download files and media in one queue and share them from the workbench or terminal |
-| v0.11.0 | Published stable | Inspect an app or browser tab, find tools and update direct installations |
-| v0.12.1 | Current source | Explore JSON in linked cards, a terminal or MCP |
+| v0.11.0 | Published history | Inspect an app or browser tab, find tools and update direct installations |
+| v0.12.1 | Published stable | Explore JSON in linked cards, a terminal or MCP |
 | Next | Proposed | Repeat a diagnosis and recover work across interruptions |
 | v1.0 | Candidates | Documented compatibility, tested upgrades and support boundaries |
 
@@ -218,7 +218,7 @@ Six permanent destinations keep related tools together. Existing deep links rema
 | 1 | Exact-commit native acceptance | Windows/Linux/macOS CI, actual macOS loopback/counters and real-router checks; installed dumpcap/Npcap capture and cancellation on each supported OS |
 | 1 | Installed accounts and publishing | Exercise actual Headscale/NetBird accounts, canonical cloudflared service/config ownership and private Serve/public Quick Tunnel/Funnel. Verify origin, endpoint and Stop/expiry/shutdown cleanup independently |
 | 1 | Release/package acceptance | Validate final archives/installers/checksums and the pushed commit. Source/build success does not publish a release or complete Store/Snap/WinGet owner approval |
-| 2 | Broader aria2 availability | v0.11.0 includes aria2 on Windows x64 and Linux x64, arm64 and x86. Verify architecture-specific builds, notices, sources and native transfers before adding more targets. |
+| 2 | Broader aria2 availability | v0.12.1 includes aria2 on Windows x64 and Linux x64, arm64 and x86. Verify architecture-specific builds, notices, sources and native transfers before adding more targets. |
 | 3 | Optional native service lifecycle | Separate explicit installation, recovery, privileges and removal design; foreground launch/reuse does not install a system service |
 | 3 | Persistent capability or advanced QUIC workflows | Current Cap’n Proto plans and HTTP/3 HEAD are bounded slices; durable capabilities and broader QUIC analysis need distinct lifetime/evidence contracts |
 
@@ -259,14 +259,22 @@ Browser file selection was exercised through actual PCAP and compiled Cap’n Pr
 capture still needs an installed capture backend and native acceptance; parser tests alone do not prove it.
 
 Run the frontend type/lint/tests, all Go packages, generated-site checks, bundle budgets and applicable
-installer/package tests. The default matrix includes Windows, Linux and macOS. For v0.11.0,
-native source CI and direct installer checks on macOS were deferred. Both macOS
+installer/package tests. The default matrix includes Windows, Linux and macOS. For v0.12.1,
+source CI passed on all three. Direct macOS installation and upgrades remain pending. Both macOS
 archives passed static verification. Homebrew passed on Linux and macOS. Windows and Linux passed source,
 fresh install and upgrade checks. See the [distribution log](distribution-log.md) for exact runs.
 
 Keep the runtime local-first, route-lazy and quiet when idle. Measure binary and initial/aggregate web
 size, avoid unnecessary polling and bound every operation’s time, concurrency and retained evidence.
 The detailed architectural contracts remain linked from the [documentation index](../README.md).
+
+### JSON graph in v0.12.1
+
+The published Linux amd64 `pp` is 44,392,610 bytes. The graph loads on
+demand (5,306 gzip bytes of JavaScript and 1,444 of CSS). It stayed out of
+all 90 initial views at 1440, 393 and 320 px. Chromium and Firefox opened a
+48,002-value document and found the last row without drawing the whole list.
+The paired CLI and MCP returned the same paths as `pp graph`.
 
 ### Inspect for Desktop in v0.11.0
 

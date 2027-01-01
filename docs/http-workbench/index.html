@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HTTP &amp; REST Workbench: Local Requests and Timing | ProtoPeek</title>
-    <meta name="description" content="Send bounded HTTP and REST requests locally with methods, headers, auth, bodies, TLS verification, redirect control, timing, response evidence, and cURL export." />
+    <meta name="description" content="Send HTTP and REST requests locally. Explore JSON responses as a graph, copy a JSON Pointer and inspect headers, redirects, TLS and timing." />
     <meta name="author" content="Shreyam Adhikari" />
     <meta name="creator" content="Shreyam Adhikari" />
     <meta name="application-name" content="ProtoPeek" />
@@ -19,7 +19,7 @@
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="ProtoPeek" />
     <meta property="og:title" content="HTTP &amp; REST Workbench: Local Requests and Timing | ProtoPeek" />
-    <meta property="og:description" content="Send bounded HTTP and REST requests locally with methods, headers, auth, bodies, TLS verification, redirect control, timing, response evidence, and cURL export." />
+    <meta property="og:description" content="Send HTTP and REST requests locally. Explore JSON responses as a graph, copy a JSON Pointer and inspect headers, redirects, TLS and timing." />
     <meta property="og:url" content="https://protopeek.shreyam1008.com.np/http-workbench/" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
@@ -30,10 +30,10 @@
     <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="HTTP &amp; REST Workbench: Local Requests and Timing | ProtoPeek" />
-    <meta name="twitter:description" content="Send bounded HTTP and REST requests locally with methods, headers, auth, bodies, TLS verification, redirect control, timing, response evidence, and cURL export." />
+    <meta name="twitter:description" content="Send HTTP and REST requests locally. Explore JSON responses as a graph, copy a JSON Pointer and inspect headers, redirects, TLS and timing." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"HTTP workbench","description":"Send bounded HTTP and REST requests locally with methods, headers, auth, bodies, TLS verification, redirect control, timing, response evidence, and cURL export.","url":"https://protopeek.shreyam1008.com.np/http-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/http-workbench/","dateModified":"2026-12-18","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/http-workbench.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"HTTP workbench","item":"https://protopeek.shreyam1008.com.np/http-workbench/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"HTTP workbench","description":"Send HTTP and REST requests locally. Explore JSON responses as a graph, copy a JSON Pointer and inspect headers, redirects, TLS and timing.","url":"https://protopeek.shreyam1008.com.np/http-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/http-workbench/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/http-workbench.md","keywords":["JSON graph","JSON Pointer","pp graph","Open JSON","SVG","nested values"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"HTTP workbench","item":"https://protopeek.shreyam1008.com.np/http-workbench/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,7 +69,7 @@
               <p>What did this HTTP service actually return?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.11.0
+      <i aria-hidden="true"></i>Stable · v0.12.1
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
@@ -169,17 +169,21 @@
 <p>One phase can be absent when the transport reused a connection or did not expose that boundary. ProtoPeek reports the available evidence instead of manufacturing a complete waterfall.</p>
 <p>The selected evidence tab stays open between sends. <strong>Find in body</strong> searches the displayed text literally, ignoring case. Use <strong>Enter</strong> and <strong>Shift+Enter</strong> to move through the first 1,000 matches; <strong>Escape</strong> clears the search. Copy still uses the raw body. <strong>Filter headers</strong> checks names and values and keeps repeated fields in order.</p>
 <h2 id="explore-json-as-a-graph">Explore JSON as a graph</h2>
-<p><strong>Current source · v0.12.1 candidate.</strong> Choose <strong>Graph</strong> next to the response body. To inspect a file or clipboard sample, choose <strong>Body</strong> on the request side with an empty body or <strong>None</strong> selected, then <strong>Open JSON</strong>. Paste one JSON value and choose <strong>Show graph</strong>, or choose a UTF-8 JSON file. This does not edit the request or contact the service. The viewer runs in the tab and discards its snapshot when closed. Existing request history and storage settings still apply.</p>
-<ol><li><div class="pp-doc-list-title">Select <strong>+</strong> or <strong>−</strong> on a row to expand or collapse it. Drag the background,</div><p>scroll or swipe to pan. Use the zoom controls or fit the graph in the window. On phones, start with the root and open a branch. Long lists page eight rows at a time.</p></li><li><div class="pp-doc-list-title">Search for a key or scalar value, or paste a JSON Pointer to jump to that</div><p>path. The first match appears as you type. Press <strong>Enter</strong> or <strong>Shift+Enter</strong> to step through matches, including collapsed branches and other pages. Select a card heading and choose <strong>Focus</strong> to start there. Use <strong>Up</strong> or <strong>Root</strong> to return.</p></li><li><div class="pp-doc-list-title">Select a row. <strong>Source</strong> shows the selected JSON, <strong>Copy value</strong> copies that</div><p>JSON, and <strong>Copy path</strong> copies an RFC 6901 JSON Pointer. For example, <code>/orders/0/total</code> selects the first order&#39;s total. The root pointer is empty. Duplicate keys stay separate; ambiguous pointers cannot be copied.</p></li><li><div class="pp-doc-list-title"><strong>SVG</strong> saves a diagram of the open cards with shortened labels and values.</div><p>Review it for secrets before sharing. <strong>Esc</strong> returns to the original workbench.</p></li></ol>
+<p><strong>In v0.12.1:</strong> Choose <strong>Graph</strong> next to the response body. To try it without sending a request, choose <strong>Body → Open JSON</strong> with an empty request body or <strong>None</strong> selected. Open a UTF-8 JSON file, or paste this example and choose <strong>Show graph</strong>:</p>
+<pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="explore-json-as-a-graph"><code data-lang="json">{&quot;orders&quot;:[{&quot;total&quot;:19.90}]}</code></pre>
+<ol><li><div class="pp-doc-list-title">Find a field.</div><p>Type <code>total</code> in search. The first match appears as you type. Press <strong>Enter</strong> or <strong>Shift+Enter</strong> to step through matches, including collapsed branches and other pages. You can search keys and scalar values.</p></li><li><div class="pp-doc-list-title">Copy the path or value.</div><p>Choose <strong>Copy path</strong> to get <code>/orders/0/total</code>. Paste this JSON Pointer into search to jump back to the field. <strong>Source</strong> shows the selected JSON and <strong>Copy value</strong> copies it, including the trailing zero in <code>19.90</code>. The root pointer is empty. Duplicate keys stay separate; ambiguous pointers cannot be copied.</p></li><li><div class="pp-doc-list-title">Explore a branch.</div><p>Select <strong>+</strong> or <strong>−</strong> on a row to expand or collapse it. Select a card heading and choose <strong>Focus</strong> to start there. Use <strong>Up</strong> or <strong>Root</strong> to return. Drag the background, scroll or swipe to pan. Use the zoom controls to fit the graph in the window. On phones, start with the root. Long lists show eight rows at a time.</p></li><li><div class="pp-doc-list-title"><strong>SVG</strong> saves a diagram of the open cards with shortened labels and values.</div><p>Review it for secrets before sharing. Choose <strong>Close JSON graph</strong> to return to the workbench. <strong>Esc</strong> also closes it, though your browser may clear a focused search box on the first press.</p></li></ol>
+<p>The viewer runs in the tab. Opening a file leaves the request unchanged. Closing the graph discards its snapshot. Existing request history and storage settings still apply.</p>
 <p>The same viewer opens JSON drafts, gRPC messages and error details, Cap’n Proto results, individual WebSocket and SSE messages, agent results and JSON reports. Raw JSON text preserves number spelling, order and duplicate keys. Workbenches that already decoded a response graph their existing representation. Binary and truncated HTTP bodies stay in the body viewer. The graph accepts up to 2 MiB, 50,000 values and 128 levels, with at most 40 cards open. If you reach the card limit, focus on one branch.</p>
+<p><a href="/assets/protopeek-v0.12.1-graph-20270101.webp" aria-label="Open full-size screenshot: An order response opened in Graph, with delivery cost at /delivery/cost"><img src="/assets/protopeek-v0.12.1-graph-20270101.webp" alt="An order response opened in Graph, with delivery cost at /delivery/cost" width="1440" height="900" loading="lazy" decoding="async" style="max-width:100%;height:auto"></a></p>
 <h3 id="explore-the-same-response-from-a-terminal">Explore the same response from a terminal</h3>
+<p>Save the example above as <code>response.json</code>, or use the last command to try it without creating a file.</p>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="explore-the-same-response-from-a-terminal"><code data-lang="sh">pp graph response.json
 pp graph --find total --json response.json
 pp graph --path /orders/0 --depth 2 --values response.json
 pp graph --path /orders/0/total --value response.json
 pp graph --dot response.json &gt; orders.dot
 echo &#39;{&quot;orders&quot;:[{&quot;total&quot;:19.90}]}&#39; | pp graph --find total</code></pre>
-<p><code>pp graph</code> reads a file or stdin. It shows paths and types to depth three. <code>--find</code> searches keys and scalar values case-insensitively and keeps matching ancestors in the diagram. It searches the whole branch unless you set <code>--depth</code>. <code>--json</code> returns ordered nodes with IDs and parent IDs. <code>--dot</code> writes Graphviz source without launching a renderer. Output stops at 256 nodes or the 256 KiB node budget. Use <code>--path</code> for a smaller view. Keys are always visible. <code>--values</code> adds short previews; <code>--value</code> prints the selected JSON itself, including the original spelling of numbers. Keep private values out of shared terminal logs.</p>
+<p><code>pp graph</code> reads a file or stdin. It shows paths and types to depth three. <code>--find</code> searches keys and scalar values case-insensitively and keeps matching ancestors in the diagram. It searches the whole branch unless you set <code>--depth</code>. <code>--json</code> returns ordered nodes with IDs and parent IDs. <code>--dot</code> writes Graphviz source without launching a renderer. Output stops at 256 nodes or the 256 KiB node budget. Use <code>--path</code> for a smaller view. Keys are always visible. <code>--values</code> adds short previews; <code>--value</code> prints the selected JSON itself, including the original spelling of numbers. Keep private values out of shared terminal logs. For the paired CLI and MCP, use <a href="/ai-agents/">json_graph</a> with the JSON text.</p>
 <h2 id="reuse-without-hiding-secrets">Reuse without hiding secrets</h2>
 <h3 id="saved-requests"><span id="current-source-saved-requests">Saved requests</span></h3>
 <p><strong>Saved requests</strong> opens a left-side library for reusable HTTP requests. Name the current request and choose <strong>Save new</strong>, or <strong>Update selected</strong> to replace the selected recipe. The library keeps the method, URL, query fields, non-sensitive headers, body mode, timeout and redirect choice. Credential-like values are removed, while empty parameter names remain available for re-entry. Auth fields are never saved. <strong>Include this request body</strong> is an explicit option; included body text is saved verbatim and should not contain secrets you want kept only in memory.</p>
@@ -220,7 +224,7 @@ echo &#39;{&quot;orders&quot;:[{&quot;total&quot;:19.90}]}&#39; | pp graph --fin
 
               <section class="pp-doc-side-card pp-doc-boundary-card">
                     <div class="pp-doc-side-label">Scope</div>
-                    <p>Load cURL or OpenAPI into an unsent draft. Restore a replaced draft, find text in the response or check the outcome in Session activity.</p>
+                    <p>Choose Graph beside a JSON response to follow linked cards, search nested values and copy a path. Open a local JSON file without sending a request.</p>
                   </section>
             </aside>
           </div>
@@ -247,7 +251,7 @@ echo &#39;{&quot;orders&quot;:[{&quot;total&quot;:19.90}]}&#39; | pp graph --fin
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.11.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

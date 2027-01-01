@@ -33,7 +33,7 @@
     <meta name="twitter:description" content="Load Cap’n Proto schemas and call concrete bootstrap methods with exact 64-bit values, verified TLS, deadlines, cancellation and JSON export." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cap’n Proto workbench","description":"Load Cap’n Proto schemas and call concrete bootstrap methods with exact 64-bit values, verified TLS, deadlines, cancellation and JSON export.","url":"https://protopeek.shreyam1008.com.np/capnp-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/capnp-workbench/","dateModified":"2026-12-18","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/capnp-workbench.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Cap’n Proto workbench","item":"https://protopeek.shreyam1008.com.np/capnp-workbench/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cap’n Proto workbench","description":"Load Cap’n Proto schemas and call concrete bootstrap methods with exact 64-bit values, verified TLS, deadlines, cancellation and JSON export.","url":"https://protopeek.shreyam1008.com.np/capnp-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/capnp-workbench/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/capnp-workbench.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Cap’n Proto workbench","item":"https://protopeek.shreyam1008.com.np/capnp-workbench/"}]}}</script>
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,7 +69,7 @@
               <p>How do I inspect a Cap’n Proto service?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.11.0
+      <i aria-hidden="true"></i>Stable · v0.12.1
     </span>
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
@@ -149,6 +149,7 @@
 <p>TLS verifies both the certificate chain and server identity. Advanced controls accept a server name override and additional CA certificates. Verification cannot be disabled. Each call opens one connection and has a configurable 0.1–30 second deadline; calls are never automatically retried.</p>
 <h3 id="iterate-on-a-schema"><span id="iterate-on-a-schema-current-source">Iterate on a schema</span></h3>
 <p>Filter <strong>Find a method</strong> to one match and press <strong>Enter</strong> to edit its request. Switching methods keeps up to eight other edited drafts in memory for this schema, including bindings and plan rows. Closing the advanced panel keeps the rows; reopen it and review the plan again before running. Changing the target or inputs also requires a new review, even if you change them back. Selecting new schema files, reloading the schema or leaving clears the drafts.</p>
+<p>Use <a href="/http-workbench/#explore-json-as-a-graph">Graph</a> beside a request, a plan step or the response. A result such as <code>{&quot;sum&quot;:&quot;9007199254740997&quot;}</code> keeps the exact Int64 string. A draft can be inspected before opening a connection.</p>
 <p><strong>Format JSON</strong> changes only whitespace. The editor shows UTF-8 bytes against the 64 KiB limit. <strong>Ctrl+Enter</strong> (<strong>Cmd+Enter</strong> on macOS) in Request JSON or the endpoint form calls the selected method only. A capability plan requires <strong>Run reviewed plan</strong>.</p>
 <p>The response shows the requested and connected addresses. An editor-changed notice identifies earlier evidence after edits. For a stopped plan, inspect the failed step alongside any earlier results. Activity counts successful results, not sent steps: one for a successful single call, or the completed steps before a plan stops. A failed first step counts zero. Schema loading and review do not create Activity entries. The call entry excludes the target, schema, parameters and response content.</p>
 <h2 id="json-representation">JSON representation</h2>
@@ -211,7 +212,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.11.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

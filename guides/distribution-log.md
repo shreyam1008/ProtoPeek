@@ -1,5 +1,28 @@
 # ProtoPeek distribution log
 
+## v0.12.1 release checkpoint — 1 January 2027
+
+[v0.12.1](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1) was published from `90d86245f61210e4a47390f999332cb67328cc6c` (release `506296418`).
+All 25 public files matched the verified draft, including checksums and the Snap.
+Verified 23 attestations against the tag and source, and eight SPDX inventories.
+The v0.12.0 draft stayed unpublished after a 320 px check exposed an off-screen
+search button. v0.12.1 includes that fix. Upgrade tests started from v0.11.0.
+
+| Channel | Verification |
+| --- | --- |
+| Source and packaging | [JSON graph](https://github.com/shreyam1008/ProtoPeek/pull/48), [mobile fix](https://github.com/shreyam1008/ProtoPeek/pull/49), [master](https://github.com/shreyam1008/ProtoPeek/actions/runs/53115318714) and [release](https://github.com/shreyam1008/ProtoPeek/actions/runs/53115766751) passed, including the Snap lifecycle. |
+| Direct installers | [Draft](https://github.com/shreyam1008/ProtoPeek/actions/runs/53116864302) and [public](https://github.com/shreyam1008/ProtoPeek/actions/runs/53117190374) checks passed fresh installation and v0.11.0 upgrades on Linux x64 and Windows x64. Both macOS archives passed static checks. Native macOS direct installation and upgrade remain pending. |
+| Homebrew | [Formula](https://github.com/shreyam1008/homebrew-tap/pull/13) and [main CI](https://github.com/shreyam1008/homebrew-tap/actions/runs/53118027495) passed on Linux and macOS. |
+| Scoop | [Manifest](https://github.com/shreyam1008/scoop-bucket/pull/25) and [Windows CI](https://github.com/shreyam1008/scoop-bucket/actions/runs/53117884973) passed. |
+| APT | [Publication](https://github.com/shreyam1008/ProtoPeek/actions/runs/53117164768) and [Ubuntu install, upgrade and removal](https://github.com/shreyam1008/ProtoPeek/actions/runs/53117470990) passed. Verified both signatures, all six indexes and three package hashes. |
+| Microsoft Store | Verified the [x64 candidate](https://github.com/shreyam1008/ProtoPeek/actions/runs/53117164705) against the release archive. Submission and certification remain pending. |
+
+The Linux `pp update` check upgraded both v0.11.0 commands to the exact public
+archive bytes. On the public Linux build Chromium and Firefox found a nested
+value in a 48,002-value response. The same JSON input produced identical nodes
+via direct CLI, paired CLI and MCP. The previous profile kept a saved HTTP
+request and a completed download. See the [screenshot record](screenshots.json).
+
 ## v0.11.0 release checkpoint — 18 December 2026
 
 Stable [v0.11.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.11.0) was published from

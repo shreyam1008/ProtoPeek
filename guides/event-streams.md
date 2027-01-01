@@ -39,6 +39,9 @@ one-way latency. A disconnected or capped stream is not a complete history of th
   names, IDs and subprotocols. Press **Down** to reach the rows, then **Up**, **Down**,
   **Home** or **End** to inspect them. The selected detail stays readable when filtered out
   or when its row rolls off the timeline. **Escape** clears a focused filter or closes detail.
+- For JSON text, choose [Graph](http-workbench.md#explore-json-as-a-graph) in
+  the event detail. Search the selected message and copy a value or its path.
+  You can also inspect an unsent WebSocket text draft without sending it.
 - **Copy data** copies the message as displayed, including base64 for binary messages.
   **Copy event ID** helps prepare an SSE resume header. Neither action reconnects.
 - **Load into message** puts a sent or received WebSocket payload and its encoding into the
