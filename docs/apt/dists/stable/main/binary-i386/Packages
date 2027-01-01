@@ -1,13 +1,13 @@
 Package: protopeek
-Version: 0.11.0
+Version: 0.12.1
 Architecture: i386
 Maintainer: Shreyam Adhikari <shreyam1008@gmail.com>
-Installed-Size: 41050
-Filename: pool/main/d/protopeek/protopeek_0.11.0_i386.deb
-Size: 15294172
-MD5sum: dbf99ff1ac4d5d2ca9d738f16f0daed6
-SHA1: f0d6e534637fe50a4055cb99221fdb31df5ccb4a
-SHA256: 89bebd21e4b30996d93b657eeb6aea21f6e24285702a45ac04474120ee146cb0
+Installed-Size: 41083
+Filename: pool/main/d/protopeek/protopeek_0.12.1_i386.deb
+Size: 15321132
+MD5sum: b2ad0ea1133e9fbcd3365a81f33d8cfa
+SHA1: 3d55e2645e288111fd2e647fe118f0c23cdb5888
+SHA256: 1b85f3752fbb99b3b75fd52192c10a30069301792d6648609a8718ee9122f5c0
 Section: net
 Priority: optional
 Homepage: https://protopeek.shreyam1008.com.np/

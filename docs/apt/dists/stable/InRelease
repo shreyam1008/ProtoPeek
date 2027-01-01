@@ -8,25 +8,25 @@ Codename: stable
 Architectures: amd64 arm64 i386
 Components: main
 Description: APT repository for protopeek
-Date: Fri, 18 Dec 2026 15:09:56 +0000
+Date: Fri, 01 Jan 2027 09:08:21 +0000
 MD5Sum:
- d43c2e4c6fb5bc715d45315a4b862b37              538 main/binary-amd64/Packages
- 1067ffce48427a331fece8975e14bc9e              397 main/binary-amd64/Packages.gz
- 6d8cd7f4ca125cd8bb4281d359af9def              538 main/binary-arm64/Packages
- e174743691ccc72fae43324679925cc9              399 main/binary-arm64/Packages.gz
- 286840a8050dd5f31e2f638da1c55ba4              536 main/binary-i386/Packages
- 813398e8a8efc84293373de06fef8eda              399 main/binary-i386/Packages.gz
+ fa49e081471f25e9eed906cbc85efe4e              538 main/binary-amd64/Packages
+ a049a26bb6fdf4b000577044111432a2              399 main/binary-amd64/Packages.gz
+ 35803a6120e3850426b76f06ab0b9eb0              538 main/binary-arm64/Packages
+ dec317e039c72a295f152e074132fb17              398 main/binary-arm64/Packages.gz
+ 64432fac64513ac28cbfbfa0aba1e605              536 main/binary-i386/Packages
+ 53b6e3ab7392bb4784154a8ea72f4411              398 main/binary-i386/Packages.gz
 SHA256:
- 4e68e4660f7c719a39d2b1837b1db9d17aeaee5f103dea962e40d5893220b51f              538 main/binary-amd64/Packages
- c57c0d3b12960e3a84084ae6d322a209f5a8dfae74f5279b32eb248f81623d06              397 main/binary-amd64/Packages.gz
- a8295097f3e4e503fd3745648e3a877b89b6b51a874eb633b20bdcc34097f727              538 main/binary-arm64/Packages
- 757660fd21d401add883e33bb44159b11920077b39daa67446dcb6994a5b1da2              399 main/binary-arm64/Packages.gz
- 2f505b01aff96265736d1f8f22a700de996e7471d75e5b8a8b33f5d1fb72b9e4              536 main/binary-i386/Packages
- a80689ba79212a36b164a5b1e37c1544d8667818000dba61806e35fc0d14e510              399 main/binary-i386/Packages.gz
+ 80161286e7767c10d2d13ca84e72011789eba0c69d27ef5335a44f9beb8a9b72              538 main/binary-amd64/Packages
+ 3d76c35b805cab745b7867e5307483dbcf23766f7a6011c54ad4be349e455a21              399 main/binary-amd64/Packages.gz
+ 82bb44a376368923c832b388e3e0be8b20655484e787dcb346f7d172a273d4fd              538 main/binary-arm64/Packages
+ 0d884f4733045f47d287f745185befba0478a07828a9ddb4fc2d64c6b0142eaf              398 main/binary-arm64/Packages.gz
+ 1c9eca7ea1e4a4bc40d0060e9a7af39ccf21bdadf10d873b12fa4d83858e82cf              536 main/binary-i386/Packages
+ 15c21592870b2afe421f8c91beea69edaed8cea36a1a978872bb7da362897a36              398 main/binary-i386/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYIAB0WIQRWqgcLoV6Ys/OoJ8K5mQbkT0vPfwUCayVMxAAKCRC5mQbkT0vP
-f7aOAP9cyRf9YYYtKug1+mf8YhODbQZCFJY0VUtxYC3CjRjzOgEA3NQyXbnTM1na
-jeGOto1N5gnM/ZcRNSuja7GMsNQd6QE=
-=VOEF
+iHUEARYIAB0WIQRWqgcLoV6Ys/OoJ8K5mQbkT0vPfwUCazdtBQAKCRC5mQbkT0vP
+f28OAP4z4/4DcZrNncWmEWb3n+FvSZpnbzwro3t5YvsH7e7o/AD/T0820xQKBMQe
+NJJAGihk5RZf5oli/6eAkpYREiY5tg0=
+=zuMF
 -----END PGP SIGNATURE-----
