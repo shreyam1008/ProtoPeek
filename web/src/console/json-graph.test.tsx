@@ -84,7 +84,10 @@ it('opens one immutable snapshot, finds off-page values, copies a pointer and ex
   fireEvent.click(dialog.getByRole('button', { name: 'Collapse' }));
   const search = dialog.getByRole('searchbox');
   fireEvent.change(search, { target: { value: '900719' } });
-  fireEvent.keyDown(search, { key: 'Enter' });
+  expect(dialog.getByText('/a~1b/12')).toBeVisible();
+  fireEvent.change(search, { target: { value: '/a~1b/0' } });
+  expect(dialog.getByText('/a~1b/0')).toBeVisible();
+  fireEvent.change(search, { target: { value: '/a~1b/12' } });
   expect(dialog.getByText('/a~1b/12')).toBeVisible();
   fireEvent.click(dialog.getByText('Copy path'));
   await dialog.findByText('Path copied.');
@@ -103,7 +106,15 @@ it('keeps ordinary text quiet and suppresses ambiguous pointers without losing v
   expect(screen.queryByRole('button')).toBeNull();
   view.rerender(<GraphButton name="Event" source='{"a":1,"a":2}' optional />);
   fireEvent.click(screen.getByRole('button', { name: 'Graph' }));
-  fireEvent.click(await screen.findByText('2', { selector: 'code' }));
+  const search = await screen.findByRole('searchbox');
+  fireEvent.change(search, { target: { value: '/a' } });
+  expect(screen.getByText('1/2')).toBeVisible();
+  fireEvent.keyDown(search, { key: 'Enter', shiftKey: true });
+  expect(screen.getByText('2/2')).toBeVisible();
+  expect(screen.getByText('2', { selector: 'code' }).closest('button')).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
   expect(screen.getByText('Copy path')).toBeDisabled();
   expect(screen.getByText('Copy value')).toBeEnabled();
 });

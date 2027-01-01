@@ -93,6 +93,27 @@ export function pointer(field: Field) {
   return { path: parts.length ? `/${parts.reverse().join('/')}` : '', ambiguous };
 }
 
+// Resolve a pasted pointer one level at a time. Building every absolute path can
+// multiply a large ancestor key by tens of thousands of descendants.
+export function searchGraph(root: Field, fields: Field[], query: string) {
+  if (!query) return [];
+  if (query.startsWith('/') && !/~(?![01])/.test(query)) {
+    let hits = [root];
+    for (const part of query.slice(1).split('/')) {
+      const key = part.replaceAll('~1', '/').replaceAll('~0', '~');
+      hits = hits.flatMap((f) => f.children.filter((child) => child.key === key));
+      if (!hits.length) break;
+    }
+    if (hits.length) return hits;
+  }
+  const q = query.toLowerCase();
+  return fields.filter(
+    (f) =>
+      (f.parent && f.key.toLowerCase().includes(q)) ||
+      (f.type !== 'array' && f.type !== 'object' && f.value.toLowerCase().includes(q))
+  );
+}
+
 export const pageSize = 8;
 export const maxCards = 40;
 export const width = 268;

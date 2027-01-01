@@ -99,8 +99,9 @@ snapshot when closed. Existing request history and storage settings still apply.
    scroll or swipe to pan. Use the zoom controls or fit the graph in the window.
    On phones, start with the root and open a branch. Long lists page eight rows
    at a time.
-2. Search for a key or scalar value. Press **Enter** or **Shift+Enter** to step
-   through matches, including collapsed branches and other pages. Select a card
+2. Search for a key or scalar value, or paste a JSON Pointer to jump to that
+   path. The first match appears as you type. Press **Enter** or **Shift+Enter**
+   to step through matches, including collapsed branches and other pages. Select a card
    heading and choose **Focus** to start there. Use **Up** or **Root** to return.
 3. Select a row. **Source** shows the selected JSON, **Copy value** copies that
    JSON, and **Copy path** copies an RFC 6901 JSON Pointer. For example,

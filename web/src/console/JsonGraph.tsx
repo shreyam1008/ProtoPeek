@@ -22,6 +22,7 @@ import {
   pointer,
   preview,
   readGraph,
+  searchGraph,
   width,
 } from './json-graph';
 import './json-graph.css';
@@ -164,16 +165,7 @@ function Explorer({
   const graph = useMemo(() => layout(start, open, pages), [start, open, pages]);
   const { path, ambiguous } = useMemo(() => pointer(selected), [selected]);
   const container = selected.type === 'array' || selected.type === 'object';
-  const matches = useMemo(() => {
-    const q = query.toLowerCase();
-    return q
-      ? fields.filter(
-          (f) =>
-            (f.parent && f.key.toLowerCase().includes(q)) ||
-            (!(f.type === 'array' || f.type === 'object') && f.value.toLowerCase().includes(q))
-        )
-      : [];
-  }, [fields, query]);
+  const [matches, setMatches] = useState<Field[]>([]);
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(''), 3200);
@@ -205,8 +197,8 @@ function Explorer({
     setZoom(1);
     select(row);
   }
-  function showHit(n: number) {
-    const hit = matches[n];
+  function showHit(n: number, results = matches) {
+    const hit = results[n];
     setIndex(n);
     if (hit) focus(hit.parent ?? hit, hit);
   }
@@ -249,8 +241,7 @@ function Explorer({
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  const advance = (step: number) =>
-    showHit(((index < 0 && step < 0 ? 0 : index) + step + matches.length) % matches.length);
+  const advance = (step: number) => showHit((index + step + matches.length) % matches.length);
   return (
     <>
       <div className="jg-tools">
@@ -261,20 +252,24 @@ function Explorer({
             aria-label="Search JSON keys and values"
             title="Press Enter for the next match or Shift+Enter for the previous one"
             maxLength={4096}
-            placeholder="Find key or value"
+            placeholder="Find key, value or /path"
             spellCheck={false}
             autoComplete="off"
             value={query}
             onChange={(event) => {
-              setQuery(event.target.value);
-              setIndex(-1);
+              const text = event.target.value;
+              const results = searchGraph(root, fields, text);
+              setQuery(text);
+              setMatches(results);
+              showHit(0, results);
             }}
             onKeyDown={(event) => {
-              if (event.key === 'Enter' && matches.length) advance(event.shiftKey ? -1 : 1);
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing && matches.length)
+                advance(event.shiftKey ? -1 : 1);
             }}
           />
           <small role="status">
-            {query ? `${index < 0 ? '' : `${index + 1}/`}${matches.length}` : ''}
+            {query ? (matches.length ? `${index + 1}/${matches.length}` : '0') : ''}
           </small>
           <button
             type="button"
