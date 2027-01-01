@@ -2,7 +2,7 @@
 
 **ProtoPeek v0.11.0** has 31 local tools available through MCP over stdio and `pp agent`.
 
-**Current source · v0.12.0 candidate** adds the 32nd tool, `json_graph`. Supply
+**Current source · v0.12.1 candidate** adds the 32nd tool, `json_graph`. Supply
 JSON as a string to preserve numeric tokens and duplicate keys. For example:
 
 ```sh

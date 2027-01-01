@@ -119,7 +119,7 @@
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
                 <p><strong>ProtoPeek v0.11.0</strong> has 31 local tools available through MCP over stdio and <code>pp agent</code>.</p>
-<p><strong>Current source · v0.12.0 candidate</strong> adds the 32nd tool, <code>json_graph</code>. Supply JSON as a string to preserve numeric tokens and duplicate keys. For example:</p>
+<p><strong>Current source · v0.12.1 candidate</strong> adds the 32nd tool, <code>json_graph</code>. Supply JSON as a string to preserve numeric tokens and duplicate keys. For example:</p>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-label="Local AI agents code example"><code data-lang="sh">echo &#39;{&quot;source&quot;:&quot;{\&quot;orders\&quot;:[{\&quot;total\&quot;:19.90}]}&quot;,&quot;find&quot;:&quot;total&quot;}&#39; | pp agent call json_graph</code></pre>
 <p>The same MCP input accepts <code>path</code> (a JSON Pointer), <code>depth</code> (1–128), <code>find</code> and <code>values</code> (opt in to short previews). The caller supplies all data within the 128 KiB argument limit. There is no path to a local file, URL or earlier response. Keys and paths are visible in results. Share only authorized data. For local files, see <a href="/http-workbench/#explore-json-as-a-graph">pp graph</a>.</p>
 <p>This release adds two read-only tools for <a href="/inspect-desktop/#paired-cli-and-mcp">Inspect for Desktop</a>. <code>desktop_inspect</code> lists same-user apps or samples one process tree after an explicit local inspection request. <code>site_inspect</code> groups origin-only measurements from a tab. Run <code>pp agent tools</code> to check the tool names and inputs in your local binary.</p>

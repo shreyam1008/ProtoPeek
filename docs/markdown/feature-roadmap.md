@@ -18,11 +18,12 @@ actually supplies. The versions below describe the order of work, not release da
 | v0.9.0 | Published history | Carry a target between tools, see the outcome and recover the next draft |
 | v0.10.0 | Published history | Download files and media in one queue and share them from the workbench or terminal |
 | v0.11.0 | Published stable | Inspect an app or browser tab, find tools and update direct installations |
-| v0.12.0 | Current source | Explore JSON in linked cards, a terminal or MCP |
+| v0.12.1 | Current source | Explore JSON in linked cards, a terminal or MCP |
 | Next | Proposed | Repeat a diagnosis and recover work across interruptions |
 | v1.0 | Candidates | Documented compatibility, tested upgrades and support boundaries |
 
-## v0.12.0 · JSON graph
+<a id="v0-12-0-json-graph"></a>
+## v0.12.1 · JSON graph
 
 Choose **Graph** on a JSON draft, response or report. Explore one message,
 search hidden branches and copy the selected value or its JSON Pointer. See

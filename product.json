@@ -16,7 +16,7 @@
   },
   "versionSource": "Git tag consumed by .goreleaser.yml",
   "releaseCandidate": {
-    "version": "0.12.0",
+    "version": "0.12.1",
     "status": "prepared"
   },
   "verifyCommand": "make ci",

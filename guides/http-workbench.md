@@ -82,7 +82,7 @@ body. **Filter headers** checks names and values and keeps repeated fields in or
 
 ## Explore JSON as a graph
 
-**Current source · v0.12.0 candidate.** Choose **Graph** next to the response body.
+**Current source · v0.12.1 candidate.** Choose **Graph** next to the response body.
 To inspect a file or clipboard sample, choose **Body** on the request side with
 an empty body or **None** selected, then **Open JSON**. Paste one JSON value
 and choose **Show graph**, or choose a UTF-8 JSON file. This does not edit the
