@@ -218,8 +218,8 @@ describe('public site', () => {
     }
     const images = Array.from(page.querySelectorAll('img'), (image) => image.getAttribute('src'));
     expect(images).toEqual(
-      ['http', 'downloads', 'desktop', 'activity', 'extensions'].map(
-        (name) => `/assets/protopeek-v${publishedVersion}-${name}-20261218.webp`
+      ['graph', 'downloads', 'desktop', 'activity', 'extensions'].map(
+        (name) => `/assets/protopeek-v${publishedVersion}-${name}-20270101.webp`
       )
     );
     expect(page.querySelectorAll('script, iframe, video, audio, object, embed')).toHaveLength(0);
@@ -234,6 +234,10 @@ describe('public site', () => {
     ['NetBird', '/netbird-connection/'],
     ['request monitoring', '/session-activity/'],
     ['app traffic', '/inspect-desktop/'],
+    ['JSON graph', '/http-workbench/'],
+    ['pp graph', '/http-workbench/'],
+    ['JSON Pointer', '/http-workbench/'],
+    ['MCP json_graph', '/ai-agents/'],
     ['DevTools HAR', '/inspect-desktop/'],
     ['desktop_inspect', '/inspect-desktop/'],
     ['gallery-dl', '/media-downloads/'],
@@ -307,15 +311,18 @@ describe('public site', () => {
     expect(
       within(evidence).getByRole('img', { name: /Downloads with selected page links/ })
     ).toHaveAttribute('loading', 'lazy');
-    expect(evidence).toHaveTextContent('published v0.11.0 Linux package on 18 December 2026');
+    expect(evidence).toHaveTextContent('published v0.12.1 Linux package on 1 January 2027');
     for (const image of within(evidence).getAllByRole('img')) {
       expect(image).toHaveAttribute('width', '1440');
       expect(image).toHaveAttribute('height', '900');
       expect(image.closest('a')).toHaveAttribute('href', image.getAttribute('src'));
     }
     const hero = screen.getByRole('img', {
-      name: /HTTP workbench showing a 200 response from a local example service/,
+      name: /JSON graph linking a local order response/,
     });
+    expect(
+      screen.getByRole('link', { name: /find a nested value and copy its path/i })
+    ).toHaveAttribute('href', '/http-workbench/#explore-json-as-a-graph');
     expect(hero).toHaveAttribute('fetchpriority', 'high');
     expect(hero).not.toHaveAttribute('loading');
     expect(hero).toHaveAttribute('width', '1440');

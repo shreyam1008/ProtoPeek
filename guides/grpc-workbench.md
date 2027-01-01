@@ -77,6 +77,12 @@ Later messages do not move focus. A failed method-schema load keeps the method n
 target controls available, with Retry and a way to reconnect. Startup failures have a separate
 retry. Leaving this tool cancels its active call.
 
+Choose [Graph](http-workbench.md#explore-json-as-a-graph) beside a request or one
+selected message. On **Status**, choose **Graph full response** for the response
+export with filtered metadata. For a structured error, use **Graph** next to
+the details and search for `reason` or `domain`. The graph is a snapshot:
+close it to see later messages or cancel the stream.
+
 **Filter responses** searches messages and shows the matching count.
 **Escape** clears it. Tab to the selected message and use **Up**, **Down**, **Home** or
 **End** to inspect the visible messages. Timing gaps still use consecutive messages in the

@@ -1,6 +1,6 @@
 # Optional tools with Extensions
 
-**ProtoPeek v0.11.0** has **37 entries**, six native workbenches and
+**ProtoPeek v0.12.1** has **37 entries**, six native workbenches and
 **21 managed companions**, including kubectl. Availability depends on the host
 operating system and architecture. Native-client/account acceptance remains separate.
 
@@ -48,7 +48,7 @@ scan, capture, sign-in flow, model download or service. Cancelling a slow check 
 an OS filesystem lookup already waiting may still finish.
 
 Choose **Guide** to walk through the controls and prerequisites of the selected tool.
-Standard v0.11.0 builds include aria2 on Windows x64 and Linux x64, arm64 and x86.
+Standard v0.12.1 builds include aria2 on Windows x64 and Linux x64, arm64 and x86.
 Start a download to prepare it offline. For earlier lightweight Windows
 releases such as v0.9.0, the Store package builder included the verified
 offline ZIP inside the MSIX. See the

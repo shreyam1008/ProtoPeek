@@ -151,38 +151,38 @@ const networkJourneys = [
 ] as const;
 
 const requestScreenshot = {
-  src: '/assets/protopeek-v0.11.0-http-20261218.webp',
-  alt: 'ProtoPeek v0.11.0 HTTP workbench showing a 200 response from a local example service',
+  src: '/assets/protopeek-v0.12.1-graph-20270101.webp',
+  alt: 'ProtoPeek v0.12.1 JSON graph linking a local order response to its customer, items and delivery details',
   width: 1440,
   height: 900,
-  label: 'v0.11.0 Linux · HTTP request and response',
+  label: 'v0.12.1 Linux · Interactive JSON graph',
 } as const;
 
 const verifiedScreenshots = [
   {
-    src: '/assets/protopeek-v0.11.0-downloads-20261218.webp',
-    alt: 'ProtoPeek v0.11.0 Downloads with selected page links beside a live audio download and three completed files',
+    src: '/assets/protopeek-v0.12.1-downloads-20270101.webp',
+    alt: 'ProtoPeek v0.12.1 Downloads with selected page links beside a live audio download and three completed files',
     width: 1440,
     height: 900,
     label: 'Downloads · Pick files from a page',
   },
   {
-    src: '/assets/protopeek-v0.11.0-desktop-20261218.webp',
-    alt: 'ProtoPeek v0.11.0 Inspect for Desktop showing live TCP traffic for a Chromium process tree',
+    src: '/assets/protopeek-v0.12.1-desktop-20270101.webp',
+    alt: 'ProtoPeek v0.12.1 Inspect for Desktop showing live TCP traffic for a Chromium process tree',
     width: 1440,
     height: 900,
     label: 'Inspect for Desktop · Find the process behind a connection',
   },
   {
-    src: '/assets/protopeek-v0.11.0-activity-20261218.webp',
-    alt: 'ProtoPeek v0.11.0 Session activity showing a successful HTTP request and a 503 response',
+    src: '/assets/protopeek-v0.12.1-activity-20270101.webp',
+    alt: 'ProtoPeek v0.12.1 Session activity showing a successful HTTP request and a 503 response',
     width: 1440,
     height: 900,
     label: 'Session activity · Compare outcomes',
   },
   {
-    src: '/assets/protopeek-v0.11.0-extensions-20261218.webp',
-    alt: 'ProtoPeek v0.11.0 Extension store with search, filters and tool versions',
+    src: '/assets/protopeek-v0.12.1-extensions-20270101.webp',
+    alt: 'ProtoPeek v0.12.1 Extension store with search, filters and tool versions',
     width: 1440,
     height: 900,
     label: 'Extensions · Check requirements',
@@ -331,15 +331,16 @@ function Hero() {
             Find, reach, and inspect services <span className="text-wire-soft">locally.</span>
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-300 sm:text-lg">
-            Send an HTTP request, call gRPC or watch a live stream. Use{' '}
+            Send an HTTP request, call gRPC or watch a stream. Explore JSON responses as linked
+            cards. Use{' '}
             <a
               className="text-wire-soft underline underline-offset-4"
               href={publicPagePath('desktop')}
             >
               Inspect for Desktop
             </a>{' '}
-            to trace app connections or review a tab’s requests. A local Go app does the work; your
-            browser provides the interface.
+            to trace app or browser traffic. A local Go app does the work; your browser provides the
+            interface.
           </p>
           <div className="mt-7 flex max-w-md flex-wrap gap-3">
             <a
@@ -367,7 +368,7 @@ function Hero() {
             >
               <span className="flex min-w-0 items-center gap-2">
                 <span className="size-1.5 shrink-0 rounded-full bg-ok" />
-                <span className="truncate">Inspect · HTTP</span>
+                <span className="truncate">Inspect · HTTP · JSON graph</span>
               </span>
               <span className="shrink-0">v{stableVersion} · Linux</span>
             </p>
@@ -390,8 +391,11 @@ function Hero() {
             </a>
           </div>
           <figcaption className="mt-3 text-xs leading-relaxed text-neutral-400">
-            A real GET to a local example service. Open the screenshot to read the JSON response,
-            status and timing.
+            A local order response, opened in <strong>Graph</strong>.{' '}
+            <a className="site-link" href="/http-workbench/#explore-json-as-a-graph">
+              Find a nested value and copy its path
+            </a>
+            .
           </figcaption>
         </figure>
 
@@ -722,7 +726,7 @@ function Evidence() {
           </div>
           <p className="max-w-xl text-base leading-relaxed text-neutral-400 lg:justify-self-end">
             Pick files from a page, watch app traffic or check a result. Captured from the published
-            v0.11.0 Linux package on 18 December 2026.
+            v0.12.1 Linux package on 1 January 2027.
           </p>
         </div>
 
@@ -834,7 +838,7 @@ function Install() {
                 </span>
                 <span data-note="unix">
                   Tested on Linux x64. Homebrew passed on macOS. The macOS direct installer and
-                  upgrade checks for v0.11.0 are pending.
+                  upgrade checks for v0.12.1 are pending.
                 </span>
               </p>
               <noscript>

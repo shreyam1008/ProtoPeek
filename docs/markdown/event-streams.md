@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/event-streams/)
 
-**Stable · v0.11.0.** Filter a bounded WebSocket or SSE timeline. Loading a WebSocket message into the composer does not send it.
+**Stable · v0.12.1.** Filter a bounded WebSocket or SSE timeline. Loading a WebSocket message into the composer does not send it.
 
 Open **Inspect → Event streams** to observe a service’s live messages through the local Go
 process. WebSocket and Server-Sent Events are available in stable v0.6.1. They retain their own
@@ -45,6 +45,9 @@ one-way latency. A disconnected or capped stream is not a complete history of th
   names, IDs and subprotocols. Press **Down** to reach the rows, then **Up**, **Down**,
   **Home** or **End** to inspect them. The selected detail stays readable when filtered out
   or when its row rolls off the timeline. **Escape** clears a focused filter or closes detail.
+- For JSON text, choose [Graph](https://protopeek.shreyam1008.com.np/http-workbench/#explore-json-as-a-graph) in
+  the event detail. Search the selected message and copy a value or its path.
+  You can also inspect an unsent WebSocket text draft without sending it.
 - **Copy data** copies the message as displayed, including base64 for binary messages.
   **Copy event ID** helps prepare an SSE resume header. Neither action reconnects.
 - **Load into message** puts a sent or received WebSocket payload and its encoding into the
@@ -77,4 +80,4 @@ Network and service permissions still belong to the host and upstream service.
 
 ## Task guides
 
-- [WebSocket vs SSE](https://protopeek.shreyam1008.com.np/websocket-vs-sse/) — Stable · v0.11.0
+- [WebSocket vs SSE](https://protopeek.shreyam1008.com.np/websocket-vs-sse/) — Stable · v0.12.1

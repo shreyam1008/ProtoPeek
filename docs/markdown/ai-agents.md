@@ -4,25 +4,27 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/ai-agents/)
 
-**Stable · v0.11.0.** Browse 31 CLI and MCP tools before pairing. With read-only access, inspect an app’s connections, review tab requests or check a transfer.
+**Stable · v0.12.1.** Browse 32 CLI and MCP tools before pairing. Use json_graph to explore supplied JSON, or inspect an app’s connections and review tab requests with read-only access.
 
-**ProtoPeek v0.11.0** has 31 local tools available through MCP over stdio and `pp agent`.
+**ProtoPeek v0.12.1** has 32 local tools available through MCP over stdio and `pp agent`.
 
-**Current source · v0.12.1 candidate** adds the 32nd tool, `json_graph`. Supply
-JSON as a string to preserve numeric tokens and duplicate keys. For example:
+After [pairing](#connect-and-watch), use the read-only `json_graph` tool to find
+a field in supplied JSON. Pass `source` as a string to preserve numeric tokens
+and duplicate keys. For example:
 
 ```sh
 echo '{"source":"{\"orders\":[{\"total\":19.90}]}","find":"total"}' | pp agent call json_graph
 ```
 
-The same MCP input accepts `path` (a JSON Pointer), `depth` (1–128), `find`
-and `values` (opt in to short previews). The caller supplies all data within the
-128 KiB argument limit. There is no path to a local file, URL or earlier response.
-Keys and paths are visible in results. Share only authorized data. For local
-files, see [pp graph](https://protopeek.shreyam1008.com.np/http-workbench/#explore-json-as-a-graph).
+The result includes the path `/orders/0/total`. To see the amount, add
+`"values":true`. Keys and paths are always visible. Share only authorized data.
 
+An MCP client calls `json_graph` with the same arguments: `source`, optional
+`path` (a JSON Pointer), `depth` (1–128), `find` and `values`. The tool reads
+only the supplied text within the 128 KiB argument limit. For local files or
+stdin, use [pp graph](https://protopeek.shreyam1008.com.np/http-workbench/#explore-json-as-a-graph).
 
-This release adds two read-only tools for [Inspect for Desktop](https://protopeek.shreyam1008.com.np/inspect-desktop/#paired-cli-and-mcp).
+v0.11.0 added two read-only tools for [Inspect for Desktop](https://protopeek.shreyam1008.com.np/inspect-desktop/#paired-cli-and-mcp).
 `desktop_inspect` lists same-user apps or samples one process tree after an explicit
 local inspection request. `site_inspect` groups origin-only measurements from a tab.
 Run `pp agent tools` to check the tool names and inputs in your local binary.

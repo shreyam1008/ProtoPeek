@@ -233,7 +233,7 @@ describe('release metadata', () => {
     );
     expect(llms).toContain('/media-downloads/#capture-from-a-tab');
     expect(llms).toContain(
-      'The 31 paired CLI/MCP tools include download_inspect, download_engine and local_transfer_cancel'
+      'The 32 paired CLI/MCP tools include download_inspect, download_engine and local_transfer_cancel'
     );
     expect(llms).toContain('Headscale HTTPS login-server flow and native NetBird');
     expect(llms).toContain(
@@ -423,23 +423,50 @@ describe('release metadata', () => {
         '69421679a00afdd3e25562d1342e8d093d1928d32e315d1c0f503a43c3ceb1a9'
       );
     }
-    const current = manifest.screenshots.filter(
-      (item) => item.releaseStatus === `published-v${stableVersion}`
+    const desktopRelease = manifest.screenshots.filter(
+      (item) => item.releaseStatus === 'published-v0.11.0'
     );
-    expect(current.map(({ file }) => file)).toEqual(
+    expect(desktopRelease.map(({ file }) => file)).toEqual(
       ['http', 'home', 'extensions', 'activity', 'downloads', 'downloads-mobile', 'desktop'].map(
-        (name) => `../web/site/public/assets/protopeek-v${stableVersion}-${name}-20261218.webp`
+        (name) => `../web/site/public/assets/protopeek-v0.11.0-${name}-20261218.webp`
       )
     );
-    const siteIndex = readRepositoryFile('web/site/index.html');
-    for (const item of current) {
+    for (const item of desktopRelease) {
       expect(item.sourceCommit).toBe('2bf5ed25d751b11d255e172d06485e20b702da6d');
       expect(item.artifactSha256).toBe(
         '7dcca543b88479b51e283a187cb5151a52f4558b793338610d0e981a0cd66a3b'
       );
+    }
+    const current = manifest.screenshots.filter(
+      (item) => item.releaseStatus === `published-v${stableVersion}`
+    );
+    expect(current.map(({ file }) => file)).toEqual(
+      [
+        'http',
+        'home',
+        'extensions',
+        'activity',
+        'downloads',
+        'downloads-mobile',
+        'desktop',
+        'graph',
+      ].map((name) => `../web/site/public/assets/protopeek-v${stableVersion}-${name}-20270101.webp`)
+    );
+    const siteIndex = readRepositoryFile('web/site/index.html');
+    for (const item of current) {
+      expect(item.sourceCommit).toBe('90d86245f61210e4a47390f999332cb67328cc6c');
+      expect(item.artifactSha256).toBe(
+        'a2a0ad730e6f26f79aafec51cc88f7ed0fa4307fccdf7c2254fff6864441508d'
+      );
       expect(siteIndex).toContain(item.file.replace('../web/site/public', ''));
     }
-    for (const item of [...previous, ...published, ...downloadsRelease, ...current]) {
+    for (const item of [
+      ...previous,
+      ...published,
+      ...downloadsRelease,
+      ...desktopRelease,
+      ...current,
+    ]) {
       expect(item.captureStage).toBe('post-publication');
       const image = readRepositoryBytes(`guides/${item.file}`);
       expect(image.subarray(8, 16).toString()).toBe('WEBPVP8L');

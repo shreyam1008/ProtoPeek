@@ -4,9 +4,9 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/extensions/)
 
-**Stable · v0.11.0.** Find 37 entries, six native workbenches and 21 managed companions. Install verified tools on demand or get the optional Chrome and Edge helper.
+**Stable · v0.12.1.** Find 37 entries, six native workbenches and 21 managed companions. Install verified tools on demand or get the optional Chrome and Edge helper.
 
-**ProtoPeek v0.11.0** has **37 entries**, six native workbenches and
+**ProtoPeek v0.12.1** has **37 entries**, six native workbenches and
 **21 managed companions**, including kubectl. Availability depends on the host
 operating system and architecture. Native-client/account acceptance remains separate.
 
@@ -54,7 +54,7 @@ scan, capture, sign-in flow, model download or service. Cancelling a slow check 
 an OS filesystem lookup already waiting may still finish.
 
 Choose **Guide** to walk through the controls and prerequisites of the selected tool.
-Standard v0.11.0 builds include aria2 on Windows x64 and Linux x64, arm64 and x86.
+Standard v0.12.1 builds include aria2 on Windows x64 and Linux x64, arm64 and x86.
 Start a download to prepare it offline. For earlier lightweight Windows
 releases such as v0.9.0, the Store package builder included the verified
 offline ZIP inside the MSIX. See the
@@ -267,6 +267,6 @@ entry does not require a new ProtoPeek plugin or background service.
 
 ## Task guides
 
-- [Add a Headscale account in Tailscale](https://protopeek.shreyam1008.com.np/tailscale-headscale/) — Stable · v0.11.0
-- [Check a NetBird peer connection](https://protopeek.shreyam1008.com.np/netbird-connection/) — Stable · v0.11.0
-- [From a private peer to a service](https://protopeek.shreyam1008.com.np/private-networks/) — Stable · v0.11.0
+- [Add a Headscale account in Tailscale](https://protopeek.shreyam1008.com.np/tailscale-headscale/) — Stable · v0.12.1
+- [Check a NetBird peer connection](https://protopeek.shreyam1008.com.np/netbird-connection/) — Stable · v0.12.1
+- [From a private peer to a service](https://protopeek.shreyam1008.com.np/private-networks/) — Stable · v0.12.1

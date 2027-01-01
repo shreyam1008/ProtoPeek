@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import product from '../../../product.json';
 import { featureRegistry } from '../console/app/feature-registry';
 import { parseCurlCommand } from '../console/http-curl-import';
+import { pointer, readGraph, searchGraph } from '../console/json-graph';
 import { parseOpenAPIText } from '../console/openapi';
 
 function readRepositoryFile(path: string) {
@@ -225,6 +226,24 @@ describe('connected public feature guides', () => {
     ]);
   });
 
+  it('uses the same JSON, path and exact amount in the viewer, CLI and MCP examples', () => {
+    const guide = parseHtml('docs/http-workbench/index.html');
+    const sample =
+      guide.querySelector('pre[aria-labelledby="explore-json-as-a-graph"] code')?.textContent ?? '';
+    const agents = parseHtml('docs/ai-agents/index.html');
+    const args = agents.body.textContent?.match(/echo '(.+)' \| pp agent call json_graph/)?.[1];
+    const input = JSON.parse(args ?? '{}');
+    expect(input.source).toBe(sample);
+    const { root, fields } = readGraph(sample);
+    const matches = searchGraph(root, fields, input.find);
+    expect(matches).toHaveLength(1);
+    const { path, ambiguous } = pointer(matches[0]);
+    expect(ambiguous).toBe(false);
+    expect(matches[0].value).toBe('19.90');
+    expect(guide.body.textContent).toContain(`pp graph --path ${path} --value response.json`);
+    expect(agents.body.textContent).toContain(path);
+  });
+
   it('distinguishes file integrity from publisher identity with a reproducible digest', () => {
     const guide = parseHtml('docs/file-checksums/index.html');
     expect(guide.querySelector('pre code')?.textContent?.trim()).toBe(
@@ -379,7 +398,7 @@ describe('connected public feature guides', () => {
     expect(text).toContain('Safe resume requires a strong ETag');
     expect(text).toContain('Native-client/account acceptance remains separate');
     expect(text).toContain(
-      'Standard v0.11.0 builds include aria2 on Windows x64 and Linux x64, arm64 and x86'
+      'Standard v0.12.1 builds include aria2 on Windows x64 and Linux x64, arm64 and x86'
     );
     expect(text).toContain('Headscale administration and integrated sign-in/elevation');
     expect(text).not.toContain(

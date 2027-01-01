@@ -39,6 +39,10 @@ and plan rows. Closing the advanced panel keeps the rows; reopen it and review t
 before running. Changing the target or inputs also requires a new review, even if you change
 them back. Selecting new schema files, reloading the schema or leaving clears the drafts.
 
+Use [Graph](http-workbench.md#explore-json-as-a-graph) beside a request, a
+plan step or the response. A result such as `{"sum":"9007199254740997"}` keeps
+the exact Int64 string. A draft can be inspected before opening a connection.
+
 **Format JSON** changes only whitespace. The editor shows UTF-8 bytes against the 64 KiB
 limit. **Ctrl+Enter** (**Cmd+Enter** on macOS) in Request JSON or the endpoint form calls
 the selected method only. A capability plan requires **Run reviewed plan**.

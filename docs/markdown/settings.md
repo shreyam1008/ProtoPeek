@@ -4,7 +4,7 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/settings/)
 
-**Stable · v0.11.0.** Workspace data links to browser exports and the host queue. Updates are manual; managed installs use their package manager.
+**Stable · v0.12.1.** Workspace data links to browser exports and the host queue. Updates are manual; managed installs use their package manager.
 
 ProtoPeek separates browser-only preferences from private host configuration. Stable v0.5.0 includes appearance, local interface preferences, and the reversible GoBarryGo bridge; Downloader host controls are included in v0.6.1 and v0.7.0.
 
