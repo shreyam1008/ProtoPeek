@@ -71,6 +71,32 @@ test('keeps malformed paths, unrelated assets and non-GET methods in the existin
   }
 });
 
+test('search reads only the generated guide directory, including legacy product names', async () => {
+  const origin = 'https://protopeek.shreyam1008.com.np';
+  const directory = '/.well-known/search-index.json';
+  const index = await fs.readFile(new URL(`../docs${directory}`, import.meta.url), 'utf8');
+  const fetch = async (request: Request) => {
+    expect(request.url).toBe(origin + directory);
+    expect(request.headers.has('cookie')).toBe(false);
+    return new Response(index);
+  };
+  const search = (q: string, method = 'GET') =>
+    worker.fetch(
+      new Request(`${origin}/.well-known/search?q=${q}`, {
+        method,
+        headers: { cookie: 'private' },
+      }),
+      { ASSETS: { fetch } }
+    );
+  expect(await (await search('about')).text()).toStartWith('# Search results\n\n- [ProtoPeek]');
+  expect(await (await search('gobarrygo')).text()).toContain('/downloader/');
+  expect(await (await search('json+graph')).text()).toContain('/http-workbench/');
+  expect(await (await search('unmatchedzzzz')).text()).toContain('No matching public guides');
+  expect((await search('a'.repeat(129))).status).toBe(400);
+  expect((await search('about', 'HEAD')).body).toBeNull();
+  expect((await search('about', 'POST')).status).toBe(405);
+});
+
 test('negotiates Markdown for GET and HEAD on the home page and guides', async () => {
   for (const method of ['GET', 'HEAD']) {
     for (const [route, alternate, canonical] of [

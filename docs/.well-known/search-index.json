@@ -1,0 +1,592 @@
+[
+  {
+    "path": "/",
+    "title": "ProtoPeek",
+    "description": "Inspect desktop app connections and browser requests locally. Test HTTP, gRPC, WebSocket/SSE and Cap’n Proto, diagnose networks and manage downloads.",
+    "keywords": [
+      "about"
+    ]
+  },
+  {
+    "path": "/docs/",
+    "title": "Features and guides",
+    "description": "Find a ProtoPeek tool or task: import API requests, check DNS and TLS, read PCAP files, compare routes, share services or verify a file transfer.",
+    "keywords": []
+  },
+  {
+    "path": "/install/",
+    "title": "Install ProtoPeek",
+    "description": "Install, upgrade, roll back, or remove ProtoPeek on macOS, Linux, and Windows with verified releases, Homebrew, Scoop, direct scripts, or Docker.",
+    "keywords": []
+  },
+  {
+    "path": "/open-a-service/",
+    "title": "Open a service from Home",
+    "description": "Open ProtoPeek locally, choose the right service address for HTTP or gRPC, and check the transport, port and path before sending a request.",
+    "keywords": [
+      "Home",
+      "service address",
+      "localhost",
+      "8844",
+      "first request",
+      "plaintext"
+    ]
+  },
+  {
+    "path": "/http-workbench/",
+    "title": "HTTP workbench",
+    "description": "Send HTTP and REST requests locally. Explore JSON responses as a graph, copy a JSON Pointer and inspect headers, redirects, TLS and timing.",
+    "keywords": [
+      "JSON graph",
+      "JSON Pointer",
+      "pp graph",
+      "Open JSON",
+      "SVG",
+      "nested values"
+    ]
+  },
+  {
+    "path": "/grpc-workbench/",
+    "title": "gRPC workbench",
+    "description": "Use ProtoPeek’s local gRPC workbench for reflection, proto files, streaming RPCs, metadata, trailers, Health checks, repeat runs, and saved requests.",
+    "keywords": []
+  },
+  {
+    "path": "/event-streams/",
+    "title": "WebSocket and SSE workbench",
+    "description": "Connect to WebSocket or SSE services locally, inspect bounded message timelines, send text or binary WebSocket data, and stop each session explicitly.",
+    "keywords": []
+  },
+  {
+    "path": "/capnp-workbench/",
+    "title": "Cap’n Proto workbench",
+    "description": "Load Cap’n Proto schemas and call concrete bootstrap methods with exact 64-bit values, verified TLS, deadlines, cancellation and JSON export.",
+    "keywords": []
+  },
+  {
+    "path": "/inspect-desktop/",
+    "title": "Inspect for Desktop",
+    "description": "Watch an app’s TCP connections and UDP sockets on Linux or Windows. Review requests from one browser tab with DevTools, the CLI or MCP.",
+    "keywords": [
+      "Inspect for Desktop",
+      "app traffic",
+      "PID",
+      "browser tab",
+      "DevTools HAR",
+      "TCP sent received",
+      "desktop_inspect",
+      "site_inspect"
+    ]
+  },
+  {
+    "path": "/security/",
+    "title": "Website security evidence",
+    "description": "Inspect historical certificate names and one consented public website response with bounded DNS, TLS, HTTP, header, redirect, and timing evidence.",
+    "keywords": []
+  },
+  {
+    "path": "/curl-import/",
+    "title": "Import a cURL request",
+    "description": "Preview a browser’s Copy as cURL command in a local HTTP editor. Check cookies, quoting, body, timeout and compression before sending the request.",
+    "keywords": [
+      "Copy as cURL",
+      "DevTools",
+      "HTTP headers",
+      "cookies",
+      "bash"
+    ]
+  },
+  {
+    "path": "/openapi-import/",
+    "title": "Import OpenAPI or Swagger JSON",
+    "description": "Try a working OpenAPI JSON example, load a Swagger or Scalar definition, and review path parameters, server URLs and example values before sending.",
+    "keywords": [
+      "OpenAPI import",
+      "Swagger UI",
+      "Scalar",
+      "REST API",
+      "JSON schema"
+    ]
+  },
+  {
+    "path": "/session-activity/",
+    "title": "Monitor requests in Session activity",
+    "description": "Monitor HTTP, gRPC, WebSocket, SSE and Cap’n Proto requests in one tab, filter errors and reopen an endpoint without replaying the request.",
+    "keywords": [
+      "request monitoring",
+      "session history",
+      "running requests",
+      "HTTP 503",
+      "gRPC status",
+      "errors",
+      "partial results"
+    ]
+  },
+  {
+    "path": "/grpc-reflection/",
+    "title": "Use gRPC without reflection",
+    "description": "Load a gRPC service contract from a browser folder, host proto paths or a compiled protoset. Resolve imports and distinguish schema errors from TLS failures.",
+    "keywords": [
+      "gRPC server reflection",
+      "protobuf",
+      "protoc",
+      "descriptor set",
+      "import path"
+    ]
+  },
+  {
+    "path": "/websocket-vs-sse/",
+    "title": "WebSocket vs SSE",
+    "description": "Choose a WebSocket or Server-Sent Events client. Compare an echo message with an SSE progress event, check replay IDs and troubleshoot a quiet stream.",
+    "keywords": [
+      "Server-Sent Events",
+      "Last-Event-ID",
+      "WebSocket echo",
+      "event stream",
+      "wss"
+    ]
+  },
+  {
+    "path": "/offline-security-review/",
+    "title": "Review your own website offline",
+    "description": "Read a copy of your own HTTP response headers or package.json in the browser. Compare enforced and report-only policies and interpret declared dependencies.",
+    "keywords": [
+      "CSP",
+      "HSTS",
+      "Referrer-Policy",
+      "response headers",
+      "package.json"
+    ]
+  },
+  {
+    "path": "/learn-grpc/",
+    "title": "Learn gRPC",
+    "description": "Learn the gRPC concepts ProtoPeek keeps visible: proto contracts, reflection, HTTP/2, RPC stream shapes, metadata, trailers, status, timing, and Health.",
+    "keywords": []
+  },
+  {
+    "path": "/network-workbench/",
+    "title": "Network workbench",
+    "description": "Inspect TCP ports, PCAP/PCAPNG files, nearby devices and measured paths. Use optional dumpcap/Nmap with explicit scope and source-labelled evidence.",
+    "keywords": [
+      "wireshark",
+      "dumpcap",
+      "pcap",
+      "pcapng"
+    ]
+  },
+  {
+    "path": "/network-diagnostics/",
+    "title": "Network diagnostics",
+    "description": "Run bounded DNS, TLS, TCP/UDP, proxy and HTTP/2 or HTTP/3 checks, plus offline subnet planning, with explicit evidence and private-input boundaries.",
+    "keywords": []
+  },
+  {
+    "path": "/connection-check/",
+    "title": "Check IPv4 and IPv6 connectivity",
+    "description": "Compare TCP reachability by address, reproduce a localhost IPv6 refusal, and interpret timeouts, median and p95 timings from a finite connection sample.",
+    "keywords": [
+      "TCP connection refused",
+      "localhost",
+      "dual stack",
+      "timeout",
+      "p95"
+    ]
+  },
+  {
+    "path": "/dns-lookup/",
+    "title": "Look up DNS records and compare resolvers",
+    "description": "Compare your system DNS answers with a chosen resolver. Read A and AAAA differences, alias limits, TTLs and response codes for a service you operate.",
+    "keywords": [
+      "DNS lookup",
+      "split DNS",
+      "CNAME",
+      "PTR",
+      "SOA",
+      "TTL",
+      "A and AAAA"
+    ]
+  },
+  {
+    "path": "/tls-certificate-check/",
+    "title": "Check a TLS certificate chain",
+    "description": "Check certificate names, issuer, expiry and SHA-256 fingerprint. Compare received and verified chains, test SNI by IP and use a private CA for one run.",
+    "keywords": [
+      "SSL certificate",
+      "SNI",
+      "ALPN",
+      "PEM",
+      "private CA",
+      "X.509"
+    ]
+  },
+  {
+    "path": "/http3-check/",
+    "title": "Check HTTP/3 over QUIC",
+    "description": "Test HTTP/3 without TCP fallback. Read the QUIC handshake, TLS version, h3 negotiation and HEAD status separately, including redirects and 405 responses.",
+    "keywords": [
+      "HTTP3",
+      "HTTP/3",
+      "QUIC handshake",
+      "h3",
+      "UDP",
+      "h2c"
+    ]
+  },
+  {
+    "path": "/tcp-udp-exchange/",
+    "title": "Compare TCP and UDP replies",
+    "description": "Check a local echo service with a three-byte payload. Compare TCP streams and UDP datagrams, then interpret partial reads, missing replies and byte limits.",
+    "keywords": [
+      "TCP exchange",
+      "UDP exchange",
+      "echo",
+      "UTF-8",
+      "hex bytes",
+      "datagram"
+    ]
+  },
+  {
+    "path": "/proxy-check/",
+    "title": "Test HTTP CONNECT and SOCKS5 proxies",
+    "description": "Check your development proxy and distinguish a local DNS failure, a refused proxy connection, a handshake error and an accepted tunnel to your service.",
+    "keywords": [
+      "HTTP proxy",
+      "SOCKS5",
+      "CONNECT tunnel",
+      "407",
+      "proxy DNS"
+    ]
+  },
+  {
+    "path": "/subnet-calculator/",
+    "title": "Calculate an IPv4 or IPv6 subnet",
+    "description": "Work through a /26 example in ProtoPeek’s offline subnet planner. Calculate the address range, usable hosts, /31 exceptions and exact IPv6 counts.",
+    "keywords": [
+      "CIDR",
+      "subnet calculator",
+      "network prefix",
+      "usable host range",
+      "broadcast"
+    ]
+  },
+  {
+    "path": "/route-evidence/",
+    "title": "Next hop vs network path",
+    "description": "Check the source IP, interface and next hop selected by your kernel. Compare that decision with a bounded trace, silent hops and round-trip times.",
+    "keywords": [
+      "traceroute",
+      "route lookup",
+      "gateway",
+      "RTT",
+      "VPN",
+      "source address"
+    ]
+  },
+  {
+    "path": "/pcap-reader/",
+    "title": "Read a PCAP or PCAPNG file",
+    "description": "Open a packet capture locally without Wireshark. Filter retained rows, compare endpoint pairs, interpret TCP gaps and export metadata without payload.",
+    "keywords": [
+      "PCAP reader",
+      "PCAPNG",
+      ".cap",
+      "Wireshark file",
+      "TCP reassembly"
+    ]
+  },
+  {
+    "path": "/network-snapshots/",
+    "title": "Compare network snapshots",
+    "description": "Compare two saved network observations, read added, missing or ambiguous records, and restore the editable map while preserving snapshot history.",
+    "keywords": [
+      "network evidence map",
+      "network history",
+      "topology",
+      "GraphML",
+      "CSV"
+    ]
+  },
+  {
+    "path": "/route-and-nmap-evidence/",
+    "title": "Network evidence boundaries",
+    "description": "Read safety, trust and platform boundaries for kernel routes, active paths, TCP ports, local discovery, optional Nmap scans and imported network evidence.",
+    "keywords": [
+      "nmap",
+      "XML"
+    ]
+  },
+  {
+    "path": "/this-pc/",
+    "title": "This Device evidence",
+    "description": "Inspect bounded Linux and Windows sockets, process owners and interface traffic, plus explicit public-IP/BGP and Cloudflare quality checks in ProtoPeek.",
+    "keywords": [
+      "Windows socket ownership",
+      "Windows TCP UDP ports",
+      "Linux socket inspection",
+      "local interface counters",
+      "public IP BGP origin"
+    ]
+  },
+  {
+    "path": "/local-listeners/",
+    "title": "Find the process using a local port",
+    "description": "Diagnose an address already in use on Linux or Windows. Match local ports to PIDs, distinguish TCP listeners from UDP bindings and read wildcard addresses.",
+    "keywords": [
+      "port in use",
+      "PID",
+      "socket owner",
+      "TCP listener",
+      "UDP binding"
+    ]
+  },
+  {
+    "path": "/extensions/",
+    "title": "Extensions and setup",
+    "description": "Find a built-in tool, install a verified CLI or media engine, or follow system setup instructions. Check what is installed and remove managed copies.",
+    "keywords": [
+      "Extension store",
+      "install tools",
+      "Tailscale",
+      "Cloudflare Tunnel",
+      "NetBird",
+      "Wireshark capture",
+      "Nmap",
+      "aria2",
+      "Caddy",
+      "ngrok",
+      "OpenSSH",
+      "Docker",
+      "Podman",
+      "kubectl",
+      "OpenSSL",
+      "Codex CLI",
+      "Claude Code",
+      "Gemini CLI",
+      "OpenCode",
+      "Ollama",
+      "LM Studio",
+      "ChatGPT web",
+      "Headscale",
+      "WireGuard",
+      "jq",
+      "grpcurl",
+      "gallery-dl",
+      "yt-dlp"
+    ]
+  },
+  {
+    "path": "/tailscale-headscale/",
+    "title": "Add a Headscale account in Tailscale",
+    "description": "Review a Headscale HTTPS control-server URL, complete sign-in with the installed Tailscale client and switch back to your previous saved account.",
+    "keywords": [
+      "Tailscale",
+      "Headscale",
+      "tailnet",
+      "login-server",
+      "custom control server",
+      "switch account"
+    ]
+  },
+  {
+    "path": "/netbird-connection/",
+    "title": "Check a NetBird peer connection",
+    "description": "Compare a NetBird peer’s connection type, ICE candidates and relay with Management and Signal status. Find out why reconnect may be unavailable.",
+    "keywords": [
+      "NetBird",
+      "P2P",
+      "relayed",
+      "ICE candidates",
+      "DNS groups",
+      "reconnect",
+      "daemon"
+    ]
+  },
+  {
+    "path": "/private-networks/",
+    "title": "From a private peer to a service",
+    "description": "Find a Tailscale, Headscale or NetBird peer, compare direct and relay evidence, and open its address in Diagnostics, HTTP, gRPC or a route draft.",
+    "keywords": [
+      "Tailscale",
+      "NetBird",
+      "Headscale",
+      "private network",
+      "VPN",
+      "Taildrop",
+      "DERP"
+    ]
+  },
+  {
+    "path": "/cloudflare-tunnels/",
+    "title": "Manage Cloudflare Tunnel locally",
+    "description": "Inspect cloudflared on the real host, compare versions, use guarded canonical-service controls, and trace config authority.",
+    "keywords": [
+      "cloudflared service",
+      "Cloudflare Tunnel",
+      "cloudflared version",
+      "cloudflared config",
+      "systemd cloudflared",
+      "launchd cloudflared",
+      "Windows cloudflared service",
+      "cloudflared",
+      "ingress",
+      "quick tunnel"
+    ]
+  },
+  {
+    "path": "/share-local-service/",
+    "title": "Share a local service temporarily",
+    "description": "Choose a private tailnet demo or a public endpoint, review a loopback origin, check HTTPS and stop a temporary sharing session on Windows or Linux.",
+    "keywords": [
+      "Tailscale Serve",
+      "Funnel",
+      "Cloudflare Quick Tunnel",
+      "localhost",
+      "publish"
+    ]
+  },
+  {
+    "path": "/downloader/",
+    "title": "Downloader",
+    "description": "Paste a link to download a file, choose media from a page or capture links from Chrome or Edge. Track progress and verify SHA-256 in one local queue.",
+    "keywords": [
+      "GoBarryGo",
+      "migration",
+      "aria2",
+      "aria2c",
+      "resumable",
+      "download manager",
+      "paste a link",
+      "download images",
+      "video downloader",
+      "audio downloader",
+      "local transfer"
+    ]
+  },
+  {
+    "path": "/aria2-downloads/",
+    "title": "Choose aria2 or built-in downloads",
+    "description": "Choose a local HTTP download engine, configure aria2c without losing an existing queue and understand strong ETags, byte ranges and preserved partial files.",
+    "keywords": [
+      "aria2c",
+      "resumable download",
+      "ETag",
+      "HTTP range",
+      "download manager"
+    ]
+  },
+  {
+    "path": "/download-and-share/",
+    "title": "Send a completed download to another device",
+    "description": "Retry an HTTP download, check the saved path and SHA-256, then send the file directly to another device on your LAN or VPN with the recipient’s approval.",
+    "keywords": [
+      "file downloads",
+      "saved queue",
+      "retry",
+      "transfer picker",
+      "send a file"
+    ]
+  },
+  {
+    "path": "/media-downloads/",
+    "title": "Media and webpages",
+    "description": "Save direct media and original HTML with native Go, or choose verified optional site engines. Review formats, bounded queues and local storage behavior.",
+    "keywords": [
+      "gallery",
+      "gallery-dl",
+      "yt-dlp",
+      "ytdlp",
+      "ffmpeg",
+      "ffprobe",
+      "deno",
+      "capture from a tab",
+      "browser helper",
+      "browser extension",
+      "Chrome",
+      "Edge",
+      "playlist",
+      "video",
+      "audio",
+      "youtube",
+      "photos",
+      "album"
+    ]
+  },
+  {
+    "path": "/local-transfer/",
+    "title": "Local transfer",
+    "description": "Send files directly between ProtoPeek devices with LAN discovery, TLS encryption, receiver approval and SHA-256 receipts.",
+    "keywords": []
+  },
+  {
+    "path": "/file-checksums/",
+    "title": "Verify SHA-256 when sharing files",
+    "description": "Check an archive against its published SHA-256, send it over a LAN or existing VPN, then compare the receiver’s digest with the original checksum.",
+    "keywords": [
+      "SHA256",
+      "file integrity",
+      "checksum",
+      "LAN file sharing",
+      "transfer receipt"
+    ]
+  },
+  {
+    "path": "/ai-agents/",
+    "title": "Local AI agents",
+    "description": "Connect a local AI agent to ProtoPeek through MCP or a JSON CLI, share the running workbench, and inspect real results with bounded activity and cancellation.",
+    "keywords": [
+      "ChatGPT",
+      "Codex",
+      "Claude",
+      "Gemini",
+      "MCP",
+      "CLI",
+      "stdio",
+      "pairing",
+      "json_graph"
+    ]
+  },
+  {
+    "path": "/settings/",
+    "title": "Settings",
+    "description": "Check your ProtoPeek version and updates, configure local preferences, review the GoBarryGo bridge and manage Downloader host settings.",
+    "keywords": [
+      "updates",
+      "update now",
+      "upgrade",
+      "changelog",
+      "release notes",
+      "version"
+    ]
+  },
+  {
+    "path": "/feature-roadmap/",
+    "title": "Feature roadmap",
+    "description": "See what shipped in ProtoPeek v0.12.1, compare earlier releases and review proposed work on recovery, compatibility and upgrade checks.",
+    "keywords": []
+  },
+  {
+    "path": "/transport-boundaries/",
+    "title": "Transport boundaries",
+    "description": "Understand ProtoPeek’s shared local shell, protocol-owned evidence, workspace transfer limits, target safety policy, and gates for additional adapters.",
+    "keywords": []
+  },
+  {
+    "path": "/competitive-landscape/",
+    "title": "Competitive workflow decisions",
+    "description": "Review the source-backed workflows ProtoPeek learns from and the lightweight, local-first, protocol-native boundaries it deliberately preserves.",
+    "keywords": []
+  },
+  {
+    "path": "/vscode-extension-spec/",
+    "title": "VS Code and Open VSX spec",
+    "description": "Read the compact extension plan for launching ProtoPeek from proto files without duplicating its gRPC runtime, request editor, or local safety policy.",
+    "keywords": []
+  },
+  {
+    "path": "/workspace-ui/",
+    "title": "Workspace navigation and design",
+    "description": "Find ProtoPeek tools in six destinations, return to recent tools, collapse the sidebar, and understand browser-local request recovery and its limits.",
+    "keywords": []
+  }
+]

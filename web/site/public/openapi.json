@@ -7,6 +7,28 @@
   },
   "servers": [{ "url": "https://protopeek.shreyam1008.com.np" }],
   "paths": {
+    "/.well-known/search": {
+      "get": {
+        "operationId": "searchGuides",
+        "summary": "Find public ProtoPeek guides by feature or topic",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "minLength": 2, "maxLength": 128 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to ten matching guide links",
+            "content": { "text/markdown": { "schema": { "type": "string" } } }
+          },
+          "400": { "description": "Invalid query" },
+          "503": { "description": "Guide directory unavailable" }
+        }
+      }
+    },
     "/llms.txt": {
       "get": {
         "operationId": "getLlmsIndex",

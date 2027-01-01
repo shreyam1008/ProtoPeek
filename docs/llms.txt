@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Find public ProtoPeek guides by feature or topic.
+  endpoint: "https://protopeek.shreyam1008.com.np/.well-known/search?q={query}"
+  method: GET
+  documentation: https://protopeek.shreyam1008.com.np/openapi.json
+---
+
 # ProtoPeek
 
 > ProtoPeek is a lightweight local workbench for finding, reaching, and inspecting services without flattening protocol-specific evidence.
@@ -119,6 +127,7 @@ to a guide’s canonical URL to read its Markdown version.
 
 ## Agent discovery
 
+- Public guide search: https://protopeek.shreyam1008.com.np/.well-known/search?q=downloader
 - API catalog: https://protopeek.shreyam1008.com.np/.well-known/api-catalog
 - OpenAPI document: https://protopeek.shreyam1008.com.np/openapi.json
 - ARD capability manifest: https://protopeek.shreyam1008.com.np/.well-known/ai-catalog.json
