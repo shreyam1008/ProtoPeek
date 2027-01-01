@@ -112,6 +112,10 @@ software that needs a system installer.
 Run `pp extensions status --json` to inspect versions or `pp agent search subnet` to discover an agent workflow.
 See the [extension guide](guides/extensions.md) for supported hosts.
 
+**Current source · v0.13.0 candidate:** [Home](guides/open-a-service.md) also prepares WebSocket, SSE and Cap’n Proto drafts. In [Network](guides/network-workbench.md), filter nearby IPs by advertised name or device clue and select a hop to see its round trip. The 40-entry library adds Prometheus, Grafana and OpenTelemetry Collector health requests. `pp extensions list` and `extensions_list` expose the same offline catalog.
+
+**Current source · v0.13.0 candidate:** Find TailScout in Extensions to prepare a [Tailscale MagicDNS service draft](guides/private-networks.md). For [peer-to-peer transfers](guides/local-transfer.md), compare a small file with `pp share cid -expect CID FILE` offline.
+
 **In v0.11.0:** The Extension store puts pinned tools first and shows
 versions, download sizes and setup actions on each card. Select the running version in
 the status bar for the changelog and **Update now**.

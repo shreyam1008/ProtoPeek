@@ -361,27 +361,6 @@ export function LocalNetworkPanel({
             </p>
           ) : null}
 
-          {capabilities.inventory && selectedInterface ? (
-            <Suspense
-              fallback={
-                <p className="pp-scan-progress" role="status">
-                  Loading device view…
-                </p>
-              }
-            >
-              <LocalNetworkInventory
-                key={interfaceKey(selectedInterface)}
-                inventory={capabilities.inventory}
-                network={selectedInterface}
-                result={result}
-              />
-            </Suspense>
-          ) : selectedInterface ? (
-            <p className="pp-empty-copy">
-              Neighbor cache unavailable. Scan network to find open services.
-            </p>
-          ) : null}
-
           <section className="pp-local-service-scan" aria-label="Find open services">
             <h2>Find open services</h2>
             <p className="pp-scan-policy">
@@ -439,6 +418,20 @@ export function LocalNetworkPanel({
 
             <OperationStatus busy={scanning} label="Discovering local devices" />
           </section>
+          {capabilities.inventory && selectedInterface ? (
+            <Suspense fallback={<p role="status">Loading device view…</p>}>
+              <LocalNetworkInventory
+                key={interfaceKey(selectedInterface)}
+                inventory={capabilities.inventory}
+                network={selectedInterface}
+                result={result}
+              />
+            </Suspense>
+          ) : selectedInterface ? (
+            <p className="pp-empty-copy">
+              Neighbor cache unavailable. Scan network to find open services.
+            </p>
+          ) : null}
         </>
       ) : null}
 

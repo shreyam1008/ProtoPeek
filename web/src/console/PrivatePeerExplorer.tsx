@@ -236,6 +236,7 @@ export function PrivatePeerExplorer<T extends TailPeer | NetBirdPeer>({
               provider={provider}
               observedAt={observedAt}
               ips={active.ips}
+              serviceDNS={'routes' in active.peer ? active.peer.serviceDNS : undefined}
               busy={busy}
             />
             {children(active.peer)}

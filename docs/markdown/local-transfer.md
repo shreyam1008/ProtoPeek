@@ -78,6 +78,33 @@ For a paired **workbench** session, [CLI and MCP](https://protopeek.shreyam1008.
 `local_transfer_status` or cancel one job with `local_transfer_cancel` and
 write access. File selection and approval stay on the participating devices.
 
+## Compare a raw IPFS content ID
+
+**Current source · v0.13.0 candidate:** Open **SHA-256** on a completed
+transfer of up to 2 MiB. Choose **Copy raw CID**. You can share this identifier
+separately from the file. Compare it over a trusted channel: a match identifies
+the bytes, while anyone with those bytes can generate the same ID.
+
+To reproduce an example on a Unix shell, create a file containing exactly `abc`
+without a newline. On Windows, use `[IO.File]::WriteAllBytes("$PWD/example.txt", [byte[]](97,98,99))`
+for the first line. Use an empty directory to avoid replacing a file.
+
+```sh
+printf abc > example.txt
+pp share cid example.txt
+pp share cid -expect bafkreif2pall7dybz7vecqka3zo24irdwabwdi4wc55jznaq75q7eaavvu example.txt
+```
+
+Both commands print the same lowercase base32 CIDv1. A mismatch exits 1.
+The command reads one local file. It doesn't start a receiver, contact an IPFS
+gateway, advertise a block or pin content. The receipt reuses the transfer's
+SHA-256. For larger files use [SHA-256 verification](https://protopeek.shreyam1008.com.np/file-checksums/).
+
+This is a single raw block, with a `sha2-256` multihash. IPFS tools can chunk
+files or attach UnixFS metadata, producing a different root CID. Compare like
+with like. See [IPFS content IDs](https://docs.ipfs.tech/concepts/content-addressing/)
+and [Bitswap block sizes](https://specs.ipfs.tech/bitswap-protocol/).
+
 ## LAN discovery and private networks
 
 Nearby discovery uses IPv4 multicast `224.0.0.168:53318`; transfers use TCP 53318.

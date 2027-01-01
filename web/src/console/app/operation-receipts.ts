@@ -90,11 +90,7 @@ function safeTarget(target: TargetRef | undefined, now: number): TargetRef | und
       },
       { now }
     );
-    if (
-      validated.ok &&
-      'target' in validated.value.draft &&
-      validated.value.draft.kind !== 'diagnostic-target-draft'
-    )
+    if (validated.ok && validated.value.draft.kind === draft.kind)
       return Object.freeze({ ...validated.value.draft.target });
   } catch {
     /* Invalid or templated identities are omitted; raw execution inputs never become labels. */

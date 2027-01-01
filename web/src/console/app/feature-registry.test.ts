@@ -234,6 +234,7 @@ describe('feature registry', () => {
         'http-url-draft',
         'next-hop-target-draft',
         'path-target-draft',
+        ...(id === 'overview' ? ['stream-url-draft', 'capnp-target-draft'] : []),
         ...(['tailnet', 'netbird'].includes(id) ? ['diagnostic-target-draft'] : []),
       ]);
     }

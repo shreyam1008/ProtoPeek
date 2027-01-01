@@ -58,6 +58,16 @@ describe('manual service entry', () => {
     });
   });
   it.each([
+    ['ws://user:secret@localhost:8000', 'websocket'],
+    ['ws:///localhost', 'websocket'],
+    ['ws://localhost:0', 'websocket'],
+    ['localhost:8000/echo#secret', 'websocket'],
+    ['example.com/stream', 'sse'],
+    ['https://example.com/', 'websocket'],
+    ['wss://example.com/', 'sse'],
+    ['http://localhost:7000', 'capnp-tcp'],
+    ['localhost:7000/foo:90', 'capnp-tls'],
+    ['localhost:0', 'capnp-tcp'],
     ['https://user:secret@example.com/', 'http'],
     ['https://user:secret@example.com/', 'route'],
     ['example.com/token?secret', 'path'],

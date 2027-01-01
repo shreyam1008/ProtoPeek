@@ -74,6 +74,9 @@ func TestStreamingTransferAndCollision(t *testing.T) {
 	if j.SHA256 != hex.EncodeToString(h[:]) {
 		t.Fatal("Hash mismatch")
 	}
+	if j.RawCID == "" || j.RawCID != a.Snapshot().Jobs[0].RawCID {
+		t.Fatal("Raw content IDs missing or different")
+	}
 	old, _ := os.ReadFile(filepath.Join(b.directory, "capture.bin"))
 	if string(old) != "keep" {
 		t.Fatal("Existing file overwritten")

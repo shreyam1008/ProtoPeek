@@ -7,31 +7,36 @@ export function PrivatePeerDraft({
   provider,
   observedAt,
   ips,
+  serviceDNS,
   busy,
 }: {
   provider: 'Tailscale' | 'NetBird';
   observedAt: string;
   ips: string[];
+  serviceDNS?: string;
   busy: boolean;
 }) {
   const { openHandoff, openScan } = useProtocolShell();
   const [ip, setIP] = useState(ips[0]);
   const [port, setPort] = useState('80');
   const [tls, setTLS] = useState(false);
+  const [dns, setDNS] = useState('');
   const [error, setError] = useState('');
   const [copy, setCopy] = useState<{ ip: string; message: string }>();
   const portHelp = useId();
   if (!ip || !ips.includes(ip)) {
-    return <p>No usable peer IP reported. Service and network drafts need an assigned IP.</p>;
+    return <p>No usable peer IP reported. Drafts need an assigned IP.</p>;
   }
   const validPort = /^\d{1,5}$/.test(port) && Number(port) > 0 && Number(port) <= 65535;
-  const address = validPort ? formatHostPort(ip, Number(port)) : '';
   const tail = provider === 'Tailscale';
+  const useDNS = tail && !!dns && dns === serviceDNS;
+  const address = validPort ? formatHostPort(useDNS ? dns : ip, Number(port)) : '';
 
-  function open(draft: Exclude<HandoffDraft, { kind: 'publish-origin-draft' }>) {
+  type PeerDraft = Exclude<HandoffDraft, { kind: 'publish-origin-draft' }>;
+  function open(draft: PeerDraft) {
     const time = normalizeHandoffTimestamp(observedAt);
     if (!time) {
-      setError(`Observation time unavailable. Refresh ${provider} before opening a draft.`);
+      setError(`Observation time unavailable. Refresh ${provider}.`);
       return;
     }
     const result = openHandoff(
@@ -47,6 +52,18 @@ export function PrivatePeerDraft({
       { memoryOnly: true }
     );
     setError(result.ok ? '' : result.error);
+  }
+
+  function draftButton(label: string, draft: PeerDraft) {
+    return (
+      <button
+        type="button"
+        disabled={busy || (!address && draft.target.kind !== 'next-hop-target')}
+        onClick={() => open(draft)}
+      >
+        {label} draft
+      </button>
+    );
   }
 
   async function copyIP() {
@@ -81,26 +98,16 @@ export function PrivatePeerDraft({
         </button>
       </div>
       {copy?.ip === ip ? <span role="status">{copy.message}</span> : null}
-      <small>Open a draft without contacting this peer. Service access is unverified.</small>
+      <small>Drafts don’t contact the peer. Service access is unverified.</small>
       <div className="pp-peer-tools">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() =>
-            open({ kind: 'next-hop-target-draft', target: { kind: 'next-hop-target', target: ip } })
-          }
-        >
-          Next-hop draft
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() =>
-            open({ kind: 'path-target-draft', target: { kind: 'next-hop-target', target: ip } })
-          }
-        >
-          Path draft
-        </button>
+        {draftButton('Next-hop', {
+          kind: 'next-hop-target-draft',
+          target: { kind: 'next-hop-target', target: ip },
+        })}
+        {draftButton('Path', {
+          kind: 'path-target-draft',
+          target: { kind: 'next-hop-target', target: ip },
+        })}
       </div>
       <div className="pp-peer-tools">
         <label>
@@ -127,6 +134,17 @@ export function PrivatePeerDraft({
           </select>
         </label>
       </div>
+      {tail && serviceDNS && (
+        <label>
+          <input
+            type="checkbox"
+            checked={useDNS}
+            onChange={(e) => setDNS(e.target.checked ? serviceDNS : '')}
+          />{' '}
+          Use MagicDNS for service drafts · <code>{serviceDNS}</code>
+          <small> DNS may resolve differently. Routes and inspection keep the IP.</small>
+        </label>
+      )}
       {validPort ? (
         <code>{address}</code>
       ) : (
@@ -135,46 +153,22 @@ export function PrivatePeerDraft({
         </span>
       )}
       <div className="pp-peer-tools">
+        {draftButton(tls ? 'HTTPS' : 'HTTP', {
+          kind: 'http-url-draft',
+          target: { kind: 'http-url', url: `${tls ? 'https' : 'http'}://${address}/` },
+        })}
+        {draftButton('gRPC', {
+          kind: 'grpc-target-draft',
+          target: { kind: 'grpc-target', address, plaintext: !tls },
+        })}
+        {draftButton('Diagnostics', {
+          kind: 'diagnostic-target-draft',
+          target: { kind: 'connection-target', address, tls },
+        })}
         <button
           type="button"
           disabled={busy || !address}
-          onClick={() =>
-            open({
-              kind: 'http-url-draft',
-              target: { kind: 'http-url', url: `${tls ? 'https' : 'http'}://${address}/` },
-            })
-          }
-        >
-          {tls ? 'HTTPS' : 'HTTP'} draft
-        </button>
-        <button
-          type="button"
-          disabled={busy || !address}
-          onClick={() =>
-            open({
-              kind: 'grpc-target-draft',
-              target: { kind: 'grpc-target', address, plaintext: !tls },
-            })
-          }
-        >
-          gRPC draft
-        </button>
-        <button
-          type="button"
-          disabled={busy || !address}
-          onClick={() =>
-            open({
-              kind: 'diagnostic-target-draft',
-              target: { kind: 'connection-target', address, tls },
-            })
-          }
-        >
-          Diagnostics draft
-        </button>
-        <button
-          type="button"
-          disabled={busy || !address}
-          onClick={() => openScan({ initialTarget: address })}
+          onClick={() => openScan({ initialTarget: formatHostPort(ip, Number(port)) })}
         >
           Inspect peer service
         </button>

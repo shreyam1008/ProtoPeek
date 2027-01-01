@@ -1,4 +1,4 @@
-.TH PP 1 "January 2027" "ProtoPeek 0.12.1" "User Commands"
+.TH PP 1 "January 2027" "ProtoPeek 0.13.0" "User Commands"
 .SH NAME
 pp \- short executable name for ProtoPeek
 .SH SYNOPSIS
@@ -12,6 +12,8 @@ pp \- short executable name for ProtoPeek
 .I URL
 .br
 .B pp share nearby
+.PP
+.B pp share cid [-expect CID] FILE
 .br
 .B pp share receive
 .RI [ -dir " FOLDER" ] " " [ -name " NAME" ] " " [ -port " PORT" ]
@@ -27,6 +29,8 @@ pp \- short executable name for ProtoPeek
 .br
 .B pp migrate-gobarry
 .BI --rollback " RECEIPT_ID"
+.br
+.B pp extensions list
 .br
 .B pp extensions status
 .RI [ ID ]
@@ -49,6 +53,13 @@ Debian packages and the Docker image use a relative symlink. Release archives
 include both command names as executables.
 Use the canonical name if another installed program already owns
 .BR pp .
+.SH EXTENSION DISCOVERY
+.B pp extensions list
+prints JSON with integration IDs, managed companion IDs and example loopback
+GET URLs without looking up commands or sending requests.
+Use
+.B pp extensions status
+to inspect local availability.
 .SH LOCAL AI AGENTS
 Use
 .B pp agent search downloads
@@ -110,6 +121,9 @@ lists receivers. Compare the full fingerprint and give the receiver's
 IP:port#fingerprint to
 .BR "pp share send -to" .
 Each completed file prints a SHA-256 and local path.
+.B pp share cid [-expect CID] FILE
+prints or verifies a raw IPFS CIDv1 offline for one local file up to 2 MiB.
+An unexpected ID returns exit status 1.
 See
 .BR protopeek (1)
 for details.

@@ -62,6 +62,7 @@ type Job struct {
 	Path              string    `json:"path,omitempty"`
 	Directory         string    `json:"directory,omitempty"`
 	SHA256            string    `json:"sha256,omitempty"`
+	RawCID            string    `json:"rawCid,omitempty"`
 	Started           time.Time `json:"started"`
 	decision          chan bool
 	cancel            context.CancelFunc
@@ -378,6 +379,7 @@ func (s *Service) finish(id string, err error, hash, path string) {
 		} else {
 			j.State = "completed"
 			j.SHA256 = hash
+			j.RawCID = RawCID(j.Size, hash)
 			j.Path = path
 		}
 	})

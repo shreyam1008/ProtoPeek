@@ -81,6 +81,12 @@ that a particular provider account or physical network works.
 - **Recover an interrupted transfer.** Identify matching partial files and recheck the
   destination before continuing. Require renewed peer approval, safe conflict handling and
   matching final checksums across a real LAN and an existing VPN route.
+- **Peer-to-peer content verification (Web3).** Start with a [raw IPFS content ID](local-transfer.md#compare-a-raw-ipfs-content-id)
+  on a completed direct transfer. Next, let the receiver enter a trusted ID before
+  accepting a file. Only publish the file to the destination after a match. Test
+  an incorrect ID, cancellation and a conflicting filename between independent peers.
+  Keep discovery local. Larger UnixFS trees would need separate compatibility tests
+  for chunking, layouts and memory use.
 - **Share a request example.** Preview a deterministic, redacted export offline. Show unresolved
   variables before opening it. Require round-trip tests and a no-network dry run before allowing
   an agent to apply a multi-step workflow.

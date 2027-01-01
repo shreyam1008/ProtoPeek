@@ -11,14 +11,15 @@ export type GeographicHop = {
   label: IPAttributionEntry;
 };
 
-export function pathGeography(trace: PathTrace) {
-  const rows = buildHopRows(trace);
+export function pathGeography(trace: PathTrace, rows = buildHopRows(trace)) {
   const points: GeographicHop[] = [];
+  const labels = new Map(trace.attribution?.entries.map((entry) => [entry.ip, entry]));
+  const single = new Map<number, GeographicHop>();
   const unplaced: Array<{ ttl: number; address: string; reason: string }> = [];
   for (const row of rows) {
     if (!row.responders.length) unplaced.push({ ttl: row.ttl, address: '', reason: 'No reply' });
     for (const address of row.responders) {
-      const label = trace.attribution?.entries.find((entry) => entry.ip === address);
+      const label = labels.get(address);
       if (
         label?.status !== 'observed' ||
         label.latitude === undefined ||
@@ -27,7 +28,7 @@ export function pathGeography(trace: PathTrace) {
         unplaced.push({ ttl: row.ttl, address, reason: label?.note || 'No provider coordinates' });
         continue;
       }
-      points.push({
+      const point = {
         key: `${row.ttl}:${address}`,
         ttl: row.ttl,
         address,
@@ -36,7 +37,9 @@ export function pathGeography(trace: PathTrace) {
         medianRTT:
           row.responderRTTs.find((value) => value.responder === address)?.rtt.median ?? null,
         label,
-      });
+      };
+      points.push(point);
+      if (row.responders.length === 1) single.set(row.ttl, point);
     }
   }
   const connections: Array<{ from: GeographicHop; to: GeographicHop }> = [];
@@ -51,8 +54,8 @@ export function pathGeography(trace: PathTrace) {
       current.responders.length !== 1
     )
       continue;
-    const from = points.find((point) => point.ttl === previous.ttl);
-    const to = points.find((point) => point.ttl === current.ttl);
+    const from = single.get(previous.ttl);
+    const to = single.get(current.ttl);
     // Do not draw across an unknown hop, multipath branch, or the map's seam.
     if (from && to && Math.abs(from.x - to.x) <= 180) connections.push({ from, to });
   }

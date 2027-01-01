@@ -26,15 +26,15 @@ const budgets: BundleBudget[] = [
 ];
 
 describe('bundle budget contract', () => {
-  it('requires all twenty separate optional packs and caps each one as well as the full library', () => {
+  it('requires separate optional packs and caps each one as well as the full library', () => {
     const packs = consoleBundleBudgets.filter(
       ({ label }) => label.startsWith('Optional ') && label.endsWith(' setup JavaScript')
     );
-    expect(packs).toHaveLength(20);
+    expect(packs).toHaveLength(23);
     const all = consoleBundleBudgets.find(
       ({ label }) => label === 'Complete optional extension library JavaScript'
     );
-    expect(all?.requiredMembers).toHaveLength(26);
+    expect(all?.requiredMembers).toHaveLength(packs.length + 7);
     const fixture = (all?.requiredMembers ?? []).map((pattern) => ({
       name: pattern.source.replace('^', '').replace('-.+\\.js$', '-fixture.js'),
       rawBytes: 1,

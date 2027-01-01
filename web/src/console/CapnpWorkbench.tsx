@@ -12,6 +12,7 @@ import { EmptyState } from '@/console/shell/EmptyState';
 import { PageHeader } from '@/console/shell/PageHeader';
 import { modifierKeyLabel } from '@/shared/runtime';
 import { AccessibleTabs } from './AccessibleTabs';
+import { consumePendingHandoff } from './app/handoff-store';
 import { beginProtocolRequest, type ReceiptOutcome } from './app/operation-receipts';
 import type { CapnpPlanRow } from './CapnpAdvancedPanel';
 import {
@@ -86,6 +87,11 @@ export function CapnpWorkbench() {
     }
   }, [busy, mobileView]);
   useEffect(() => {
+    const pending = consumePendingHandoff('capnp-target-draft');
+    if (pending) {
+      setAddress(pending.draft.target.address);
+      setTransport(pending.draft.target.tls ? 'tls' : 'tcp');
+    }
     const controller = new AbortController();
     void capnpCapabilities(controller.signal)
       .then(setCompiler)

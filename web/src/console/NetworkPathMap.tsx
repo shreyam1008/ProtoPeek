@@ -1,14 +1,22 @@
 import { ArrowRight, CircleHelp, Computer, Globe, Router } from 'lucide-react';
-import { buildHopRows, type PathTrace, pathRegionDictionary } from './network-path';
+import { useRef, useState } from 'react';
+import {
+  formatMilliseconds,
+  type PathHopRow,
+  type PathTrace,
+  pathRegionDictionary,
+} from './network-path';
 import './network-path-map.css';
 import { GraphButton } from './GraphButton';
 
-export default function NetworkPathMap({ trace }: { trace: PathTrace }) {
-  const rows = buildHopRows(trace);
+export default function NetworkPathMap({ trace, rows }: { trace: PathTrace; rows: PathHopRow[] }) {
+  const [selected, setSelected] = useState<number>();
+  const sequence = useRef<HTMLOListElement>(null);
   const route = trace.route.status === 'ok' ? trace.route : null;
-  const greatestRTT = Math.max(
-    1,
-    ...rows.flatMap((row) => row.responderRTTs.map((value) => value.rtt.median))
+  const medians = rows.flatMap((row) => row.responderRTTs.map(({ rtt }) => rtt.median));
+  const greatestRTT = Math.max(0, ...medians);
+  const labels = new Map(
+    trace.attribution?.entries.filter((e) => e.status === 'observed').map((e) => [e.ip, e])
   );
   return (
     <section className="pp-measured-path-map" aria-label="Measured hop map">
@@ -19,8 +27,49 @@ export default function NetworkPathMap({ trace }: { trace: PathTrace }) {
         </div>
         <span>{trace.reached ? 'Destination reached' : 'Partial route'}</span>
       </header>
+      <fieldset className="pp-rtt-chart">
+        <legend>
+          Median RTT by hop ·{' '}
+          {medians.length ? `peak ${formatMilliseconds(greatestRTT)}` : 'no timed replies'}
+        </legend>
+        <div>
+          {rows.map((row, index) => {
+            const title = `Hop ${row.ttl} · ${row.responderRTTs.map((v) => `${v.responder} ${formatMilliseconds(v.rtt.median)}`).join(', ') || 'No timed reply'}`;
+            return (
+              <button
+                key={row.ttl}
+                type="button"
+                aria-pressed={selected === row.ttl}
+                title={title}
+                aria-label={title}
+                onClick={() => {
+                  setSelected(row.ttl);
+                  sequence.current?.children[index + 1]?.scrollIntoView?.({
+                    block: 'nearest',
+                    inline: 'center',
+                  });
+                }}
+              >
+                <span>
+                  {row.responderRTTs.length
+                    ? row.responderRTTs.map(({ responder, rtt }) => (
+                        <i
+                          key={responder}
+                          style={{
+                            height: `${greatestRTT ? (rtt.median / greatestRTT) * 100 : 0}%`,
+                          }}
+                        />
+                      ))
+                    : '–'}
+                </span>
+                {row.ttl}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: The hop sequence scrolls horizontally. */}
-      <ol tabIndex={0} aria-label="Measured hop sequence">
+      <ol ref={sequence} tabIndex={0} aria-label="Measured hop sequence">
         <li className="is-source">
           <Computer aria-hidden="true" />
           <strong>This machine</strong>
@@ -28,7 +77,7 @@ export default function NetworkPathMap({ trace }: { trace: PathTrace }) {
           <small>{route?.interfaceName || 'Interface not reported'}</small>
         </li>
         {rows.map((row) => (
-          <li key={row.ttl} className={`is-${row.state}`}>
+          <li key={row.ttl} className={`is-${row.state}`} aria-current={selected === row.ttl}>
             <ArrowRight className="pp-map-connector" aria-hidden="true" />
             {trace.reached && row.responders.includes(trace.resolution.pinnedAddress) ? (
               <Globe aria-hidden="true" />
@@ -38,9 +87,7 @@ export default function NetworkPathMap({ trace }: { trace: PathTrace }) {
             <strong>Hop {row.ttl}</strong>
             {row.responders.length ? (
               row.responders.map((address) => {
-                const label = trace.attribution?.entries.find(
-                  (entry) => entry.ip === address && entry.status === 'observed'
-                );
+                const label = labels.get(address);
                 const measurement = row.responderRTTs.find((value) => value.responder === address);
                 return (
                   <div className="pp-map-responder" key={address}>
@@ -59,15 +106,7 @@ export default function NetworkPathMap({ trace }: { trace: PathTrace }) {
                       </small>
                     ) : null}
                     {measurement ? (
-                      <>
-                        <span>{measurement.rtt.median.toFixed(1)} ms RTT</span>
-                        <i
-                          aria-hidden="true"
-                          style={{
-                            width: `${Math.max(3, (measurement.rtt.median / greatestRTT) * 100)}%`,
-                          }}
-                        />
-                      </>
+                      <span>{formatMilliseconds(measurement.rtt.median)} RTT</span>
                     ) : (
                       <span>No timed reply</span>
                     )}
@@ -93,14 +132,16 @@ export default function NetworkPathMap({ trace }: { trace: PathTrace }) {
         ) : null}
       </ol>
       <p className="pp-map-limitation">
-        A logical path, not a physical map or a return route. Locations are approximate. Service
-        requests may take another path.
+        Select a hop to see its replies. Each bar is one responder’s round trip from this machine. A
+        dash means no timed reply. Locations are approximate. The return route is unknown.
       </p>
     </section>
   );
 }
 
 export function PathEvidenceNotes({ trace }: { trace: PathTrace }) {
+  const [expanded, setExpanded] = useState(false);
+  const raw = expanded ? JSON.stringify(trace, null, 2) : '';
   return (
     <>
       <div className="pp-path-truth">
@@ -137,10 +178,14 @@ export function PathEvidenceNotes({ trace }: { trace: PathTrace }) {
           </dl>
         </div>
       </details>
-      <details className="pp-path-raw">
+      <details className="pp-path-raw" onToggle={(event) => setExpanded(event.currentTarget.open)}>
         <summary>Raw normalized evidence</summary>
-        <GraphButton name="Network path" source={() => JSON.stringify(trace, null, 2)} />
-        <pre>{JSON.stringify(trace, null, 2)}</pre>
+        {expanded && (
+          <>
+            <GraphButton name="Network path" source={raw} />
+            <pre>{raw}</pre>
+          </>
+        )}
       </details>
     </>
   );

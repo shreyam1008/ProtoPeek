@@ -231,6 +231,14 @@ pp agent schema network_diagnose
 
 Discovery works before pairing. In search results, `writes: true` means a tool can change state. For HTTP, GET, HEAD and OPTIONS remain available with read-only pairing. Other methods require write access.
 
+**Current source · v0.13.0 candidate:** `pp extensions list` returns the same
+catalog as `echo '{}' | pp agent call extensions_list` or the MCP `extensions_list`
+tool. The direct command works offline without pairing. Use `extensions` for
+`extension_inspect` IDs, `managedIds` for companion IDs, and `exampleGETs` for
+[local health requests](extensions.md). Some tools appear in both ID lists.
+Check the actual service address before passing one to `http_request`. Listing
+the examples sends no requests and runs no commands.
+
 Pass one JSON arguments object on stdin. PowerShell example:
 
 ```powershell

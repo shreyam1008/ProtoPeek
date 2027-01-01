@@ -103,6 +103,27 @@
     "capability": "command-guide"
   },
   {
+    "id": "prometheus",
+    "name": "Prometheus",
+    "group": "Inspect traffic & services",
+    "summary": "Check local metrics server readiness over HTTP.",
+    "capability": "endpoint-guide"
+  },
+  {
+    "id": "grafana",
+    "name": "Grafana",
+    "group": "Inspect traffic & services",
+    "summary": "Read local dashboard server and database health as JSON.",
+    "capability": "endpoint-guide"
+  },
+  {
+    "id": "otelcol-contrib",
+    "name": "OpenTelemetry Collector",
+    "group": "Inspect traffic & services",
+    "summary": "Check the local OTel Collector Contrib health extension for traces and metrics.",
+    "capability": "endpoint-guide"
+  },
+  {
     "id": "codex",
     "name": "Codex CLI",
     "group": "AI & agents",

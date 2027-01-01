@@ -362,15 +362,15 @@ jobs:
         env:
           GOFLAGS: -mod=readonly
           CGO_ENABLED: '0'
-          VERSION: 1.104.5
+          VERSION: 1.106.6
         run: |
           set -euo pipefail
           stage="$RUNNER_TEMP/isolated-tailnet"
           mkdir -p "$stage/bin"
-          # https://pkgs.tailscale.com/stable/tailscale_1.104.5_amd64.tgz.sha256
+          # https://pkgs.tailscale.com/stable/tailscale_1.106.6_amd64.tgz.sha256
           curl --fail --show-error --silent --location --retry 3 --max-time 90 \
             "https://pkgs.tailscale.com/stable/tailscale_${VERSION}_amd64.tgz" -o "$RUNNER_TEMP/tailscale.tgz"
-          echo "720cbbccbfc03d8b55df72afc19e5a72e31b0f65934700aa6fa38074d4ad7bf7  $RUNNER_TEMP/tailscale.tgz" | sha256sum --check --strict
+          echo "c5913f5e0ffe507759df6bdc318c6668b808dd798dd48ccdb085403c3b702eb7  $RUNNER_TEMP/tailscale.tgz" | sha256sum --check --strict
           tar -xzf "$RUNNER_TEMP/tailscale.tgz" --strip-components=1 -C "$stage/bin" \
             "tailscale_${VERSION}_amd64/tailscale" "tailscale_${VERSION}_amd64/tailscaled"
           install -m 755 "$RUNNER_TEMP/protopeek-private-network-tests" "$stage/bin/acceptance"

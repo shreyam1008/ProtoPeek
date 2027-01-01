@@ -45,6 +45,7 @@ export function peerRow<T extends TailPeer | NetBirdPeer>(peer: T) {
     if (peer.exitNode) tags.push('Current exit node');
     else if (peer.exitNodeOption) tags.push('Exit node option');
     if (peer.taildropAvailable) tags.push('Taildrop');
+    if (peer.serviceDNS && ips.length) tags.push('MagicDNS');
     if (peer.routes.length) tags.push('Routes');
   } else if (peer.networks.length) tags.push('Networks');
   if (ips.some((ip) => ip.includes(':'))) tags.push('IPv6');

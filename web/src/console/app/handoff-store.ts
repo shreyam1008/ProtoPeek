@@ -7,7 +7,6 @@ import {
   type HandoffEvidenceQuality,
   type HandoffKind,
   type HandoffProvenance,
-  type HTTPURLRef,
   handoffDraftKinds,
   handoffEnvelopeVersion,
   type LocalServiceExposure,
@@ -175,14 +174,16 @@ export function formatHostPort(hostname: string, portNumber: number) {
   return `${hostname.includes(':') ? `[${hostname}]` : hostname}:${portNumber}`;
 }
 
-function httpRef(value: unknown): HTTPURLRef | null {
-  if (!record(value, 2) || value.kind !== 'http-url') return null;
+function draftURL(value: unknown, kind: 'http-url' | 'stream-url') {
+  if (!record(value, 2) || value.kind !== kind) return null;
   const raw = bounded(value.url, handoffLimits.httpURLLength);
   if (!raw) return null;
   try {
     const parsed = new URL(raw);
+    const stream = kind === 'stream-url';
     if (
-      !['http:', 'https:'].includes(parsed.protocol) ||
+      !(stream ? /^(https?|wss?):\/\/[^/]/i : /^https?:\/\/[^/]/i).test(raw) ||
+      (stream && (raw.includes('#') || parsed.port === '0')) ||
       !parsed.hostname ||
       parsed.username ||
       parsed.password
@@ -190,7 +191,7 @@ function httpRef(value: unknown): HTTPURLRef | null {
       return null;
     }
     const url = parsed.toString();
-    return url.length <= handoffLimits.httpURLLength ? { kind: 'http-url', url } : null;
+    return url.length <= handoffLimits.httpURLLength ? url : null;
   } catch {
     return null;
   }
@@ -264,21 +265,30 @@ function draft(value: unknown): HandoffDraft | null {
     return null;
   }
   if (value.kind === 'http-url-draft') {
-    const target = httpRef(value.target);
-    return target ? { kind: value.kind, target } : null;
+    const url = draftURL(value.target, 'http-url');
+    return url ? { kind: value.kind, target: { kind: 'http-url', url } } : null;
+  }
+  if (value.kind === 'stream-url-draft') {
+    const url = draftURL(value.target, 'stream-url');
+    return url ? { kind: value.kind, target: { kind: 'stream-url', url } } : null;
   }
   if (value.kind === 'grpc-target-draft') {
     const target = grpcRef(value.target);
     return target ? { kind: value.kind, target } : null;
   }
-  if (value.kind === 'diagnostic-target-draft') {
+  if (value.kind === 'diagnostic-target-draft' || value.kind === 'capnp-target-draft') {
     const ref = value.target;
-    if (!record(ref, 3) || ref.kind !== 'connection-target' || typeof ref.tls !== 'boolean')
-      return null;
+    if (!record(ref, 3) || typeof ref.tls !== 'boolean') return null;
     const address = hostPort(ref.address);
     // Resolver URIs and interface zones are not connection-check authorities.
     if (!address || /[/%]/.test(address)) return null;
-    return { kind: value.kind, target: { kind: ref.kind, address, tls: ref.tls } };
+    if (value.kind === 'capnp-target-draft')
+      return ref.kind === 'capnp-target'
+        ? { kind: value.kind, target: { kind: ref.kind, address, tls: ref.tls } }
+        : null;
+    return ref.kind === 'connection-target'
+      ? { kind: value.kind, target: { kind: ref.kind, address, tls: ref.tls } }
+      : null;
   }
   if (value.kind === 'next-hop-target-draft' || value.kind === 'path-target-draft') {
     const target = nextHopRef(value.target);
@@ -505,16 +515,21 @@ function read(options: HandoffTimeOptions): HandoffEnvelope | null {
     return null;
   }
   const normalized = normalizeHandoffEnvelope(parsed, options);
-  if (
-    !normalized.ok ||
-    (!memoryOnly && normalized.value.draft.kind === 'diagnostic-target-draft')
-  ) {
+  if (!normalized.ok || (!memoryOnly && requiresMemory(normalized.value.draft.kind))) {
     discard();
     return null;
   }
   memoryRaw = JSON.stringify(normalized.value);
   scheduleExpiry(normalized.value, options.now ?? Date.now());
   return normalized.value;
+}
+
+function requiresMemory(kind: HandoffKind) {
+  return (
+    kind === 'diagnostic-target-draft' ||
+    kind === 'stream-url-draft' ||
+    kind === 'capnp-target-draft'
+  );
 }
 
 export function storePendingHandoff(
@@ -527,7 +542,7 @@ export function storePendingHandoff(
   memoryRaw = serialized;
   memoryLoaded = true;
   scheduleExpiry(created.value, options.now ?? Date.now());
-  if (options.memoryOnly || created.value.draft.kind === 'diagnostic-target-draft') {
+  if (options.memoryOnly || requiresMemory(created.value.draft.kind)) {
     removePersisted();
     memoryOnly = true;
     return { ok: true, value: created.value, storage: 'memory' };

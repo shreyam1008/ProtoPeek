@@ -217,6 +217,7 @@ func (s *Service) upload(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		j.State = "completed"
 		j.SHA256 = digest
+		j.RawCID = RawCID(j.Size, digest)
 		j.Path = filepath.Join(directory, name)
 		s.notifyLocked()
 	}

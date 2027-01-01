@@ -47,6 +47,27 @@ beforeEach(() => {
 });
 
 describe('Home starts useful work explicitly', () => {
+  it.each([
+    ['websocket', '[::1]:8080/echo?q=sentinel', { url: 'ws://[::1]:8080/echo?q=sentinel' }],
+    ['sse', 'localhost:8080/sse', { url: 'http://localhost:8080/sse' }],
+    ['capnp-tcp', 'localhost:80', { address: 'localhost:80', tls: false }],
+    ['capnp-tls', '[::1]:7000', { address: '[::1]:7000', tls: true }],
+  ] as const)('prepares %s once without discovery or saving the address', (mode, input, target) => {
+    render(<Dashboard />);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Workbench' }), {
+      target: { value: mode },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Service address' }), {
+      target: { value: input },
+    });
+    fireEvent.submit(screen.getByRole('form', { name: 'Open a service' }));
+    const kind = mode.startsWith('capnp') ? 'capnp-target-draft' : 'stream-url-draft';
+    expect(consumePendingHandoff(kind)).toMatchObject({ storage: 'memory', draft: { target } });
+    expect(consumePendingHandoff(kind)).toBeNull();
+    expect(state.openScan).not.toHaveBeenCalled();
+    expect(sessionStorage.length).toBe(0);
+    expect(JSON.stringify(Object.entries(localStorage))).not.toContain('sentinel');
+  });
   it('opens a full URL as an unsent memory-only draft without discovery or losing query data', () => {
     render(<Dashboard />);
     const input = screen.getByRole('textbox', { name: 'Service address' });

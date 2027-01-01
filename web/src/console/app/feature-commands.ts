@@ -92,7 +92,7 @@ const commands = [
     id: 'tailnet',
     label: 'Open Tailscale workbench',
     keywords:
-      'tailscout tailnet wireguard tailscale headscale peers accounts exit node taildrop netcheck private vpn',
+      'tailscout tailnet wireguard tailscale headscale magicdns peers accounts exit node taildrop netcheck private vpn',
   },
   {
     id: 'extensions',
@@ -120,7 +120,7 @@ const commands = [
     id: 'local-transfer',
     label: 'Send files to a nearby device',
     keywords:
-      'local transfer lan send receive peer to peer p2p vpn wifi share files device wireless',
+      'local transfer lan send receive peer to peer p2p vpn wifi share files device wireless ipfs cid web3',
   },
   {
     id: 'desktop',

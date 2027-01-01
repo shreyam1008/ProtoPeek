@@ -329,6 +329,7 @@ describe('gRPC launcher recents', () => {
   });
 
   it('explains a genuinely empty connected method set and offers another target', async () => {
+    stageGRPCHandoff('empty.test:50051', false);
     vi.stubGlobal(
       'fetch',
       installLauncherFetch({
@@ -340,6 +341,7 @@ describe('gRPC launcher recents', () => {
     await screen.findByLabelText('Address');
     fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
     expect(await screen.findByRole('heading', { name: 'No callable gRPC methods' })).toBeVisible();
+    expect(screen.queryByText(/no connection has been attempted/i)).toBeNull();
     expect(screen.getByLabelText('Address')).toBeEnabled();
     expect(container.querySelector('form form')).toBeNull();
   });
@@ -896,9 +898,12 @@ describe('gRPC launcher recents', () => {
     expect(window.sessionStorage.getItem(appStorageKeys.pendingHandoff)).toBeNull();
   });
 
-  it('consumes a broker handoff on mount without connecting automatically', async () => {
+  it('opens a draft on mount and reaches the request editor only after connecting', async () => {
     stageGRPCHandoff('mount.test:50051', false);
-    const fetchMock = installLauncherFetch({ connectOK: true });
+    const fetchMock = installLauncherFetch({
+      connectOK: true,
+      connectedBootstrap: directBootstrap,
+    });
     vi.stubGlobal('fetch', fetchMock);
 
     render(
@@ -915,6 +920,9 @@ describe('gRPC launcher recents', () => {
     ).toBe(false);
     expect(fetchMock.mock.calls.some(([input]) => String(input).includes('/api/scan'))).toBe(false);
     expect(window.sessionStorage.getItem(appStorageKeys.pendingHandoff)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
+    expect(await screen.findByLabelText('Request JSON')).toBeEnabled();
+    expect(screen.queryByText(/no connection has been attempted/i)).toBeNull();
   });
 
   it('consumes a handoff signalled before bootstrap without probing or connecting', async () => {

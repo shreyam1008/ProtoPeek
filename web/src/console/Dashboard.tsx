@@ -39,6 +39,18 @@ const moreTools = [
   ['/agents', 'Connect an AI agent', Server],
 ] as const;
 
+const entries = {
+  http: ['HTTP request', 'HTTP', 'https://api.example.com'],
+  'grpc-tls': ['gRPC · TLS', 'gRPC', 'localhost:50051'],
+  'grpc-plaintext': ['gRPC · plaintext', 'gRPC', 'localhost:50051'],
+  websocket: ['WebSocket', 'WebSocket', 'ws://localhost:8080/'],
+  sse: ['SSE', 'SSE', 'http://localhost:8080/events'],
+  'capnp-tcp': ['Cap’n Proto · TCP', 'Cap’n Proto', 'localhost:7000'],
+  'capnp-tls': ['Cap’n Proto · TLS', 'Cap’n Proto', 'localhost:7000'],
+  route: ['Next hop', 'next hop', 'Hostname or IP address'],
+  path: ['Network path', 'path', 'Hostname or IP address'],
+} satisfies Record<ServiceWorkbench, [string, string, string]>;
+
 export function Dashboard() {
   const {
     discoveries,
@@ -124,11 +136,11 @@ export function Dashboard() {
                   setTargetError('');
                 }}
               >
-                <option value="http">HTTP request</option>
-                <option value="grpc-tls">gRPC · TLS</option>
-                <option value="grpc-plaintext">gRPC · plaintext</option>
-                <option value="route">Next hop</option>
-                <option value="path">Network path</option>
+                {Object.entries(entries).map(([id, [label]]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="pp-home-target">
@@ -140,13 +152,7 @@ export function Dashboard() {
                   setScanTarget(event.target.value);
                   setTargetError('');
                 }}
-                placeholder={
-                  workbench === 'http'
-                    ? 'https://api.example.com'
-                    : workbench.startsWith('grpc')
-                      ? 'localhost:50051'
-                      : 'Hostname or IP address'
-                }
+                placeholder={entries[workbench][2]}
                 autoComplete="off"
                 spellCheck={false}
                 onKeyDown={(event) => {
@@ -159,16 +165,7 @@ export function Dashboard() {
                 aria-invalid={Boolean(targetError)}
               />
             </label>
-            <button type="submit">
-              Open{' '}
-              {workbench === 'http'
-                ? 'HTTP'
-                : workbench === 'route'
-                  ? 'next hop'
-                  : workbench === 'path'
-                    ? 'path'
-                    : 'gRPC'}
-            </button>
+            <button type="submit">Open {entries[workbench][1]}</button>
           </form>
           {targetError ? (
             <p id="home-target-error" className="pp-home-error" role="alert">
@@ -231,24 +228,18 @@ export function Dashboard() {
                       <small>{compactDate(discovery.discoveredAt)}</small>
                     </div>
                     <div className="pp-home-recent-actions">
-                      {discovery.grpc ? (
-                        <button
-                          type="button"
-                          aria-label={`Open ${discovery.address} in gRPC`}
-                          onClick={() => openRecent(discovery, 'grpc')}
-                        >
-                          gRPC <ArrowRight aria-hidden="true" />
-                        </button>
-                      ) : null}
-                      {discovery.http ? (
-                        <button
-                          type="button"
-                          aria-label={`Open ${discovery.address} in HTTP`}
-                          onClick={() => openRecent(discovery, 'http')}
-                        >
-                          HTTP <ArrowRight aria-hidden="true" />
-                        </button>
-                      ) : null}
+                      {(['grpc', 'http'] as const).map((kind) =>
+                        discovery[kind] ? (
+                          <button
+                            key={kind}
+                            type="button"
+                            aria-label={`Open ${discovery.address} in ${kind === 'http' ? 'HTTP' : 'gRPC'}`}
+                            onClick={() => openRecent(discovery, kind)}
+                          >
+                            {kind === 'http' ? 'HTTP' : 'gRPC'} <ArrowRight aria-hidden="true" />
+                          </button>
+                        ) : null
+                      )}
                       {!discovery.grpc && !discovery.http ? <span>Open TCP</span> : null}
                     </div>
                   </article>

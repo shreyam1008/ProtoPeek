@@ -163,6 +163,21 @@ addresses, headers or results. The Codex CLI entry covers the separate local std
 ChatGPT web does not read that configuration. Ollama/LM Studio installation, model download/loading
 and server startup are separate native actions; no model is downloaded by opening this library.
 
+## Check a local service
+
+**Current source · v0.13.0 candidate:** The library has 40 entries. Three new endpoint
+guides prepare local HTTP requests. Search for the tool, choose **Set up**, check the
+host, port and path, then **Open HTTP draft**. Only **Send** contacts the service.
+
+| Tool | Example GET | What to look for |
+| --- | --- | --- |
+| Prometheus | `http://127.0.0.1:9090/-/ready` | HTTP 200 means the server can serve queries. Check scrape targets separately. |
+| Grafana | `http://127.0.0.1:3000/api/health` | Check the JSON `database` field. Data sources have their own checks. |
+| OpenTelemetry Collector | `http://127.0.0.1:13133/` | Requires the `health_check` extension under `service.extensions`. Check telemetry delivery separately. |
+
+`pp extensions list` prints these examples and the catalog offline. The three services
+use external installations; **Check this host** only locates their CLI.
+
 ## Read the status accurately
 
 | Status | Meaning |

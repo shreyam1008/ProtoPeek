@@ -30,6 +30,33 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+it('copies the completed raw CID without opening a gateway or starting another transfer', async () => {
+  const rawCid = 'bafkreif2pall7dybz7vecqka3zo24irdwabwdi4wc55jznaq75q7eaavvu';
+  const job = {
+    id: 'one',
+    state: 'completed',
+    peer: 'Peer',
+    name: 'example',
+    direction: 'receive',
+    size: 3,
+    bytes: 3,
+    sha256: 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+    rawCid,
+  };
+  const request = vi.fn(async () =>
+    Response.json({ ...running, jobs: [job, { ...job, id: 'two', state: 'failed' }] })
+  );
+  vi.stubGlobal('fetch', request);
+  const writeText = vi.fn();
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
+  render(<LocalTransfer />);
+  fireEvent.click(await screen.findByText(/of received file/));
+  fireEvent.click(screen.getByRole('button', { name: 'Copy raw CID' }));
+  expect(await screen.findByText('Raw CID copied.')).toBeVisible();
+  expect(writeText).toHaveBeenCalledWith(rawCid);
+  expect(request).toHaveBeenCalledOnce();
+});
+
 it('stays off until a receive folder is chosen and sharing is enabled', async () => {
   const fetch = vi.fn(async (_url: string, init: RequestInit) => ({
     ok: true,
