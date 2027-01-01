@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { GraphButton } from './GraphButton';
 import { SecurityEvidenceChecks } from './SecurityEvidenceChecks';
 import {
   type OfflineReview,
@@ -105,6 +106,9 @@ function OfflineInput({ source }: { source: OfflineSource }) {
         >
           {headers ? 'Review headers' : 'Review package.json'}
         </button>
+        {!headers && hasInput && (
+          <GraphButton name="package.json" source={() => input.current?.value ?? ''} />
+        )}
         <button type="button" disabled={!hasInput} onClick={clear}>
           Clear
         </button>

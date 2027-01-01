@@ -1,16 +1,28 @@
 import { Link } from '@tanstack/react-router';
 import { Download, FileJson, Map as MapIcon, Network } from 'lucide-react';
 
-import { networkGraphMLExportLosses } from '@/console/network-model';
+import { GraphButton } from '@/console/GraphButton';
+import {
+  type NetworkWorkspaceV1,
+  networkGraphMLExportLosses,
+  serializeNetworkWorkspace,
+} from '@/console/network-model';
 
 export function ExportActions({
   onExport,
+  workspace,
 }: {
+  workspace: NetworkWorkspaceV1;
   onExport: (kind: 'json' | 'graphml' | 'csv') => void;
 }) {
   return (
     <fieldset className="pp-network-export-actions">
       <legend className="sr-only">Export current network workspace</legend>
+      <GraphButton
+        name="Network workspace"
+        label="JSON graph"
+        source={() => serializeNetworkWorkspace(workspace)}
+      />
       <button type="button" title="Lossless canonical workspace" onClick={() => onExport('json')}>
         <FileJson aria-hidden="true" /> JSON
       </button>

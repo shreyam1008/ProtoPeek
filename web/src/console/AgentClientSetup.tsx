@@ -2,6 +2,7 @@ import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 import { agentClientConfig, agentClients } from './agent-client-config';
 import { type AgentClient, agentClientIds } from './agent-client-kind';
+import { GraphButton } from './GraphButton';
 
 export function AgentClientSetup({
   initialClient,
@@ -90,6 +91,7 @@ export function AgentClientSetup({
       ) : null}
       {setup ? (
         <figure aria-label="MCP configuration">
+          {client !== 'codex' && <GraphButton name="MCP configuration" source={setup} />}
           <pre>{setup}</pre>
         </figure>
       ) : (

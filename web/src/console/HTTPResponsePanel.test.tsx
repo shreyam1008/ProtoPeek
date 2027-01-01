@@ -24,6 +24,22 @@ afterEach(() => {
   Reflect.deleteProperty(navigator, 'clipboard');
 });
 
+it('offers a graph only for complete, textual JSON candidates, independent of content type', () => {
+  const body = '{"nested":[1,2]}';
+  const panel = render(
+    <HTTPResponsePanel response={{ ...response, body }} loading={false} error={null} />
+  );
+  expect(screen.getByRole('button', { name: 'Graph' })).toBeEnabled();
+  for (const item of [
+    { ...response, body, truncated: true },
+    { ...response, body, bodyEncoding: 'base64' as const },
+    response,
+  ]) {
+    panel.rerender(<HTTPResponsePanel response={item} loading={false} error={null} />);
+    expect(screen.queryByRole('button', { name: 'Graph' })).toBeNull();
+  }
+});
+
 describe('HTTPResponsePanel', () => {
   it('searches literal text in either representation without changing JSON tokens or raw copy', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);

@@ -89,7 +89,7 @@ export function NetworkMapPage({
             <button type="button" className="is-primary" disabled={!dirty} onClick={onSave}>
               <Save aria-hidden="true" /> {dirty ? 'Save edits' : 'Saved'}
             </button>
-            <ExportActions onExport={onExport} />
+            <ExportActions workspace={workspace} onExport={onExport} />
           </section>
           <GroupEditor workspace={workspace} onChange={onChange} />
           <Suspense fallback={<p className="pp-network-loading">Loading interactive map…</p>}>

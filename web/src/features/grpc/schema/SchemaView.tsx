@@ -1,4 +1,5 @@
 import { Copy, Download, Search } from 'lucide-react';
+import { GraphButton } from '@/console/GraphButton';
 import { GrpcMetric } from '@/features/grpc/GrpcViewPrimitives';
 import type {
   ProtoCatalogResponse,
@@ -84,6 +85,11 @@ export function SchemaView({
           />
           Well-known
         </label>
+        <GraphButton
+          name="Proto catalog"
+          className="pp-button-secondary text-xs"
+          source={() => JSON.stringify(catalog, null, 2)}
+        />
         <button className="pp-button-secondary text-xs" type="button" onClick={onExportCatalog}>
           <Download className="size-3" />
           Export JSON

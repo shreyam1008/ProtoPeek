@@ -1,7 +1,13 @@
 import { Copy } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { InvokeResponse, MetadataEntry } from '@/shared/types';
-import { classNames, durationLabel, prettyJson } from '@/shared/utils';
+import {
+  classNames,
+  durationLabel,
+  prettyJson,
+  sanitizeInvokeResponseForExport,
+} from '@/shared/utils';
+import { GraphButton } from './GraphButton';
 import { navigateEvidenceRows } from './protocol-list-keys';
 
 type ResponseTab = 'messages' | 'headers' | 'trailers' | 'status';
@@ -124,6 +130,10 @@ function ResponseMessages({
         <div className="pp-selected-message">
           <div className="pp-editor-toolbar">
             <span>Message {selected.sequence || selectedIndex + 1}</span>
+            <GraphButton
+              name={`gRPC message ${selected.sequence || selectedIndex + 1}`}
+              source={() => prettyJson(selected.message)}
+            />
             <button type="button" onClick={onCopy}>
               <Copy aria-hidden="true" /> Copy JSON
             </button>
@@ -224,9 +234,18 @@ function StatusGrid({ response, latencyMs }: { response: InvokeResponse; latency
       response.error?.details.length ? (
         <section className="pp-rpc-error-details" aria-label="gRPC error details">
           <h3>Error details · {response.error.details.length}</h3>
+          <GraphButton
+            name="gRPC error details"
+            source={() => prettyJson(response.error?.details.map((detail) => detail.message))}
+          />
           <pre>{prettyJson(response.error.details.map((detail) => detail.message))}</pre>
         </section>
       ) : null}
+      <GraphButton
+        name="gRPC response export"
+        label="Graph full response"
+        source={() => prettyJson(sanitizeInvokeResponseForExport(response))}
+      />
       <section className="pp-grpc-timing-grid" aria-label="gRPC timing evidence">
         {timings.map(([label, value]) => (
           <div key={label}>

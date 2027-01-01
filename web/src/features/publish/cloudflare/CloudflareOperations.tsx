@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { GraphButton } from '@/console/GraphButton';
 import type { TunnelDeployment } from '@/console/tunnels-api';
 import { type CanonicalPlan, type CanonicalResult, canonicalOperation } from './canonical-api';
 import {
@@ -319,12 +320,19 @@ export function CloudflareOperations({
           </h4>
           <p>{result.message}</p>
           {result.data !== undefined ? (
-            <textarea
-              readOnly
-              aria-label="Operation evidence"
-              rows={10}
-              value={JSON.stringify(result.data, null, 2)}
-            />
+            <>
+              <GraphButton
+                name="Operation evidence"
+                className="pp-tunnel-button"
+                source={() => JSON.stringify(result.data, null, 2)}
+              />
+              <textarea
+                readOnly
+                aria-label="Operation evidence"
+                rows={10}
+                value={JSON.stringify(result.data, null, 2)}
+              />
+            </>
           ) : null}
           {result.receipt ? (
             <dl>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { GraphButton } from './GraphButton';
 import type { HTTPDraft } from './http-draft-store';
 import {
   deleteHTTPRecipe,
@@ -210,6 +211,7 @@ export function HTTPRequestLibrary({
         </p>
       ) : null}
       <footer>
+        {requests.length > 0 && <GraphButton name="Saved requests" source={exportHTTPLibrary} />}
         <button type="button" disabled={!requests.length} onClick={exportLibrary}>
           Export library
         </button>

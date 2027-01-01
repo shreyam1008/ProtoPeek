@@ -1,6 +1,7 @@
 import { ArrowRight, CircleHelp, Computer, Globe, Router } from 'lucide-react';
 import { buildHopRows, type PathTrace, pathRegionDictionary } from './network-path';
 import './network-path-map.css';
+import { GraphButton } from './GraphButton';
 
 export default function NetworkPathMap({ trace }: { trace: PathTrace }) {
   const rows = buildHopRows(trace);
@@ -138,6 +139,7 @@ export function PathEvidenceNotes({ trace }: { trace: PathTrace }) {
       </details>
       <details className="pp-path-raw">
         <summary>Raw normalized evidence</summary>
+        <GraphButton name="Network path" source={() => JSON.stringify(trace, null, 2)} />
         <pre>{JSON.stringify(trace, null, 2)}</pre>
       </details>
     </>

@@ -10,6 +10,7 @@ import {
   watchApp,
 } from './desktop-api';
 import { formatBytes } from './format-bytes';
+import { GraphButton } from './GraphButton';
 import { PageHeader } from './shell/PageHeader';
 import './desktop.css';
 
@@ -138,6 +139,7 @@ function Connections({ report }: { report: Report }) {
           <option value="peers">With peer</option>
           <option value="bound">Listening or bound</option>
         </select>
+        <GraphButton name="Socket report" source={() => JSON.stringify(report, null, 2)} />
         <button type="button" onClick={() => save('sockets', report)}>
           Save JSON
         </button>
@@ -580,12 +582,22 @@ function Website() {
             {busy ? 'Reading…' : report ? 'Open another file' : 'Open HAR or JSON'}
           </button>
           {report && (
-            <button
-              type="button"
-              onClick={() => save('requests', { entries: report.entries, skipped: report.skipped })}
-            >
-              Save JSON
-            </button>
+            <>
+              <GraphButton
+                name="Browser requests"
+                source={() =>
+                  JSON.stringify({ entries: report.entries, skipped: report.skipped }, null, 2)
+                }
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  save('requests', { entries: report.entries, skipped: report.skipped })
+                }
+              >
+                Save JSON
+              </button>
+            </>
           )}
           {(busy || error || report) && (
             <button

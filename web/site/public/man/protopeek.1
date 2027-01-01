@@ -1,4 +1,4 @@
-.TH PROTOPEEK 1 "December 2026" "ProtoPeek 0.11.0" "User Commands"
+.TH PROTOPEEK 1 "January 2027" "ProtoPeek 0.12.0" "User Commands"
 .SH NAME
 protopeek \- open the local ProtoPeek gRPC and HTTP workbench
 .SH SYNOPSIS
@@ -138,6 +138,14 @@ Enable or disable automatic browser opening.
 Permit a non-loopback browser listener and accept non-loopback browser Hosts.
 The listener has no built-in user authentication; use only behind an explicit
 TLS, authentication, and rate-limit boundary.
+.SH JSON GRAPH
+.B protopeek graph [--path POINTER] [--find TEXT] [--depth N] [--values] [--json | --dot | --value] [FILE|-]
+reads JSON from a file or standard input (2 MiB, 50000 values, 128 levels).
+Explore paths and types, including ancestors of search matches.
+Use an RFC 6901 pointer to focus a branch. Output is limited to 256 nodes.
+Keys are visible. Use --values for previews, --value for the selected JSON,
+--json for structured nodes or --dot for Graphviz. See also the read-only
+json_graph tool for paired clients.
 .SH INSPECT FOR DESKTOP
 .B protopeek inspect --apps
 lists local processes for the current user on Linux and Windows.

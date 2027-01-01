@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { GraphButton } from './GraphButton';
 import { OperationStatus } from './shell/OperationStatus';
 import { readWebsiteTargets, rememberWebsiteTarget } from './website-draft';
 import { fetchWebsitePaths, type WebsitePathsResult, websitePaths } from './website-paths-api';
@@ -76,24 +77,20 @@ export default function WebsitePathsPanel({
       }
     }
   }
-  function save() {
-    const objectURL = URL.createObjectURL(
-      new Blob(
-        [
-          JSON.stringify(
-            {
-              ...result,
-              method: 'HEAD',
-              limitation:
-                'No response bodies were read. Status alone does not establish that a document exists.',
-            },
-            null,
-            2
-          ),
-        ],
-        { type: 'application/json' }
-      )
+  function reportJSON() {
+    return JSON.stringify(
+      {
+        ...result,
+        method: 'HEAD',
+        limitation:
+          'No response bodies were read. Status alone does not establish that a document exists.',
+      },
+      null,
+      2
     );
+  }
+  function save() {
+    const objectURL = URL.createObjectURL(new Blob([reportJSON()], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = objectURL;
     link.download = 'protopeek-website-paths.json';
@@ -200,6 +197,7 @@ export default function WebsitePathsPanel({
               {new Date(result.observedAt).toLocaleString()} ·{' '}
               {result.partial ? 'Partial evidence' : '5 responses'}
             </span>
+            <GraphButton name="Website paths" source={reportJSON} />
             <button type="button" onClick={save}>
               Save path report
             </button>

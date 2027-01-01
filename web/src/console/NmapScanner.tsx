@@ -4,6 +4,7 @@ import { EmptyState } from '@/console/shell/EmptyState';
 import { PageHeader } from '@/console/shell/PageHeader';
 import { usePagination } from '@/shared/use-pagination';
 import { fetchJSON, type NmapImportResponse } from './api';
+import { GraphButton } from './GraphButton';
 import { previewNmapPlan } from './nmap-plan';
 import { ProtocolInfo } from './ProtocolInfo';
 import { useProtocolShell } from './ProtocolShellContext';
@@ -284,6 +285,7 @@ export function NmapScanner() {
             <span>
               Observed {new Date(result.observedAt).toLocaleString()} · {result.plan.target}
             </span>
+            <GraphButton name="Scan result" source={() => JSON.stringify(result, null, 2)} />
             <button type="button" onClick={exportResult}>
               Export result
             </button>

@@ -8,6 +8,20 @@
 
 **ProtoPeek v0.11.0** has 31 local tools available through MCP over stdio and `pp agent`.
 
+**Current source · v0.12.0 candidate** adds the 32nd tool, `json_graph`. Supply
+JSON as a string to preserve numeric tokens and duplicate keys. For example:
+
+```sh
+echo '{"source":"{\"orders\":[{\"total\":19.90}]}","find":"total"}' | pp agent call json_graph
+```
+
+The same MCP input accepts `path` (a JSON Pointer), `depth` (1–128), `find`
+and `values` (opt in to short previews). The caller supplies all data within the
+128 KiB argument limit. There is no path to a local file, URL or earlier response.
+Keys and paths are visible in results. Share only authorized data. For local
+files, see [pp graph](https://protopeek.shreyam1008.com.np/http-workbench/#explore-json-as-a-graph).
+
+
 This release adds two read-only tools for [Inspect for Desktop](https://protopeek.shreyam1008.com.np/inspect-desktop/#paired-cli-and-mcp).
 `desktop_inspect` lists same-user apps or samples one process tree after an explicit
 local inspection request. `site_inspect` groups origin-only measurements from a tab.
@@ -247,6 +261,7 @@ during initialization and by `workbench_info`. Ctrl+C or MCP cancellation stops 
 | `device_listeners` | Listeners, connections and process evidence | Explicit local-inspection acknowledgement |
 | `desktop_inspect` | List local apps or sample one PID and optional descendants for up to 30 seconds | Explicit local-inspection acknowledgement |
 | `site_inspect` | Group selected browser measurements by origin, status and known body sizes | Read-only input, up to 512 entries within 128 KiB |
+| `json_graph` | Explore supplied JSON text as ordered nodes, paths and types | Read-only, up to 256 nodes; previews off by default |
 | `http_request` | HTTP(S), body, headers, TLS and timings | GET/HEAD/OPTIONS; other methods need writes |
 | `scan_ports` | One host, at most 1,024 selected TCP ports | Inspection with active probes |
 | `route_lookup` | Selected local next-hop route; may resolve DNS | Inspection |

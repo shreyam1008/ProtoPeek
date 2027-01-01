@@ -21,6 +21,7 @@ import {
 } from 'react';
 import { classNames } from '@/shared/runtime';
 import type { BootstrapService, MethodFilter } from '@/shared/types';
+import { GraphButton } from './GraphButton';
 
 export type WorkbenchView =
   | 'compose'
@@ -156,6 +157,7 @@ export function ServiceNavigator({
   onSelectMethod,
   onViewChange,
   onExport,
+  workspaceJSON,
   onImport,
 }: {
   services: BootstrapService[];
@@ -170,6 +172,7 @@ export function ServiceNavigator({
   onSelectMethod: (method: string) => void;
   onViewChange: (view: WorkbenchView) => void;
   onExport: () => void;
+  workspaceJSON?: () => string;
   onImport: () => void;
 }) {
   const onSelectMethodRef = useRef(onSelectMethod);
@@ -293,6 +296,14 @@ export function ServiceNavigator({
       </nav>
 
       <div className="pp-sidebar-io">
+        {workspaceJSON && (
+          <GraphButton
+            name="gRPC workspace export"
+            label="Workspace graph"
+            className="col-span-2"
+            source={workspaceJSON}
+          />
+        )}
         <button type="button" onClick={onImport}>
           <Upload aria-hidden="true" /> Import
         </button>

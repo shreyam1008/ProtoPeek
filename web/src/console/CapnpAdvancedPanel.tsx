@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { CapnpMethod, CapnpSchema } from './capnp-api';
 import { type CapnpBindings, type CapnpPlanStep, validateCapnpPlan } from './capnp-plan-api';
+import { GraphButton } from './GraphButton';
 import './capnp-plan.css';
 
 const keyFor = (method: Pick<CapnpMethod, 'interfaceId' | 'ordinal'>) =>
@@ -271,6 +272,7 @@ export function CapnpAdvancedPanel({
                       labelPrefix={`Step ${index + 1}`}
                     />
                   ) : null}
+                  <GraphButton name={`Step ${index + 1} request`} source={row.params} />
                   <label>
                     Request JSON
                     <textarea
