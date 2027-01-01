@@ -174,9 +174,7 @@ async function writeDiscoveryMetadata() {
   const directory = publicPages
     .filter((page) => page.sitemap)
     .map(({ path, title, description, keywords = [], extension }) => ({
-      path, title, description, extension,
-      keywords: path === '/' ? ['about', ...keywords] :
-        path === '/downloader/' ? ['GoBarryGo', 'migration', ...keywords] : keywords,
+      path, title, description, extension, keywords,
     }));
   await fs.mkdir(path.join(docsRoot, '.well-known'), { recursive: true });
   await Promise.all([

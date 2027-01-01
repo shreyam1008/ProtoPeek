@@ -85,6 +85,7 @@
       "title": "ProtoPeek",
       "documentTitle": "ProtoPeek | Local gRPC, HTTP & Network Workbench",
       "description": "Inspect desktop app connections and browser requests locally. Test HTTP, gRPC, WebSocket/SSE and Cap’n Proto, diagnose networks and manage downloads.",
+      "keywords": ["about"],
       "sitemap": {
         "changefreq": "weekly",
         "priority": "1.0"
@@ -1448,6 +1449,8 @@
       },
       "lastModified": "2027-01-01",
       "keywords": [
+        "GoBarryGo",
+        "migration",
         "aria2",
         "aria2c",
         "resumable",
@@ -2306,7 +2309,7 @@
         "tone": "stable",
         "detail": "The probe checks the standard health RPC. Your server decides which service names are registered."
       },
-      "keywords": ["grpc-health-probe", "grpc.health.v1", "readiness", "Health Check"],
+      "keywords": ["grpc-health-probe", "grpc.health.v1", "readiness", "gRPC health check"],
       "sitemap": {
         "changefreq": "monthly",
         "priority": "0.7"

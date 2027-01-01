@@ -861,7 +861,7 @@
       "grpc-health-probe",
       "grpc.health.v1",
       "readiness",
-      "Health Check"
+      "gRPC health check"
     ]
   },
   {

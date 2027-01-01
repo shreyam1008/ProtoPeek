@@ -89,9 +89,12 @@ test('search reads only the generated guide directory, including legacy product 
       { ASSETS: { fetch } }
     );
   expect(await (await search('about')).text()).toStartWith('# Search results\n\n- [ProtoPeek]');
-  expect(await (await search('gobarrygo')).text()).toContain('/downloader/');
   expect(await (await search('json+graph')).text()).toContain('/http-workbench/');
   for (const [query, slug] of [
+    ['gobarrygo', 'downloader'],
+    ['migration', 'downloader'],
+    ['health_check', 'opentelemetry-collector'],
+    ['grpc+health+check', 'grpc-health-probe'],
     ['TailScout', 'tailscale'],
     ['Headscale', 'tailscale-headscale'],
     ['Grafana', 'grafana'],
