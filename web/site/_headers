@@ -10,6 +10,10 @@
   Access-Control-Allow-Origin: *
   Content-Type: text/markdown; charset=utf-8
 
+/.well-known/search-index.json
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex
+
 /markdown/*
   Access-Control-Allow-Origin: *
   Content-Type: text/markdown; charset=utf-8

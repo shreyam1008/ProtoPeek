@@ -42,9 +42,48 @@ function copyResponse(response, { varies, canonicalPath, alternatePath } = {}) {
   });
 }
 
+async function searchGuides(request, url, assets) {
+  const headers = {
+    'Content-Type': 'text/markdown; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Robots-Tag': 'noindex',
+    'Access-Control-Allow-Origin': '*',
+    Allow: 'GET, HEAD, OPTIONS',
+  };
+  const reply = (body, status = 200) =>
+    new Response(request.method === 'HEAD' ? null : body, { status, headers });
+  if (request.method === 'OPTIONS') return reply(null, 204);
+  if (!['GET', 'HEAD'].includes(request.method)) return reply('Use GET or HEAD.', 405);
+  const queries = url.searchParams.getAll('q');
+  const help = '# ProtoPeek guide search\n\nUse ?q=downloader with 2–128 characters.\n';
+  if (!queries.length) return reply(help);
+  if (queries.length > 1 || queries[0].length > 128 || queries[0].trim().length < 2) {
+    return reply(help, 400);
+  }
+  const query = queries[0].trim().toLowerCase();
+  const terms = query.split(/\s+/);
+  // Read one build artifact. Do not pass caller headers, query text or a
+  // user-supplied target to the asset binding.
+  const directory = new Request(new URL('/.well-known/search-index.json', url));
+  const response = await assets.fetch(directory);
+  if (!response.ok) return reply('Guide directory unavailable.', 503);
+  const pages = await response.json();
+  const titleMatch = (page) => Number(page.title.toLowerCase().includes(query));
+  const lines = pages
+    .filter(({ title, description, keywords }) => {
+      const text = [title, description, ...keywords].join(' ').toLowerCase();
+      return terms.every((term) => text.includes(term));
+    })
+    .sort((a, b) => titleMatch(b) - titleMatch(a))
+    .slice(0, 10)
+    .map((page) => `- [${page.title}](${SITE_ORIGIN}${page.path}) — ${page.description}`);
+  return reply(`# Search results\n\n${lines.join('\n') || 'No matching public guides.'}\n`);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/.well-known/search') return searchGuides(request, url, env.ASSETS);
     if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request);
 
     // Signed APT indexes retain their canonical paths and hashes. Package bytes

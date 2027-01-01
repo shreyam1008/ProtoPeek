@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { access, readFile, stat } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { featureRegistry } from '../web/src/console/app/feature-registry.ts';
@@ -14,6 +15,17 @@ const guides = pages.filter((page) => page.group);
 const ids = new Map();
 const references = [];
 const llms = await read('../docs/llms.txt');
+assert.ok(llms.includes(`${site}/.well-known/search?q={query}`));
+assert.ok((await read('../docs/index.html')).includes('name="agent:endpoint"'));
+const directory = JSON.parse(await read('../docs/.well-known/search-index.json'));
+assert.deepEqual(
+  directory.map((entry) => entry.path),
+  pages.filter((page) => page.sitemap).map((page) => page.path)
+);
+const [skill] = JSON.parse(await read('../docs/.well-known/agent-skills/index.json')).skills;
+const source = await read(`../docs${new URL(skill.url).pathname}`);
+assert.equal(skill.digest, `sha256:${createHash('sha256').update(source).digest('hex')}`);
+assert.ok(source.includes(`description: ${skill.description}\n`));
 const index = await read('../docs/markdown/docs.md');
 const sitemap = new JSDOM(await read('../docs/sitemap.xml'), { contentType: 'text/xml' });
 assert.deepEqual(

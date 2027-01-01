@@ -154,7 +154,19 @@ function validateRegistry() {
 async function writeDiscoveryMetadata() {
   const sitemap = renderSitemap();
   const llms = renderLLMSText();
+  const directory = publicPages
+    .filter((page) => page.sitemap)
+    .map(({ path, title, description, keywords = [] }) => ({
+      path, title, description,
+      keywords: path === '/' ? ['about', ...keywords] :
+        path === '/downloader/' ? ['GoBarryGo', 'migration', ...keywords] : keywords,
+    }));
+  await fs.mkdir(path.join(docsRoot, '.well-known'), { recursive: true });
   await Promise.all([
+    fs.writeFile(
+      path.join(docsRoot, '.well-known', 'search-index.json'),
+      JSON.stringify(directory, null, 2) + '\n'
+    ),
     fs.writeFile(path.join(publicRoot, 'sitemap.xml'), sitemap),
     fs.writeFile(path.join(docsRoot, 'sitemap.xml'), sitemap),
     fs.writeFile(path.join(publicRoot, 'llms.txt'), llms),
@@ -205,7 +217,15 @@ function renderLLMSText() {
       return `- ${capability.label}: ${capability.summary} Guide: ${siteRoot}${guide.path}`;
     })
     .join('\n');
-  return `# ProtoPeek
+  return `---
+agent:
+  instructions: Find public ProtoPeek guides by feature or topic.
+  endpoint: "${siteRoot}/.well-known/search?q={query}"
+  method: GET
+  documentation: ${siteRoot}/openapi.json
+---
+
+# ProtoPeek
 
 > ProtoPeek is a lightweight local workbench for finding, reaching, and inspecting services without flattening protocol-specific evidence.
 
@@ -263,6 +283,7 @@ ${pages}
 
 ## Agent discovery
 
+- Public guide search: ${siteRoot}/.well-known/search?q=downloader
 - API catalog: ${siteRoot}/.well-known/api-catalog
 - OpenAPI document: ${siteRoot}/openapi.json
 - ARD capability manifest: ${siteRoot}/.well-known/ai-catalog.json
