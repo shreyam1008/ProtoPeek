@@ -4,7 +4,11 @@ import {
   ChevronRight,
   Copy,
   Download,
+  House,
   Menu,
+  Network,
+  Puzzle,
+  Search,
   SquareArrowOutUpRight,
   X,
 } from 'lucide-react';
@@ -150,22 +154,24 @@ const networkJourneys = [
   },
 ] as const;
 
-const requestScreenshot = {
-  src: '/assets/protopeek-v0.12.1-graph-20270101.webp',
-  alt: 'ProtoPeek v0.12.1 JSON graph linking a local order response to its customer, items and delivery details',
+const downloadsScreenshot = {
+  src: '/assets/protopeek-v0.12.1-downloads-20270101.webp',
+  alt: 'ProtoPeek v0.12.1 Downloads with selected page links beside a live audio download and three completed files',
   width: 1440,
   height: 900,
-  label: 'v0.12.1 Linux · Interactive JSON graph',
+  label: 'Downloads · Pick files from a page',
+} as const;
+
+const extensionsScreenshot = {
+  src: '/assets/protopeek-v0.12.1-extensions-20270101.webp',
+  alt: 'ProtoPeek v0.12.1 Extension store with search, filters and tool versions',
+  width: 1440,
+  height: 900,
+  label: 'Extensions · Check requirements',
 } as const;
 
 const verifiedScreenshots = [
-  {
-    src: '/assets/protopeek-v0.12.1-downloads-20270101.webp',
-    alt: 'ProtoPeek v0.12.1 Downloads with selected page links beside a live audio download and three completed files',
-    width: 1440,
-    height: 900,
-    label: 'Downloads · Pick files from a page',
-  },
+  downloadsScreenshot,
   {
     src: '/assets/protopeek-v0.12.1-desktop-20270101.webp',
     alt: 'ProtoPeek v0.12.1 Inspect for Desktop showing live TCP traffic for a Chromium process tree',
@@ -180,14 +186,101 @@ const verifiedScreenshots = [
     height: 900,
     label: 'Session activity · Compare outcomes',
   },
+  extensionsScreenshot,
+] as const;
+
+const tour = [
   {
-    src: '/assets/protopeek-v0.12.1-extensions-20270101.webp',
-    alt: 'ProtoPeek v0.12.1 Extension store with search, filters and tool versions',
-    width: 1440,
-    height: 900,
-    label: 'Extensions · Check requirements',
+    name: 'Home',
+    icon: House,
+    src: '/assets/protopeek-v0.12.1-home-20270101.webp',
+    alt: 'ProtoPeek v0.12.1 Home with unsent HTTP and gRPC drafts and quick starts',
+    action: 'Start with a service address',
+    href: publicPagePath('workspace-ui'),
+  },
+  {
+    name: 'Inspect',
+    icon: Search,
+    src: '/assets/protopeek-v0.12.1-graph-20270101.webp',
+    alt: 'ProtoPeek v0.12.1 JSON graph linking a local order response to its customer, items and delivery details',
+    action: 'Find a nested value and copy its path',
+    href: '/http-workbench/#explore-json-as-a-graph',
+  },
+  {
+    name: 'Network',
+    icon: Network,
+    src: '/assets/protopeek-v0.12.1-path-20270101.webp',
+    alt: 'ProtoPeek v0.12.1 Network path showing one responding hop to the loopback address',
+    action: 'Read hop replies and round-trip times',
+    href: `${publicPagePath('network-workbench')}#network-path`,
+  },
+  {
+    ...downloadsScreenshot,
+    name: 'Files',
+    icon: Download,
+    action: 'Choose files from a page',
+    href: publicPagePath('downloader'),
+  },
+  {
+    ...extensionsScreenshot,
+    name: 'Tools',
+    icon: Puzzle,
+    action: 'Find and install extensions',
+    href: publicPagePath('extensions'),
   },
 ] as const;
+
+function WorkbenchTour() {
+  return (
+    <fieldset className="min-w-0 hero:col-start-2 hero:row-span-2 hero:row-start-1 hero:self-center">
+      <legend className="sr-only">Preview the workbench</legend>
+      <div className="site-tour rounded-xl border border-white/15 bg-ink-raised shadow-2xl shadow-black/60">
+        {tour.map(({ name, icon: Icon, src, alt, action, href }, index) => (
+          <div className="contents" key={name}>
+            <input
+              className="sr-only"
+              id={`preview-${name}`}
+              name="preview"
+              value={name}
+              type="radio"
+              defaultChecked={index === 0}
+            />
+            <label htmlFor={`preview-${name}`}>
+              <Icon aria-hidden="true" className="size-4" />
+              {name}
+            </label>
+            <figure className="col-span-full row-start-2 min-w-0">
+              <a
+                href={src}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Open full screenshot: ${name}`}
+                className="block cursor-zoom-in"
+              >
+                <img
+                  src={src}
+                  alt={alt}
+                  width="1440"
+                  height="900"
+                  decoding="async"
+                  loading={index === 0 ? undefined : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : undefined}
+                  className="block h-auto w-full"
+                />
+              </a>
+              <figcaption className="flex flex-wrap items-center justify-between gap-x-3 px-3 py-1">
+                <a className="site-link" href={href}>
+                  {action} <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                </a>
+                <span className="font-mono text-xs text-neutral-400">Linux · v{stableVersion}</span>
+              </figcaption>
+            </figure>
+          </div>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
 const installOptions = [
   {
@@ -331,16 +424,14 @@ function Hero() {
             Find, reach, and inspect services <span className="text-wire-soft">locally.</span>
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-300 sm:text-lg">
-            Send an HTTP request, call gRPC or watch a stream. Explore JSON responses as linked
-            cards. Use{' '}
+            Test an API, trace a connection or move files between devices. Automate tasks with the{' '}
             <a
               className="text-wire-soft underline underline-offset-4"
-              href={publicPagePath('desktop')}
+              href={publicPagePath('ai-agents')}
             >
-              Inspect for Desktop
-            </a>{' '}
-            to trace app or browser traffic. A local Go app does the work; your browser provides the
-            interface.
+              CLI and MCP
+            </a>
+            . A local Go app does the work; your browser provides the interface.
           </p>
           <div className="mt-7 flex max-w-md flex-wrap gap-3">
             <a
@@ -360,44 +451,7 @@ function Hero() {
           </div>
         </div>
 
-        <figure className="min-w-0 hero:col-start-2 hero:row-span-2 hero:row-start-1 hero:self-center">
-          <div className="overflow-hidden rounded-xl border border-white/15 bg-ink-raised shadow-2xl shadow-black/60">
-            <p
-              className="flex items-center justify-between gap-3 border-b border-white/10 px-3 py-2 font-mono text-[0.68rem] text-neutral-400"
-              aria-hidden="true"
-            >
-              <span className="flex min-w-0 items-center gap-2">
-                <span className="size-1.5 shrink-0 rounded-full bg-ok" />
-                <span className="truncate">Inspect · HTTP · JSON graph</span>
-              </span>
-              <span className="shrink-0">v{stableVersion} · Linux</span>
-            </p>
-            <a
-              href={requestScreenshot.src}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Open full screenshot: ${requestScreenshot.label}`}
-              className="block"
-            >
-              <img
-                src={requestScreenshot.src}
-                alt={requestScreenshot.alt}
-                width={requestScreenshot.width}
-                height={requestScreenshot.height}
-                decoding="async"
-                fetchPriority="high"
-                className="block h-auto w-full"
-              />
-            </a>
-          </div>
-          <figcaption className="mt-3 text-xs leading-relaxed text-neutral-400">
-            A local order response, opened in <strong>Graph</strong>.{' '}
-            <a className="site-link" href="/http-workbench/#explore-json-as-a-graph">
-              Find a nested value and copy its path
-            </a>
-            .
-          </figcaption>
-        </figure>
+        <WorkbenchTour />
 
         <div className="hero:col-start-1 hero:row-start-2 hero:self-start">
           <p className="flex flex-wrap items-center gap-x-4 text-sm text-neutral-400">

@@ -218,9 +218,17 @@ describe('public site', () => {
     }
     const images = Array.from(page.querySelectorAll('img'), (image) => image.getAttribute('src'));
     expect(images).toEqual(
-      ['graph', 'downloads', 'desktop', 'activity', 'extensions'].map(
-        (name) => `/assets/protopeek-v${publishedVersion}-${name}-20270101.webp`
-      )
+      [
+        'home',
+        'graph',
+        'path',
+        'downloads',
+        'extensions',
+        'downloads',
+        'desktop',
+        'activity',
+        'extensions',
+      ].map((name) => `/assets/protopeek-v${publishedVersion}-${name}-20270101.webp`)
     );
     expect(page.querySelectorAll('script, iframe, video, audio, object, embed')).toHaveLength(0);
     expect(
@@ -317,9 +325,21 @@ describe('public site', () => {
       expect(image).toHaveAttribute('height', '900');
       expect(image.closest('a')).toHaveAttribute('href', image.getAttribute('src'));
     }
-    const hero = screen.getByRole('img', {
-      name: /JSON graph linking a local order response/,
-    });
+    const tour = within(screen.getByRole('group', { name: 'Preview the workbench' }));
+    const hero = tour.getByRole('img', { name: /Home with unsent HTTP/ });
+    expect(tour.getByRole('radio', { name: 'Home' })).toBeChecked();
+    expect(screen.getByRole('link', { name: 'CLI and MCP' })).toHaveAttribute(
+      'href',
+      '/ai-agents/'
+    );
+    for (const name of ['Inspect', 'Network', 'Files', 'Tools']) {
+      const choice = tour.getByRole('radio', { name });
+      fireEvent.click(choice);
+      expect(choice).toBeChecked();
+      const link = tour.getByRole('link', { name: `Open full screenshot: ${name}` });
+      expect(link.querySelector('img')).toHaveAttribute('loading', 'lazy');
+      expect(link).toHaveAttribute('href', link.querySelector('img')?.getAttribute('src'));
+    }
     expect(
       screen.getByRole('link', { name: /find a nested value and copy its path/i })
     ).toHaveAttribute('href', '/http-workbench/#explore-json-as-a-graph');

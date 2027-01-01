@@ -563,6 +563,21 @@
       "artifactSha256": "a2a0ad730e6f26f79aafec51cc88f7ed0fa4307fccdf7c2254fff6864441508d",
       "sha256": "f755a79844612502b1a1ce87530012f523ebea5b3fb5fc7bf771d69810961562",
       "workflow": "Sent a GET to a loopback order fixture in Chromium 159. Opened Graph from the response, verified a 19-digit ID, found a nested SKU and exported SVG. Lossless WebP pixels verified against the capture."
+    },
+    {
+      "file": "../web/site/public/assets/protopeek-v0.12.1-path-20270101.webp",
+      "alt": "ProtoPeek v0.12.1 Network path showing one responding hop to the loopback address",
+      "platform": "desktop-linux",
+      "capturedVersion": "v0.12.1 Linux amd64 public release",
+      "releaseStatus": "published-v0.12.1",
+      "captureStage": "post-publication",
+      "capturedAt": "2027-01-01",
+      "width": 1440,
+      "height": 900,
+      "sourceCommit": "90d86245f61210e4a47390f999332cb67328cc6c",
+      "artifactSha256": "a2a0ad730e6f26f79aafec51cc88f7ed0fa4307fccdf7c2254fff6864441508d",
+      "sha256": "6b0e653432eb16f31d4441fe9cefdcc451c0f4e7a87cbbec80cc1fd3843ea99b",
+      "workflow": "Traced 127.0.0.1 in Chromium 159 on Linux. Verified a measured reply and destination reached, with no browser requests outside the workbench. Lossless WebP pixels verified against the capture."
     }
   ]
 }

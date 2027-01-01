@@ -450,6 +450,7 @@ describe('release metadata', () => {
         'downloads-mobile',
         'desktop',
         'graph',
+        'path',
       ].map((name) => `../web/site/public/assets/protopeek-v${stableVersion}-${name}-20270101.webp`)
     );
     const siteIndex = readRepositoryFile('web/site/index.html');
