@@ -24,6 +24,7 @@ import {
   readCapnpFiles,
 } from './capnp-api';
 import type { CapnpBindings, CapnpPlanStep } from './capnp-plan-api';
+import { GraphButton } from './GraphButton';
 import { ProtocolInfo } from './ProtocolInfo';
 import { indentProtocolJSON } from './protocol-json';
 import { shouldHandleWorkbenchShortcut } from './workbench-shortcut';
@@ -658,6 +659,7 @@ export function CapnpWorkbench() {
               <header>
                 <label htmlFor="capnp-request">Request JSON</label>
                 <small>{bytes.toLocaleString()} / 65,536 bytes</small>
+                <GraphButton name="Cap’n Proto request" source={params} />
                 <button type="button" onClick={format} disabled={Boolean(busy)}>
                   Format JSON
                 </button>

@@ -6,6 +6,7 @@ import { type AgentResult, type AgentState, agentFetch } from './agent-api';
 import type { AgentClient } from './agent-client-kind';
 import { normalizeHTTPResponse } from './api';
 import { featureForPath } from './app/feature-registry';
+import { GraphButton } from './GraphButton';
 import { HTTPResponsePanel } from './HTTPResponsePanel';
 import './agent-workbench.css';
 
@@ -483,6 +484,12 @@ export function AgentWorkbench({
                   </div>
                 ) : result ? (
                   <figure aria-label="Agent result JSON">
+                    {result.data !== undefined && (
+                      <GraphButton
+                        name="Agent result"
+                        source={() => JSON.stringify(result.data, null, 2)}
+                      />
+                    )}
                     <pre>
                       {result.data === undefined
                         ? result.preview || 'No response body.'

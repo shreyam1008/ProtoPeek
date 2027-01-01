@@ -1,5 +1,6 @@
 import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import type { EventProtocol, StreamEvent } from './event-stream-api';
+import { GraphButton } from './GraphButton';
 import { navigateEvidenceRows } from './protocol-list-keys';
 
 export type TimelineEvent = Omit<StreamEvent, 'kind' | 'sessionId'> & {
@@ -50,6 +51,9 @@ function EventDetail({
       {event.status !== undefined && <p>Status: {event.status}</p>}
       {payload && (
         <div className="pp-events-actions">
+          {event.encoding !== 'base64' && (
+            <GraphButton name={`Event ${event.key}`} source={event.data} optional />
+          )}
           <button type="button" onClick={() => void copy(event.data ?? '', 'Data')}>
             Copy data
           </button>

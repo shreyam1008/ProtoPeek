@@ -5,6 +5,7 @@ import { modifierKeyLabel } from '@/shared/runtime';
 import { beginProtocolRequest, type ReceiptOutcome } from './app/operation-receipts';
 import type { MessageDraft, TimelineEvent } from './EventStreamTimeline';
 import type { EventProtocol } from './event-stream-api';
+import { GraphButton } from './GraphButton';
 import { ProtocolInfo } from './ProtocolInfo';
 import { shouldHandleWorkbenchShortcut } from './workbench-shortcut';
 import './event-stream.css';
@@ -405,6 +406,9 @@ export function EventStreamWorkbench() {
               <option value="base64">Binary (base64)</option>
             </select>
           </label>
+          {encoding === 'text' && (
+            <GraphButton name="WebSocket message" source={message} optional />
+          )}
           <button
             type="submit"
             disabled={!sessionId || sending}

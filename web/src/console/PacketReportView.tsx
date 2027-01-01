@@ -1,5 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { usePagination } from '@/shared/use-pagination';
+import { GraphButton } from './GraphButton';
 import { packetConversationKey, packetRelativeTime } from './packet-analysis';
 import type { PacketReport } from './packet-api';
 
@@ -62,6 +63,10 @@ export default function PacketReportView({
           {report.packetCount.toLocaleString()} packets · {report.wireBytes.toLocaleString()} wire
           bytes · {report.format}
         </span>
+        <GraphButton
+          name="Packet metadata"
+          source={() => JSON.stringify({ source, ...report, reconstruction: undefined }, null, 2)}
+        />
         <button type="button" onClick={save}>
           Save metadata
         </button>

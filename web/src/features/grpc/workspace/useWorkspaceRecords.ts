@@ -184,6 +184,15 @@ export function useWorkspaceRecords({ setOperationMessage }: UseWorkspaceRecords
     });
   }
 
+  function workspaceJSON() {
+    return serializeWorkspaceExport({
+      assertions: assertionRules,
+      collections,
+      environments,
+      targets,
+    });
+  }
+
   function exportWorkspace() {
     if (recoveries.length > 0) {
       setOperationMessage({
@@ -195,12 +204,7 @@ export function useWorkspaceRecords({ setOperationMessage }: UseWorkspaceRecords
       return;
     }
     try {
-      const content = serializeWorkspaceExport({
-        assertions: assertionRules,
-        collections,
-        environments,
-        targets,
-      });
+      const content = workspaceJSON();
       downloadFile('protopeek-workspace.json', content, 'application/json');
       setOperationMessage({
         tone: 'info',
@@ -338,6 +342,7 @@ export function useWorkspaceRecords({ setOperationMessage }: UseWorkspaceRecords
     setTargets,
     downloadRecovery,
     exportWorkspace,
+    workspaceJSON: recoveries.length ? undefined : workspaceJSON,
     importWorkspace,
     storeWorkspaceValue,
     useRecoveredWorkspace,

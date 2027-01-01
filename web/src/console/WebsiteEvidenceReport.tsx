@@ -1,5 +1,6 @@
 import { Copy, Download } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
+import { GraphButton } from './GraphButton';
 import { SecurityEvidenceChecks } from './SecurityEvidenceChecks';
 import type { WebsiteObservationResult } from './security-api';
 import { analyzeWebsiteObservation, websiteEvidenceLimitation } from './website-evidence';
@@ -58,6 +59,11 @@ export default function WebsiteEvidenceReport({ result }: { result: WebsiteObser
         >
           <Copy aria-hidden="true" /> Copy JSON report
         </button>
+        <GraphButton
+          name="Website report"
+          className="pp-security-copy-report"
+          source={reportJSON}
+        />
         <button type="button" className="pp-security-copy-report" onClick={downloadReport}>
           <Download aria-hidden="true" /> Save JSON report
         </button>

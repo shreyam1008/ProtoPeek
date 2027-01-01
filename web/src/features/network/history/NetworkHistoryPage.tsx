@@ -43,7 +43,7 @@ export function NetworkHistoryPage({
             change without rewriting earlier evidence.
           </p>
         </div>
-        {workspace ? <ExportActions onExport={onExport} /> : null}
+        {workspace ? <ExportActions workspace={workspace} onExport={onExport} /> : null}
       </PageHeader>
       {loading ? <p className="pp-network-loading">Loading saved workspaces…</p> : null}
       {dirty ? (

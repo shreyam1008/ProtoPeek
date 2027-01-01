@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import type { CapnpResult } from './capnp-api';
+import { GraphButton } from './GraphButton';
 
 export default function CapnpResponseEvidence({
   result,
@@ -37,6 +38,7 @@ export default function CapnpResponseEvidence({
       <header>
         <strong>{result.plan ? `Plan · ${result.plan.sentSteps} sent` : 'Response'}</strong>
         <div>
+          <GraphButton name="Cap’n Proto response" source={response} />
           <button type="button" onClick={() => void copy()}>
             Copy
           </button>

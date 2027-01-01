@@ -6,7 +6,7 @@
 
 **Stable + proposals.** v0.11.0 is the published stable release. The recovery and compatibility proposals have no scheduled release dates.
 
-**Updated 18 December 2026.** The default installers deliver **v0.11.0**. Use the running
+**Updated 1 January 2027.** The default installers deliver **v0.11.0**. Use the running
 version and the [distribution log](https://github.com/shreyam1008/ProtoPeek/blob/master/guides/distribution-log.md) to check what a particular channel
 actually supplies. The versions below describe the order of work, not release dates.
 
@@ -18,8 +18,16 @@ actually supplies. The versions below describe the order of work, not release da
 | v0.9.0 | Published history | Carry a target between tools, see the outcome and recover the next draft |
 | v0.10.0 | Published history | Download files and media in one queue and share them from the workbench or terminal |
 | v0.11.0 | Published stable | Inspect an app or browser tab, find tools and update direct installations |
+| v0.12.0 | Current source | Explore JSON in linked cards, a terminal or MCP |
 | Next | Proposed | Repeat a diagnosis and recover work across interruptions |
 | v1.0 | Candidates | Documented compatibility, tested upgrades and support boundaries |
+
+## v0.12.0 · JSON graph
+
+Choose **Graph** on a JSON draft, response or report. Explore one message,
+search hidden branches and copy the selected value or its JSON Pointer. See
+[the graph guide](https://protopeek.shreyam1008.com.np/http-workbench/#explore-json-as-a-graph) for local file
+input and `pp graph`. The read-only `json_graph` tool takes the catalog to 32.
 
 <a id="current-source-after-v0-10-0"></a>
 ## v0.11.0 · Inspect for Desktop

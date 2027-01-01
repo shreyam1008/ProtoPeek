@@ -80,6 +80,58 @@ searches the displayed text literally, ignoring case. Use **Enter** and **Shift+
 move through the first 1,000 matches; **Escape** clears the search. Copy still uses the raw
 body. **Filter headers** checks names and values and keeps repeated fields in order.
 
+## Explore JSON as a graph
+
+**Current source · v0.12.0 candidate.** Choose **Graph** next to the response body.
+To inspect a file or clipboard sample, choose **Body** on the request side with
+an empty body or **None** selected, then **Open JSON**. Paste one JSON value
+and choose **Show graph**, or choose a UTF-8 JSON file. This does not edit the
+request or contact the service. The viewer runs in the tab and discards its
+snapshot when closed. Existing request history and storage settings still apply.
+
+1. Select **+** or **−** on a row to expand or collapse it. Drag the background,
+   scroll or swipe to pan. Use the zoom controls or fit the graph in the window.
+   On phones, start with the root and open a branch. Long lists page eight rows
+   at a time.
+2. Search for a key or scalar value, or paste a JSON Pointer to jump to that
+   path. The first match appears as you type. Press **Enter** or **Shift+Enter**
+   to step through matches, including collapsed branches and other pages. Select a card
+   heading and choose **Focus** to start there. Use **Up** or **Root** to return.
+3. Select a row. **Source** shows the selected JSON, **Copy value** copies that
+   JSON, and **Copy path** copies an RFC 6901 JSON Pointer. For example,
+   `/orders/0/total` selects the first order's total. The root pointer is empty.
+   Duplicate keys stay separate; ambiguous pointers cannot be copied.
+4. **SVG** saves a diagram of the open cards with shortened labels and values.
+   Review it for secrets before sharing. **Esc** returns to the original workbench.
+
+The same viewer opens JSON drafts, gRPC messages and error details, Cap’n Proto
+results, individual WebSocket and SSE messages, agent results and JSON reports.
+Raw JSON text preserves number spelling, order and duplicate keys. Workbenches
+that already decoded a response graph their existing representation. Binary and
+truncated HTTP bodies stay in the body viewer. The graph accepts up to 2 MiB,
+50,000 values and 128 levels, with at most 40 cards open. If you reach the card
+limit, focus on one branch.
+
+### Explore the same response from a terminal
+
+```sh
+pp graph response.json
+pp graph --find total --json response.json
+pp graph --path /orders/0 --depth 2 --values response.json
+pp graph --path /orders/0/total --value response.json
+pp graph --dot response.json > orders.dot
+echo '{"orders":[{"total":19.90}]}' | pp graph --find total
+```
+
+`pp graph` reads a file or stdin. It shows paths and types to depth three.
+`--find` searches keys and scalar values case-insensitively and keeps matching
+ancestors in the diagram. It searches the whole branch unless you set `--depth`.
+`--json` returns ordered nodes with IDs and parent IDs. `--dot` writes Graphviz
+source without launching a renderer. Output stops at 256 nodes or the 256 KiB
+node budget. Use `--path` for a smaller view. Keys are always visible. `--values`
+adds short previews; `--value` prints the selected JSON itself, including the
+original spelling of numbers. Keep private values out of shared terminal logs.
+
 ## Reuse without hiding secrets
 
 <a id="current-source-saved-requests"></a>

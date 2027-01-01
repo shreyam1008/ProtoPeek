@@ -16,7 +16,24 @@ const roadmap: Milestone[] = [
   {
     state: 'New in this build',
     slug: 'new',
-    version: 'v0.11.0 · Inspect for Desktop',
+    version: 'v0.12.0 · JSON graph',
+    items: [
+      [
+        'Explore a JSON response',
+        'Follow linked cards in HTTP, gRPC, Cap’n Proto, WebSocket and SSE. Find nested values, copy a path or save an SVG. Open local JSON in HTTP → Body.',
+        '/protocols/http',
+      ],
+      [
+        'JSON in the terminal and MCP',
+        'Use pp graph for a file or stdin and json_graph for a supplied document over the read-only paired CLI or MCP.',
+        '/agents',
+      ],
+    ],
+  },
+  {
+    state: 'v0.11.0',
+    slug: 'desktop',
+    version: 'Inspect for Desktop',
     items: [
       [
         'Inspect for Desktop',

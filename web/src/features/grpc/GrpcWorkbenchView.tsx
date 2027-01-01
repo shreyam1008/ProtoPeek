@@ -181,6 +181,7 @@ export function GrpcWorkbenchView({ model }: { model: GrpcWorkbenchModel }) {
             shell.setSidebarOpen(false);
           }}
           onExport={actions.exportWorkspace}
+          workspaceJSON={actions.workspaceJSON}
           onImport={() => shell.importInputRef.current?.click()}
         />
         <input

@@ -1,11 +1,7 @@
 ## Unreleased
 
-## v0.11.0 — 2026-12-18
+## v0.12.0 — 2027-01-01
 
-- **Inspect for Desktop:** Under Inspect, choose an app by name or PID and watch its connections, including child processes. See owners, local bindings and peers on Linux and Windows. Linux also shows TCP byte changes when the kernel supplies them. Sampling can miss short connections.
-- **Website requests:** Open a browser HAR or record finished requests with the Chrome/Edge helper’s new ProtoPeek DevTools panel. Filter by destination or status and compare timing and body sizes. Reports omit paths, query strings, headers and content.
-- **Terminal and agents:** Run `pp inspect --apps`, `pp inspect --pid PID --children --seconds 30` or `pp inspect --har FILE`. Paired CLI and MCP add read-only `desktop_inspect` and `site_inspect` for 31 tools.
-- **Extension store:** Find tools by name or task, pin favorites and install or remove verified copies from compact cards. Browser capture and system setup stay available alongside managed tools.
-- **Updates:** Select the running version in the status bar. Choose **Update now** to check and install a newer release on your current channel, or check first to read the changes. Restart after active work finishes.
-- **CLI:** `pp update` updates direct installations. `pp update --current` shows local changes offline. `pp update --changelog` reads the latest release notes without installing.
-- **Paired CLI and MCP:** Ask `workbench_info` for the current or latest changelog without changing an update preview or installing software.
+- **JSON graph:** Open a response or draft as linked cards. Expand, collapse, zoom, search hidden branches, copy a JSON Pointer or the selected value and save a visible diagram as SVG. HTTP, gRPC, Cap’n Proto, WebSocket and SSE keep their original evidence. In HTTP → Body, use **Open JSON** with an empty draft to paste a response or open a local file without sending it.
+- **Local processing:** The viewer loads on demand, keeps raw numeric tokens and duplicate keys, and handles up to 2 MiB, 50,000 values and 128 levels. It uses the existing sanitized data for report and workspace exports. Check keys and values before sharing any diagram.
+- **Terminal and agents:** Explore stdin or a file with `pp graph`, focus with `--path`, search with `--find`, extract with `--value` or export with `--json` or `--dot`. The read-only `json_graph` tool brings the paired CLI and MCP catalog to 32. Scalar previews are opt-in.

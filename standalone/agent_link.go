@@ -20,6 +20,7 @@ import (
 
 	"github.com/shreyam1008/ProtoPeek/internal/agentlink"
 	"github.com/shreyam1008/ProtoPeek/internal/extensions"
+	"github.com/shreyam1008/ProtoPeek/internal/jsongraph"
 	"github.com/shreyam1008/ProtoPeek/internal/netdiag"
 	"github.com/shreyam1008/ProtoPeek/internal/portscan"
 	"github.com/shreyam1008/ProtoPeek/internal/selfupdate"
@@ -370,6 +371,18 @@ func (m *agentManager) callHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *agentManager) execute(ctx context.Context, tool agentlink.Tool, input json.RawMessage) agentlink.Result {
+	if tool.Name == "json_graph" {
+		var req jsongraph.Request
+		if json.Unmarshal(input, &req) != nil {
+			return agentlink.Result{Status: http.StatusBadRequest, Preview: "invalid graph arguments"}
+		}
+		graph, err := req.Build()
+		if err != nil {
+			return agentlink.Result{Status: http.StatusBadRequest, Preview: err.Error()}
+		}
+		data, _ := json.Marshal(graph)
+		return agentlink.Result{Status: http.StatusOK, Data: data}
+	}
 	if tool.Name == "workbench_info" {
 		m.mu.Lock()
 		allowWrites := m.allowWrites

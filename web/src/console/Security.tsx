@@ -12,6 +12,7 @@ import {
 import { type FormEvent, lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { EmptyState } from '@/console/shell/EmptyState';
 import { PageHeader } from '@/console/shell/PageHeader';
+import { GraphButton } from './GraphButton';
 
 import {
   type DomainCandidatesResult,
@@ -946,6 +947,7 @@ function CandidateResult({
               placeholder="Filter names…"
               onChange={(event) => setQuery(event.target.value)}
             />
+            <GraphButton name="Domain names" source={() => JSON.stringify(result, null, 2)} />
             <button type="button" onClick={saveNames}>
               Save names
             </button>

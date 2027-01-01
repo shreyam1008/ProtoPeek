@@ -41,6 +41,7 @@ import { sendHTTPRequest } from './api';
 import { handoffEvidence } from './app/handoff-display';
 import { consumeLegacyHandoff, consumePendingHandoff } from './app/handoff-store';
 import { beginProtocolRequest, type ReceiptOutcome } from './app/operation-receipts';
+import { GraphButton } from './GraphButton';
 import { HTTPResponsePanel } from './HTTPResponsePanel';
 import { buildCurlCommand } from './http-curl';
 import type { ImportedHTTPRequest } from './http-curl-import';
@@ -1411,6 +1412,11 @@ export function HTTPWorkbench() {
                   </select>
                 </label>
                 <span className="pp-http-body-state">
+                  {bodyMode !== 'none' && body ? (
+                    <GraphButton name="HTTP request" source={body} optional={bodyMode === 'text'} />
+                  ) : (
+                    <GraphButton name="Local response" />
+                  )}
                   {jsonDraft ? (
                     <>
                       <em className={jsonDraft === 'Valid JSON' ? 'is-valid' : 'is-invalid'}>

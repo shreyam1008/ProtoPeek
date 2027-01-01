@@ -1,4 +1,5 @@
 import { CheckCircle2, Download, Play, Plus, X } from 'lucide-react';
+import { GraphButton } from '@/console/GraphButton';
 import { HealthPanel } from '@/console/HealthPanel';
 import type { HealthRun } from '@/console/health';
 import { GrpcMetric, GrpcStatusBanner } from '@/features/grpc/GrpcViewPrimitives';
@@ -9,7 +10,7 @@ import type {
   RepeatConfig,
   RepeatRun,
 } from '@/shared/types';
-import { classNames, durationLabel } from '@/shared/utils';
+import { classNames, durationLabel, serializeRepeatRun } from '@/shared/utils';
 import { repeatAggregateLimitMs, repeatPresets } from '../operations/repeat-model';
 
 const assertionKindOptions: Array<{ value: AssertionRule['kind']; label: string }> = [
@@ -456,6 +457,11 @@ export function ChecksView({
                   <span className="pp-repeat-stale">Previous run · controls have changed</span>
                 ) : null}
               </div>
+              <GraphButton
+                name="Repeat run"
+                className="pp-button-secondary"
+                source={() => serializeRepeatRun(repeatRun)}
+              />
               <button type="button" className="pp-button-secondary" onClick={onExportRepeat}>
                 <Download className="size-3" />
                 Export JSON

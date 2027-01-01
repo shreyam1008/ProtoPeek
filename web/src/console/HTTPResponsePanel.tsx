@@ -5,6 +5,7 @@ import type { HTTPResponse, HTTPTimings, MetadataEntry } from '@/shared/types';
 import { classNames, durationLabel } from '@/shared/utils';
 
 import { AccessibleTabs, TabPanel } from './AccessibleTabs';
+import { GraphButton } from './GraphButton';
 import { indentProtocolJSON } from './protocol-json';
 import './http-surface.css';
 import './http-request-evidence.css';
@@ -109,6 +110,9 @@ export const HTTPResponsePanel = memo(function HTTPResponsePanel({
                   {pretty ? 'Pretty JSON' : 'Raw JSON'}
                 </button>
               ) : null}
+              {response.bodyEncoding === 'text' && !response.truncated && (
+                <GraphButton name="HTTP response" source={response.body} optional />
+              )}
               <button
                 type="button"
                 aria-label="Copy response body"

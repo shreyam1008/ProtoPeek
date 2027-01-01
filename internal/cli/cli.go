@@ -1055,6 +1055,7 @@ const rootUsageFormat = `Usage:
 	%[1]s extensions run ID [arguments...]
 	%[1]s update [--check | --changelog | --current]
 	%[1]s inspect --apps | --pid PID [--children] [--seconds N] | --har FILE [--json]
+	%[1]s graph [--path POINTER] [--find TEXT] [--json | --dot | --value] [FILE|-]
 
 Starts the ProtoPeek web console.
 

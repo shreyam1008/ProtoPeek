@@ -24,6 +24,20 @@ const kibibyte = 1024;
 // versions may compress identical assets differently.
 
 export const consoleBundleBudgets: BundleBudget[] = [
+  {
+    label: 'On-demand JSON graph JavaScript',
+    pattern: /^(?:JsonGraph|GraphButton)-.+\.js$/,
+    mode: 'aggregate',
+    requiredMembers: [/^JsonGraph-.+\.js$/, /^GraphButton-.+\.js$/],
+    maxRawBytes: 16 * kibibyte,
+    maxGzipBytes: 6.5 * kibibyte,
+  },
+  {
+    label: 'On-demand JSON graph CSS',
+    pattern: /^JsonGraph-.+\.css$/,
+    maxRawBytes: 5 * kibibyte,
+    maxGzipBytes: 2 * kibibyte,
+  },
   // Local transfer is an independently lazy native workflow; startup caps stay fixed.
   {
     label: 'Local transfer JavaScript',
@@ -304,7 +318,8 @@ export const consoleBundleBudgets: BundleBudget[] = [
   {
     label: 'gRPC workspace JavaScript',
     pattern: /^App-.+\.js$/,
-    maxRawBytes: 116 * kibibyte,
+    // Graph actions on the draft, catalog and repeat run share a lazy viewer.
+    maxRawBytes: 117 * kibibyte,
     maxGzipBytes: 32 * kibibyte,
   },
   {
@@ -630,13 +645,14 @@ export const consoleBundleBudgets: BundleBudget[] = [
     // v0.9: drafts and response search, peer explorer, integrity handoff, offline
     // review and the roadmap bring all routes to ~1,499,000 raw / 511,000 gzip.
     // Home including CSS is now independently capped below the v0.8 first view.
-    maxRawBytes: 1490 * kibibyte,
+    maxRawBytes: 1510 * kibibyte,
     // v0.10: page selection, paste/drop detection and tab capture setup add
     // ~1.6 KiB gzip across lazy routes. The helper runs only in its own popup.
     // Store search ranking, install feedback and one-click updates bring all
     // console scripts to 514,776 gzip bytes. Startup caps stay fixed.
     // Inspect for Desktop adds a lazy 18.4 KB script. Total: 1,524,615 / 521,582.
-    maxGzipBytes: 510 * kibibyte,
+    // Graph and entry points: ~7.4 KB gzip across lazy routes. No change to Home.
+    maxGzipBytes: 518 * kibibyte,
   },
   {
     label: 'all console CSS',
@@ -658,8 +674,9 @@ export const consoleBundleBudgets: BundleBudget[] = [
     // Splitting protocol styles reduces Home CSS by 39 KB. All lazy workspaces,
     // including peer and file review, now measure 404,985 raw / 86,068 gzip.
     // Desktop's responsive process and tab views bring CSS to 407,613 / 88,043.
-    maxRawBytes: 399 * kibibyte,
-    maxGzipBytes: 87 * kibibyte,
+    // Only opening a graph fetches its stylesheet.
+    maxRawBytes: 404 * kibibyte,
+    maxGzipBytes: 88 * kibibyte,
   },
 ];
 

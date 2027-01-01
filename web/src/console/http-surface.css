@@ -489,6 +489,8 @@
 
   .pp-http-body-state {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
     align-items: center;
     gap: 0.55rem;
   }
@@ -577,6 +579,8 @@
 
   .pp-http-evidence-toolbar {
     display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
     min-height: 2.5rem;
     align-items: center;
     justify-content: space-between;

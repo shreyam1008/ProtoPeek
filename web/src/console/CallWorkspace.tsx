@@ -22,7 +22,6 @@ import {
   useState,
 } from 'react';
 import type { InvokeState } from '@/features/grpc/operations/useGrpcInvoke';
-
 import type { BootstrapMethod, MetadataEntry, SchemaResponse } from '@/shared/types';
 import {
   classNames,
@@ -32,8 +31,8 @@ import {
   safeParseJson,
   sanitizeInvokeResponseForExport,
 } from '@/shared/utils';
-
 import { AccessibleTabs, TabPanel } from './AccessibleTabs';
+import { GraphButton } from './GraphButton';
 import { indentProtocolJSON } from './protocol-json';
 import { shouldHandleWorkbenchShortcut } from './workbench-shortcut';
 import './CallWorkspace.css';
@@ -393,6 +392,7 @@ export function CallWorkspace({
                 <span className={invalid ? 'pp-json-invalid' : 'pp-json-valid'}>
                   {invalid ? 'Invalid JSON' : 'Valid JSON'}
                 </span>
+                <GraphButton name="gRPC request" source={requestText} />
                 <button type="button" onClick={() => replaceDraft(false)} disabled={invalid}>
                   Format
                 </button>

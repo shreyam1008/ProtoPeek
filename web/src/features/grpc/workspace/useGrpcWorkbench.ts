@@ -938,6 +938,7 @@ export function useGrpcWorkbench() {
       changeAssertion: replay.changeAssertion,
       exportRepeat: repeat.exportRun,
       exportWorkspace: workspace.exportWorkspace,
+      workspaceJSON: workspace.workspaceJSON,
       importWorkspace: (event: React.ChangeEvent<HTMLInputElement>) =>
         workspace.importWorkspace(event, resetToLauncher),
       invokeCurrent,

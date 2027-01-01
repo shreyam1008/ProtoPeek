@@ -3,6 +3,7 @@ import { Fragment, type ReactNode, useContext, useEffect, useState } from 'react
 import { fetchJSON } from './api';
 import { handoffEvidence } from './app/handoff-display';
 import { consumePendingHandoff } from './app/handoff-store';
+import { GraphButton } from './GraphButton';
 import { NetworkPathDrafts } from './NetworkPathDrafts';
 import {
   type DiagnosticCertificate,
@@ -131,8 +132,8 @@ export function NetworkDiagnostics() {
       setNotice(cause instanceof Error ? cause.message : 'Run the diagnostic again.');
     }
   }
-  function exportResult() {
-    if (!result) return;
+  function reportJSON() {
+    if (!result) return '';
     // The API result excludes credentials, CA input and sent payload. Replies are
     // deliberately excluded too: a service can echo a private payload.
     const safe = {
@@ -141,9 +142,11 @@ export function NetworkDiagnostics() {
         ? { ...result.exchange, replyHex: undefined, replyText: undefined }
         : undefined,
     };
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(safe, null, 2)], { type: 'application/json' })
-    );
+    return JSON.stringify(safe, null, 2);
+  }
+  function exportResult() {
+    if (!result) return;
+    const url = URL.createObjectURL(new Blob([reportJSON()], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
     link.download = 'protopeek-diagnostic.json';
@@ -376,6 +379,7 @@ export function NetworkDiagnostics() {
               </small>
             </label>
           )}
+          {exchange && <GraphButton name="Diagnostic payload" source={payload} optional />}
           {proxyMode && (
             <>
               <div className="pp-diag-options">
@@ -446,6 +450,7 @@ export function NetworkDiagnostics() {
               <strong>{result.outcome}</strong>
               <h2>{result.target}</h2>
             </div>
+            <GraphButton name="Diagnostic report" source={reportJSON} />
             <button type="button" onClick={exportResult}>
               Export evidence
             </button>
@@ -571,6 +576,9 @@ export function NetworkDiagnostics() {
               {result.exchange.detail && <p>{result.exchange.detail}</p>}
               <details open>
                 <summary>Text (invalid UTF-8 replaced)</summary>
+                {!result.exchange.limited && (
+                  <GraphButton name="Reply text" source={result.exchange.replyText} optional />
+                )}
                 <pre>{result.exchange.replyText || 'No reply bytes'}</pre>
               </details>
               <details>
