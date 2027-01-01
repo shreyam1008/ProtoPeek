@@ -49,9 +49,9 @@ and management tools.
 
 [Homebrew, Scoop, APT, pinned installs and uninstall](guides/INSTALLING.md) · [HTTP guide](guides/http-workbench.md) · [gRPC guide](guides/grpc-workbench.md)
 
-![Linked cards in a JSON response showing a customer, items and delivery details](web/site/public/assets/protopeek-v0.12.1-graph-20270101.webp)
+[![ProtoPeek Home with service drafts, inspection, network, file and agent tools](web/site/public/assets/protopeek-v0.12.1-home-20270101.webp)](https://protopeek.shreyam1008.com.np/#top)
 
-*Published Linux v0.12.1, inspecting an order from a local test server. [Screenshot record](guides/screenshots.json).*
+*Published Linux v0.12.1. [Preview four workflows](https://protopeek.shreyam1008.com.np/#top) · [CLI and MCP](guides/ai-agents.md) · [Screenshot record](guides/screenshots.json).*
 
 ## Start with a question
 

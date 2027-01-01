@@ -61,6 +61,35 @@
     @apply text-wire-soft;
   }
 
+  .site-tour {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1.35fr 1fr 1fr;
+    container-type: inline-size;
+  }
+
+  .site-tour label {
+    @apply row-start-1 flex cursor-pointer flex-col items-center justify-center gap-1 border-b-2 border-transparent py-2 text-[0.69rem] font-medium text-neutral-300 hover:text-white;
+  }
+
+  @container (min-width: 26rem) {
+    .site-tour label {
+      @apply min-h-12 flex-row gap-1.5 text-sm;
+    }
+  }
+
+  .site-tour input:checked + label {
+    @apply border-wire-soft bg-wire/15 text-wire-soft;
+  }
+
+  .site-tour input:focus-visible + label {
+    outline: 2px solid var(--site-focus);
+    outline-offset: -4px;
+  }
+
+  .site-tour input:not(:checked) ~ figure {
+    display: none;
+  }
+
   /* Inspection grid and one soft light behind the hero capture; both are static. */
   .site-grid {
     background-image:
