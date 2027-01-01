@@ -253,6 +253,32 @@ async function walkGuide(page, feature) {
   );
   return `${anchored}/${total} visible anchors`;
 }
+async function mobileGraphSearch(page) {
+  await press(page, page.getByRole('tab', { name: 'Body', exact: true }).first());
+  await press(page, page.getByRole('button', { name: 'Open JSON' }));
+  const graph = page.getByRole('dialog', { name: 'JSON graph' });
+  const records = Array.from({ length: 10_000 }, (_, id) => ({ id }));
+  await graph.getByLabel('Choose JSON file').setInputFiles({
+    name: 'records.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ records })),
+  });
+  const search = graph.getByRole('searchbox');
+  await search.fill('id');
+  await graph.getByText('/records/0/id', { exact: true }).waitFor();
+  await search.press('Shift+Enter');
+  await graph.getByText('10000/10000', { exact: true }).waitFor();
+  await graph.getByText('/records/9999/id', { exact: true }).waitFor();
+  // Check before tapping: Playwright can scroll an off-screen button into view.
+  check(await graph.evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth),
+    '320px graph overflows with a five-digit match counter');
+  await press(page, graph.getByRole('button', { name: 'Next match' }));
+  await graph.getByText('/records/0/id', { exact: true }).waitFor();
+  await press(page, graph.getByRole('button', { name: 'Close JSON graph' }));
+  await graph.waitFor({ state: 'hidden' });
+  console.log('PASS 320px JSON graph search and touch navigation');
+}
+
 async function mobileAgentSetup(page, base, port) {
   await readyPage(page, base, '/agents?client=claude-code');
   const setup = page.getByRole('complementary', { name: 'Agent connection setup' });
@@ -545,6 +571,7 @@ try {
         return hit === button || button.contains(hit);
       });
       check(await sendIsUnobstructed(), '320px Send button is covered');
+      await mobileGraphSearch(page);
       await page.evaluate(() => localStorage.setItem('protopeek.httpDraft.v1', JSON.stringify({
         version: 1, method: 'GET', url: 'http://127.0.0.1/', params: [], headers: [],
         bodyMode: 'none', body: '', rememberBody: false, timeoutSeconds: 30, followRedirects: false,

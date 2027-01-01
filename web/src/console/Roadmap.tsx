@@ -16,7 +16,7 @@ const roadmap: Milestone[] = [
   {
     state: 'New in this build',
     slug: 'new',
-    version: 'v0.12.0 · JSON graph',
+    version: 'v0.12.1 · JSON graph',
     items: [
       [
         'Explore a JSON response',

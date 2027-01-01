@@ -7,7 +7,7 @@ Your browser is the interface. No ProtoPeek account or database is required.
 
 [Website](https://protopeek.shreyam1008.com.np/) · [Guides](https://protopeek.shreyam1008.com.np/docs/) · [Releases](https://github.com/shreyam1008/ProtoPeek/releases) · [Issues](https://github.com/shreyam1008/ProtoPeek/issues)
 
-> **Current source · v0.12.0 candidate:** Choose **Graph** beside a JSON response to
+> **Current source · v0.12.1 candidate:** Choose **Graph** beside a JSON response to
 > explore linked cards, find a nested value and copy its path. Open a local response
 > from **HTTP → Body → Open JSON**, use `pp graph response.json` or call `json_graph`
 > through the paired CLI or MCP. [Explore JSON](guides/http-workbench.md#explore-json-as-a-graph).
