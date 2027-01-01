@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenSSH local port forwarding | ProtoPeek</title>
+    <meta name="description" content="Follow both ends of an SSH local port forward. Check the loopback listener, test the HTTP service from ProtoPeek and diagnose an early disconnect." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/openssh/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/openssh.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="OpenSSH local port forwarding | ProtoPeek" />
+    <meta property="og:description" content="Follow both ends of an SSH local port forward. Check the loopback listener, test the HTTP service from ProtoPeek and diagnose an early disconnect." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/openssh/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="OpenSSH local port forwarding | ProtoPeek" />
+    <meta name="twitter:description" content="Follow both ends of an SSH local port forward. Check the loopback listener, test the HTTP service from ProtoPeek and diagnose an early disconnect." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"OpenSSH local port forwarding","description":"Follow both ends of an SSH local port forward. Check the loopback listener, test the HTTP service from ProtoPeek and diagnose an early disconnect.","url":"https://protopeek.shreyam1008.com.np/openssh/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/openssh/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/reference/openssh.md","keywords":["SSH tunnel","localhost","ssh client","loopback"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Extensions and setup","item":"https://protopeek.shreyam1008.com.np/extensions/"},{"@type":"ListItem","position":4,"name":"OpenSSH local port forwarding","item":"https://protopeek.shreyam1008.com.np/openssh/"}]}}</script>
+
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/extensions/">Extensions and setup</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">OpenSSH local port forwarding</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">OpenSSH local port forwarding</h1>
+              <p>Which machine does localhost refer to inside an SSH forward?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.13.0
+    </span>
+
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p><a href="https://www.openssh.org/" rel="noreferrer" target="_blank">OpenSSH</a> can carry a TCP connection through an authenticated SSH session. With a local forward, the first listener is on your computer and the final connection starts at the SSH server.</p>
+<h2 id="identify-the-two-ends">Identify the two ends</h2>
+<p>Open <strong>Extensions → OpenSSH</strong> and read the example. A mapping from <code>127.0.0.1:8080</code> here to <code>127.0.0.1:8080</code> there uses two different loopback interfaces. Change the local port if <a href="/local-listeners/">a listener</a> already owns it. Keep it bound to loopback.</p>
+<h2 id="test-the-approved-forward">Test the approved forward</h2>
+<p>Start the forward in your own SSH client for a system you administer. Verify the server identity and keep credentials in SSH. In ProtoPeek review the draft for <code>http://127.0.0.1:8080/</code> and choose <strong>Send</strong>. Match the path and transport to the application. An HTTPS application may require a specific certificate name.</p>
+<p>If the local connection succeeds and immediately closes, inspect SSH&#39;s terminal output and check the service from the server. Closing SSH ends the forward. See <a href="https://man.openbsd.org/ssh" rel="noreferrer" target="_blank">the ssh manual</a> for local forwarding options.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#identify-the-two-ends">Identify the two ends</a><a class="level-2" href="#test-the-approved-forward">Test the approved forward</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/reference/openssh.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/reference/openssh.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/openssh.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>The SSH client handles identity, authentication and forwarding. The workbench uses the local application endpoint.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/extensions/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Extensions and setup</strong>
+      </a>
+      <a href="/docs/#publish">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Connect and share services</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

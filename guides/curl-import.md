@@ -1,5 +1,10 @@
 # Import a cURL request
 
+[curl](https://curl.se/docs/manpage.html) is a command-line transfer client.
+The importer reads a supported HTTP command into an editable request. It
+doesn't run the shell. Review copied headers first: a browser can put a
+session cookie or authorization value directly into the command.
+
 To reproduce a request from your development browser, copy it as **cURL (bash)** and open
 **Inspect → HTTP → Request tools → Import cURL**. Paste the text into the importer. You can
 inspect the request before making a network call, without running a shell command.

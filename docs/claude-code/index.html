@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claude Code MCP setup and project approval | ProtoPeek</title>
+    <meta name="description" content="Review a local ProtoPeek server definition in Claude Code, resolve pending project approval and confirm which workbench handled a read-only call." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/claude-code/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/claude-code.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="Claude Code MCP setup and project approval | ProtoPeek" />
+    <meta property="og:description" content="Review a local ProtoPeek server definition in Claude Code, resolve pending project approval and confirm which workbench handled a read-only call." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/claude-code/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Claude Code MCP setup and project approval | ProtoPeek" />
+    <meta name="twitter:description" content="Review a local ProtoPeek server definition in Claude Code, resolve pending project approval and confirm which workbench handled a read-only call." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Claude Code MCP setup and project approval","description":"Review a local ProtoPeek server definition in Claude Code, resolve pending project approval and confirm which workbench handled a read-only call.","url":"https://protopeek.shreyam1008.com.np/claude-code/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/claude-code/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/reference/claude-code.md","keywords":["Anthropic","pending approval","WSL","mcpServers"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Local AI agents","item":"https://protopeek.shreyam1008.com.np/ai-agents/"},{"@type":"ListItem","position":4,"name":"Claude Code MCP setup and project approval","item":"https://protopeek.shreyam1008.com.np/claude-code/"}]}}</script>
+
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/ai-agents/">Local AI agents</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Claude Code MCP setup and project approval</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">Claude Code MCP setup and project approval</h1>
+              <p>Why is a configured MCP server still waiting for approval?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.13.0
+    </span>
+
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p><a href="https://code.claude.com/docs/en/mcp" rel="noreferrer" target="_blank">Claude Code</a> can start local MCP servers. Project trust, permission to launch a server and ProtoPeek&#39;s own write permission are separate decisions. A server can be configured while its tools are still waiting for approval.</p>
+<h2 id="add-the-server-in-a-trusted-project">Add the server in a trusted project</h2>
+<p>Open <strong>Settings → AI agents</strong> in the local workbench and enable a read-only pairing. Select <strong>Claude Code</strong>. Review the executable path, <code>mcp</code> argument and environment in the generated fragment. Merge the <code>protopeek</code> entry with any existing <code>mcpServers</code> entries. Keep personal paths out of shared commits.</p>
+<h2 id="resolve-a-pending-server">Resolve a pending server</h2>
+<p>From the intended project, run <code>claude mcp get protopeek</code>. If the result says <strong>Pending approval</strong>, inspect the server definition and approve it in Claude Code only if you recognize the project and command. On Windows, check whether the client runs natively or in WSL: paths and process environments differ.</p>
+<p>Try a read-only <code>workbench_info</code> call and find it in <a href="/ai-agents/#connect-and-watch">agent activity</a>. A successful connection does not require enabling writes.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#add-the-server-in-a-trusted-project">Add the server in a trusted project</a><a class="level-2" href="#resolve-a-pending-server">Resolve a pending server</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/reference/claude-code.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/reference/claude-code.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/claude-code.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Claude Code handles project trust. The workbench controls pairing and permission to write.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/ai-agents/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Local AI agents</strong>
+      </a>
+      <a href="/docs/#preferences">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Settings and AI agents</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

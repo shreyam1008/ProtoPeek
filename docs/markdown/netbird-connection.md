@@ -6,7 +6,13 @@
 
 Overview: [Extensions and setup](https://protopeek.shreyam1008.com.np/extensions/)
 
-**Stable · v0.12.1.** Inspect the installed NetBird client on demand. Reconnect requires an eligible saved profile. Enrollment stays in the native client.
+**Stable · v0.13.0.** Inspect the installed NetBird client on demand. Reconnect requires an eligible saved profile. Enrollment stays in the native client.
+
+[NetBird](https://docs.netbird.io/) connects devices with an encrypted
+WireGuard network. A management service distributes peer information and
+access rules. The local client reports how it reaches each peer. For example,
+a database may have a private address that remains stable as its host moves
+between Wi-Fi networks.
 
 The NetBird client can report a working connection to Management while a particular peer
 is disconnected. It can also list an available relay while your traffic goes directly to

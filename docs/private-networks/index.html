@@ -34,6 +34,7 @@
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"From a private peer to a service","description":"Find a Tailscale, Headscale or NetBird peer, compare direct and relay evidence, and open its address in Diagnostics, HTTP, gRPC or a route draft.","url":"https://protopeek.shreyam1008.com.np/private-networks/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/private-networks/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/private-networks.md","keywords":["Tailscale","NetBird","Headscale","private network","VPN","Taildrop","DERP"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Extensions and setup","item":"https://protopeek.shreyam1008.com.np/extensions/"},{"@type":"ListItem","position":4,"name":"From a private peer to a service","item":"https://protopeek.shreyam1008.com.np/private-networks/"}]}}</script>
+
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,8 +70,9 @@
               <p>Does an online VPN peer mean my service is reachable?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.12.1
+      <i aria-hidden="true"></i>Stable · v0.13.0
     </span>
+
 
 
             </div>
@@ -81,10 +83,12 @@
 
 
 
+
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p>Use the installed Tailscale or NetBird client to find a device, then check a specific service on that device. You can filter the peer list and carry a selected address into a connection check, HTTP request or gRPC connection without retyping it.</p>
+                <p>A private network gives devices addresses and rules for reaching one another. Start with the client that manages the connection: <a href="/tailscale/">Tailscale and TailScout</a>, <a href="/tailscale-headscale/">Tailscale with Headscale</a> or <a href="/netbird-connection/">NetBird</a>. Then carry a single peer address into the workbench that can answer your question.</p>
+<p>Use the installed Tailscale or NetBird client to find a device, then check a specific service on that device. You can filter the peer list and carry a selected address into a connection check, HTTP request or gRPC connection without retyping it.</p>
 <h2 id="find-the-right-peer">Find the right peer</h2>
 <ol><li><div class="pp-doc-list-title">Open <strong>Extensions → Tailscale</strong> or <strong>Extensions → NetBird</strong>. Choose <strong>Inspect</strong> for that</div><p>client. The client must be installed on the computer running ProtoPeek. See <a href="/extensions/">extension setup</a> if the executable or daemon is unavailable.</p></li><li><div class="pp-doc-list-title">Check <strong>This device</strong>, the tailnet or profile, and <strong>Observed</strong>. These are snapshots.</div><p>Refresh after a change. ProtoPeek does not poll either client.</p></li><li><div class="pp-doc-list-title">Under <strong>Devices</strong> (Tailscale) or <strong>Peers</strong> (NetBird), combine search terms with a state,</div><p>connection or feature filter. For example, <code>linux 10.42</code> can match an OS and a Tailscale route on the same device. NetBird search includes networks and ICE candidates. Counts describe the peer details returned; the NetBird client can report a larger total.</p></li><li><div class="pp-doc-list-title">Select a row and check the name and address in the detail pane. Filtering or changing pages</div><p>keeps the selection on a visible peer. <strong>Clear filters</strong> returns to the full snapshot.</p></li></ol>
 <p>Tailscale <strong>Online</strong> describes presence. An idle peer can have an assigned DERP region without using a relay. Check the reported connection, endpoint, last handshake and routes separately. On NetBird, read the peer&#39;s connection type, ICE candidates and latency alongside the separate Management, Signal, relay and DNS observations. Neither client&#39;s status proves access to a service.</p>
@@ -94,7 +98,7 @@
 <p>For example, a selected <code>fd7a:115c:a1e0::42</code> on port <code>8443</code> with TLS becomes <code>https://[fd7a:115c:a1e0::42]:8443/</code> in HTTP or <code>[fd7a:115c:a1e0::42]:8443</code> with TLS in gRPC. The port and transport are your choices. A certificate may require a matching DNS name; review it in the destination workbench.</p>
 <p>The five protocol and network draft types use a one-time, in-memory handoff with the provider and observation time. No account, key, command output or peer list goes with it. Refresh if the observation is more than five minutes old. Opening a draft does not contact the peer. Once open, the destination&#39;s own draft-saving settings apply. Peer searches are not saved.</p>
 <h2 id="use-a-magicdns-name-in-a-service-draft">Use a MagicDNS name in a service draft</h2>
-<p><strong>Current source · v0.13.0 candidate:</strong> If a certificate covers a name such as <code>api.lab.ts.net</code>, connecting by IP alone can fail hostname verification. Under <strong>Extensions</strong>, search for <strong>TailScout</strong> to open Tailscale. Inspect the client and filter <strong>Devices</strong> by <strong>MagicDNS</strong>. Pick the device, set <code>443</code> and <strong>TLS</strong>, then select <strong>Use MagicDNS for service drafts</strong>. Check the complete name before choosing <strong>HTTPS draft</strong>, <strong>gRPC draft</strong> or <strong>Diagnostics draft</strong>.</p>
+<p>If a certificate covers a name such as <code>api.lab.ts.net</code>, connecting by IP alone can fail hostname verification. Under <strong>Extensions</strong>, search for <strong>TailScout</strong> to open Tailscale. Inspect the client and filter <strong>Devices</strong> by <strong>MagicDNS</strong>. Pick the device, set <code>443</code> and <strong>TLS</strong>, then select <strong>Use MagicDNS for service drafts</strong>. Check the complete name before choosing <strong>HTTPS draft</strong>, <strong>gRPC draft</strong> or <strong>Diagnostics draft</strong>.</p>
 <p>This option requires an assigned IP, enabled <a href="https://tailscale.com/docs/features/magicdns" rel="noreferrer" target="_blank">MagicDNS</a> and a device name under the reported tailnet suffix. Your OS still needs to resolve it when you connect. Check local DNS settings if that fails. The selected IP remains the target for route drafts and peer inspection. <strong>Last protocol</strong>, when reported, describes the most recent connection and can remain visible while idle.</p>
 <h2 id="client-actions">Client actions</h2>
 <ul><li><strong>Tailscale:</strong> <strong>Check peer connection</strong> actively sends up to three native pings to the displayed client target. It is separate from the draft address selector. <strong>Review exit node</strong> and <strong>Choose file for Taildrop</strong> appear only for eligible peers. Check the recipient, path and effect before confirming. Cancel can stop waiting after a change or transfer has already begun.</li><li><strong>Headscale:</strong> use <strong>Tailscale → Accounts → Headscale / custom control server</strong>. Refresh the account list first. Review a separate HTTPS login without credentials, query or fragment. Complete registration in the native client, then refresh and verify the active account. Switching back also requires review. This flow does not administer the server.</li><li><strong>NetBird:</strong> use its installed client for enrollment. Reconnect and disconnect require a reviewed operation and an eligible daemon snapshot. If controls are disabled, follow the displayed client, profile, version or environment guidance.</li></ul>
@@ -146,7 +150,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

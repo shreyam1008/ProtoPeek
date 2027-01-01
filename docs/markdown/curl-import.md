@@ -4,9 +4,14 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/curl-import/)
 
-Overview: [HTTP workbench](https://protopeek.shreyam1008.com.np/http-workbench/)
+Overview: [HTTP workbench: REST requests and JSON](https://protopeek.shreyam1008.com.np/http-workbench/)
 
-**Stable · v0.12.1.** The importer parses one bash/POSIX cURL command. Preview and Load do not send it.
+**Stable · v0.13.0.** The importer parses one bash/POSIX cURL command. Preview and Load do not send it.
+
+[curl](https://curl.se/docs/manpage.html) is a command-line transfer client.
+The importer reads a supported HTTP command into an editable request. It
+doesn't run the shell. Review copied headers first: a browser can put a
+session cookie or authorization value directly into the command.
 
 To reproduce a request from your development browser, copy it as **cURL (bash)** and open
 **Inspect → HTTP → Request tools → Import cURL**. Paste the text into the importer. You can

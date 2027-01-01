@@ -70,8 +70,8 @@ describe('Downloader public landing page', () => {
       /Windows x64 and Linux x64, arm64 and x86 builds include aria2/
     );
     expect(structuredData.screenshot).toEqual([
-      'https://protopeek.shreyam1008.com.np/assets/protopeek-v0.12.1-downloads-20270101.webp',
-      'https://protopeek.shreyam1008.com.np/assets/protopeek-v0.12.1-downloads-mobile-20270101.webp',
+      'https://protopeek.shreyam1008.com.np/assets/protopeek-v0.13.0-downloads-20270101.webp',
+      'https://protopeek.shreyam1008.com.np/assets/protopeek-v0.13.0-downloads-mobile-20270101.webp',
     ]);
     expect(structuredData.additionalProperty).toEqual(
       expect.arrayContaining([

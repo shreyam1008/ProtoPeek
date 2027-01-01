@@ -33,7 +33,8 @@
     <meta name="twitter:description" content="Send HTTP and REST requests locally. Explore JSON responses as a graph, copy a JSON Pointer and inspect headers, redirects, TLS and timing." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"HTTP workbench","description":"Send HTTP and REST requests locally. Explore JSON responses as a graph, copy a JSON Pointer and inspect headers, redirects, TLS and timing.","url":"https://protopeek.shreyam1008.com.np/http-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/http-workbench/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/http-workbench.md","keywords":["JSON graph","JSON Pointer","pp graph","Open JSON","SVG","nested values"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"HTTP workbench","item":"https://protopeek.shreyam1008.com.np/http-workbench/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"HTTP workbench: REST requests and JSON","description":"Send HTTP and REST requests locally. Explore JSON responses as a graph, copy a JSON Pointer and inspect headers, redirects, TLS and timing.","url":"https://protopeek.shreyam1008.com.np/http-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/http-workbench/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/http-workbench.md","keywords":["JSON graph","JSON Pointer","pp graph","Open JSON","SVG","nested values"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"HTTP workbench: REST requests and JSON","item":"https://protopeek.shreyam1008.com.np/http-workbench/"}]}}</script>
+
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -59,18 +60,19 @@
         <main id="main-content">
 
     <nav class="pp-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">HTTP workbench</span>
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">HTTP workbench: REST requests and JSON</span>
     </nav>
 
           <section class="pp-doc-hero" aria-labelledby="page-title">
           <div class="pp-doc-hero-grid">
             <div class="pp-doc-hero-copy">
-              <h1 id="page-title">HTTP workbench</h1>
+              <h1 id="page-title">HTTP workbench: REST requests and JSON</h1>
               <p>What did this HTTP service actually return?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.12.1
+      <i aria-hidden="true"></i>Stable · v0.13.0
     </span>
+
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
                     <li>Explicit request</li><li>TLS and redirects</li><li>Timing and response evidence</li>
@@ -83,7 +85,7 @@
         <strong>What did this HTTP service actually return?</strong>
       </div>
       <svg viewBox="0 0 420 172" role="img" aria-labelledby="visual-http-workbench-title visual-http-workbench-description">
-        <title id="visual-http-workbench-title">HTTP workbench evidence path</title>
+        <title id="visual-http-workbench-title">HTTP workbench: REST requests and JSON evidence path</title>
         <desc id="visual-http-workbench-description">Request to TLS to Response</desc>
         <path class="pp-visual-link" d="M 130 94 H 162" /><path class="pp-visual-link" d="M 266 94 H 298" />
 
@@ -114,7 +116,8 @@
 
           <nav class="pp-task-guides" aria-label="Task guides">
     <h2>Task guides</h2>
-    <ul><li><a href="/curl-import/">Import a cURL request</a></li><li><a href="/openapi-import/">Import OpenAPI or Swagger JSON</a></li><li><a href="/session-activity/">Monitor requests in Session activity</a></li></ul>
+    <ul><li><a href="/curl-import/">Import a cURL request</a></li><li><a href="/openapi-import/">Import OpenAPI or Swagger JSON</a></li><li><a href="/session-activity/">Monitor requests in Session activity</a></li><li><a href="/jq/">jq filters for JSON responses</a></li><li><a href="/yq/">yq for reading YAML configuration</a></li><li><a href="/xh/">xh HTTP request previews</a></li><li><a href="/k6/">k6 checks for a local HTTP fixture</a></li><li><a href="/oha/">oha HTTP timing and status counts</a></li><li><a href="/vegeta/">Vegeta reports and latency percentiles</a></li></ul>
+
   </nav>
 
     <section class="pp-feature-flow" aria-label="Workflow steps">
@@ -140,13 +143,16 @@
     </section>
 
 
+
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p>v0.7.0 places request settings and response evidence in vertical tabs beside the editors. Request and response remain visible together at desktop widths; narrow screens expose a pane switch. Arrow Up/Down navigates each side list.</p>
+                <p><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview" rel="noreferrer" target="_blank">HTTP</a> exchanges a request for a response. The method states the intended action, the URL names the resource and headers describe such things as accepted formats and caching. REST APIs often use HTTP and JSON. An HTTP endpoint can just as easily return HTML, an image or an empty body.</p>
+<p>ProtoPeek places request settings and response evidence in vertical tabs beside the editors. Request and response remain visible together at desktop widths; narrow screens expose a pane switch. Arrow Up/Down navigates each side list.</p>
 <p>ProtoPeek sends one bounded HTTP or REST request through the local Go process and keeps request choices, transport evidence, and the response together. The workbench ships in stable v0.5.0.</p>
 <h2 id="make-your-first-request">Make your first request</h2>
 <p>Open <strong>Inspect → HTTP</strong>, paste the full URL, and choose <strong>Send</strong>. Status, body, headers and timing appear beside the request. No account, collection or discovery scan is needed first.</p>
+<p>For example, try <code>GET http://127.0.0.1:8080/health</code> on a local server you run. Check both the status and <code>Content-Type</code>. A <code>200</code> HTML login page is a useful clue when you expected JSON. Inspect redirects before changing the request. A <code>204</code> with no body can be a complete success. See <a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noreferrer" target="_blank">HTTP semantics</a> for methods and response codes.</p>
 <p>Open <strong>Search tools</strong> with <strong>Ctrl+K</strong>, type <strong>HTTP</strong>, and press <strong>Enter</strong>. From the workbench heading, press <strong>Tab</strong> and <strong>Enter</strong> on <strong>Skip to request URL</strong> to start typing. The next <strong>Tab</strong> reaches <strong>Send</strong>. To browse the request tools instead, keep pressing <strong>Tab</strong>.</p>
 <p>In v0.7.0, choose <strong>HTTP request</strong> on Home, paste the URL, and select <strong>Open HTTP</strong>. The full path and query prepare an unsent draft; Send remains explicit. <strong>Find a service instead</strong> is a separate discovery action. Existing unsent work follows the workbench’s draft-recovery rules.</p>
 <h2 id="build-one-explicit-request">Build one explicit request</h2>
@@ -174,7 +180,7 @@
 <ol><li><div class="pp-doc-list-title">Find a field.</div><p>Type <code>total</code> in search. The first match appears as you type. Press <strong>Enter</strong> or <strong>Shift+Enter</strong> to step through matches, including collapsed branches and other pages. You can search keys and scalar values.</p></li><li><div class="pp-doc-list-title">Copy the path or value.</div><p>Choose <strong>Copy path</strong> to get <code>/orders/0/total</code>. Paste this JSON Pointer into search to jump back to the field. <strong>Source</strong> shows the selected JSON and <strong>Copy value</strong> copies it, including the trailing zero in <code>19.90</code>. The root pointer is empty. Duplicate keys stay separate; ambiguous pointers cannot be copied.</p></li><li><div class="pp-doc-list-title">Explore a branch.</div><p>Select <strong>+</strong> or <strong>−</strong> on a row to expand or collapse it. Select a card heading and choose <strong>Focus</strong> to start there. Use <strong>Up</strong> or <strong>Root</strong> to return. Drag the background, scroll or swipe to pan. Use the zoom controls to fit the graph in the window. On phones, start with the root. Long lists show eight rows at a time.</p></li><li><div class="pp-doc-list-title"><strong>SVG</strong> saves a diagram of the open cards with shortened labels and values.</div><p>Review it for secrets before sharing. Choose <strong>Close JSON graph</strong> to return to the workbench. <strong>Esc</strong> also closes it, though your browser may clear a focused search box on the first press.</p></li></ol>
 <p>The viewer runs in the tab. Opening a file leaves the request unchanged. Closing the graph discards its snapshot. Existing request history and storage settings still apply.</p>
 <p>The same viewer opens JSON drafts, gRPC messages and error details, Cap’n Proto results, individual WebSocket and SSE messages, agent results and JSON reports. Raw JSON text preserves number spelling, order and duplicate keys. Workbenches that already decoded a response graph their existing representation. Binary and truncated HTTP bodies stay in the body viewer. The graph accepts up to 2 MiB, 50,000 values and 128 levels, with at most 40 cards open. If you reach the card limit, focus on one branch.</p>
-<p><a href="/assets/protopeek-v0.12.1-graph-20270101.webp" aria-label="Open full-size screenshot: An order response opened in Graph, with delivery cost at /delivery/cost"><img src="/assets/protopeek-v0.12.1-graph-20270101.webp" alt="An order response opened in Graph, with delivery cost at /delivery/cost" width="1440" height="900" loading="lazy" decoding="async" style="max-width:100%;height:auto"></a></p>
+<p><a href="/assets/protopeek-v0.13.0-graph-20270101.webp" aria-label="Open full-size screenshot: An order response opened in Graph, with delivery cost at /delivery/cost"><img src="/assets/protopeek-v0.13.0-graph-20270101.webp" alt="An order response opened in Graph, with delivery cost at /delivery/cost" width="1440" height="900" loading="lazy" decoding="async" style="max-width:100%;height:auto"></a></p>
 <h3 id="explore-the-same-response-from-a-terminal">Explore the same response from a terminal</h3>
 <p>Save the example above as <code>response.json</code>, or use the last command to try it without creating a file.</p>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="explore-the-same-response-from-a-terminal"><code data-lang="sh">pp graph response.json
@@ -251,7 +257,7 @@ echo &#39;{&quot;orders&quot;:[{&quot;total&quot;:19.90}]}&#39; | pp graph --fin
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

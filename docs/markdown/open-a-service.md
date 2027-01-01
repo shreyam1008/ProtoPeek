@@ -1,15 +1,15 @@
 # Open a service from Home
 
-> Open ProtoPeek locally, choose the right service address for HTTP or gRPC, and check the transport, port and path before sending a request.
+> Prepare an HTTP, gRPC, WebSocket, SSE or Cap’n Proto draft from Home. Check the destination, transport and port before connecting to a service.
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/open-a-service/)
 
 Overview: [Workspace navigation and design](https://protopeek.shreyam1008.com.np/workspace-ui/)
 
-**Stable · v0.12.1.** Choose HTTP, gRPC, Next hop or Network path. Opening the draft does not connect, resolve a name or send a probe.
+**Stable · v0.13.0.** Choose HTTP, gRPC, WebSocket, SSE, Cap’n Proto, Next hop or Network path. Opening the draft does not connect, resolve a name or send a probe.
 
 Start with the address your application actually uses. If you already know the protocol,
-**Home → Open a service** can fill the HTTP or gRPC editor without contacting that address.
+**Home → Open a service** can fill an HTTP, gRPC, WebSocket, SSE or Cap’n Proto draft without contacting that address.
 This is useful when you want to check a path, port or transport before the first request.
 
 ## Tell the two addresses apart
@@ -39,7 +39,9 @@ review which one to keep. **Send** runs the [HTTP request](https://protopeek.shr
 **Connect** starts the [gRPC connection](https://protopeek.shreyam1008.com.np/grpc-workbench/); invoking a method is a separate
 step. If you have a command rather than an address, use [Import cURL](https://protopeek.shreyam1008.com.np/curl-import/).
 
-**Current source · v0.13.0 candidate:** Home also prepares these drafts in memory:
+## Prepare a stream or Cap’n Proto draft
+
+Home keeps these drafts in memory until the destination opens:
 
 | Workbench | Example service address | Next action |
 | --- | --- | --- |

@@ -5,6 +5,11 @@ shows ordinary files and media.
 The aria2 file engine does not install media tools.
 Direct exchange between ProtoPeek devices has its own [Local transfer](local-transfer.md) workspace.
 
+For a collection see [gallery-dl](reference/gallery-dl.md). For video, check
+[yt-dlp format selection](reference/yt-dlp.md), [Deno for JavaScript processing](reference/deno.md)
+and [FFmpeg for combining tracks](reference/ffmpeg.md). Start with the helper
+named in the job error.
+
 <a id="queue-retry-and-send-in-the-current-source-workbench"></a>
 ## Queue, retry and send
 

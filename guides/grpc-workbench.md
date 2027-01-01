@@ -1,12 +1,23 @@
 # gRPC workbench
 
+[gRPC](https://grpc.io/docs/what-is-grpc/core-concepts/) lets a client call a
+typed method on a remote service. A Protocol Buffers schema commonly defines
+the service, request and response. A unary call returns one response; streaming
+methods can carry a sequence in either direction. Messages and the final gRPC
+status are separate parts of the result.
+
 ProtoPeek keeps a gRPC request, its schema, and the evidence returned by the selected service in one local workspace. The workbench ships in stable v0.5.0.
 
 ## Connect one target
 
-In v0.7.0, Home can prepare the target directly: select **gRPC · TLS** or
+Home can prepare the target directly: select **gRPC · TLS** or
 **gRPC · plaintext**, enter the address, and choose **Open gRPC**. This does not connect or
 run discovery. The target form keeps the selected transport visible before **Connect**.
+
+When a connection selects a callable method, **Compose** opens with its request
+editor. If the service exposes no methods, check the selected contract. On a
+connection failure, correct the target before editing the message. For a terminal
+comparison, [grpcurl](reference/grpcurl.md) can list the same descriptors.
 
 Enter a host and port, then choose plaintext or verified TLS deliberately. Successful targets can stay in this browser so moving between local services does not require restarting ProtoPeek.
 

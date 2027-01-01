@@ -1,5 +1,11 @@
 # Check HTTP/3 over QUIC
 
+[HTTP/3](https://www.rfc-editor.org/rfc/rfc9114.html) maps requests and
+responses onto [QUIC](https://www.rfc-editor.org/rfc/rfc9000.html) streams
+over UDP. [HTTP/2](https://www.rfc-editor.org/rfc/rfc9113.html) multiplexes
+streams on a TCP connection. The same host and port can therefore produce
+different results on networks with different UDP policies.
+
 An ordinary HTTPS request can succeed over TCP while the same service fails over QUIC.
 Use **Network → Diagnostics → HTTP/3 over QUIC** when you need a result that cannot silently
 fall back to HTTP/2 or HTTP/1.1.

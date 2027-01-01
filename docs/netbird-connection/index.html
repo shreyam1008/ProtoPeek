@@ -33,7 +33,8 @@
     <meta name="twitter:description" content="Compare a NetBird peer’s connection type, ICE candidates and relay with Management and Signal status. Find out why reconnect may be unavailable." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Check a NetBird peer connection","description":"Compare a NetBird peer’s connection type, ICE candidates and relay with Management and Signal status. Find out why reconnect may be unavailable.","url":"https://protopeek.shreyam1008.com.np/netbird-connection/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/netbird-connection/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/netbird-connection.md","keywords":["NetBird","P2P","relayed","ICE candidates","DNS groups","reconnect","daemon"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Extensions and setup","item":"https://protopeek.shreyam1008.com.np/extensions/"},{"@type":"ListItem","position":4,"name":"Check a NetBird peer connection","item":"https://protopeek.shreyam1008.com.np/netbird-connection/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Check a NetBird peer connection","description":"Compare a NetBird peer’s connection type, ICE candidates and relay with Management and Signal status. Find out why reconnect may be unavailable.","url":"https://protopeek.shreyam1008.com.np/netbird-connection/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/netbird-connection/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/netbird-connection.md","keywords":["NetBird","NetBird P2P","relayed","ICE candidates","DNS groups","reconnect","daemon","WireGuard","peer relay","NetBird VPN"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Extensions and setup","item":"https://protopeek.shreyam1008.com.np/extensions/"},{"@type":"ListItem","position":4,"name":"Check a NetBird peer connection","item":"https://protopeek.shreyam1008.com.np/netbird-connection/"}]}}</script>
+
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,8 +70,9 @@
               <p>Is NetBird using a direct connection or a relay for this peer?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.12.1
+      <i aria-hidden="true"></i>Stable · v0.13.0
     </span>
+
 
 
             </div>
@@ -81,10 +83,12 @@
 
 
 
+
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p>The NetBird client can report a working connection to Management while a particular peer is disconnected. It can also list an available relay while your traffic goes directly to that peer. Check the peer&#39;s own <strong>Connection</strong> value to tell these cases apart.</p>
+                <p><a href="https://docs.netbird.io/" rel="noreferrer" target="_blank">NetBird</a> connects devices with an encrypted WireGuard network. A management service distributes peer information and access rules. The local client reports how it reaches each peer. For example, a database may have a private address that remains stable as its host moves between Wi-Fi networks.</p>
+<p>The NetBird client can report a working connection to Management while a particular peer is disconnected. It can also list an available relay while your traffic goes directly to that peer. Check the peer&#39;s own <strong>Connection</strong> value to tell these cases apart.</p>
 <h2 id="read-one-client-snapshot">Read one client snapshot</h2>
 <ol><li><div class="pp-doc-list-title">Open <strong>Extensions → NetBird</strong> and choose <strong>Inspect NetBird</strong>.</div><p>Use a direct loopback browser connection. ProtoPeek reads the installed client on the computer running ProtoPeek. Use the <a href="https://docs.netbird.io/get-started/install" rel="noreferrer" target="_blank">official client</a> for installation and sign-in.</p></li><li><div class="pp-doc-list-title">Check the daemon state, profile, assigned address and observation time.</div><p><strong>Management</strong> describes the client&#39;s connection to the service that distributes network configuration. <strong>Signal</strong> helps peers establish connections. Neither reports the result of a request to your application.</p></li><li><div class="pp-doc-list-title">Under <strong>Peers</strong>, find your device by name or assigned IP and select its row.</div><p>Compare <strong>State</strong> and <strong>Connection</strong> with the selected peer&#39;s ICE candidates, endpoints, relay and latency. Choose <strong>Refresh NetBird</strong> after a change; inspection does not poll.</p></li></ol>
 <h2 id="tell-a-direct-path-from-a-relayed-path">Tell a direct path from a relayed path</h2>
@@ -143,7 +147,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

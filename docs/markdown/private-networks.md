@@ -6,7 +6,14 @@
 
 Overview: [Extensions and setup](https://protopeek.shreyam1008.com.np/extensions/)
 
-**Stable · v0.12.1.** Filter peers and choose an address to prepare a connection or route draft. Sign-in stays with the installed client.
+**Stable · v0.13.0.** Filter peers and choose an address to prepare a connection or route draft. Sign-in stays with the installed client.
+
+A private network gives devices addresses and rules for reaching one another.
+Start with the client that manages the connection:
+[Tailscale and TailScout](https://protopeek.shreyam1008.com.np/tailscale/),
+[Tailscale with Headscale](https://protopeek.shreyam1008.com.np/tailscale-headscale/) or
+[NetBird](https://protopeek.shreyam1008.com.np/netbird-connection/). Then carry a single peer address into the
+workbench that can answer your question.
 
 Use the installed Tailscale or NetBird client to find a device, then check a specific service
 on that device. You can filter the peer list and carry a selected address
@@ -56,7 +63,7 @@ the destination's own draft-saving settings apply. Peer searches are not saved.
 
 ## Use a MagicDNS name in a service draft
 
-**Current source · v0.13.0 candidate:** If a certificate covers a name such as
+If a certificate covers a name such as
 `api.lab.ts.net`, connecting by IP alone can fail hostname verification.
 Under **Extensions**, search for **TailScout** to open Tailscale. Inspect the
 client and filter **Devices** by **MagicDNS**. Pick the device, set `443`

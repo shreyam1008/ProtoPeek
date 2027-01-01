@@ -1,5 +1,10 @@
 # Calculate an IPv4 or IPv6 subnet
 
+A [CIDR prefix](https://www.rfc-editor.org/rfc/rfc4632.html) fixes the first
+bits of the address. Each extra bit halves the range. IPv4 has 32 bits;
+[IPv6](https://www.rfc-editor.org/rfc/rfc4291.html) has 128. A range describes
+possible addresses, including ones with no device assigned.
+
 Use **Network → Diagnostics → Subnet planner** to check a CIDR boundary before assigning
 addresses in a lab. Enter an address with its prefix length and choose **Calculate**.
 ProtoPeek computes the range locally without contacting or enumerating the addresses.

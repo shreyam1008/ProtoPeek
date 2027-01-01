@@ -6,13 +6,20 @@
 
 Overview: [WebSocket and SSE workbench](https://protopeek.shreyam1008.com.np/event-streams/)
 
-**Stable · v0.12.1.** WebSocket supports explicit sends. SSE is receive-only, with no automatic reconnection or replay.
+**Stable · v0.13.0.** WebSocket supports explicit sends. SSE is receive-only, with no automatic reconnection or replay.
 
 Start with the service contract. Use **SSE** for an HTTP response that stays open and delivers
 `text/event-stream`. Use **WebSocket** when the client and server exchange messages over one
 connection. Seeing JSON arrive every few seconds does not distinguish them.
 
 ## Choose the right client
+
+In a [WebSocket application](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API),
+`hello` can be a complete text message. In an
+[SSE response](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events),
+`data: hello` needs an empty line after it to dispatch the event. When bytes
+arrive but the event timeline stays empty, check the terminator and any
+buffering between the server and client.
 
 Open **Inspect → Event streams** on the machine that can reach your service. These are examples
 for your own development server; ProtoPeek does not start an echo server or event feed.

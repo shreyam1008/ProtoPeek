@@ -4,14 +4,19 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/cloudflare-tunnels/)
 
-**Stable · v0.12.1.** Review config writes and temporary Windows/Linux publishing before acting. Installed tools, supported native lifetimes and real provider accounts remain prerequisites.
+**Stable · v0.13.0.** Review config writes and temporary Windows/Linux publishing before acting. Installed tools, supported native lifetimes and real provider accounts remain prerequisites.
 
-ProtoPeek’s **Cloudflare Tunnel** workspace gives a local machine one clear operations view without
-creating another repository, daemon, or dashboard. It reads the real Cloudflare primitives already
-on that host—`cloudflared`, the canonical operating-system service, and documented YAML
-locations—and keeps the evidence beside ProtoPeek’s existing HTTP, gRPC, network, and machine
-tools: the [HTTP workbench](https://protopeek.shreyam1008.com.np/http-workbench/), [gRPC workbench](https://protopeek.shreyam1008.com.np/grpc-workbench/),
-[network workbench](https://protopeek.shreyam1008.com.np/network-workbench/), and [This Device](https://protopeek.shreyam1008.com.np/this-pc/).
+[Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/)
+uses a connector named `cloudflared` to establish outbound connections to
+Cloudflare. Incoming requests can then reach a configured local service.
+The connector, hostname route and application can each fail independently.
+
+Open **Extensions → Cloudflare Tunnel → Inspect this host**. Check which
+connector and service are running, then identify the active configuration.
+For an HTTP origin such as `http://127.0.0.1:8080`, verify its
+[listener](https://protopeek.shreyam1008.com.np/local-listeners/) and [HTTP response](https://protopeek.shreyam1008.com.np/http-workbench/)
+from the connector host before changing ingress. For a short demo see
+[temporary service sharing](https://protopeek.shreyam1008.com.np/share-local-service/).
 
 The foundation below records historical v0.6.1 behavior. Published v0.7.0 includes the additional
 operations documented below; software availability is not installed-service or provider-account
@@ -337,4 +342,4 @@ search strategy are in the
 
 ## Task guides
 
-- [Share a local service temporarily](https://protopeek.shreyam1008.com.np/share-local-service/) — Stable · v0.12.1
+- [Share a local service temporarily](https://protopeek.shreyam1008.com.np/share-local-service/) — Stable · v0.13.0

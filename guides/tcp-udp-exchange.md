@@ -4,6 +4,11 @@ Use **Network → Diagnostics** for a small exchange with a test service whose w
 you know. A TCP service reads a stream of bytes. A UDP service receives individual datagrams.
 Even when both use the same port number, they are separate endpoints.
 
+[TCP](https://www.rfc-editor.org/rfc/rfc9293.html) preserves byte order but
+leaves message boundaries to the application. One write can arrive in
+several reads. [UDP](https://www.rfc-editor.org/rfc/rfc768.html) preserves
+datagram boundaries; delivery and ordering are up to the application.
+
 ## Check a local echo fixture
 
 Suppose you run two echo fixtures on your own computer: a TCP server on `127.0.0.1:9001`

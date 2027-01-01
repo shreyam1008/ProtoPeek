@@ -5,6 +5,12 @@ before choosing a connector. In **Extensions → Share a local service**, Tailsc
 private to your tailnet under its access policy. Tailscale Funnel and Cloudflare Quick Tunnel
 create public endpoints.
 
+Review the provider's requirements for [Serve](https://tailscale.com/docs/features/tailscale-serve),
+[Funnel](https://tailscale.com/docs/features/tailscale-funnel) or
+[Quick Tunnels](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/).
+An existing named tunnel has its own lifecycle and configuration. See
+[Cloudflare Tunnel](cloudflare-tunnels.md) before changing a persistent route.
+
 ## Choose an audience
 
 | Goal | Option | Prerequisite |

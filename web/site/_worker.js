@@ -1,3 +1,5 @@
+import { indexGuide, rankGuides } from '../src/site/guide-search.ts';
+
 const SITE_ORIGIN = 'https://protopeek.shreyam1008.com.np';
 const PAGE_PATH = /^\/(?:([a-z0-9]+(?:-[a-z0-9]+)*)\/)?(?:index\.html)?$/;
 const MARKDOWN_PATH = /^\/markdown\/([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/;
@@ -60,21 +62,14 @@ async function searchGuides(request, url, assets) {
   if (queries.length > 1 || queries[0].length > 128 || queries[0].trim().length < 2) {
     return reply(help, 400);
   }
-  const query = queries[0].trim().toLowerCase();
-  const terms = query.split(/\s+/);
+  const query = queries[0].trim();
   // Read one build artifact. Do not pass caller headers, query text or a
   // user-supplied target to the asset binding.
   const directory = new Request(new URL('/.well-known/search-index.json', url));
   const response = await assets.fetch(directory);
   if (!response.ok) return reply('Guide directory unavailable.', 503);
   const pages = await response.json();
-  const titleMatch = (page) => Number(page.title.toLowerCase().includes(query));
-  const lines = pages
-    .filter(({ title, description, keywords }) => {
-      const text = [title, description, ...keywords].join(' ').toLowerCase();
-      return terms.every((term) => text.includes(term));
-    })
-    .sort((a, b) => titleMatch(b) - titleMatch(a))
+  const lines = (rankGuides(pages.map(indexGuide), query) ?? [])
     .slice(0, 10)
     .map((page) => `- [${page.title}](${SITE_ORIGIN}${page.path}) — ${page.description}`);
   return reply(`# Search results\n\n${lines.join('\n') || 'No matching public guides.'}\n`);

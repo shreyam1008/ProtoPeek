@@ -4,12 +4,17 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/media-downloads/)
 
-**Stable · v0.12.1.** Save media or pages with native Go or optional site engines. Review the result and select a saved file before sharing it.
+**Stable · v0.13.0.** Save media or pages with native Go or optional site engines. Review the result and select a saved file before sharing it.
 
 Paste a link in **Files → Downloads**. The [same queue](https://protopeek.shreyam1008.com.np/download-and-share/)
 shows ordinary files and media.
 The aria2 file engine does not install media tools.
 Direct exchange between ProtoPeek devices has its own [Local transfer](https://protopeek.shreyam1008.com.np/local-transfer/) workspace.
+
+For a collection see [gallery-dl](https://protopeek.shreyam1008.com.np/gallery-dl/). For video, check
+[yt-dlp format selection](https://protopeek.shreyam1008.com.np/yt-dlp/), [Deno for JavaScript processing](https://protopeek.shreyam1008.com.np/deno/)
+and [FFmpeg for combining tracks](https://protopeek.shreyam1008.com.np/ffmpeg/). Start with the helper
+named in the job error.
 
 <a id="queue-retry-and-send-in-the-current-source-workbench"></a>
 ## Queue, retry and send
@@ -167,3 +172,10 @@ References: [yt-dlp](https://github.com/yt-dlp/yt-dlp),
 External executables keep their own upstream licenses: gallery-dl is GPL-2.0,
 FFmpeg builds have GPL components, ArchiveBox is MIT, and yt-dlp standalone
 executables contain third-party components beyond its Unlicense source.
+
+## Task guides
+
+- [yt-dlp video formats and downloads](https://protopeek.shreyam1008.com.np/yt-dlp/) — Stable · v0.13.0
+- [gallery-dl image collections](https://protopeek.shreyam1008.com.np/gallery-dl/) — Stable · v0.13.0
+- [Deno for media downloads](https://protopeek.shreyam1008.com.np/deno/) — Stable · v0.13.0
+- [FFmpeg audio, video and container formats](https://protopeek.shreyam1008.com.np/ffmpeg/) — Stable · v0.13.0

@@ -4,9 +4,9 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/inspect-desktop/)
 
-**Stable · v0.12.1.** Watch a process tree on Linux or Windows. Use a DevTools recording to review individual tab requests on any platform.
+**Stable · v0.13.0.** Watch a process tree on Linux or Windows. Use a DevTools recording to review individual tab requests on any platform.
 
-Available in [ProtoPeek v0.12.1](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1).
+Available in [ProtoPeek v0.13.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0).
 
 If a desktop app slows down when you click **Sync**, start with **Desktop app**.
 If a website fails when you submit a form, use **Website**. A browser may reuse one
@@ -30,7 +30,7 @@ on the computer you want to inspect.
    **Save JSON** exports the full observation, including PIDs and IP addresses.
    **Clear**, changing views or leaving the workbench discards its in-memory results.
 
-![Inspect for Desktop showing a Chromium helper receiving data on three connections](https://protopeek.shreyam1008.com.np/assets/protopeek-v0.12.1-desktop-20270101.webp)
+![Inspect for Desktop showing a Chromium helper receiving data on three connections](https://protopeek.shreyam1008.com.np/assets/protopeek-v0.13.0-desktop-20270101.webp)
 
 In the screenshot, Chromium’s main process is PID `2029567`. The **Owner** column
 shows PID `2029599` on all three connections to the local test server. That’s a

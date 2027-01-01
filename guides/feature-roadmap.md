@@ -1,6 +1,6 @@
 # ProtoPeek roadmap
 
-**Updated 1 January 2027.** The default installers deliver **v0.12.1**. Use the running
+**Updated 1 January 2027.** The default installers deliver **v0.13.0**. Use the running
 version and the [distribution log](distribution-log.md) to check what a particular channel
 actually supplies. The versions below describe the order of work, not release dates.
 
@@ -12,9 +12,21 @@ actually supplies. The versions below describe the order of work, not release da
 | v0.9.0 | Published history | Carry a target between tools, see the outcome and recover the next draft |
 | v0.10.0 | Published history | Download files and media in one queue and share them from the workbench or terminal |
 | v0.11.0 | Published history | Inspect an app or browser tab, find tools and update direct installations |
-| v0.12.1 | Published stable | Explore JSON in linked cards, a terminal or MCP |
+| v0.12.1 | Published history | Explore JSON in linked cards, a terminal or MCP |
+| v0.13.0 | Published stable | Prepare service drafts, find nearby devices and compare round trips per responder |
 | Next | Proposed | Repeat a diagnosis and recover work across interruptions |
 | v1.0 | Candidates | Documented compatibility, tested upgrades and support boundaries |
+
+## v0.13.0 · Local services and network paths
+
+[Home](open-a-service.md) can open WebSocket, SSE and Cap’n Proto drafts.
+In [Network](network-workbench.md), filter addresses by advertised names
+and services or select a responder on the RTT chart and country map.
+Use `pp extensions list` offline to find [local health requests](extensions.md#check-a-local-service).
+Paired CLI and MCP clients get the same catalog from `extensions_list`.
+Use a [Tailscale MagicDNS name](reference/tailscale.md) for a service draft
+and compare [raw IPFS content IDs](reference/ipfs.md) on completed transfers
+of up to 2 MiB. The receiver still reviews every incoming offer.
 
 <a id="v0-12-0-json-graph"></a>
 ## v0.12.1 · JSON graph
@@ -224,7 +236,7 @@ Six permanent destinations keep related tools together. Existing deep links rema
 | 1 | Exact-commit native acceptance | Windows/Linux/macOS CI, actual macOS loopback/counters and real-router checks; installed dumpcap/Npcap capture and cancellation on each supported OS |
 | 1 | Installed accounts and publishing | Exercise actual Headscale/NetBird accounts, canonical cloudflared service/config ownership and private Serve/public Quick Tunnel/Funnel. Verify origin, endpoint and Stop/expiry/shutdown cleanup independently |
 | 1 | Release/package acceptance | Validate final archives/installers/checksums and the pushed commit. Source/build success does not publish a release or complete Store/Snap/WinGet owner approval |
-| 2 | Broader aria2 availability | v0.12.1 includes aria2 on Windows x64 and Linux x64, arm64 and x86. Verify architecture-specific builds, notices, sources and native transfers before adding more targets. |
+| 2 | Broader aria2 availability | v0.13.0 includes aria2 on Windows x64 and Linux x64, arm64 and x86. Verify architecture-specific builds, notices, sources and native transfers before adding more targets. |
 | 3 | Optional native service lifecycle | Separate explicit installation, recovery, privileges and removal design; foreground launch/reuse does not install a system service |
 | 3 | Persistent capability or advanced QUIC workflows | Current Cap’n Proto plans and HTTP/3 HEAD are bounded slices; durable capabilities and broader QUIC analysis need distinct lifetime/evidence contracts |
 
@@ -247,7 +259,7 @@ winget validate --manifest .local/release/winget-prepared
 
 The script derives the version from the stable tag, checks repository/release/download authority,
 requires exactly one ZIP per architecture, and verifies each file's size and SHA-256 against the
-checksums and GitHub asset digest when supplied. Only then does it create three schema-1.12.0
+checksums and GitHub asset digest when supplied. Only then does it create three schema-1.28.0
 manifests for `ShreyamAdhikari.ProtoPeek`, declaring `protopeek.exe` and `pp.exe` portable aliases.
 Existing output is never overwritten.
 
@@ -265,7 +277,7 @@ Browser file selection was exercised through actual PCAP and compiled Cap’n Pr
 capture still needs an installed capture backend and native acceptance; parser tests alone do not prove it.
 
 Run the frontend type/lint/tests, all Go packages, generated-site checks, bundle budgets and applicable
-installer/package tests. The default matrix includes Windows, Linux and macOS. For v0.12.1,
+installer/package tests. The default matrix includes Windows, Linux and macOS. For v0.13.0,
 source CI passed on all three. Direct macOS installation and upgrades remain pending. Both macOS
 archives passed static verification. Homebrew passed on Linux and macOS. Windows and Linux passed source,
 fresh install and upgrade checks. See the [distribution log](distribution-log.md) for exact runs.
@@ -273,6 +285,24 @@ fresh install and upgrade checks. See the [distribution log](distribution-log.md
 Keep the runtime local-first, route-lazy and quiet when idle. Measure binary and initial/aggregate web
 size, avoid unnecessary polling and bound every operation’s time, concurrency and retained evidence.
 The detailed architectural contracts remain linked from the [documentation index](../README.md).
+
+### Service drafts and network evidence in v0.13.0
+
+The published Linux amd64 `pp` is 44,413,090 bytes. Chromium opened
+30 workbenches at 1440, 393 and 320 px on both v0.12.1 and v0.13.0.
+Home still loads 11 resources. The hop chart, country map, graph and new
+endpoint guides stayed unloaded on all 90 initial views of each version.
+Across all routes, the changes add 3,813 gzip bytes of JavaScript and
+372 of CSS. Home JavaScript increased from 352,009 to 353,207 uncompressed
+bytes. Home CSS stayed at 117,590 bytes. The startup and Home limits stayed unchanged.
+
+On a shared Linux x64 workstation (Core Ultra 7 270K Plus), the median
+`pp extensions list` time was 8.41 ms from process launch to exit with
+a warm filesystem, empty PATH and a clean profile. The same catalog took
+0.33 ms per `extensions_list` call over an already paired MCP stdio session,
+including JSON processing in the client. Each measurement used three warmups
+and 31 sequential samples. Reuse a session for repeated calls. The MCP
+measurement excludes startup and pairing.
 
 ### JSON graph in v0.12.1
 

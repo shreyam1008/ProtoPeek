@@ -22,6 +22,12 @@ where the host would send traffic; it cannot tell you whether a service is healt
 
 ## Start with nearby devices
 
+The system's neighbor cache records recent address associations. A service
+can also advertise a name with [multicast DNS](https://www.rfc-editor.org/rfc/rfc6762.html)
+and a type and port with [DNS Service Discovery](https://www.rfc-editor.org/rfc/rfc6763.html).
+Treat the advertiser's description as a clue. Two interfaces can have
+different views of the same address.
+
 Open **Network** or choose **Nearby devices** on Home. ProtoPeek selects an available private
 IPv4 interface and immediately reads this computer's identity and operating-system neighbor cache.
 Use the network selector to switch interfaces. The interface name is primary; its address and scope
@@ -33,7 +39,7 @@ neighbors can be stale; they are not a complete census or a claim that those dev
 Opening the page sends no discovery probes. If the default Internet route uses a VPN outside the
 available private scopes, the first eligible local interface is selected instead.
 
-**Current source · v0.13.0 candidate:** Choose the Wi-Fi interface, then use **Filter devices**
+Choose the Wi-Fi interface, then use **Filter devices**
 to find an IP, MAC, advertised name, service or observed TCP port. Try `phone` or `tablet`.
 For example, `studio-iphone.local` suggests a possible phone. Anyone can change that name.
 Sleeping phones, private addresses and client isolation can leave gaps. The map groups
@@ -161,14 +167,7 @@ Windows reply status and millisecond RTT are retained as native evidence. A time
 responder or latency. Hop RTT includes the path from this PC to that responder and back; it cannot
 identify per-link latency, prove the return path, or locate a datacenter by itself.
 
-### Optional provider and location labels
-
-**Current source · v0.13.0 candidate:** Select a numbered column in **Median RTT by hop**
-to bring its replies into view. Each bar represents a single responder. A dash means there
-was no timed reply. A value below `0.01 ms` displays as `<0.01 ms`. These are round trips
-from this machine, so subtracting adjacent values cannot measure the link between them.
-After a lookup, select a pin or a **Located hops** button to see the IP, country, provider
-and measured RTT. The buttons also distinguish responders with overlapping coordinates.
+## Optional provider and location labels
 
 After tracing, review responding IPs and choose **Look up hop labels**. Only public addresses go
 to IPWHOIS (`ipwho.is`); private, loopback, link-local, carrier NAT and reserved addresses are skipped
@@ -181,6 +180,8 @@ these are approximate IP labels, not measured datacenter locations or return-rou
 When the provider supplies valid coordinates, an offline geographic view plots those reported
 locations. Unlocated and silent hops remain explicit gaps. Dashed connectors are sequence guides,
 not measured physical links, cable routes, or a claim that packets crossed the intervening places.
+Select a pin or a **Located hops** button to see the IP, country, provider and measured RTT.
+The buttons also distinguish responders with overlapping coordinates.
 **Save trace** carries labels into the map as separate inferred provenance, while path replies
 remain observed evidence. Export/import preserves both. Cancel leaves existing hop measurements intact.
 
@@ -264,6 +265,16 @@ Keep the provenance badge with the value when sharing evidence. ProtoPeek distin
 certain.
 
 ## Network Path
+
+Choose **Trace path** for a service you are authorized to test. Select a numbered column
+in **Median RTT by hop** to bring its replies into view. Each bar represents a single
+responder. A dash means there was no timed reply. A value below `0.01 ms` displays as
+`<0.01 ms`. These are round trips from this machine, so subtracting adjacent values
+cannot measure the link between them.
+
+If two addresses answer at one hop, compare their samples separately. Traffic can
+follow different paths. To see country and provider estimates, review the public
+addresses before [looking up hop labels](#optional-provider-and-location-labels).
 
 ### What one trace does
 

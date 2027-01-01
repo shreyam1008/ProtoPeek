@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Install ProtoPeek on macOS, Linux &amp; Windows | Guide</title>
-    <meta name="description" content="Install, upgrade, roll back, or remove ProtoPeek on macOS, Linux, and Windows with verified releases, Homebrew, Scoop, direct scripts, or Docker." />
+    <meta name="description" content="Install, upgrade or remove ProtoPeek on Windows, macOS or Linux. Compare the direct installer, signed APT, Homebrew, Scoop and Microsoft Store versions." />
     <meta name="author" content="Shreyam Adhikari" />
     <meta name="creator" content="Shreyam Adhikari" />
     <meta name="application-name" content="ProtoPeek" />
@@ -19,7 +19,7 @@
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="ProtoPeek" />
     <meta property="og:title" content="Install ProtoPeek on macOS, Linux &amp; Windows | Guide" />
-    <meta property="og:description" content="Install, upgrade, roll back, or remove ProtoPeek on macOS, Linux, and Windows with verified releases, Homebrew, Scoop, direct scripts, or Docker." />
+    <meta property="og:description" content="Install, upgrade or remove ProtoPeek on Windows, macOS or Linux. Compare the direct installer, signed APT, Homebrew, Scoop and Microsoft Store versions." />
     <meta property="og:url" content="https://protopeek.shreyam1008.com.np/install/" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
@@ -30,10 +30,11 @@
     <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Install ProtoPeek on macOS, Linux &amp; Windows | Guide" />
-    <meta name="twitter:description" content="Install, upgrade, roll back, or remove ProtoPeek on macOS, Linux, and Windows with verified releases, Homebrew, Scoop, direct scripts, or Docker." />
+    <meta name="twitter:description" content="Install, upgrade or remove ProtoPeek on Windows, macOS or Linux. Compare the direct installer, signed APT, Homebrew, Scoop and Microsoft Store versions." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Install ProtoPeek","description":"Install, upgrade, roll back, or remove ProtoPeek on macOS, Linux, and Windows with verified releases, Homebrew, Scoop, direct scripts, or Docker.","url":"https://protopeek.shreyam1008.com.np/install/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/install/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/INSTALLING.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Install ProtoPeek","item":"https://protopeek.shreyam1008.com.np/install/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Install ProtoPeek","description":"Install, upgrade or remove ProtoPeek on Windows, macOS or Linux. Compare the direct installer, signed APT, Homebrew, Scoop and Microsoft Store versions.","url":"https://protopeek.shreyam1008.com.np/install/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/install/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/INSTALLING.md","keywords":["Microsoft Store","APT","Scoop","Homebrew","Windows","WinGet","package versions","Debian","Ubuntu","macOS","install.sh","install.ps1"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Install ProtoPeek","item":"https://protopeek.shreyam1008.com.np/install/"}]}}</script>
+
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,8 +70,9 @@
               <p>How do I install ProtoPeek?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.12.1
+      <i aria-hidden="true"></i>Stable · v0.13.0
     </span>
+
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
                     <li>macOS, Linux, Windows</li><li>Checksum verification</li><li>Rollback path</li>
@@ -137,11 +139,12 @@
     </section>
 
 
+
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
                 <p>The default resolver installs the <a href="https://github.com/shreyam1008/ProtoPeek/releases/latest" rel="noreferrer" target="_blank">latest published stable release</a> from immutable, checksum-verified GitHub assets. It never falls back to a draft or prerelease. A source tag or candidate build does not make an archive available.</p>
-<p><strong>v0.12.1:</strong> Fresh installs and upgrades from v0.11.0 passed on Linux x64 and Windows x64. Homebrew installation passed on Linux and macOS. Both macOS release archives were checked against the tagged source. The direct installer and upgrade on macOS still need a native run.</p>
+<p><strong>v0.13.0:</strong> Fresh installs and upgrades from v0.12.1 passed on Linux x64 and Windows x64. Homebrew installation passed on Linux and macOS. Both macOS release archives were checked against the tagged source. The direct installer and upgrade on macOS still need a native run.</p>
 <h2 id="install-through-an-owned-package-channel">Install through an owned package channel</h2>
 <p>Homebrew on macOS or Linux installs both <code>protopeek</code> and <code>pp</code>, plus both manpages:</p>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="install-through-an-owned-package-channel"><code data-lang="sh">brew install shreyam1008/tap/protopeek</code></pre>
@@ -150,10 +153,11 @@
 scoop install shreyam/protopeek</code></pre>
 <p>The formula and manifest pin release archives by SHA-256 and declare aria2 as a package dependency. Check the manifest for its packaged version; the direct resolver selects latest stable. GitHub releases, Homebrew, Scoop and APT promote versions independently. A new source version does not update an installed package or prove that its channel has promoted the same version. Update with <code>brew upgrade protopeek</code> or <code>scoop update protopeek</code>; uninstall with <code>brew uninstall protopeek</code> or <code>scoop uninstall protopeek</code>.</p>
 <p>For Debian or Ubuntu, follow the <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/apt.md" rel="noreferrer" target="_blank">signed APT setup</a>, then install or upgrade through your package manager. Its indexes and package checksums are verified independently from the direct installer.</p>
+<p>On Windows, <a href="https://protopeek.shreyam1008.com.np/#package-versions" rel="noreferrer" target="_blank">compare the package versions</a> before choosing between a direct download, Scoop and the <a href="https://apps.microsoft.com/detail/9MXQ75XW900Q" rel="noreferrer" target="_blank">Microsoft Store</a>. Use <code>pp -version</code> to check which build your terminal opens. If the version differs from the one you installed, run <code>Get-Command protopeek -All</code> in PowerShell to see the paths. Update a Store installation in the Store. The Store listing is separate from the WinGet community repository. Use the direct installer or Scoop for the two command aliases on Windows.</p>
 <h2 id="install-through-the-release-resolver">Install through the release resolver</h2>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="install-through-the-release-resolver"><code data-lang="sh">curl -fsSL https://raw.githubusercontent.com/shreyam1008/ProtoPeek/master/install.sh | sh</code></pre>
 <p>The installer verifies the selected archive against the matching <code>checksums.txt</code> before extraction. It provides <code>protopeek</code> and the short <code>pp</code> command unless an unrelated <code>pp</code> already occupies the install directory; that file is never overwritten. Older verified archives that contain only <code>protopeek</code> are supported by deriving the alias from that verified binary.</p>
-<p>Standard v0.12.1 Windows x64 and Linux x64, arm64 and x86 builds include aria2 1.37.0. No additional ZIP or install step is needed. ProtoPeek checks the configured executable and PATH first. The included engine is verified and extracted into the user cache on first use. Existing unfinished built-in jobs keep their engine. Ordinary HTTP(S) downloads also work without aria2. The built-in engine uses one connection per download and needs a strong ETag for safe resume. See <a href="/aria2-downloads/">engine selection and upgrades</a> for earlier versions.</p>
+<p>Standard v0.13.0 Windows x64 and Linux x64, arm64 and x86 builds include aria2 1.37.0. No additional ZIP or install step is needed. ProtoPeek checks the configured executable and PATH first. The included engine is verified and extracted into the user cache on first use. Existing unfinished built-in jobs keep their engine. Ordinary HTTP(S) downloads also work without aria2. The built-in engine uses one connection per download and needs a strong ETag for safe resume. See <a href="/aria2-downloads/">engine selection and upgrades</a> for earlier versions.</p>
 <p>Windows PowerShell installs per user and updates the user PATH without requiring administrator access:</p>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="install-through-the-release-resolver"><code data-lang="powershell">irm https://raw.githubusercontent.com/shreyam1008/ProtoPeek/master/install.ps1 | iex</code></pre>
 <p>To inspect the script first:</p>
@@ -241,7 +245,7 @@ docker run --rm -p 127.0.0.1:8080:8080 protopeek:dev</code></pre>
       </a>
       <a href="/http-workbench/">
         <span>Next guide <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
-        <strong>HTTP workbench</strong>
+        <strong>HTTP workbench: REST requests and JSON</strong>
       </a>
     </nav>
 
@@ -255,7 +259,7 @@ docker run --rm -p 127.0.0.1:8080:8080 protopeek:dev</code></pre>
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

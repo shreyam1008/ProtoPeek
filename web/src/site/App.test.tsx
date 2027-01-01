@@ -11,6 +11,22 @@ const publishedVersion = product.latestRelease.version;
 afterEach(() => vi.restoreAllMocks());
 
 describe('public site', () => {
+  it('shows the version and check date of each live package independently', () => {
+    render(<App />);
+    const list = document.getElementById('package-versions');
+    if (!list) throw new Error('Missing package comparison');
+    for (const name of ['Homebrew Tap', 'Scoop Bucket', 'Signed APT', 'Microsoft Store']) {
+      const channel = product.distributions.find((entry) => entry.channel === name);
+      const link = within(list).getByRole('link', { name: `${name} ${channel?.version}` });
+      expect(link).toHaveAttribute('href', channel?.url);
+      expect(link.closest('li')?.querySelector('time')).toHaveAttribute(
+        'datetime',
+        channel?.verifiedAt
+      );
+    }
+    expect(within(list).queryByText(/Snap|WinGet/)).toBeNull();
+  });
+
   it('keeps Nightly an explicit opt-in beside the Stable install path', () => {
     render(<App />);
     const install = screen.getByRole('region', { name: 'Ready when you are.' });
@@ -238,24 +254,46 @@ describe('public site', () => {
   });
 
   it.each([
-    ['Tailscale', '/tailscale-headscale/'],
+    ['Tailscale', '/tailscale/'],
+    ['TailScout', '/tailscale/'],
+    ['Windows', '/install/'],
+    ['Microsoft Store', '/install/'],
+    ['package versions', '/install/'],
+    ['P2P transfer', '/local-transfer/'],
+    ['JSON', '/http-workbench/'],
+    ['REST', '/http-workbench/'],
+    ['Headscale', '/tailscale-headscale/'],
+    ['MagicDNS', '/tailscale/'],
+    ['IPFS', '/ipfs-content-ids/'],
+    ['pp share cid', '/ipfs-content-ids/'],
+    ['OTel', '/opentelemetry-collector/'],
+    ['health_check', '/opentelemetry-collector/'],
+    ['gRPC health check', '/grpc-health-probe/'],
+    ['kubectl', '/kubectl/'],
+    ['jq', '/jq/'],
     ['NetBird', '/netbird-connection/'],
     ['request monitoring', '/session-activity/'],
     ['app traffic', '/inspect-desktop/'],
     ['JSON graph', '/http-workbench/'],
     ['pp graph', '/http-workbench/'],
+    ['Grafana', '/grafana/'],
+    ['median RTT', '/network-workbench/'],
+    ['pp extensions list', '/extensions/'],
+    ['MCP extensions_list', '/ai-agents/'],
     ['JSON Pointer', '/http-workbench/'],
     ['MCP json_graph', '/ai-agents/'],
     ['DevTools HAR', '/inspect-desktop/'],
     ['desktop_inspect', '/inspect-desktop/'],
-    ['gallery-dl', '/media-downloads/'],
+    ['gallery-dl', '/gallery-dl/'],
     ['browser extension', '/media-downloads/'],
     ['extension store', '/extensions/'],
     ['changelog', '/settings/'],
     ['download images', '/downloader/'],
-    ['FFmpeg', '/media-downloads/'],
+    ['GoBarryGo', '/downloader/'],
+    ['migration', '/downloader/'],
+    ['FFmpeg', '/ffmpeg/'],
     ['cloudflared', '/cloudflare-tunnels/'],
-    ['Codex', '/ai-agents/'],
+    ['Codex', '/codex-cli/'],
     ['aria2', '/aria2-downloads/'],
     ['cURL import', '/curl-import/'],
     ['pcapng', '/pcap-reader/'],
@@ -319,7 +357,7 @@ describe('public site', () => {
     expect(
       within(evidence).getByRole('img', { name: /Downloads with selected page links/ })
     ).toHaveAttribute('loading', 'lazy');
-    expect(evidence).toHaveTextContent('published v0.12.1 Linux package on 1 January 2027');
+    expect(evidence).toHaveTextContent('published v0.13.0 Linux package on 1 January 2027');
     for (const image of within(evidence).getAllByRole('img')) {
       expect(image).toHaveAttribute('width', '1440');
       expect(image).toHaveAttribute('height', '900');
@@ -328,6 +366,10 @@ describe('public site', () => {
     const tour = within(screen.getByRole('group', { name: 'Preview the workbench' }));
     const hero = tour.getByRole('img', { name: /Home with unsent HTTP/ });
     expect(tour.getByRole('radio', { name: 'Home' })).toBeChecked();
+    expect(tour.getByRole('link', { name: 'Start with a service address' })).toHaveAttribute(
+      'href',
+      '/open-a-service/'
+    );
     expect(screen.getByRole('link', { name: 'CLI and MCP' })).toHaveAttribute(
       'href',
       '/ai-agents/'

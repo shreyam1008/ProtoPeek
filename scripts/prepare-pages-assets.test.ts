@@ -89,8 +89,30 @@ test('search reads only the generated guide directory, including legacy product 
       { ASSETS: { fetch } }
     );
   expect(await (await search('about')).text()).toStartWith('# Search results\n\n- [ProtoPeek]');
-  expect(await (await search('gobarrygo')).text()).toContain('/downloader/');
   expect(await (await search('json+graph')).text()).toContain('/http-workbench/');
+  for (const [query, slug] of [
+    ['gobarrygo', 'downloader'],
+    ['migration', 'downloader'],
+    ['health_check', 'opentelemetry-collector'],
+    ['grpc+health+check', 'grpc-health-probe'],
+    ['TailScout', 'tailscale'],
+    ['Headscale', 'tailscale-headscale'],
+    ['Grafana', 'grafana'],
+    ['IPFS', 'ipfs-content-ids'],
+    ['grpcurl', 'grpcurl'],
+    ['yt-dlp', 'yt-dlp'],
+    ['NetBird', 'netbird-connection'],
+    ['cloudflared', 'cloudflare-tunnels'],
+    ['Microsoft+Store', 'install'],
+    ['APT', 'install'],
+    ['MCP+extensions_list', 'ai-agents'],
+    ['P2P', 'ipfs-content-ids'],
+    ['P2P+transfer', 'local-transfer'],
+    ['REST', 'http-workbench'],
+  ]) {
+    const first = (await (await search(query)).text()).split('\n')[2];
+    expect(first).toContain(`(${origin}/${slug}/)`);
+  }
   expect(await (await search('unmatchedzzzz')).text()).toContain('No matching public guides');
   expect((await search('a'.repeat(129))).status).toBe(400);
   expect((await search('about', 'HEAD')).body).toBeNull();

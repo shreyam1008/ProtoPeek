@@ -6,7 +6,13 @@
 
 Overview: [gRPC workbench](https://protopeek.shreyam1008.com.np/grpc-workbench/)
 
-**Stable · v0.12.1.** A local descriptor provides the method list. The running server determines whether a call is implemented.
+**Stable · v0.13.0.** A local descriptor provides the method list. The running server determines whether a call is implemented.
+
+The [reflection service](https://grpc.io/docs/guides/reflection/) is an optional
+API that describes other APIs. When you already have the matching
+[Protocol Buffers definitions](https://protobuf.dev/programming-guides/proto3/),
+you can build the method list locally. A mismatch in field numbers or types
+can produce misleading results even if a method has the same name.
 
 Server reflection supplies the method list and message types. An internal service can accept
 RPCs while withholding that schema. If you own the service, use the contract from the deployed

@@ -1,5 +1,11 @@
 # Import OpenAPI or Swagger JSON
 
+An [OpenAPI document](https://spec.openapis.org/oas/latest.html) describes an
+HTTP API's paths, methods, parameters, bodies and responses. A definition can
+outlive a deployment. Check the server and example values before trying an
+operation. The older [Swagger 2.0 format](https://swagger.io/specification/v2/)
+describes its base URL with different fields.
+
 Use **Inspect → HTTP → Request tools → Import OpenAPI** to turn an API definition into a
 searchable list of operations. Importing lists the operations. Selecting one fills the
 HTTP editor. Only **Send** calls the selected API operation.

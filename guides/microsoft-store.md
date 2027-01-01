@@ -1,5 +1,14 @@
 # Microsoft Store preparation
 
+## v0.13.0 candidate · 1 January 2027
+
+The [x64 package build](https://github.com/shreyam1008/ProtoPeek/actions/runs/53133696428) produced
+`ProtoPeek_0.13.0.0_x64.msix`, SHA-256
+`c898474cefb5bfd78ea1a325a48d68afe6980de9fe7ad0d339389a83c2d634ec`.
+Both executables, notices and manuals match the public Windows x64 archive.
+The last verified Store delivery remains v0.7.0.0. Submission, certification
+and a Store-signed runtime check are pending.
+
 ## v0.12.1 candidate · 1 January 2027
 
 The [x64 package build](https://github.com/shreyam1008/ProtoPeek/actions/runs/53117164705) produced

@@ -58,7 +58,7 @@ test('prepares all three Windows architectures from verified release identities'
       'utf8'
     );
     expect(document.split('\n')[0]).toBe(
-      '# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json'
+      '# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json'
     );
     for (const [suffix, type] of [
       ['', 'version'],
@@ -69,7 +69,7 @@ test('prepares all three Windows architectures from verified release identities'
         'utf8'
       );
       expect(yaml.split('\n')[0]).toBe(
-        `# yaml-language-server: $schema=https://aka.ms/winget-manifest.${type}.1.12.0.schema.json`
+        `# yaml-language-server: $schema=https://aka.ms/winget-manifest.${type}.1.28.0.schema.json`
       );
     }
     const result = JSON.parse(document.slice(document.indexOf('\n') + 1));

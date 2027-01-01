@@ -33,7 +33,8 @@
     <meta name="twitter:description" content="Open a packet capture locally without Wireshark. Filter retained rows, compare endpoint pairs, interpret TCP gaps and export metadata without payload." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Read a PCAP or PCAPNG file","description":"Open a packet capture locally without Wireshark. Filter retained rows, compare endpoint pairs, interpret TCP gaps and export metadata without payload.","url":"https://protopeek.shreyam1008.com.np/pcap-reader/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/pcap-reader/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/pcap-reader.md","keywords":["PCAP reader","PCAPNG",".cap","Wireshark file","TCP reassembly"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Network workbench","item":"https://protopeek.shreyam1008.com.np/network-workbench/"},{"@type":"ListItem","position":4,"name":"Read a PCAP or PCAPNG file","item":"https://protopeek.shreyam1008.com.np/pcap-reader/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Read a PCAP or PCAPNG file","description":"Open a packet capture locally without Wireshark. Filter retained rows, compare endpoint pairs, interpret TCP gaps and export metadata without payload.","url":"https://protopeek.shreyam1008.com.np/pcap-reader/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/pcap-reader/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/pcap-reader.md","keywords":["PCAP reader","PCAPNG",".cap","Wireshark file","TCP reassembly"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Network workbench: devices, packets and latency","item":"https://protopeek.shreyam1008.com.np/network-workbench/"},{"@type":"ListItem","position":4,"name":"Read a PCAP or PCAPNG file","item":"https://protopeek.shreyam1008.com.np/pcap-reader/"}]}}</script>
+
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -59,7 +60,7 @@
         <main id="main-content">
 
     <nav class="pp-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/network-workbench/">Network workbench</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Read a PCAP or PCAPNG file</span>
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/network-workbench/">Network workbench: devices, packets and latency</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Read a PCAP or PCAPNG file</span>
     </nav>
 
           <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
@@ -69,8 +70,9 @@
               <p>What does a saved packet capture show about one conversation?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.12.1
+      <i aria-hidden="true"></i>Stable · v0.13.0
     </span>
+
 
 
             </div>
@@ -81,10 +83,12 @@
 
 
 
+
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p>Open <strong>Network → Packets</strong>, choose a <code>.pcap</code>, <code>.pcapng</code> or <code>.cap</code> file from your own test environment and select <strong>Inspect file</strong>. ProtoPeek sends the file to its local server for analysis. It does not contact captured endpoints. Reading a file requires neither Wireshark nor a capture driver.</p>
+                <p>A capture file stores packets as seen at one interface or collection point. <a href="https://www.wireshark.org/docs/wsug_html_chunked/ChIOOpenSection.html" rel="noreferrer" target="_blank">PCAPNG</a> can store observations from multiple interfaces. Retain the interface and timestamp when comparing a packet with a request. For live capture prerequisites, see <a href="/wireshark/">Wireshark and dumpcap</a>.</p>
+<p>Open <strong>Network → Packets</strong>, choose a <code>.pcap</code>, <code>.pcapng</code> or <code>.cap</code> file from your own test environment and select <strong>Inspect file</strong>. ProtoPeek sends the file to its local server for analysis. It does not contact captured endpoints. Reading a file requires neither Wireshark nor a capture driver.</p>
 <h2 id="find-one-conversation">Find one conversation</h2>
 <p>Suppose a test run against your development API stalled. You have a saved capture and a log entry for TCP port <code>8080</code>.</p>
 <ol><li><div class="pp-doc-list-title">Read the format, packet count and warnings before applying filters.</div><p>The input limit is 16 MiB. ProtoPeek parses at most 20,000 packet records and retains the first 2,000 rows. A summary of 4,500 parsed packets does not mean all 4,500 are searchable.</p></li><li><div class="pp-doc-list-title">Enter <code>8080</code> in <strong>Filter packets</strong> and check the matching addresses and ports.</div><p>The filter searches text, including decoded details. A text match alone does not establish that the number is a port. Select a row to inspect its timestamp and protocol details.</p></li><li><div class="pp-doc-list-title">Expand <strong>endpoint pairs</strong> and select the matching conversation.</div><p>Compare direction counts and the observed time span. Clear the text and protocol filters to see all retained rows for the selected pair. TCP and UDP remain separate, as do different PCAPNG sections and interfaces.</p></li></ol>
@@ -124,7 +128,7 @@
     <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
       <a href="/network-workbench/">
         <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
-        <strong>Network workbench</strong>
+        <strong>Network workbench: devices, packets and latency</strong>
       </a>
       <a href="/docs/#network">
         <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
@@ -142,7 +146,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

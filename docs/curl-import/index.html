@@ -33,7 +33,8 @@
     <meta name="twitter:description" content="Preview a browser’s Copy as cURL command in a local HTTP editor. Check cookies, quoting, body, timeout and compression before sending the request." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Import a cURL request","description":"Preview a browser’s Copy as cURL command in a local HTTP editor. Check cookies, quoting, body, timeout and compression before sending the request.","url":"https://protopeek.shreyam1008.com.np/curl-import/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/curl-import/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/curl-import.md","keywords":["Copy as cURL","DevTools","HTTP headers","cookies","bash"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"HTTP workbench","item":"https://protopeek.shreyam1008.com.np/http-workbench/"},{"@type":"ListItem","position":4,"name":"Import a cURL request","item":"https://protopeek.shreyam1008.com.np/curl-import/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Import a cURL request","description":"Preview a browser’s Copy as cURL command in a local HTTP editor. Check cookies, quoting, body, timeout and compression before sending the request.","url":"https://protopeek.shreyam1008.com.np/curl-import/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/curl-import/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/curl-import.md","keywords":["Copy as cURL","DevTools","HTTP headers","cookies","bash"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"HTTP workbench: REST requests and JSON","item":"https://protopeek.shreyam1008.com.np/http-workbench/"},{"@type":"ListItem","position":4,"name":"Import a cURL request","item":"https://protopeek.shreyam1008.com.np/curl-import/"}]}}</script>
+
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -59,7 +60,7 @@
         <main id="main-content">
 
     <nav class="pp-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/http-workbench/">HTTP workbench</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Import a cURL request</span>
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/http-workbench/">HTTP workbench: REST requests and JSON</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Import a cURL request</span>
     </nav>
 
           <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
@@ -69,8 +70,9 @@
               <p>How do I replay a browser request without running a shell command?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.12.1
+      <i aria-hidden="true"></i>Stable · v0.13.0
     </span>
+
 
 
             </div>
@@ -81,10 +83,12 @@
 
 
 
+
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p>To reproduce a request from your development browser, copy it as <strong>cURL (bash)</strong> and open <strong>Inspect → HTTP → Request tools → Import cURL</strong>. Paste the text into the importer. You can inspect the request before making a network call, without running a shell command.</p>
+                <p><a href="https://curl.se/docs/manpage.html" rel="noreferrer" target="_blank">curl</a> is a command-line transfer client. The importer reads a supported HTTP command into an editable request. It doesn&#39;t run the shell. Review copied headers first: a browser can put a session cookie or authorization value directly into the command.</p>
+<p>To reproduce a request from your development browser, copy it as <strong>cURL (bash)</strong> and open <strong>Inspect → HTTP → Request tools → Import cURL</strong>. Paste the text into the importer. You can inspect the request before making a network call, without running a shell command.</p>
 <h2 id="preview-a-request-without-sending-it">Preview a request without sending it</h2>
 <p>Try this example for a local service you control. The endpoint does not need to be running to preview the request.</p>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="preview-a-request-without-sending-it"><code data-lang="sh">curl &#39;http://localhost:8080/jobs?state=ready&amp;state=waiting&#39; \
@@ -128,7 +132,7 @@
     <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
       <a href="/http-workbench/">
         <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
-        <strong>HTTP workbench</strong>
+        <strong>HTTP workbench: REST requests and JSON</strong>
       </a>
       <a href="/docs/#protocols">
         <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
@@ -146,7 +150,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

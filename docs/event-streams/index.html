@@ -33,7 +33,8 @@
     <meta name="twitter:description" content="Connect to WebSocket or SSE services locally, inspect bounded message timelines, send text or binary WebSocket data, and stop each session explicitly." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"WebSocket and SSE workbench","description":"Connect to WebSocket or SSE services locally, inspect bounded message timelines, send text or binary WebSocket data, and stop each session explicitly.","url":"https://protopeek.shreyam1008.com.np/event-streams/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/event-streams/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/event-streams.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"WebSocket and SSE workbench","item":"https://protopeek.shreyam1008.com.np/event-streams/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"WebSocket and SSE workbench","description":"Connect to WebSocket or SSE services locally, inspect bounded message timelines, send text or binary WebSocket data, and stop each session explicitly.","url":"https://protopeek.shreyam1008.com.np/event-streams/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/event-streams/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/event-streams.md","keywords":["Server Sent Events","eventsource","event stream"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"WebSocket and SSE workbench","item":"https://protopeek.shreyam1008.com.np/event-streams/"}]}}</script>
+
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,8 +70,9 @@
               <p>What is this live service sending?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.12.1
+      <i aria-hidden="true"></i>Stable · v0.13.0
     </span>
+
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
                     <li>WebSocket text and binary</li><li>SSE names and event IDs</li><li>Finite sessions and explicit sends</li>
@@ -114,7 +116,8 @@
 
           <nav class="pp-task-guides" aria-label="Task guides">
     <h2>Task guides</h2>
-    <ul><li><a href="/websocket-vs-sse/">WebSocket vs SSE</a></li></ul>
+    <ul><li><a href="/websocket-vs-sse/">WebSocket vs SSE</a></li><li><a href="/websocat/">websocat WebSocket text messages</a></li></ul>
+
   </nav>
 
     <section class="pp-feature-flow" aria-label="Workflow steps">
@@ -140,10 +143,11 @@
     </section>
 
 
+
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p>Open <strong>Inspect → Event streams</strong> to observe a service’s live messages through the local Go process. WebSocket and Server-Sent Events are available in stable v0.6.1. They retain their own connection and message evidence; this is separate from gRPC streaming RPCs.</p>
+                <p>Open <strong>Inspect → Event streams</strong> to observe live messages through the local Go process. A <a href="https://www.rfc-editor.org/rfc/rfc6455.html" rel="noreferrer" target="_blank">WebSocket</a> carries text or binary messages in both directions. <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html" rel="noreferrer" target="_blank">Server-Sent Events</a> deliver a stream of text events in a single HTTP response. A chat client might use the first to send and receive messages. A build monitor can use the second to receive progress updates. For typed RPC streams, use <a href="/grpc-workbench/">gRPC</a>.</p>
 <h2 id="connect-to-one-endpoint">Connect to one endpoint</h2>
 <ol><li><div class="pp-doc-list-title">Choose <strong>WebSocket</strong> or <strong>SSE</strong>.</div></li><li><div class="pp-doc-list-title">Enter a <code>ws://</code> or <code>wss://</code> URL for WebSocket, or <code>http://</code> or <code>https://</code> for SSE.</div></li><li><div class="pp-doc-list-title">Add headers only when needed. For WebSocket, optional subprotocol names are comma-separated.</div></li><li><div class="pp-doc-list-title">Set the session duration and choose <strong>Connect</strong>.</div></li></ol>
 <p>Opening the tool or editing the form sends nothing. Connect opens a real upstream connection from the machine running ProtoPeek, which may differ from the browser’s machine. URLs cannot contain user/password credentials or a fragment. TLS certificates are verified and redirects are not followed.</p>
@@ -207,7 +211,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

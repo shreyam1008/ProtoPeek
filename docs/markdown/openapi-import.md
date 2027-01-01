@@ -4,9 +4,15 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/openapi-import/)
 
-Overview: [HTTP workbench](https://protopeek.shreyam1008.com.np/http-workbench/)
+Overview: [HTTP workbench: REST requests and JSON](https://protopeek.shreyam1008.com.np/http-workbench/)
 
-**Stable · v0.12.1.** A URL import fetches the document. Selecting an operation prepares a request without calling that operation.
+**Stable · v0.13.0.** A URL import fetches the document. Selecting an operation prepares a request without calling that operation.
+
+An [OpenAPI document](https://spec.openapis.org/oas/latest.html) describes an
+HTTP API's paths, methods, parameters, bodies and responses. A definition can
+outlive a deployment. Check the server and example values before trying an
+operation. The older [Swagger 2.0 format](https://swagger.io/specification/v2/)
+describes its base URL with different fields.
 
 Use **Inspect → HTTP → Request tools → Import OpenAPI** to turn an API definition into a
 searchable list of operations. Importing lists the operations. Selecting one fills the

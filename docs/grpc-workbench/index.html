@@ -34,6 +34,7 @@
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"gRPC workbench","description":"Use ProtoPeek’s local gRPC workbench for reflection, proto files, streaming RPCs, metadata, trailers, Health checks, repeat runs, and saved requests.","url":"https://protopeek.shreyam1008.com.np/grpc-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/grpc-workbench/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/grpc-workbench.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"gRPC workbench","item":"https://protopeek.shreyam1008.com.np/grpc-workbench/"}]}}</script>
+
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,8 +70,9 @@
               <p>What happened inside this gRPC call?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.12.1
+      <i aria-hidden="true"></i>Stable · v0.13.0
     </span>
+
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
                     <li>Reflection or proto files</li><li>Unary and streaming</li><li>Headers, messages, trailers</li>
@@ -114,7 +116,8 @@
 
           <nav class="pp-task-guides" aria-label="Task guides">
     <h2>Task guides</h2>
-    <ul><li><a href="/grpc-reflection/">Use gRPC without reflection</a></li></ul>
+    <ul><li><a href="/grpc-reflection/">Use gRPC without reflection</a></li><li><a href="/grpcurl/">grpcurl service discovery and descriptors</a></li><li><a href="/grpc-health-probe/">gRPC health probe and serving status</a></li></ul>
+
   </nav>
 
     <section class="pp-feature-flow" aria-label="Workflow steps">
@@ -140,12 +143,15 @@
     </section>
 
 
+
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p>ProtoPeek keeps a gRPC request, its schema, and the evidence returned by the selected service in one local workspace. The workbench ships in stable v0.5.0.</p>
+                <p><a href="https://grpc.io/docs/what-is-grpc/core-concepts/" rel="noreferrer" target="_blank">gRPC</a> lets a client call a typed method on a remote service. A Protocol Buffers schema commonly defines the service, request and response. A unary call returns one response; streaming methods can carry a sequence in either direction. Messages and the final gRPC status are separate parts of the result.</p>
+<p>ProtoPeek keeps a gRPC request, its schema, and the evidence returned by the selected service in one local workspace. The workbench ships in stable v0.5.0.</p>
 <h2 id="connect-one-target">Connect one target</h2>
-<p>In v0.7.0, Home can prepare the target directly: select <strong>gRPC · TLS</strong> or <strong>gRPC · plaintext</strong>, enter the address, and choose <strong>Open gRPC</strong>. This does not connect or run discovery. The target form keeps the selected transport visible before <strong>Connect</strong>.</p>
+<p>Home can prepare the target directly: select <strong>gRPC · TLS</strong> or <strong>gRPC · plaintext</strong>, enter the address, and choose <strong>Open gRPC</strong>. This does not connect or run discovery. The target form keeps the selected transport visible before <strong>Connect</strong>.</p>
+<p>When a connection selects a callable method, <strong>Compose</strong> opens with its request editor. If the service exposes no methods, check the selected contract. On a connection failure, correct the target before editing the message. For a terminal comparison, <a href="/grpcurl/">grpcurl</a> can list the same descriptors.</p>
 <p>Enter a host and port, then choose plaintext or verified TLS deliberately. Successful targets can stay in this browser so moving between local services does not require restarting ProtoPeek.</p>
 <p>The bounded target check distinguishes four useful outcomes: reflected gRPC, gRPC without reflection, an HTTP response, or open TCP. It does not silently probe arbitrary public networks.</p>
 <h2 id="choose-the-schema-source">Choose the schema source</h2>
@@ -205,7 +211,7 @@
     <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
       <a href="/http-workbench/">
         <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Previous guide</span>
-        <strong>HTTP workbench</strong>
+        <strong>HTTP workbench: REST requests and JSON</strong>
       </a>
       <a href="/event-streams/">
         <span>Next guide <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
@@ -223,7 +229,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

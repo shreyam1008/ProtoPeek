@@ -15,6 +15,7 @@ const { screenshots } = JSON.parse(
 const siteBase = '';
 const {
   latestRelease,
+  distributions,
   canonicalUrl,
   repository: repoRootURL,
 } = JSON.parse(await fs.readFile(path.join(repoRoot, 'product.json'), 'utf8'));
@@ -30,6 +31,19 @@ const hubPages = registry.groups.flatMap((group) =>
 // Preserve the established previous/next sequence even when the hub regroups guides.
 const overviewPages = publicPages.filter((page) => page.group && !page.taskFor);
 const downloaderPage = requirePage('downloader');
+const extensionNames = new Map();
+for (const file of ['community-catalog', 'extension-manifest']) {
+  const catalog = await fs.readFile(path.join(repoRoot, `web/src/console/${file}.json`), 'utf8');
+  for (const entry of JSON.parse(catalog)) extensionNames.set(entry.id, entry.name);
+}
+for (const name of ['yt-dlp', 'gallery-dl', 'FFmpeg', 'Deno']) {
+  extensionNames.set(name.toLowerCase(), name);
+}
+const extensionGuides = Array.from(extensionNames, ([id, name]) => {
+  const entries = publishedPages.filter((page) => page.extension === id);
+  if (entries.length !== 1) throw new Error(`Expected one public guide for ${id}.`);
+  return { name, page: entries[0] };
+}).sort((a, b) => a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1);
 
 validateRegistry();
 
@@ -89,6 +103,9 @@ function validateRegistry() {
     }
     if (page.group && !registry.groups.some((group) => group.id === page.group)) {
       throw new Error(`Unknown guide group for ${page.id}: ${page.group}`);
+    }
+    if (page.extension && !extensionNames.has(page.extension)) {
+      throw new Error(`Unknown extension: ${page.extension}`);
     }
     if (page.taskFor) {
       const overview = requirePage(page.taskFor);
@@ -156,10 +173,8 @@ async function writeDiscoveryMetadata() {
   const llms = renderLLMSText();
   const directory = publicPages
     .filter((page) => page.sitemap)
-    .map(({ path, title, description, keywords = [] }) => ({
-      path, title, description,
-      keywords: path === '/' ? ['about', ...keywords] :
-        path === '/downloader/' ? ['GoBarryGo', 'migration', ...keywords] : keywords,
+    .map(({ path, title, description, keywords = [], extension }) => ({
+      path, title, description, extension, keywords,
     }));
   await fs.mkdir(path.join(docsRoot, '.well-known'), { recursive: true });
   await Promise.all([
@@ -175,14 +190,31 @@ async function writeDiscoveryMetadata() {
     // response metadata in sync with the source-site headers so discovery
     // documents receive their declared media types and Link signals.
     fs.copyFile(path.join(repoRoot, 'web', 'site', '_headers'), path.join(docsRoot, '_headers')),
-    // Cloudflare Pages uses the generated docs directory as its output. Keep
-    // the edge worker beside the static assets so Markdown negotiation works
-    // on the deployed site as well as in the source site.
-    fs.copyFile(
-      path.join(repoRoot, 'web', 'site', '_worker.js'),
-      path.join(docsRoot, '_worker.js')
-    ),
+    // Inline the same ranking function into each standalone entry point.
+    // Pages serves _worker.js directly. Only /docs/ needs the hub script.
+    buildSiteScript('web/site/_worker.js', '_worker.js'),
+    buildSiteScript('web/src/site/guide-hub.ts', 'guide-hub.js'),
   ]);
+}
+
+async function buildSiteScript(source, output) {
+  const build = await Bun.build({
+    entrypoints: [path.join(repoRoot, source)],
+    format: 'esm',
+    target: 'browser',
+    minify: output === 'guide-hub.js',
+  });
+  if (!build.success || build.outputs.length !== 1) throw new AggregateError(build.logs, source);
+  await fs.writeFile(path.join(docsRoot, output), await build.outputs[0].text());
+}
+
+function extensionLinks() {
+  return extensionGuides.map(({ name, page }) =>
+    `<li><a href="${page.path}" title="${escapeAttr(page.title)}">${escapeHtml(name)}</a></li>`).join('');
+}
+
+function extensionMarkdown() {
+  return extensionGuides.map(({ name, page }) => `[${name}](${siteRoot}${page.path})`).join(' · ');
 }
 
 function renderSitemap() {
@@ -235,14 +267,17 @@ Repository: ${repoRootURL}
 
 ## Release truth
 
+- [Compare package versions](${siteRoot}/#package-versions): ${distributions.filter((item) => item.status === 'live' && item.version && item.channel !== 'GitHub Releases').map((item) => `${item.channel} ${item.version} (checked ${item.verifiedAt})`).join(', ')}. Store versions refer to the US x64 catalog.
 - Downloader product page: ${siteRoot}/downloader/
 
 - ${stableTag} is the current stable release with Home, Inspect, Network, Extensions, Files and Settings. Release notes: ${latestRelease.url}
-- ${stableTag} direct installs and upgrades from v0.11.0 passed on Linux x64 and Windows x64. Homebrew passed on Linux and macOS. Native macOS direct installer and upgrade checks are pending. See ${siteRoot}/install/.
+- ${stableTag} direct installs and upgrades from v0.12.1 passed on Linux x64 and Windows x64. Homebrew passed on Linux and macOS. Native macOS direct installer and upgrade checks are pending. See ${siteRoot}/install/.
 - See ${siteRoot}/feature-roadmap/ for the release history, proposed changes and remaining platform checks.
 - Nightly is the opt-in rolling preview built from main/master, not a stable promotion. Read its release page for the source in the current archive: ${repoRootURL}/releases/tag/v0.0.0-nightly. Source guides can describe changes that have not reached a published archive.
 - Stable builds since v0.7.0 and compatible Nightly builds include pp update and protopeek update for verified direct installs on Windows, macOS and Linux. Settings > Updates provides manual checks, confirmation, cancellation and restart guidance. Managed installs show their package-manager commands. Older binaries, including v0.6.1, need one installer upgrade first.
 - The Extension store shows versions and sizes on tool cards. Select the running version for Update now on direct installs. Read changes offline with pp update --current or check GitHub with pp update --changelog. The paired workbench_info tool accepts changelog: current or latest.
+- Home prepares HTTP, gRPC, WebSocket, SSE and Cap’n Proto drafts. In Network, filter nearby IPs by advertised name or service and compare median round trips per responder. Public IP location lookup is optional.
+- Run pp extensions list offline for the same catalog as extensions_list over paired CLI or MCP. The exampleGETs field includes editable loopback URLs for Prometheus, Grafana and OpenTelemetry Collector.
 - Open Graph on a JSON response or choose HTTP → Body → Open JSON. Use pp graph for files and stdin, or json_graph over paired CLI/MCP for supplied text. Keys are visible; previews are opt-in. See ${siteRoot}/http-workbench/#explore-json-as-a-graph.
 - Inspect for Desktop: pp inspect --apps, --pid PID --children --seconds 30, or --har FILE. Linux and Windows expose process ownership, Linux can report TCP bytes, browser DevTools reports individual requests. The 32 tools include desktop_inspect and site_inspect. See ${siteRoot}/inspect-desktop/.
 - Legacy Edge (v0.0.0-edge) is an older manual prerelease retained with dated browser evidence. It is not the rolling preview channel; stable installers do not select it. Historical acceptance: ${siteRoot}/workspace-ui/.
@@ -250,7 +285,7 @@ Repository: ${repoRootURL}
 - Stable Cloudflare Tunnel provides host/config inspection and guarded canonical service operations. Reviewed config writes and Windows/Linux publishing have separate native/provider prerequisites; account administration remains user-owned.
 - Downloads combines files and media in one local queue. Press Enter for one direct file, or Ctrl/Command + Enter for up to 32 links. Pasting alone makes no request. Check link requests a page and lets you select images, video, audio, documents or archives. Extensions offers an optional Chrome and Edge helper for links loaded in a tab. See ${siteRoot}/media-downloads/#capture-from-a-tab.
 - Built-in HTTP(S) downloads work without aria2. Safe resume requires a strong ETag. Standard builds include aria2 1.37.0 on Windows x64 and Linux x64, arm64 and x86. ProtoPeek prepares it offline on first use unless built-in HTTP only is selected. Expand a completed row for the path and checksum, or use Share to select a file for local transfer.
-- pp download supports inspection, batches and media. pp share nearby, receive and send work in a terminal. The 32 paired CLI/MCP tools include download_inspect, download_engine and local_transfer_cancel. See ${siteRoot}/ai-agents/.
+- pp download supports inspection, batches and media. pp share nearby, receive and send work in a terminal. Check a completed file up to 2 MiB with pp share cid. A raw IPFS CID identifies bytes without publishing them. See ${siteRoot}/ipfs-content-ids/. The 32 paired CLI/MCP tools include download_inspect, download_engine and local_transfer_cancel. See ${siteRoot}/ai-agents/.
 - The verified resolvers install latest stable from checksum-pinned archives. Homebrew and Scoop manifests identify their package versions and supply aria2 as a dependency.
 - Plain launches prefer http://127.0.0.1:8844/. Drafts, saved HTTP recipes, appearance and path snapshots use browser-origin storage. Host download settings, queue and bounded history use local files. Settings > Workspace data links to existing tools and exports. Closing the browser leaves jobs running while the server stays open.
 - Nmap, dumpcap, Tailscale and cloudflared require their respective installed tools. Cap’n Proto source compilation uses the optional capnp compiler; compiled schemas work without it.
@@ -259,13 +294,13 @@ Repository: ${repoRootURL}
 
 ## Published capabilities
 
-Home prepares unsent HTTP, gRPC, Next hop and Network path drafts. Discovery is a separate action. Choose Guide for a tour of the current workbench, or Search tools to open the command palette. Check native-client availability, provider access and package versions on the user's machine.
+Home prepares unsent HTTP, gRPC, WebSocket, SSE, Cap’n Proto, Next hop and Network path drafts. Discovery is a separate action. Choose Guide for a tour of the current workbench, or Search tools to open the command palette. Check native-client availability, provider access and package versions on the user's machine.
 
 ${currentCapabilities}
 
-Extensions has 37 entries, including six native workbenches and 21 managed companions. Search by task or tool, choose Get beside the download size, then open the workbench or copy a terminal command. Filter by Installed to remove a verified copy. Opening the library reads local availability once without polling, opening the media queue, installing tools or signing in. Drivers, services and accounts use separate setup. Pins and setup-platform choices stay in this browser. ChatGPT web has no direct ProtoPeek stdio connector or hosted relay; local Codex setup is separate. Guide: ${siteRoot}/extensions/.
+Extensions has 40 entries, including six native workbenches and 21 managed companions. Search by task or tool, choose Get beside the download size, then open the workbench or copy a terminal command. Filter by Installed to remove a verified copy. Opening the library reads local availability once without polling, opening the media queue, installing tools or signing in. Drivers, services and accounts use separate setup. Pins and setup-platform choices stay in this browser. ChatGPT web has no direct ProtoPeek stdio connector or hosted relay; local Codex setup is separate. Guide: ${siteRoot}/extensions/.
 
-Native macOS socket/process ownership and foreground publishing remain unavailable. Integrated sign-in/elevation and provider administration remain user-owned. Local AI setup and activity: ${siteRoot}/ai-agents/.
+Search for TailScout in Extensions to find Tailscale. Use MagicDNS for eligible service drafts while checking routes by IP. See ${siteRoot}/tailscale/.\n\nNative macOS socket/process ownership and foreground publishing remain unavailable. Integrated sign-in/elevation and provider administration remain user-owned. Local AI setup and activity: ${siteRoot}/ai-agents/.
 
 ## Public features and guides
 
@@ -658,6 +693,7 @@ function writeMarkdownAlternate(page, body) {
     `[Read the HTML guide](${canonical})`,
     overview ? `Overview: [${overview.title}](${siteRoot}${overview.path})` : '',
     page.status ? `**${page.status.label}.** ${page.status.detail}` : '',
+    page.id === 'extensions' ? `## Find an extension\n\n${extensionMarkdown()}` : '',
     body.trim(),
     tasks.length
       ? `## Task guides\n\n${tasks.map((task) => `- [${task.title}](${siteRoot}${task.path}) — ${task.status.label}`).join('\n')}`
@@ -687,11 +723,11 @@ async function writeDocsHubPage() {
             ${pages
               .map(
                 (page, index) => `
-                  <a class="pp-guide-row" href="${page.path}">
+                  <a class="pp-guide-row" href="${page.path}" data-keywords="${escapeAttr((page.keywords || []).join('|'))}"${page.extension ? ` data-extension="${escapeAttr(page.extension)}"` : ''}>
                     <span class="pp-guide-index" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
                     <span class="pp-guide-row-copy">
                       <strong>${escapeHtml(page.title)}</strong>
-                      <small>${escapeHtml(page.question || page.description)}</small>
+                      <small>${escapeHtml(page.description)}</small>
                     </span>
                     ${renderStatus(page.status, 'compact')}
                     <span class="pp-guide-arrow" aria-hidden="true">${arrowIcon()}</span>
@@ -722,7 +758,14 @@ async function writeDocsHubPage() {
       })
       .join('')}
   </nav>`;
-  const intro = `Browse by task or find a tool by its name in the app. Stable guides cover ${stableTag}. The roadmap lists proposals and platform checks.`;
+  const extensions = `<nav class="pp-guide-group pp-tool-index" id="extension-index" aria-labelledby="extension-index-title">
+    <header class="pp-guide-group-heading">
+      <h2 id="extension-index-title">Find an extension</h2>
+      <p>Choose a name to see what it does, how it works with ProtoPeek and where to find the official documentation.</p>
+    </header>
+    <ul>${extensionLinks()}</ul>
+  </nav>`;
+  const intro = `Follow a request, check a connection or send a file. Browse ${featureRegistry.length} tools and ${extensionGuides.length} extensions by name. Stable guides cover ${stableTag}.`;
   await fs.writeFile(
     destination,
     renderPageTemplate({
@@ -731,9 +774,10 @@ async function writeDocsHubPage() {
       description: docsPage.description,
       canonicalPath: docsPage.path,
       intro,
-      body: groups + tools,
+      body: groups + tools + extensions,
       toc: [
         { id: 'tools', text: 'Find by tool', level: 2 },
+        { id: 'extension-index', text: 'Find an extension', level: 2 },
         ...registry.groups.map((group) => ({ id: group.id, text: group.title, level: 2 })),
       ],
       sourceURL: `${repoRootURL}/blob/master/web/src/site/public-pages.json`,
@@ -765,7 +809,7 @@ async function writeDocsHubPage() {
     .join('\n');
   await writeMarkdownAlternate(
     docsPage,
-    `${intro}\n\n## Find by tool\n\n${toolLinks}\n\n${markdown}`
+    `${intro}\n\n## Find by tool\n\n${toolLinks}\n\n## Find an extension\n\n${extensionMarkdown()}\n\n${markdown}`
   );
 }
 
@@ -1102,6 +1146,7 @@ function renderPageTemplate({
     <meta name="twitter:image" content="${siteRoot}/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
     <script type="application/ld+json">${structuredData}</script>
+    ${hub ? '<script data-cfasync="false" type="module" src="/guide-hub.js"></script>' : ''}
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -1117,6 +1162,14 @@ function renderPageTemplate({
               <h1 id="page-title">${escapeHtml(title)}</h1>
               <p>${escapeHtml(intro)}</p>
               ${renderStatus(status)}
+              ${hub ? `<div class="pp-guide-search" role="search" hidden>
+                <label for="guide-query">Search guides</label>
+                <div>
+                  <input type="search" id="guide-query" maxlength="160" autocomplete="off" aria-controls="guide-matches" placeholder="Try gRPC or IPFS" />
+                  <button type="button">Clear</button>
+                </div>
+                <span role="status" id="guide-count"></span>
+              </div>` : ''}
               ${
                 highlights.length
                   ? `<ul class="pp-doc-highlights" aria-label="Page highlights">
@@ -1131,6 +1184,7 @@ function renderPageTemplate({
 
           ${renderTaskNavigation(page)}
           ${renderFlow(flow)}
+          ${hub ? '<div class="pp-doc-prose pp-guide-list" id="guide-matches" hidden></div>' : ''}
 
           <div class="pp-doc-main">
             <article class="pp-doc-article">
@@ -1321,13 +1375,14 @@ function renderBreadcrumb(page) {
 function renderTaskNavigation(page) {
   const tasks = tasksFor(page);
   if (!tasks.length) return '';
-  const links = tasks.map((task) => {
+  const links = tasks.filter((task) => !task.extension || page.id !== 'extensions').map((task) => {
     const status = task.status.tone === 'stable' ? '' : ` · ${escapeHtml(task.status.label)}`;
     return `<li><a href="${task.path}">${escapeHtml(task.title)}</a>${status}</li>`;
   });
   return `<nav class="pp-task-guides" aria-label="Task guides">
     <h2>Task guides</h2>
     <ul>${links.join('')}</ul>
+    ${page.id === 'extensions' ? `<details><summary>Find an extension (${extensionGuides.length})</summary><ul>${extensionLinks()}</ul></details>` : ''}
   </nav>`;
 }
 

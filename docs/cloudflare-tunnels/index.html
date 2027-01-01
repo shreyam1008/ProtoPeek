@@ -33,7 +33,8 @@
     <meta name="twitter:description" content="Inspect cloudflared on the real host, compare versions, use guarded canonical-service controls, and trace config authority." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Manage Cloudflare Tunnel locally","description":"Inspect cloudflared on the real host, compare versions, use guarded canonical-service controls, and trace config authority.","url":"https://protopeek.shreyam1008.com.np/cloudflare-tunnels/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/cloudflare-tunnels/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/cloudflare-tunnels.md","keywords":["cloudflared service","Cloudflare Tunnel","cloudflared version","cloudflared config","systemd cloudflared","launchd cloudflared","Windows cloudflared service","cloudflared","ingress","quick tunnel"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Manage Cloudflare Tunnel locally","item":"https://protopeek.shreyam1008.com.np/cloudflare-tunnels/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Manage Cloudflare Tunnel locally","description":"Inspect cloudflared on the real host, compare versions, use guarded canonical-service controls, and trace config authority.","url":"https://protopeek.shreyam1008.com.np/cloudflare-tunnels/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/cloudflare-tunnels/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/cloudflare-tunnels.md","keywords":["cloudflared service","Cloudflare Tunnel","cloudflared version","cloudflared config","systemd cloudflared","launchd cloudflared","Windows cloudflared service","cloudflared","ingress","quick tunnel","Zero Trust"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Manage Cloudflare Tunnel locally","item":"https://protopeek.shreyam1008.com.np/cloudflare-tunnels/"}]}}</script>
+
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,8 +70,9 @@
               <p>Is cloudflared installed, current, and running on this host?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.12.1
+      <i aria-hidden="true"></i>Stable · v0.13.0
     </span>
+
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
                     <li>Real host and version evidence</li><li>Guarded OS service control</li><li>Config authority and route drafts</li>
@@ -115,6 +117,7 @@
           <nav class="pp-task-guides" aria-label="Task guides">
     <h2>Task guides</h2>
     <ul><li><a href="/share-local-service/">Share a local service temporarily</a></li></ul>
+
   </nav>
 
     <section class="pp-feature-flow" aria-label="Workflow steps">
@@ -146,10 +149,12 @@
     </section>
 
 
+
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p>ProtoPeek’s <strong>Cloudflare Tunnel</strong> workspace gives a local machine one clear operations view without creating another repository, daemon, or dashboard. It reads the real Cloudflare primitives already on that host—<code>cloudflared</code>, the canonical operating-system service, and documented YAML locations—and keeps the evidence beside ProtoPeek’s existing HTTP, gRPC, network, and machine tools: the <a href="/http-workbench/">HTTP workbench</a>, <a href="/grpc-workbench/">gRPC workbench</a>, <a href="/network-workbench/">network workbench</a>, and <a href="/this-pc/">This Device</a>.</p>
+                <p><a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/" rel="noreferrer" target="_blank">Cloudflare Tunnel</a> uses a connector named <code>cloudflared</code> to establish outbound connections to Cloudflare. Incoming requests can then reach a configured local service. The connector, hostname route and application can each fail independently.</p>
+<p>Open <strong>Extensions → Cloudflare Tunnel → Inspect this host</strong>. Check which connector and service are running, then identify the active configuration. For an HTTP origin such as <code>http://127.0.0.1:8080</code>, verify its <a href="/local-listeners/">listener</a> and <a href="/http-workbench/">HTTP response</a> from the connector host before changing ingress. For a short demo see <a href="/share-local-service/">temporary service sharing</a>.</p>
 <p>The foundation below records historical v0.6.1 behavior. Published v0.7.0 includes the additional operations documented below; software availability is not installed-service or provider-account acceptance. ProtoPeek is not affiliated with or endorsed by Cloudflare, Inc., and this guide does not make pricing or plan-limit claims.</p>
 <p><strong>Published v0.7.0:</strong> open this workbench from <a href="/extensions/">Extensions</a>. The <code>/tunnels</code> route remains valid. Stable v0.6.1 uses the Publish destination described below.</p>
 <h2 id="stable-v0-6-1-local-operations-foundation">Stable v0.6.1 local-operations foundation</h2>
@@ -261,7 +266,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

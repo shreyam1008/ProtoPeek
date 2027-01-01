@@ -98,7 +98,7 @@ export const releaseCapabilities = [
   {
     featureId: 'tailnet',
     releaseStatus: 'stable',
-    docsSlug: 'tailscale-headscale',
+    docsSlug: 'tailscale',
     produces: peerDrafts,
   },
   {

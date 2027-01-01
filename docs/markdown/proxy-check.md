@@ -6,7 +6,13 @@
 
 Overview: [Network diagnostics](https://protopeek.shreyam1008.com.np/network-diagnostics/)
 
-**Stable · v0.12.1.** ProtoPeek resolves the destination locally. Proxy handshakes use plaintext to the proxy and send no application data through the tunnel.
+**Stable · v0.13.0.** ProtoPeek resolves the destination locally. Proxy handshakes use plaintext to the proxy and send no application data through the tunnel.
+
+An [HTTP CONNECT](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.3.6)
+request asks a proxy to open a tunnel to a destination.
+[SOCKS5](https://www.rfc-editor.org/rfc/rfc1928.html) negotiates an
+authentication method before asking for a connection. A proxy can accept
+the first step and decline the second.
 
 Separate the connection to your proxy from its answer about the destination. In
 **Network → Diagnostics**, the **HTTP proxy** and **SOCKS5 proxy** checks stop at the

@@ -437,6 +437,16 @@ describe('release metadata', () => {
         '7dcca543b88479b51e283a187cb5151a52f4558b793338610d0e981a0cd66a3b'
       );
     }
+    const graphRelease = manifest.screenshots.filter(
+      (item) => item.releaseStatus === 'published-v0.12.1'
+    );
+    expect(graphRelease).toHaveLength(9);
+    for (const item of graphRelease) {
+      expect(item.sourceCommit).toBe('90d86245f61210e4a47390f999332cb67328cc6c');
+      expect(item.artifactSha256).toBe(
+        'a2a0ad730e6f26f79aafec51cc88f7ed0fa4307fccdf7c2254fff6864441508d'
+      );
+    }
     const current = manifest.screenshots.filter(
       (item) => item.releaseStatus === `published-v${stableVersion}`
     );
@@ -455,9 +465,9 @@ describe('release metadata', () => {
     );
     const siteIndex = readRepositoryFile('web/site/index.html');
     for (const item of current) {
-      expect(item.sourceCommit).toBe('90d86245f61210e4a47390f999332cb67328cc6c');
+      expect(item.sourceCommit).toBe('c0ba9a5bc18bc14eecbf913de953afe5ecc5c681');
       expect(item.artifactSha256).toBe(
-        'a2a0ad730e6f26f79aafec51cc88f7ed0fa4307fccdf7c2254fff6864441508d'
+        '2b25da7700e87f358ecd2ea9c89fb9267c0e415e5398304ea586c3f301b0c438'
       );
       expect(siteIndex).toContain(item.file.replace('../web/site/public', ''));
     }
@@ -466,6 +476,7 @@ describe('release metadata', () => {
       ...published,
       ...downloadsRelease,
       ...desktopRelease,
+      ...graphRelease,
       ...current,
     ]) {
       expect(item.captureStage).toBe('post-publication');

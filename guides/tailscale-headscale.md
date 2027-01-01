@@ -1,5 +1,11 @@
 # Add a Headscale account in Tailscale
 
+[Headscale](https://headscale.net/stable/) is a self-hosted coordination
+server for Tailscale clients. The server manages device enrollment and
+network policy. ProtoPeek works through your installed client. See
+[Tailscale devices and MagicDNS](reference/tailscale.md) for the service
+workflow after you join.
+
 Use the installed Tailscale client to join a Headscale network while keeping your existing
 account. The separate login flow is available from v0.7.0 onward.
 ProtoPeek can start the login and show which account is selected. Your Headscale operator

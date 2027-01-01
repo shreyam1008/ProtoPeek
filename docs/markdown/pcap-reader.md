@@ -4,9 +4,15 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/pcap-reader/)
 
-Overview: [Network workbench](https://protopeek.shreyam1008.com.np/network-workbench/)
+Overview: [Network workbench: devices, packets and latency](https://protopeek.shreyam1008.com.np/network-workbench/)
 
-**Stable · v0.12.1.** The built-in file reader contacts no captured endpoints. Payload reconstruction is opt-in and cannot decrypt traffic.
+**Stable · v0.13.0.** The built-in file reader contacts no captured endpoints. Payload reconstruction is opt-in and cannot decrypt traffic.
+
+A capture file stores packets as seen at one interface or collection point.
+[PCAPNG](https://www.wireshark.org/docs/wsug_html_chunked/ChIOOpenSection.html)
+can store observations from multiple interfaces. Retain the interface and
+timestamp when comparing a packet with a request. For live capture
+prerequisites, see [Wireshark and dumpcap](https://protopeek.shreyam1008.com.np/wireshark/).
 
 Open **Network → Packets**, choose a `.pcap`, `.pcapng` or `.cap` file from your own test
 environment and select **Inspect file**. ProtoPeek sends the file to its local server for

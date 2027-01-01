@@ -30,6 +30,13 @@ the same numeric address. Review **Probe plan and limits** before choosing **Tra
 Auto uses native UDP on Linux and ICMP on Windows and macOS, subject to host support.
 Record the method, destination and observation time with the result.
 
+Routers can send an [ICMP Time Exceeded](https://www.rfc-editor.org/rfc/rfc792.html)
+message when a probe reaches its hop limit. Routers can also limit these replies.
+Select a column in **Median RTT by hop** to inspect each responding IP and
+its missing replies. Multiple addresses at one hop can reflect different paths.
+The chart keeps their timings separate. For optional country pins, review the
+[location lookup and its privacy limits](network-workbench.md#optional-provider-and-location-labels).
+
 Imagine hop 1 replies in 3 ms, hop 2 times out, hop 3 replies in 22 ms and the destination
 replies in 15 ms. That is a consistent result:
 

@@ -1504,6 +1504,65 @@ a:hover {
   text-transform: uppercase;
 }
 
+.pp-task-guides summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding-block: 10px;
+  color: var(--pp-brand-strong);
+}
+
+.pp-guide-hub [hidden] {
+  display: none;
+}
+
+.pp-guide-search {
+  margin-top: 22px;
+  max-width: 42rem;
+  font-size: 0.94rem;
+}
+
+.pp-guide-search label {
+  font-weight: 700;
+}
+
+.pp-guide-search > div {
+  display: flex;
+  gap: 8px;
+  margin: 7px 0;
+}
+
+.pp-guide-search input,
+.pp-guide-search button {
+  border: 1px solid #73819a;
+  border-radius: 9px;
+  padding: 12px;
+  font: inherit;
+  font-size: 1rem;
+  background: white;
+  color: var(--pp-ink);
+}
+
+.pp-guide-search input {
+  flex: 1;
+  min-width: 0;
+}
+
+.pp-guide-search button:enabled {
+  background: var(--pp-brand-strong);
+  color: white;
+  cursor: pointer;
+}
+
+.pp-guide-search :focus-visible,
+.pp-task-guides summary:focus-visible {
+  outline: 2px solid var(--pp-brand);
+  outline-offset: 3px;
+}
+
+.pp-guide-search [role="status"] {
+  color: var(--pp-muted);
+}
+
 .pp-guide-group {
   scroll-margin-top: 18px;
 }
@@ -1573,7 +1632,7 @@ a:hover {
 }
 
 .pp-guide-index {
-  color: #8a93a4;
+  color: #59667b;
   font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
   font-size: 0.72rem;
 }
