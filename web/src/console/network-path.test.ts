@@ -2,11 +2,22 @@ import { describe, expect, it } from 'vitest';
 
 import {
   buildHopRows,
+  formatMilliseconds,
   normalizePathCapabilities,
   normalizePathTrace,
   pathRegionDictionary,
   summarizePathTrace,
 } from './network-path';
+
+it('keeps sub-millisecond round trips visible without turning positive samples into zeros', () => {
+  expect([0, 0.002, 0.04, 1.23, 18].map(formatMilliseconds)).toEqual([
+    '0.00 ms',
+    '<0.01 ms',
+    '0.04 ms',
+    '1.23 ms',
+    '18.0 ms',
+  ]);
+});
 
 const traceFixture = {
   perspective: 'protopeek-process',

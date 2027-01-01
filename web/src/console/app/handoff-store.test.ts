@@ -46,6 +46,56 @@ afterEach(() => {
 });
 
 describe('handoff envelope', () => {
+  it.each([
+    {
+      kind: 'stream-url-draft',
+      target: { kind: 'stream-url', url: 'wss://[::1]/stream?token=sentinel' },
+    },
+    {
+      kind: 'capnp-target-draft',
+      target: { kind: 'capnp-target', address: '[::1]:7000', tls: true },
+    },
+  ] as const)('only accepts $kind in memory, even without a caller hint', (draft) => {
+    const stored = storePendingHandoff(input(draft), { now });
+    expect(stored).toMatchObject({ ok: true, storage: 'memory' });
+    expect(sessionStorage.length).toBe(0);
+    expect(consumePendingHandoff(draft.kind, { now })?.draft).toEqual(draft);
+    expect(consumePendingHandoff(draft.kind, { now })).toBeNull();
+    if (!stored.ok) return;
+    clearPendingHandoff();
+    sessionStorage.setItem(appStorageKeys.pendingHandoff, JSON.stringify(stored.value));
+    expect(consumePendingHandoff(draft.kind, { now })).toBeNull();
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it('rejects unsafe stream URLs and non-authority RPC drafts at the broker', () => {
+    for (const url of [
+      'ws://host:0',
+      'ws:///host',
+      'https://host/#x',
+      'wss://a:b@host',
+      'ftp://host',
+    ]) {
+      expect(
+        storePendingHandoff(
+          input({ kind: 'stream-url-draft', target: { kind: 'stream-url', url } }),
+          { now }
+        ).ok
+      ).toBe(false);
+    }
+    for (const address of ['dns:///host:7000', 'host:0', '[fe80::1%eth0]:80', 'tcp://host:1']) {
+      expect(
+        storePendingHandoff(
+          input({
+            kind: 'capnp-target-draft',
+            target: { kind: 'capnp-target', address, tls: false },
+          }),
+          { now }
+        ).ok
+      ).toBe(false);
+    }
+  });
+
   it('keeps connection checks in memory and accepts only a host and valid port', () => {
     const connection = (address: string) =>
       input({

@@ -11,6 +11,7 @@ import (
 
 	"github.com/shreyam1008/ProtoPeek/internal/bundledaria2"
 	"github.com/shreyam1008/ProtoPeek/internal/communitytools"
+	"github.com/shreyam1008/ProtoPeek/internal/extensions"
 	"github.com/shreyam1008/ProtoPeek/internal/extensionstore"
 	"github.com/shreyam1008/ProtoPeek/internal/managedtools"
 	"github.com/shreyam1008/ProtoPeek/internal/media"
@@ -57,8 +58,14 @@ func runManagedExtensions(ctx context.Context, args []string, stdout, stderr io.
 	if len(args) == 0 {
 		args = []string{"status"}
 	}
+	if len(args) == 1 && args[0] == "list" {
+		if err := json.NewEncoder(stdout).Encode(extensions.Metadata()); err != nil {
+			return 1
+		}
+		return 0
+	}
 	if len(args) < 1 || len(args) > 2 || (args[0] != "status" && args[0] != "install" && args[0] != "remove") || (args[0] != "status" && len(args) != 2) {
-		return writeError("Use: pp extensions status [ID], install ID, or remove ID", 2)
+		return writeError("Use: pp extensions list, status [ID], install ID, or remove ID", 2)
 	}
 	if len(args) == 2 && !extensionstore.IsKnown(args[1]) {
 		return writeError("Choose a known extension; run 'pp extensions status' to list them", 2)

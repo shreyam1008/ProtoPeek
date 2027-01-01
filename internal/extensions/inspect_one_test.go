@@ -17,7 +17,12 @@ import (
 func TestInspectOneChecksOnlySelectedCommandAndNeverExecutesFixtures(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("PATH", dir)
-	for _, name := range []string{"tailscale", "cloudflared", "netbird", "dumpcap", "nmap", "aria2c", "caddy", "ngrok", "ssh", "docker", "podman", "kubectl", "openssl", "codex", "claude", "gemini", "opencode", "ollama", "lms"} {
+	for _, name := range []string{
+		"tailscale", "cloudflared", "netbird", "dumpcap", "nmap", "aria2c",
+		"caddy", "ngrok", "ssh", "docker", "podman", "kubectl", "openssl",
+		"prometheus", "grafana", "otelcol-contrib",
+		"codex", "claude", "gemini", "opencode", "ollama", "lms",
+	} {
 		fixtureExecutable(t, dir, name)
 	}
 	for _, definition := range catalogids.All() {
@@ -82,7 +87,7 @@ func TestInspectOneDocumentsLookupScopeWithoutClaimingAppAbsence(t *testing.T) {
 	d := fixtureDetector()
 	d.lookPath = func(string) (string, error) { return "", exec.ErrNotFound }
 	d.stat = func(string) (os.FileInfo, error) { return nil, os.ErrNotExist }
-	for _, id := range []string{"caddy", "ollama", "lm-studio", "openssh"} {
+	for _, id := range []string{"caddy", "ollama", "lm-studio", "openssh", "prometheus", "grafana", "otelcol-contrib"} {
 		got, err := d.inspectOne(id, Options{})
 		if err != nil {
 			t.Fatal(err)

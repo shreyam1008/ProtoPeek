@@ -6,14 +6,44 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"strings"
 	"testing"
 
 	"github.com/shreyam1008/ProtoPeek/internal/communitytools"
+	"github.com/shreyam1008/ProtoPeek/internal/extensions"
 	"github.com/shreyam1008/ProtoPeek/internal/media"
 	"github.com/shreyam1008/ProtoPeek/internal/userroot"
 )
+
+func TestExtensionListIsOfflineAndMatchesAgentMetadata(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("HOME", dir)
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	t.Setenv("APPDATA", dir)
+	t.Setenv("PATH", "")
+	var out, stderr bytes.Buffer
+	if code := runManagedExtensions(context.Background(), []string{"list", "--json"}, &out, &stderr); code != 0 {
+		t.Fatalf("list failed: %d %s", code, stderr.String())
+	}
+	var got, want map[string]any
+	raw, err := json.Marshal(extensions.Metadata())
+	if err != nil || json.Unmarshal(raw, &want) != nil || json.Unmarshal(out.Bytes(), &got) != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("list differs from metadata: %s", out.String())
+	}
+	examples := map[string]any{
+		"prometheus":      "http://127.0.0.1:9090/-/ready",
+		"grafana":         "http://127.0.0.1:3000/api/health",
+		"otelcol-contrib": "http://127.0.0.1:13133/",
+	}
+	if !reflect.DeepEqual(got["exampleGETs"], examples) {
+		t.Fatalf("unexpected endpoint templates: %v", got["exampleGETs"])
+	}
+	if files, err := os.ReadDir(dir); err != nil || len(files) > 0 {
+		t.Fatalf("list touched user storage: %v, %v", files, err)
+	}
+}
 
 func TestManagedExtensionsJSONAndValidation(t *testing.T) {
 	for _, tc := range []struct {
@@ -21,6 +51,8 @@ func TestManagedExtensionsJSONAndValidation(t *testing.T) {
 		want int
 	}{
 		{[]string{"status", "--json"}, 0},
+		{[]string{"list", "grafana"}, 2},
+		{[]string{"install", "grafana"}, 2},
 		{[]string{"status", "cloudflared"}, 0},
 		{[]string{"install", "unknown"}, 2},
 		{[]string{"remove"}, 2},

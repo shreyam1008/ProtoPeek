@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { EmptyState } from '@/console/shell/EmptyState';
 import { PageHeader } from '@/console/shell/PageHeader';
 import { modifierKeyLabel } from '@/shared/runtime';
+import { consumePendingHandoff } from './app/handoff-store';
 import { beginProtocolRequest, type ReceiptOutcome } from './app/operation-receipts';
 import type { MessageDraft, TimelineEvent } from './EventStreamTimeline';
 import type { EventProtocol } from './event-stream-api';
@@ -37,6 +38,13 @@ export function EventStreamWorkbench() {
   const started = useRef(0);
   const pendingEvents = useRef<TimelineEvent[]>([]);
   const frame = useRef<number | null>(null);
+  useEffect(() => {
+    const pending = consumePendingHandoff('stream-url-draft');
+    if (!pending) return;
+    const next = pending.draft.target.url;
+    setProtocol(next.startsWith('ws') ? 'websocket' : 'sse');
+    setURL(next);
+  }, []);
   useEffect(() => {
     if (sendError) composer.current?.form?.scrollIntoView?.({ block: 'nearest' });
   }, [sendError]);

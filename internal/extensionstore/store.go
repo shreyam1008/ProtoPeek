@@ -14,6 +14,12 @@ import (
 
 var mediaIDs = []string{"yt-dlp", "gallery-dl", "deno", "ffmpeg"}
 
+// IDs lists managed companions without checking files or starting a manager.
+func IDs() []string {
+	ids := append([]string{"aria2", "cloudflared"}, mediaIDs...)
+	return append(ids, communitytools.IDs()...)
+}
+
 func IsKnown(id string) bool {
 	return id == "aria2" || id == "cloudflared" || IsMedia(id) || communitytools.IsKnown(id)
 }

@@ -203,6 +203,15 @@ describe('LocalNetworkPanel', () => {
                     txt: ['ty=Office printer'],
                     source: 'mdns',
                   },
+                  {
+                    address: '192.168.44.4',
+                    instance: 'Studio._http._tcp.local',
+                    serviceType: '_http._tcp.local',
+                    hostname: 'studio-iphone.local',
+                    port: 8000,
+                    txt: [],
+                    source: 'mdns',
+                  },
                 ],
               },
             }
@@ -240,6 +249,20 @@ describe('LocalNetworkPanel', () => {
     expect(
       screen.queryByRole('button', { name: 'Inspect 192.168.44.3 (192.168.44.3)' })
     ).not.toBeInTheDocument();
+    const routed = screen.getByRole('region', { name: 'Routed replies' });
+    fireEvent.click(within(routed).getByRole('button', { name: /192.168.44.3/ }));
+    expect(
+      screen.getByRole('article', { name: 'Device details for 192.168.44.3' })
+    ).toHaveTextContent('TCP reply · OS route');
+    const filter = screen.getByRole('searchbox', { name: 'Filter devices' });
+    fireEvent.change(filter, { target: { value: 'PHONE' } });
+    expect(
+      screen.getByRole('article', { name: 'Device details for 192.168.44.4' })
+    ).toHaveTextContent('Possible phone · advertised name studio-iphone.local');
+    expect(screen.queryByRole('region', { name: 'Routed replies' })).toBeNull();
+    fireEvent.change(filter, { target: { value: 'unmatched' } });
+    expect(screen.getByText(/No matching addresses/)).toBeVisible();
+    fireEvent.change(filter, { target: { value: '' } });
     expect(
       within(screen.getByRole('navigation', { name: 'Observed hosts' })).getByRole('button', {
         name: /192\.168\.44\.3/,

@@ -10,6 +10,7 @@ import type { IPAttribution } from './ip-attribution';
 import { NetworkPathDrafts } from './NetworkPathDrafts';
 import {
   buildHopRows,
+  formatMilliseconds,
   type PathCapabilities,
   type PathTrace,
   summarizePathTrace,
@@ -605,7 +606,7 @@ function PathEvidence({
 
       {samples > 0 && (
         <Suspense fallback={<p role="status">Preparing the measured hop map…</p>}>
-          <NetworkPathMap trace={trace} />
+          <NetworkPathMap trace={trace} rows={rows} />
         </Suspense>
       )}
       {summary.responderCount > 0 && (
@@ -620,7 +621,7 @@ function PathEvidence({
 
       {trace.attribution ? (
         <Suspense fallback={<p>Preparing the approximate location map…</p>}>
-          <NetworkPathGeography trace={trace} />
+          <NetworkPathGeography trace={trace} rows={rows} />
         </Suspense>
       ) : null}
 
@@ -695,10 +696,6 @@ function PathEvidence({
       </Suspense>
     </section>
   );
-}
-
-function formatMilliseconds(value: number) {
-  return `${value < 10 ? value.toFixed(2) : value.toFixed(1)} ms`;
 }
 
 function formatRTT(rtt: { min: number; median: number; max: number }) {

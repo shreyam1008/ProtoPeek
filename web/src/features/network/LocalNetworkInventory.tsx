@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react';
-import type { LocalNetworkAdvertisements as NetworkAdvertisements } from '../../console/local-network';
+import type {
+  LocalNetworkAdvertisement,
+  LocalNetworkAdvertisements as NetworkAdvertisements,
+} from '../../console/local-network';
 import './local-inventory.css';
 import type { LocalNetworkDiscovery, LocalNetworkInterface } from '../../console/local-network';
 import {
@@ -9,9 +12,29 @@ import {
   type LocalNetworkInventory as NetworkInventory,
 } from './local-network-inventory';
 
-type BrowseDevice = Omit<LocalNetworkDevice, 'kind' | 'state' | 'source'> & {
-  kind: 'self' | 'neighbor' | 'advertised';
+type BrowseDevice = Pick<LocalNetworkDevice, 'address' | 'mac' | 'hostname'> & {
+  kind: 'self' | 'neighbor' | 'advertised' | 'routed';
 };
+
+function advertisedType(records: readonly LocalNetworkAdvertisement[]) {
+  // These are device-provided names, not fingerprints. Never infer hardware from a MAC or port.
+  for (const { hostname } of records) {
+    const name = hostname.replace(/\.local\.?$/i, '');
+    if (/(?:^|[-_. ])(?:ipad|tablet)\d*(?:$|[-_. ])/i.test(name))
+      return `Possible tablet · advertised name ${hostname}`;
+    if (/(?:^|[-_. ])(?:iphone|phone|pixel)\d*(?:$|[-_. ])/i.test(name))
+      return `Possible phone · advertised name ${hostname}`;
+    if (/(?:^|[-_. ])android(?:$|[-_. ])/i.test(name))
+      return `Possible Android device · advertised name ${hostname}`;
+  }
+  if (records.some((r) => /^_ipps?\._tcp\./i.test(r.serviceType)))
+    return 'Printer service · advertised via IPP';
+  if (records.some((r) => /^_(airplay|googlecast)\._tcp\./i.test(r.serviceType)))
+    return 'Media receiver service · advertised';
+  if (records.some((r) => /^_workstation\._tcp\./i.test(r.serviceType)))
+    return 'Workstation service · advertised';
+  return '';
+}
 
 export function LocalNetworkInventory({
   inventory,
@@ -22,22 +45,73 @@ export function LocalNetworkInventory({
   network: LocalNetworkInterface;
   result: LocalNetworkDiscovery | null;
 }) {
-  const devices = useMemo(() => {
+  const [filter, setFilter] = useState('');
+  const all = useMemo(() => {
     const combined = new Map<string, BrowseDevice>(
       localNetworkDevicesForInterface(inventory, network).map((device) => [device.address, device])
     );
+    const records = new Map<string, LocalNetworkAdvertisement[]>();
     for (const record of result?.advertisements?.records ?? []) {
+      const items = records.get(record.address) ?? [];
+      items.push(record);
+      records.set(record.address, items);
       if (!combined.has(record.address))
         combined.set(record.address, {
           address: record.address,
-          interfaceIndex: network.index,
-          interfaceName: network.name,
           mac: '',
           hostname: record.hostname,
           kind: 'advertised',
         });
     }
-    return [...combined.values()];
+    const replies = new Map(result?.hosts.map((host) => [host.address, host]));
+    for (const address of replies.keys()) {
+      // TCP follows the OS route. A reply alone cannot place an address on this interface.
+      if (!combined.has(address))
+        combined.set(address, {
+          address,
+          mac: '',
+          hostname: '',
+          kind: 'routed',
+        });
+    }
+    return [...combined.values()].map((device) => {
+      const advertisements = records.get(device.address) ?? [];
+      const observed = replies.get(device.address);
+      const gateway =
+        inventory.defaultInterfaceIndex === network.index &&
+        inventory.defaultGateway === device.address &&
+        device.kind !== 'routed';
+      const self = device.kind === 'self';
+      const label = self
+        ? device.hostname || 'This device'
+        : gateway
+          ? 'Gateway'
+          : advertisements[0]?.hostname || device.hostname || device.address;
+      const role = self
+        ? 'This computer'
+        : gateway
+          ? 'Gateway · observed in the kernel route'
+          : advertisedType(advertisements);
+      const source = self
+        ? 'This device'
+        : device.kind === 'routed'
+          ? 'TCP reply · OS route'
+          : device.kind === 'neighbor'
+            ? 'Cached neighbor'
+            : 'Advertised via mDNS';
+      const index = [
+        label,
+        role,
+        source,
+        device.address,
+        device.mac,
+        ...advertisements.flatMap((r) => [r.hostname, r.serviceType, r.instance]),
+        ...(observed?.ports.map((p) => p.port) ?? []),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return { ...device, label, role, source, advertisements, observed, index };
+    });
   }, [inventory, network, result]);
   const [selectedAddress, setSelectedAddress] = useState(network.address);
   const [view, setView] = useState<'map' | 'list'>(() =>
@@ -47,34 +121,39 @@ export function LocalNetworkInventory({
       ? 'list'
       : 'map'
   );
-  const selected = devices.find((device) => device.address === selectedAddress) ?? devices[0];
-  const observed = result?.hosts.find((host) => host.address === selected?.address);
+  const needle = filter.trim().toLowerCase();
+  const cached = all.filter((device) => device.kind === 'neighbor').length;
+  const matches = needle ? all.filter((device) => device.index.includes(needle)) : all;
+  const devices = matches.filter((device) => device.kind !== 'routed');
+  const routed = matches.filter((device) => device.kind === 'routed');
+  const visible = view === 'map' ? devices.slice(0, 16) : devices;
+  const selected =
+    [...visible, ...routed].find((device) => device.address === selectedAddress) ??
+    visible[0] ??
+    routed[0];
+  const observed = selected?.observed;
   const wasInScan =
     result && selected ? isAddressInLocalNetworkScope(selected.address, result.cidr) : false;
-  const advertisements =
-    result?.advertisements?.records.filter((record) => record.address === selected?.address) ?? [];
-  const labelFor = (device: BrowseDevice) =>
-    device.kind === 'self'
-      ? device.hostname || 'This device'
-      : inventory.defaultInterfaceIndex === device.interfaceIndex &&
-          inventory.defaultGateway === device.address
-        ? 'Gateway'
-        : (result?.advertisements?.records.find((record) => record.address === device.address)
-            ?.hostname ??
-          (device.hostname || device.address));
-  const sourceFor = (device: BrowseDevice) =>
-    device.kind === 'self'
-      ? 'This device'
-      : device.kind === 'neighbor'
-        ? 'Cached neighbor'
-        : device.kind === 'advertised'
-          ? 'Advertised via mDNS'
-          : 'Observed open service';
-  const advertisedRole = advertisements.some((record) => /^_ipps?\._tcp\./.test(record.serviceType))
-    ? 'Printer service · advertised via IPP'
-    : advertisements.some((record) => /^_(airplay|googlecast)\._tcp\./.test(record.serviceType))
-      ? 'Media receiver service · advertised'
-      : '';
+  const advertisements = selected?.advertisements ?? [];
+  function card(device: (typeof all)[number]) {
+    const active = device.address === selected?.address;
+    return (
+      <button
+        type="button"
+        key={device.address}
+        className={`pp-local-inventory-device${active ? ' is-active' : ''}`}
+        aria-pressed={active}
+        onClick={() => setSelectedAddress(device.address)}
+      >
+        <strong>{device.label}</strong>
+        {device.label !== device.address && <code>{device.address}</code>}
+        <small>
+          {device.role && `${device.role.split(' · ')[0]} · `}
+          {device.source}
+        </small>
+      </button>
+    );
+  }
 
   return (
     <section className="pp-local-inventory" aria-label="Devices known to this computer">
@@ -82,8 +161,7 @@ export function LocalNetworkInventory({
         <div>
           <h2>Your network at a glance</h2>
           <p className="pp-scan-policy">
-            {devices.filter((device) => device.kind === 'neighbor').length} cached neighbors · this
-            device included. Read from this computer at{' '}
+            {cached} cached {cached === 1 ? 'neighbor' : 'neighbors'} · read at{' '}
             <time dateTime={inventory.observedAt}>
               {new Date(inventory.observedAt).toLocaleTimeString()}
             </time>
@@ -110,9 +188,23 @@ export function LocalNetworkInventory({
         </fieldset>
       </header>
       <p className="pp-scan-policy">
-        {devices.length} known addresses. Cached devices may have left the network. Lines group
-        addresses on this interface; they do not establish physical cables or live connectivity.
+        Cached addresses can be stale. Phones may sleep or hide their names. A name suggests a
+        device type, but anyone can change it.
       </p>
+      <label className="pp-device-filter">
+        <input
+          className="pp-input"
+          type="search"
+          aria-label="Filter devices"
+          maxLength={128}
+          placeholder="IP, name, phone, printer…"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        />
+        <span aria-live="polite">
+          {matches.length} of {all.length} {all.length === 1 ? 'address' : 'addresses'}
+        </span>
+      </label>
       {inventory.status !== 'available' ? (
         <p className="pp-scan-message" role="status">
           {inventory.status === 'unavailable'
@@ -121,10 +213,10 @@ export function LocalNetworkInventory({
           Scan for open services to gather fresh evidence.
         </p>
       ) : null}
-      {view === 'map' ? (
+      {!visible.length ? null : view === 'map' ? (
         <div className="pp-local-inventory-map">
           <svg
-            viewBox={`0 0 800 ${130 + Math.ceil(Math.min(devices.length, 16) / 4) * 100}`}
+            viewBox={`0 0 800 ${130 + Math.ceil(visible.length / 4) * 100}`}
             aria-label={`Known addresses on ${network.name}`}
           >
             <title>{network.name}: local network membership</title>
@@ -137,11 +229,8 @@ export function LocalNetworkInventory({
                 {network.interfaceCidr}
               </text>
             </g>
-            {devices.slice(0, 16).map((device, index) => {
-              const rowCount = Math.min(
-                4,
-                Math.min(devices.length, 16) - Math.floor(index / 4) * 4
-              );
+            {visible.map((device, index) => {
+              const rowCount = Math.min(4, visible.length - Math.floor(index / 4) * 4);
               const x = (800 - rowCount * 200) / 2 + 100 + (index % 4) * 200;
               const y = 135 + Math.floor(index / 4) * 100;
               return (
@@ -152,20 +241,16 @@ export function LocalNetworkInventory({
                   >
                     <rect x={x - 88} y={y - 25} width="176" height="60" rx="10" />
                     <text x={x} y={y - 2} textAnchor="middle">
-                      {labelFor(device).length > 22
-                        ? `${labelFor(device).slice(0, 21)}…`
-                        : labelFor(device)}
+                      {device.label.length > 18 ? `${device.label.slice(0, 17)}…` : device.label}
                     </text>
                     <text x={x} y={y + 17} textAnchor="middle">
-                      {inventory.defaultGateway === device.address
-                        ? device.address
-                        : sourceFor(device)}
+                      {device.label === device.address ? device.source : device.address}
                     </text>
                     <foreignObject x={x - 88} y={y - 25} width="176" height="60">
                       <button
                         type="button"
                         className="pp-local-map-hit"
-                        aria-label={`Inspect ${labelFor(device)} (${device.address})`}
+                        aria-label={`Inspect ${device.label} (${device.address})`}
                         aria-pressed={device.address === selected?.address}
                         onClick={() => setSelectedAddress(device.address)}
                       />
@@ -177,27 +262,26 @@ export function LocalNetworkInventory({
           </svg>
           {devices.length > 16 ? (
             <p className="pp-scan-policy">
-              Map shows the first 16 of {devices.length} addresses. Use List for every cached
-              device.
+              Showing 16 of {devices.length}. Filter or choose List for all addresses.
             </p>
           ) : null}
         </div>
       ) : (
         <section className="pp-local-inventory-list" aria-label="Known devices">
-          {devices.map((device) => (
-            <button
-              type="button"
-              key={device.address}
-              className={`pp-local-inventory-device${device.address === selected?.address ? ' is-active' : ''}`}
-              aria-pressed={device.address === selected?.address}
-              onClick={() => setSelectedAddress(device.address)}
-            >
-              <strong>{labelFor(device)}</strong>
-              <span>{device.address}</span>
-              <small>{sourceFor(device)}</small>
-            </button>
-          ))}
+          {visible.map(card)}
         </section>
+      )}
+      {routed.length > 0 && (
+        <>
+          <h3>Replies via the OS route</h3>
+          <p className="pp-scan-policy">
+            These addresses answered a TCP check. The selected interface has no matching neighbor or
+            advertisement. A VPN may carry the traffic.
+          </p>
+          <section className="pp-local-inventory-list" aria-label="Routed replies">
+            {routed.map(card)}
+          </section>
+        </>
       )}
       {selected ? (
         <article
@@ -206,9 +290,9 @@ export function LocalNetworkInventory({
         >
           <header>
             <div>
-              <span className="pp-kicker">{sourceFor(selected)}</span>
-              <h3>{labelFor(selected)}</h3>
-              <code>{selected.address}</code>
+              <span className="pp-kicker">{selected.source}</span>
+              <h3>{selected.label}</h3>
+              {selected.label !== selected.address && <code>{selected.address}</code>}
             </div>
             <div className="pp-local-device-actions">
               <a
@@ -228,13 +312,7 @@ export function LocalNetworkInventory({
           <dl>
             <div>
               <dt>Device type</dt>
-              <dd>
-                {selected.kind === 'self'
-                  ? 'This computer'
-                  : inventory.defaultGateway === selected.address
-                    ? 'Gateway · observed in the kernel route'
-                    : advertisedRole || 'Unknown · inspect services for clues'}
-              </dd>
+              <dd>{selected.role || 'Unknown · no device type reported'}</dd>
             </div>
             <div>
               <dt>Identity evidence</dt>
@@ -255,7 +333,7 @@ export function LocalNetworkInventory({
                 {advertisements.length ? (
                   <ul>
                     {advertisements.map((record) => (
-                      <li key={`${record.instance}:${record.port}`}>
+                      <li key={`${record.serviceType}:${record.instance}:${record.port}`}>
                         <strong>{record.hostname}</strong> · {record.serviceType} · advertised{' '}
                         {record.serviceType.includes('._udp.') ? 'UDP' : 'TCP'} {record.port}
                         <details>
@@ -286,7 +364,7 @@ export function LocalNetworkInventory({
                   ? `${observed.ports.map((port) => `TCP ${port.port}`).join(', ')} · observed through the operating-system route`
                   : wasInScan
                     ? `No open selected TCP ports were observed for this address in the ${result?.complete ? 'completed' : 'partial'} scan.${result?.complete ? '' : ' Some probes may not have completed.'}`
-                    : 'Not checked. Inspect ports for this device or scan the network below.'}
+                    : 'Not checked. Choose Scan network or inspect this address.'}
               </dd>
             </div>
           </dl>
@@ -299,8 +377,9 @@ export function LocalNetworkInventory({
         </article>
       ) : (
         <p className="pp-empty-copy">
-          No cached addresses were available for this network. Scan network to check for open
-          services.
+          {needle
+            ? 'No matching addresses. Clear the filter to see all devices.'
+            : 'No cached addresses were available for this network.'}
         </p>
       )}
       <details className="pp-capability-boundaries">

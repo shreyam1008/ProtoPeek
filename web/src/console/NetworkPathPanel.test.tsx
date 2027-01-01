@@ -223,6 +223,15 @@ it('retains bounded, source-labelled attribution when saving a measured trace', 
   expect(
     await screen.findByRole('img', { name: 'Approximate world locations of responding hops' })
   ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Locate hop 3, 1.1.1.1' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  expect(screen.getByText(/1 country · 1 located/)).toBeVisible();
+  const peak = screen.getByRole('button', { name: /Hop 3 · 1.1.1.1 18.0 ms, 1.0.0.1 22.0 ms/ });
+  fireEvent.click(peak);
+  expect(peak).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'Hop 2 · No timed reply' })).toBeVisible();
   expect(
     screen.getByText(
       /CDN, VPN, and anycast IPs may show a provider’s registered location rather than where packets traveled/
@@ -463,7 +472,9 @@ describe('NetworkPathPanel', () => {
     fireEvent.click(screen.getByText('How to read hops and region labels'));
     expect(screen.getByText('Multiple responders')).toBeVisible();
     const rawSummary = screen.getByText('Raw normalized evidence');
+    expect(rawSummary.closest('details')?.querySelector('pre')).toBeNull();
     fireEvent.click(rawSummary);
+    await waitFor(() => expect(rawSummary.closest('details')?.querySelector('pre')).toBeVisible());
     const rawEvidence = rawSummary.closest('details')?.querySelector('pre');
     expect(rawEvidence).toBeVisible();
     expect(JSON.parse(rawEvidence?.textContent ?? '')).toEqual(normalizePathTrace(trace));

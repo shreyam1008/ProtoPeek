@@ -1,6 +1,8 @@
 package extensions
 
 import (
+	_ "embed"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"path/filepath"
@@ -8,6 +10,7 @@ import (
 	"time"
 
 	"github.com/shreyam1008/ProtoPeek/internal/extensions/catalogids"
+	"github.com/shreyam1008/ProtoPeek/internal/extensionstore"
 )
 
 var ErrUnknownID = errors.New("unknown extension id")
@@ -15,10 +18,17 @@ var ErrUnknownID = errors.New("unknown extension id")
 type Catalog struct {
 	SchemaVersion int                `json:"schemaVersion"`
 	Extensions    []catalogids.Entry `json:"extensions"`
+	ManagedIDs    []string           `json:"managedIds"`
+	ExampleGETs   json.RawMessage    `json:"exampleGETs"`
 }
 
+//go:embed endpoints.json
+var endpointExamples string
+
 // Metadata contains fixed identities/capabilities only. It does not inspect the host.
-func Metadata() Catalog { return Catalog{SchemaVersion: 1, Extensions: catalogids.All()} }
+func Metadata() Catalog {
+	return Catalog{SchemaVersion: 1, Extensions: catalogids.All(), ManagedIDs: extensionstore.IDs(), ExampleGETs: json.RawMessage(endpointExamples)}
+}
 
 // InspectOne locates one allowlisted companion without executing it. Aria2 may
 // read its saved host configuration and verify an already cached bundle checksum.

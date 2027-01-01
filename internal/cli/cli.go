@@ -1050,6 +1050,7 @@ const rootUsageFormat = `Usage:
 	%[1]s agent search WORDS
 	%[1]s agent schema NAME
 	%[1]s mcp
+	%[1]s extensions list
 	%[1]s extensions status [ID]
 	%[1]s extensions install|remove ID
 	%[1]s extensions run ID [arguments...]

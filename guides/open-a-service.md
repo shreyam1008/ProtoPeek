@@ -31,6 +31,18 @@ review which one to keep. **Send** runs the [HTTP request](http-workbench.md).
 **Connect** starts the [gRPC connection](grpc-workbench.md); invoking a method is a separate
 step. If you have a command rather than an address, use [Import cURL](curl-import.md).
 
+**Current source · v0.13.0 candidate:** Home also prepares these drafts in memory:
+
+| Workbench | Example service address | Next action |
+| --- | --- | --- |
+| WebSocket | `ws://localhost:8080/echo` | Choose **Connect** in [Event streams](event-streams.md). Use `wss://` for TLS. |
+| SSE | `http://localhost:8080/events` | Choose **Connect** to receive server-sent events. Use `https://` for TLS. |
+| Cap’n Proto · TCP or TLS | `[::1]:7000` | Load the [schema](capnp-workbench.md), check the transport and choose a method to call. |
+
+The address stays unsent until you take that action. Use a full URL for a remote stream.
+Omit fragments and embedded credentials. After a successful gRPC connection, the
+request editor opens with the selected method.
+
 For remote HTTP services include `http://` or `https://`. For gRPC, supply a host and port
 without an HTTP path, query or fragment. Enclose IPv6 addresses in brackets, as in
 `[::1]:50051`. Remove credentials from URLs and use the appropriate workbench's auth fields.

@@ -1,4 +1,4 @@
-.TH PROTOPEEK 1 "January 2027" "ProtoPeek 0.12.1" "User Commands"
+.TH PROTOPEEK 1 "January 2027" "ProtoPeek 0.13.0" "User Commands"
 .SH NAME
 protopeek \- open the local ProtoPeek gRPC and HTTP workbench
 .SH SYNOPSIS
@@ -30,6 +30,8 @@ protopeek \- open the local ProtoPeek gRPC and HTTP workbench
 .br
 .B protopeek migrate-gobarry
 .BI --rollback " RECEIPT_ID"
+.br
+.B protopeek extensions list
 .br
 .B protopeek extensions status
 .RI [ ID ]
@@ -299,6 +301,13 @@ Copy compatible preferences and session after reviewing the preview:
 .TP
 Guardedly restore a recorded pre-import state:
 .B protopeek migrate-gobarry --rollback RECEIPT_ID
+.SH EXTENSION DISCOVERY
+.B protopeek extensions list
+prints JSON with integration IDs, managed companion IDs and example loopback
+GET URLs without looking up commands or sending requests.
+Use
+.B protopeek extensions status
+to inspect local availability.
 .SH LOCAL AI AGENTS
 .B protopeek agent search
 and

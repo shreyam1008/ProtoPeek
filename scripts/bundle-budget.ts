@@ -63,7 +63,7 @@ export const consoleBundleBudgets: BundleBudget[] = [
   {
     label: 'Complete optional extension library JavaScript',
     pattern: new RegExp(
-      `^(?:Extensions|ExtensionDetails|AgentClientSetup|companion-change|(?:community|extension)-catalog|extension-(?:library|details|${extensionManifest.map(({ id }) => id).join('|')}))-.+\\.js$`
+      `^(?:Extensions|ExtensionDetails|AgentClientSetup|companion-change|endpoints|(?:community|extension)-catalog|extension-(?:library|details|${extensionManifest.map(({ id }) => id).join('|')}))-.+\\.js$`
     ),
     mode: 'aggregate',
     requiredMembers: [
@@ -73,11 +73,12 @@ export const consoleBundleBudgets: BundleBudget[] = [
       /^extension-library-.+\.js$/,
       /^extension-details-.+\.js$/,
       /^companion-change-.+\.js$/,
+      /^endpoints-.+\.js$/,
       ...extensionManifest.map(({ id }) => new RegExp(`^extension-${id}-.+\\.js$`)),
     ],
-    // Includes the shared palette index, setup and all twenty lazy packs.
+    // Includes the shared palette index, loopback examples and all 23 lazy packs.
     maxRawBytes: 57 * kibibyte,
-    maxGzipBytes: 23.5 * kibibyte,
+    maxGzipBytes: 24.5 * kibibyte,
   },
   {
     label: 'Optional extension detail CSS',
@@ -384,7 +385,8 @@ export const consoleBundleBudgets: BundleBudget[] = [
   {
     label: 'Nearby devices inventory JavaScript',
     pattern: /^LocalNetworkInventory-.+\.js$/,
-    maxRawBytes: 10 * kibibyte,
+    // Address filter, mDNS clues and separate OS-route evidence.
+    maxRawBytes: 11 * kibibyte,
     maxGzipBytes: 4 * kibibyte,
   },
   {
@@ -408,8 +410,9 @@ export const consoleBundleBudgets: BundleBudget[] = [
   {
     label: 'measured hop map JavaScript',
     pattern: /^NetworkPathMap-.+\.js$/,
-    maxRawBytes: 5 * kibibyte,
-    maxGzipBytes: 2 * kibibyte,
+    // Interactive RTT chart, only after a trace.
+    maxRawBytes: 6 * kibibyte,
+    maxGzipBytes: 2.5 * kibibyte,
   },
   {
     label: 'approximate hop geography JavaScript',
@@ -425,8 +428,8 @@ export const consoleBundleBudgets: BundleBudget[] = [
     mode: 'aggregate',
     // Includes every new lazy evidence stage and shared model. The existing base
     // view budget stays above, so neither initial loading nor splitting hides growth.
-    maxRawBytes: 188 * kibibyte,
-    maxGzipBytes: 64 * kibibyte,
+    maxRawBytes: 190 * kibibyte,
+    maxGzipBytes: 65.5 * kibibyte,
   },
   {
     label: 'complete network evidence CSS',
@@ -645,14 +648,16 @@ export const consoleBundleBudgets: BundleBudget[] = [
     // v0.9: drafts and response search, peer explorer, integrity handoff, offline
     // review and the roadmap bring all routes to ~1,499,000 raw / 511,000 gzip.
     // Home including CSS is now independently capped below the v0.8 first view.
-    maxRawBytes: 1510 * kibibyte,
+    maxRawBytes: 1517 * kibibyte,
     // v0.10: page selection, paste/drop detection and tab capture setup add
     // ~1.6 KiB gzip across lazy routes. The helper runs only in its own popup.
     // Store search ranking, install feedback and one-click updates bring all
     // console scripts to 514,776 gzip bytes. Startup caps stay fixed.
     // Inspect for Desktop adds a lazy 18.4 KB script. Total: 1,524,615 / 521,582.
     // Graph and entry points: ~7.4 KB gzip across lazy routes. No change to Home.
-    maxGzipBytes: 518 * kibibyte,
+    // Protocol drafts, device filters, selectable RTT and country maps and three
+    // extension guides add ~3.5 KB gzip. Home and startup ceilings stay fixed.
+    maxGzipBytes: 521 * kibibyte,
   },
   {
     label: 'all console CSS',

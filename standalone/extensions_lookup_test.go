@@ -54,7 +54,7 @@ func TestExtensionQueryValidationAndCatalogPrecedeAllHostIO(t *testing.T) {
 	response := httptest.NewRecorder()
 	mux.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/extensions/catalog", nil))
 	var catalog extensions.Catalog
-	if response.Code != 200 || json.Unmarshal(response.Body.Bytes(), &catalog) != nil || catalog.SchemaVersion != 1 || len(catalog.Extensions) != 20 || service.reads != 0 || strings.Contains(response.Body.String(), "observedAt") || strings.Contains(response.Body.String(), "path") {
+	if response.Code != 200 || json.Unmarshal(response.Body.Bytes(), &catalog) != nil || catalog.SchemaVersion != 1 || len(catalog.Extensions) != 23 || len(catalog.ManagedIDs) != 21 || service.reads != 0 || strings.Contains(response.Body.String(), "observedAt") || strings.Contains(response.Body.String(), "path") {
 		t.Fatalf("static catalog=%d %s reads=%d", response.Code, response.Body.String(), service.reads)
 	}
 }

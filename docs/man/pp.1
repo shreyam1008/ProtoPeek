@@ -1,4 +1,4 @@
-.TH PP 1 "January 2027" "ProtoPeek 0.12.1" "User Commands"
+.TH PP 1 "January 2027" "ProtoPeek 0.13.0" "User Commands"
 .SH NAME
 pp \- short executable name for ProtoPeek
 .SH SYNOPSIS
@@ -28,6 +28,8 @@ pp \- short executable name for ProtoPeek
 .B pp migrate-gobarry
 .BI --rollback " RECEIPT_ID"
 .br
+.B pp extensions list
+.br
 .B pp extensions status
 .RI [ ID ]
 .br
@@ -49,6 +51,13 @@ Debian packages and the Docker image use a relative symlink. Release archives
 include both command names as executables.
 Use the canonical name if another installed program already owns
 .BR pp .
+.SH EXTENSION DISCOVERY
+.B pp extensions list
+prints JSON with integration IDs, managed companion IDs and example loopback
+GET URLs without looking up commands or sending requests.
+Use
+.B pp extensions status
+to inspect local availability.
 .SH LOCAL AI AGENTS
 Use
 .B pp agent search downloads

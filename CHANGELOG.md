@@ -5,6 +5,14 @@ version source of truth.
 
 ## Unreleased
 
+## v0.13.0 — 2027-01-01
+
+- **Open a service:** Start a WebSocket, SSE or Cap’n Proto TCP/TLS draft from Home. Nothing connects until you ask. A successful gRPC connection now opens the request editor and clears the draft notice.
+- **Nearby devices:** Filter addresses by IP, name, advertised service, device clue, MAC or observed TCP port. Possible phone and tablet labels show the advertised name behind the guess. TCP replies without interface evidence stay in a separate list.
+- **Network path:** Select a hop in the round-trip chart or a location on the country map. Compare responders separately, see sub-millisecond replies and keep gaps where timings or locations are missing. Public IP lookup stays optional.
+- **Extensions:** Open editable HTTP drafts for Prometheus readiness, Grafana health and OpenTelemetry Collector health. The library now has 40 entries, including 21 managed companions.
+- **CLI and MCP:** `pp extensions list` and the paired `extensions_list` tool share integration IDs, managed IDs and loopback request examples. Listing them needs no network or host lookup. Use `pp extensions status` for installed versions.
+
 ## v0.12.1 — 2027-01-01
 
 - **JSON graph:** Open a response or draft as linked cards. Expand, collapse, zoom, search hidden branches, copy a JSON Pointer or the selected value and save a visible diagram as SVG. HTTP, gRPC, Cap’n Proto, WebSocket and SSE keep their original evidence. In HTTP → Body, use **Open JSON** with an empty draft to paste a response or open a local file without sending it.

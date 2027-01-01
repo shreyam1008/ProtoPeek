@@ -16,7 +16,7 @@ func TestCatalogMatchesFrontendManifestIdentityCapabilityAndOrder(t *testing.T) 
 	if err := json.Unmarshal(raw, &frontend); err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(frontend, All()) || len(frontend) != 20 {
+	if !reflect.DeepEqual(frontend, All()) || len(frontend) != 23 {
 		t.Fatalf("frontend catalog identity/capability/order differs: frontend=%+v backend=%+v", frontend, All())
 	}
 	seen := map[string]bool{}

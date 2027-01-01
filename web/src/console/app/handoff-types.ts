@@ -3,6 +3,8 @@ export const handoffKinds = ['grpc-target-draft', 'http-url-draft'] as const;
 
 export const handoffDraftKinds = [
   ...handoffKinds,
+  'stream-url-draft',
+  'capnp-target-draft',
   'diagnostic-target-draft',
   'next-hop-target-draft',
   'path-target-draft',
@@ -65,6 +67,8 @@ export type HandoffProvenance = {
 
 export type HandoffDraft =
   | { kind: 'http-url-draft'; target: HTTPURLRef }
+  | { kind: 'stream-url-draft'; target: { kind: 'stream-url'; url: string } }
+  | { kind: 'capnp-target-draft'; target: { kind: 'capnp-target'; address: string; tls: boolean } }
   | { kind: 'grpc-target-draft'; target: GRPCTargetRef }
   | {
       kind: 'diagnostic-target-draft';

@@ -280,6 +280,9 @@ describe('connected public feature guides', () => {
       expect(table.querySelectorAll('th').length).toBeGreaterThan(0);
     }
     expect(tables[0]?.getAttribute('aria-labelledby')).toBe('six-native-workbenches');
+    expect(
+      guide.querySelector('table[aria-labelledby="check-a-local-service"]')?.textContent
+    ).toContain('Grafana');
   });
 
   it('keeps complete guide commands in named keyboard-focusable scroll regions', () => {
@@ -357,7 +360,9 @@ describe('connected public feature guides', () => {
     const catalog = JSON.parse(
       readRepositoryFile('web/src/console/extension-manifest.json')
     ) as Array<{ name: string; capability: string }>;
-    expect(catalog).toHaveLength(20);
+    expect(catalog).toHaveLength(23);
+    expect(text).toContain('pp extensions list');
+    expect(text).toContain('40 entries');
     expect(catalog.filter((entry) => entry.capability === 'native-workbench')).toHaveLength(6);
     for (const entry of catalog) {
       expect(text).toContain(entry.name);

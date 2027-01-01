@@ -33,6 +33,13 @@ neighbors can be stale; they are not a complete census or a claim that those dev
 Opening the page sends no discovery probes. If the default Internet route uses a VPN outside the
 available private scopes, the first eligible local interface is selected instead.
 
+**Current source · v0.13.0 candidate:** Choose the Wi-Fi interface, then use **Filter devices**
+to find an IP, MAC, advertised name, service or observed TCP port. Try `phone` or `tablet`.
+For example, `studio-iphone.local` suggests a possible phone. Anyone can change that name.
+Sleeping phones, private addresses and client isolation can leave gaps. The map groups
+up to 16 addresses by interface; **List** shows all matches. **Replies via the OS route**
+keeps addresses seen only through TCP separate. A VPN can route the same IP to another machine.
+
 Choose **Scan network** to inspect the selected network. The explicit action runs the displayed
 bounded TCP profile and a short mDNS/DNS-SD browse on its local interface. Names, service types,
 ports, and device-role clues retain their source. A device that does not answer these probes stays
@@ -155,6 +162,13 @@ responder or latency. Hop RTT includes the path from this PC to that responder a
 identify per-link latency, prove the return path, or locate a datacenter by itself.
 
 ### Optional provider and location labels
+
+**Current source · v0.13.0 candidate:** Select a numbered column in **Median RTT by hop**
+to bring its replies into view. Each bar represents a single responder. A dash means there
+was no timed reply. A value below `0.01 ms` displays as `<0.01 ms`. These are round trips
+from this machine, so subtracting adjacent values cannot measure the link between them.
+After a lookup, select a pin or a **Located hops** button to see the IP, country, provider
+and measured RTT. The buttons also distinguish responders with overlapping coordinates.
 
 After tracing, review responding IPs and choose **Look up hop labels**. Only public addresses go
 to IPWHOIS (`ipwho.is`); private, loopback, link-local, carrier NAT and reserved addresses are skipped

@@ -288,6 +288,7 @@ export function useGrpcWorkbench() {
     invoke.reset();
     if (initial) startTransition(() => setSelectedMethod(initial));
     else setSelectedMethod('');
+    return initial;
   }
 
   function applyGRPCHandoff(
@@ -548,6 +549,7 @@ export function useGrpcWorkbench() {
     const controller = new AbortController();
     connectAbortRef.current = controller;
     dispatchSession({ type: 'connect.started', requestId, targetId: target.id });
+    setOperationMessage((message) => (message?.title === 'Target draft opened' ? null : message));
     setWorkspaceError(null);
     const previousSessionId = workspaceSessionId;
     try {
@@ -585,7 +587,8 @@ export function useGrpcWorkbench() {
         sessionId: result.sessionId,
         bootstrap: result.bootstrap,
       });
-      applyBootstrap(result.bootstrap);
+      const method = applyBootstrap(result.bootstrap);
+      if (method) setActiveView('compose');
       setTargetDraft(target);
       if (previousSessionId && previousSessionId !== result.sessionId) {
         void disconnectWorkspaceSession(previousSessionId);

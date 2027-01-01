@@ -187,6 +187,7 @@ protopeek agent --help
 pp agent search subnet
 pp agent schema network_diagnose</code></pre>
 <p>Discovery works before pairing. In search results, <code>writes: true</code> means a tool can change state. For HTTP, GET, HEAD and OPTIONS remain available with read-only pairing. Other methods require write access.</p>
+<p><strong>Current source · v0.13.0 candidate:</strong> <code>pp extensions list</code> returns the same catalog as <code>echo &#39;{}&#39; | pp agent call extensions_list</code> or the MCP <code>extensions_list</code> tool. The direct command works offline without pairing. Use <code>extensions</code> for <code>extension_inspect</code> IDs, <code>managedIds</code> for companion IDs, and <code>exampleGETs</code> for <a href="/extensions/">local health requests</a>. Some tools appear in both ID lists. Check the actual service address before passing one to <code>http_request</code>. Listing the examples sends no requests and runs no commands.</p>
 <p>Pass one JSON arguments object on stdin. PowerShell example:</p>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="run-an-explicit-cli-call"><code data-lang="powershell">&#39;{&quot;method&quot;:&quot;GET&quot;,&quot;url&quot;:&quot;http://127.0.0.1:3000/health&quot;}&#39; | protopeek agent call http_request</code></pre>
 <p>POSIX shell example:</p>

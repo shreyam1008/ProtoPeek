@@ -70,9 +70,9 @@ describe('extension observations', () => {
     expect(setupPlatform('freebsd')).toBeUndefined();
     expect(setupPlatform(undefined)).toBeUndefined();
   });
-  it('lists twenty distinct, truthful capabilities with separately lazy official setup', async () => {
+  it('lists distinct capabilities with separately lazy official setup', async () => {
     expect(extensionCatalog.map(({ id }) => id)).toEqual(catalogIds);
-    expect(new Set(catalogIds).size).toBe(20);
+    expect(new Set(catalogIds).size).toBe(23);
     expect(
       extensionCatalog
         .filter(({ capability }) => capability === 'native-workbench')

@@ -14,6 +14,8 @@ export type ReleaseCapability = {
 export const handoffDestinationRoutes = {
   'grpc-target-draft': '/protocols/grpc',
   'http-url-draft': '/protocols/http',
+  'stream-url-draft': '/protocols/events',
+  'capnp-target-draft': '/protocols/capnp',
   'diagnostic-target-draft': '/network/diagnostics',
   'next-hop-target-draft': '/network/route',
   'path-target-draft': '/network/path',
@@ -33,7 +35,7 @@ export const releaseCapabilities = [
     featureId: 'overview',
     releaseStatus: 'stable',
     docsSlug: 'open-a-service',
-    produces: serviceDrafts,
+    produces: [...serviceDrafts, 'stream-url-draft', 'capnp-target-draft'],
   },
   { featureId: 'protocols', releaseStatus: 'stable', docsSlug: 'docs' },
   {
@@ -53,8 +55,14 @@ export const releaseCapabilities = [
     featureId: 'events',
     releaseStatus: 'stable',
     docsSlug: 'event-streams',
+    accepts: ['stream-url-draft'],
   },
-  { featureId: 'capnp', releaseStatus: 'stable', docsSlug: 'capnp-workbench' },
+  {
+    featureId: 'capnp',
+    releaseStatus: 'stable',
+    docsSlug: 'capnp-workbench',
+    accepts: ['capnp-target-draft'],
+  },
   {
     featureId: 'network',
     releaseStatus: 'stable',

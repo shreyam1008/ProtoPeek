@@ -1,22 +1,30 @@
-.pp-measured-path-map {
+.pp-measured-path-map,
+.pp-path-geography {
   margin-block: 20px;
   border: 1px solid var(--pp-stroke);
   border-radius: 12px;
   background: var(--pp-surface);
   padding: 18px;
+  overflow-wrap: anywhere;
 }
 
-.pp-measured-path-map header {
+.pp-measured-path-map header,
+.pp-path-geography header {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
 }
 
-.pp-measured-path-map h3 {
+.pp-measured-path-map h3,
+.pp-path-geography h3 {
   margin: 0 0 6px;
+  font-size: 14px;
 }
-.pp-measured-path-map p {
+.pp-measured-path-map p,
+.pp-path-geography :where(header > span),
+.pp-path-geography p,
+.pp-path-geography li {
   color: var(--pp-text-muted);
   font-size: 12px;
   line-height: 1.6;
@@ -42,7 +50,6 @@
   padding: 14px;
   border: 1px solid var(--pp-stroke);
   border-radius: 9px;
-  overflow-wrap: anywhere;
 }
 .pp-measured-path-map :where(li > svg) {
   width: 20px;
@@ -55,8 +62,7 @@
   top: 28px;
   color: var(--pp-text-muted);
 }
-.pp-measured-path-map li.is-silent,
-.pp-measured-path-map li.is-unconfirmed {
+.pp-measured-path-map li:is(.is-silent, .is-unconfirmed) {
   border-style: dashed;
 }
 .pp-measured-path-map :where(li strong) {
@@ -76,8 +82,47 @@
   flex-direction: column;
   gap: 5px;
 }
-.pp-map-responder > i {
-  height: 3px;
+.pp-rtt-chart {
+  border: none;
+  margin: 8px 0;
+  padding: 0;
+  min-width: 0;
+  font-size: 12px;
+}
+.pp-rtt-chart > div {
+  display: flex;
+  overflow-x: auto;
+  padding-block: 6px;
+  gap: 3px;
+}
+.pp-rtt-chart button {
+  flex: 1 0 30px;
+  max-width: 64px;
+  background: var(--pp-surface-sunken);
+  padding: 5px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  color: var(--pp-text);
+  font-size: 11px;
+  cursor: pointer;
+}
+.pp-rtt-chart button:is(:hover, :focus-visible, [aria-pressed="true"]),
+.pp-measured-path-map li[aria-current="true"] {
+  border-color: var(--pp-accent-signal);
+  background: color-mix(in srgb, var(--pp-accent-signal) 9%, var(--pp-surface));
+}
+.pp-rtt-chart span {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 2px;
+  height: 42px;
+  margin-bottom: 4px;
+}
+.pp-rtt-chart i {
+  flex: 1;
+  max-width: 16px;
+  min-height: 2px;
   background: var(--pp-accent-signal);
   border-radius: 2px;
 }
@@ -101,38 +146,38 @@
   height: 14px;
   width: 14px;
 }
-.pp-path-next-actions :focus-visible {
+.pp-path-next-actions :focus-visible,
+.pp-path-geography :focus-visible {
   outline: 2px solid var(--pp-accent-signal);
   outline-offset: 3px;
 }
 
-.pp-path-geography {
-  padding: 18px;
-  margin-block: 18px;
-  border: 1px solid var(--pp-stroke);
-  border-radius: 12px;
+.pp-geography-world {
+  position: relative;
+  max-width: 840px;
+  margin: 12px auto;
+  aspect-ratio: 2;
+  overflow: hidden;
+  border-radius: 8px;
 }
-.pp-path-geography header {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
+.pp-geography-world .pp-location-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  cursor: pointer;
 }
-.pp-path-geography h3 {
-  margin: 0;
-  font-size: 14px;
-}
-.pp-path-geography header > span,
-.pp-path-geography p,
-.pp-path-geography li {
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--pp-text-muted);
+.pp-location-pin:is(:hover, [aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 2px var(--pp-accent-signal);
 }
 .pp-path-geography svg {
   display: block;
   width: 100%;
-  max-height: 420px;
+  height: 100%;
   border: 1px solid var(--pp-stroke);
   border-radius: 8px;
 }
@@ -162,12 +207,18 @@
   stroke-width: 1;
 }
 .pp-geography-marker-label {
-  fill: var(--pp-text);
-  font-size: 4px;
-  font-weight: 700;
-  paint-order: stroke;
-  stroke: var(--pp-canvas);
-  stroke-width: 1px;
+  position: absolute;
+  transform: translateY(-50%);
+  border-radius: 4px;
+  padding: 3px 6px;
+  background: var(--pp-surface);
+  font-size: 12px;
+  font-weight: 600;
+  max-width: calc(50% - 16px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
 }
 .pp-geography-hops {
   display: flex;
@@ -183,6 +234,8 @@
   font-size: 12px;
 }
 .pp-geography-hops button {
+  min-width: 0;
+  max-width: 100%;
   display: grid;
   gap: 4px;
   padding: 8px 10px;
@@ -202,10 +255,6 @@
 .pp-geography-hops small {
   color: var(--pp-text-muted);
   font-size: 10px;
-}
-.pp-path-geography :focus-visible {
-  outline: 2px solid var(--pp-accent-signal);
-  outline-offset: 2px;
 }
 .pp-geography-selected {
   display: grid;

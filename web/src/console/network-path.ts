@@ -416,6 +416,11 @@ export function normalizePathCapabilities(value: unknown): PathCapabilities {
   };
 }
 
+export function formatMilliseconds(value: number) {
+  if (value > 0 && value < 0.01) return '<0.01 ms';
+  return `${value < 10 ? value.toFixed(2) : value.toFixed(1)} ms`;
+}
+
 function median(sorted: number[]) {
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2
