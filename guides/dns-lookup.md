@@ -1,5 +1,10 @@
 # Look up DNS records and compare resolvers
 
+The [Domain Name System](https://www.rfc-editor.org/rfc/rfc1034.html) stores
+typed records under names. A resolver finds those records and can cache them
+for a limited time. A service name can intentionally have a private answer
+inside a VPN and a public one outside it.
+
 When a service works on one development machine but another connects to the old deployment,
 compare the answers **for the same name and record type**. Start on the machine running
 ProtoPeek. Its system resolver can differ from the browser's, especially with a VPN or container.

@@ -1,5 +1,11 @@
 # Read a PCAP or PCAPNG file
 
+A capture file stores packets as seen at one interface or collection point.
+[PCAPNG](https://www.wireshark.org/docs/wsug_html_chunked/ChIOOpenSection.html)
+can store observations from multiple interfaces. Retain the interface and
+timestamp when comparing a packet with a request. For live capture
+prerequisites, see [Wireshark and dumpcap](reference/wireshark.md).
+
 Open **Network → Packets**, choose a `.pcap`, `.pcapng` or `.cap` file from your own test
 environment and select **Inspect file**. ProtoPeek sends the file to its local server for
 analysis. It does not contact captured endpoints. Reading a file requires neither Wireshark

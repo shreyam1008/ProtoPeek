@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>doggo and DNS record types | ProtoPeek</title>
+    <meta name="description" content="Compare A and AAAA answers from a local resolver with doggo and ProtoPeek. Separate an empty IPv6 answer from a service connectivity failure." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/doggo/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/doggo.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="doggo and DNS record types | ProtoPeek" />
+    <meta property="og:description" content="Compare A and AAAA answers from a local resolver with doggo and ProtoPeek. Separate an empty IPv6 answer from a service connectivity failure." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/doggo/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="doggo and DNS record types | ProtoPeek" />
+    <meta name="twitter:description" content="Compare A and AAAA answers from a local resolver with doggo and ProtoPeek. Separate an empty IPv6 answer from a service connectivity failure." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"doggo and DNS record types","description":"Compare A and AAAA answers from a local resolver with doggo and ProtoPeek. Separate an empty IPv6 answer from a service connectivity failure.","url":"https://protopeek.shreyam1008.com.np/doggo/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/doggo/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/reference/doggo.md","keywords":["DNS client","A AAAA","IPv6","resolver"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Network diagnostics","item":"https://protopeek.shreyam1008.com.np/network-diagnostics/"},{"@type":"ListItem","position":4,"name":"doggo and DNS record types","item":"https://protopeek.shreyam1008.com.np/doggo/"}]}}</script>
+
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/network-diagnostics/">Network diagnostics</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">doggo and DNS record types</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">doggo and DNS record types</h1>
+              <p>Do the IPv4 and IPv6 answers describe the same deployment?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.13.0
+    </span>
+
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p><a href="https://github.com/mr-karan/doggo" rel="noreferrer" target="_blank">doggo</a> is a terminal DNS client. A name can resolve to an IPv4 address, an IPv6 address or an alias. A browser may prefer a different address from the first one in a printed answer.</p>
+<h2 id="compare-the-same-question">Compare the same question</h2>
+<p>Choose <strong>Extensions → doggo → Get</strong>. In a lab with an existing local DNS server, use its address and a name it serves. For example:</p>
+<pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="compare-the-same-question"><code data-lang="sh">pp extensions run doggo api.test A @127.0.0.1
+pp extensions run doggo api.test AAAA @127.0.0.1</code></pre>
+<p>In <a href="/dns-lookup/">DNS records</a>, specify the same resolver and record type. Compare address sets. Reordering addresses by itself needn&#39;t indicate a change to the deployment.</p>
+<h2 id="when-only-one-family-works">When only one family works</h2>
+<p>A successful A lookup can coexist with an empty AAAA answer. If both families have addresses, use <strong>IPv4 / IPv6 reachability</strong> in <a href="/network-diagnostics/">Diagnostics</a> for the expected service port. A timeout talking to the resolver leaves the DNS question unanswered. Keep private names on your approved resolver.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#compare-the-same-question">Compare the same question</a><a class="level-2" href="#when-only-one-family-works">When only one family works</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/reference/doggo.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/reference/doggo.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/doggo.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>The example needs a test resolver you control. DNS answers and connection results are independent observations.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/network-diagnostics/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Network diagnostics</strong>
+      </a>
+      <a href="/docs/#diagnostics">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Diagnose a connection</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

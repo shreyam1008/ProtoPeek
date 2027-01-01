@@ -6,6 +6,13 @@ connection. Seeing JSON arrive every few seconds does not distinguish them.
 
 ## Choose the right client
 
+In a [WebSocket application](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API),
+`hello` can be a complete text message. In an
+[SSE response](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events),
+`data: hello` needs an empty line after it to dispatch the event. When bytes
+arrive but the event timeline stays empty, check the terminator and any
+buffering between the server and client.
+
 Open **Inspect → Event streams** on the machine that can reach your service. These are examples
 for your own development server; ProtoPeek does not start an echo server or event feed.
 

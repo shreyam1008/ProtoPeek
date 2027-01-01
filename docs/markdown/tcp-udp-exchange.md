@@ -6,11 +6,16 @@
 
 Overview: [Network diagnostics](https://protopeek.shreyam1008.com.np/network-diagnostics/)
 
-**Stable · v0.12.1.** Raw exchanges send up to 4 KiB. A UDP socket alone cannot confirm delivery. Raw payload and reply bytes are omitted from exports.
+**Stable · v0.13.0.** Raw exchanges send up to 4 KiB. A UDP socket alone cannot confirm delivery. Raw payload and reply bytes are omitted from exports.
 
 Use **Network → Diagnostics** for a small exchange with a test service whose wire format
 you know. A TCP service reads a stream of bytes. A UDP service receives individual datagrams.
 Even when both use the same port number, they are separate endpoints.
+
+[TCP](https://www.rfc-editor.org/rfc/rfc9293.html) preserves byte order but
+leaves message boundaries to the application. One write can arrive in
+several reads. [UDP](https://www.rfc-editor.org/rfc/rfc768.html) preserves
+datagram boundaries; delivery and ordering are up to the application.
 
 ## Check a local echo fixture
 

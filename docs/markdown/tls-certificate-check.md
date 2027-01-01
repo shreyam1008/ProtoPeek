@@ -6,7 +6,13 @@
 
 Overview: [Network diagnostics](https://protopeek.shreyam1008.com.np/network-diagnostics/)
 
-**Stable · v0.12.1.** Verification stays enabled. The private CA input is held in memory and never installed or exported.
+**Stable · v0.13.0.** Verification stays enabled. The private CA input is held in memory and never installed or exported.
+
+[TLS](https://www.rfc-editor.org/rfc/rfc8446.html) protects data in transit.
+During the handshake a client can authenticate a server by checking its
+certificate against a trusted issuer and the intended service name. A
+development certificate for `localhost` may lack an entry for `127.0.0.1`,
+even when both destinations reach the same listener.
 
 Use **Network → Diagnostics → TLS certificates** to check a service's identity and trust
 before sending an HTTP request or RPC. The important distinction is between **what the server

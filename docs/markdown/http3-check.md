@@ -6,7 +6,13 @@
 
 Overview: [Network diagnostics](https://protopeek.shreyam1008.com.np/network-diagnostics/)
 
-**Stable · v0.12.1.** The diagnostic sends HEAD /, even for a URL with another path. It does not follow redirects or fall back to TCP.
+**Stable · v0.13.0.** The diagnostic sends HEAD /, even for a URL with another path. It does not follow redirects or fall back to TCP.
+
+[HTTP/3](https://www.rfc-editor.org/rfc/rfc9114.html) maps requests and
+responses onto [QUIC](https://www.rfc-editor.org/rfc/rfc9000.html) streams
+over UDP. [HTTP/2](https://www.rfc-editor.org/rfc/rfc9113.html) multiplexes
+streams on a TCP connection. The same host and port can therefore produce
+different results on networks with different UDP policies.
 
 An ordinary HTTPS request can succeed over TCP while the same service fails over QUIC.
 Use **Network → Diagnostics → HTTP/3 over QUIC** when you need a result that cannot silently

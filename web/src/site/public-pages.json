@@ -63,7 +63,7 @@
     "network-history": "/network-snapshots/#interpret-the-comparison",
     "this-pc": "/this-pc/",
     "extensions": "/extensions/",
-    "tailnet": "/tailscale-headscale/",
+    "tailnet": "/tailscale/",
     "netbird": "/netbird-connection/",
     "network-nmap": "/route-and-nmap-evidence/#optional-installed-nmap",
     "publishing": "/share-local-service/",
@@ -97,9 +97,9 @@
       "slug": "docs",
       "kind": "hub",
       "generator": "hub",
-      "title": "Features and guides",
+      "title": "Protocol, tool and extension guides",
       "documentTitle": "ProtoPeek Guides | API Clients, Networking & File Sharing",
-      "description": "Find a ProtoPeek tool or task: import API requests, check DNS and TLS, read PCAP files, compare routes, share services or verify a file transfer.",
+      "description": "Search ProtoPeek guides for HTTP, gRPC, WebSocket, SSE, Cap’n Proto, private networks, direct file transfers, local agents and all 40 extensions.",
       "section": "Guides",
       "lastModified": "2027-01-01",
       "sitemap": {
@@ -116,12 +116,12 @@
       "group": "getting-started",
       "title": "Install ProtoPeek",
       "documentTitle": "Install ProtoPeek on macOS, Linux & Windows | Guide",
-      "description": "Install, upgrade, roll back, or remove ProtoPeek on macOS, Linux, and Windows with verified releases, Homebrew, Scoop, direct scripts, or Docker.",
+      "description": "Install, upgrade or remove ProtoPeek on Windows, macOS or Linux. Compare the direct installer, signed APT, Homebrew, Scoop and Microsoft Store versions.",
       "question": "How do I install ProtoPeek?",
       "section": "Install guide",
       "sourcePath": "guides/INSTALLING.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Verified installers select the latest published stable release. Package manifests independently identify their packaged version."
       },
@@ -148,7 +148,21 @@
         "changefreq": "monthly",
         "priority": "0.9"
       },
-      "lastModified": "2027-01-01"
+      "lastModified": "2027-01-01",
+      "keywords": [
+        "Microsoft Store",
+        "APT",
+        "Scoop",
+        "Homebrew",
+        "Windows",
+        "WinGet",
+        "package versions",
+        "Debian",
+        "Ubuntu",
+        "macOS",
+        "install.sh",
+        "install.ps1"
+      ]
     },
     {
       "id": "open-a-service",
@@ -159,16 +173,26 @@
       "group": "getting-started",
       "taskFor": "workspace-ui",
       "title": "Open a service from Home",
-      "documentTitle": "Start an HTTP or gRPC Draft from Home | ProtoPeek",
-      "description": "Open ProtoPeek locally, choose the right service address for HTTP or gRPC, and check the transport, port and path before sending a request.",
+      "documentTitle": "Open a Service Draft from Home | ProtoPeek",
+      "description": "Prepare an HTTP, gRPC, WebSocket, SSE or Cap’n Proto draft from Home. Check the destination, transport and port before connecting to a service.",
       "question": "Which address goes in the browser, and which one goes in the workbench?",
       "sourcePath": "guides/open-a-service.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
-        "detail": "Choose HTTP, gRPC, Next hop or Network path. Opening the draft does not connect, resolve a name or send a probe."
+        "detail": "Choose HTTP, gRPC, WebSocket, SSE, Cap’n Proto, Next hop or Network path. Opening the draft does not connect, resolve a name or send a probe."
       },
-      "keywords": ["Home", "service address", "localhost", "8844", "first request", "plaintext"],
+      "keywords": [
+        "Home",
+        "service address",
+        "localhost",
+        "8844",
+        "first request",
+        "plaintext",
+        "WebSocket draft",
+        "SSE draft",
+        "Cap’n Proto draft"
+      ],
       "sitemap": {
         "changefreq": "monthly",
         "priority": "0.8"
@@ -182,7 +206,7 @@
       "kind": "feature",
       "generator": "markdown",
       "group": "protocols",
-      "title": "HTTP workbench",
+      "title": "HTTP workbench: REST requests and JSON",
       "documentTitle": "HTTP & REST Workbench: Local Requests and Timing | ProtoPeek",
       "description": "Send HTTP and REST requests locally. Explore JSON responses as a graph, copy a JSON Pointer and inspect headers, redirects, TLS and timing.",
       "question": "What did this HTTP service actually return?",
@@ -190,7 +214,7 @@
       "sourcePath": "guides/http-workbench.md",
       "keywords": ["JSON graph", "JSON Pointer", "pp graph", "Open JSON", "SVG", "nested values"],
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Choose Graph beside a JSON response to follow linked cards, search nested values and copy a path. Open a local JSON file without sending a request."
       },
@@ -233,7 +257,7 @@
       "section": "Stable feature",
       "sourcePath": "guides/grpc-workbench.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Graph a JSON request or a selected message. Filter a stream while keeping headers, trailers and the final gRPC status separate."
       },
@@ -280,7 +304,7 @@
       "section": "Stable protocol foundation",
       "sourcePath": "guides/event-streams.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Filter a bounded WebSocket or SSE timeline. Loading a WebSocket message into the composer does not send it."
       },
@@ -311,7 +335,8 @@
         "changefreq": "weekly",
         "priority": "0.7"
       },
-      "lastModified": "2027-01-01"
+      "lastModified": "2027-01-01",
+      "keywords": ["Server Sent Events", "eventsource", "event stream"]
     },
     {
       "id": "capnp-workbench",
@@ -328,7 +353,7 @@
       "sourcePath": "guides/capnp-workbench.md",
       "visual": "capnp",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Keep edited drafts for separate methods in a schema and review the call plan before running it."
       },
@@ -358,7 +383,8 @@
         "changefreq": "weekly",
         "priority": "0.7"
       },
-      "lastModified": "2027-01-01"
+      "lastModified": "2027-01-01",
+      "keywords": ["capnp", "Capn Proto", "capability RPC"]
     },
     {
       "id": "desktop",
@@ -385,7 +411,7 @@
         "site_inspect"
       ],
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Watch a process tree on Linux or Windows. Use a DevTools recording to review individual tab requests on any platform."
       },
@@ -416,7 +442,10 @@
           "detail": "Inspect app or tab activity with read-only tools."
         }
       ],
-      "sitemap": { "changefreq": "weekly", "priority": "0.8" }
+      "sitemap": {
+        "changefreq": "weekly",
+        "priority": "0.8"
+      }
     },
     {
       "id": "security",
@@ -432,7 +461,7 @@
       "section": "Stable core and report",
       "sourcePath": "guides/website-analysis-security.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Inspect website, TLS and header evidence, fixed HEAD path checks and historical names as separate observations; no security score."
       },
@@ -475,7 +504,7 @@
       "question": "How do I replay a browser request without running a shell command?",
       "sourcePath": "guides/curl-import.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "The importer parses one bash/POSIX cURL command. Preview and Load do not send it."
       },
@@ -500,7 +529,7 @@
       "question": "How do I turn an API definition into an editable HTTP request?",
       "sourcePath": "guides/openapi-import.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "A URL import fetches the document. Selecting an operation prepares a request without calling that operation."
       },
@@ -525,7 +554,7 @@
       "question": "Which requests are still running, and which returned an error?",
       "sourcePath": "guides/session-activity.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "The drawer provides read-only monitoring of explicit requests in this tab. It performs no passive capture and cannot stop running calls."
       },
@@ -558,7 +587,7 @@
       "question": "How can I load RPC methods when the server does not offer reflection?",
       "sourcePath": "guides/grpc-reflection.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "A local descriptor provides the method list. The running server determines whether a call is implemented."
       },
@@ -583,7 +612,7 @@
       "question": "Which client should I use, and why is my stream silent?",
       "sourcePath": "guides/websocket-vs-sse.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "WebSocket supports explicit sends. SSE is receive-only, with no automatic reconnection or replay."
       },
@@ -608,7 +637,7 @@
       "question": "What can I learn from my own response headers or package.json without making a request?",
       "sourcePath": "guides/security.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Review pasted text in the browser without contacting your site or a package registry. The report describes only what you supplied."
       },
@@ -633,7 +662,7 @@
       "section": "Technical guide",
       "sourcePath": "guides/learn-grpc.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Read the guide for platform capabilities and local-tool requirements."
       },
@@ -652,16 +681,16 @@
       "kind": "feature",
       "generator": "markdown",
       "group": "network",
-      "title": "Network workbench",
+      "title": "Network workbench: devices, packets and latency",
       "documentTitle": "Network Ports, Packets & Paths | ProtoPeek",
       "description": "Inspect TCP ports, PCAP/PCAPNG files, nearby devices and measured paths. Use optional dumpcap/Nmap with explicit scope and source-labelled evidence.",
       "question": "What can I learn about this service’s network?",
       "section": "Released workbench",
       "sourcePath": "guides/network-workbench.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
-        "detail": "Carry a destination between Diagnostics, Next hop and Network path. Compare the kernel’s choice with measured replies and the service response."
+        "detail": "Find a nearby IP by advertised name or service. Select a hop to see each responder’s median round trip. Country and provider labels require an optional lookup."
       },
       "highlights": [
         "TCP ports and capture files",
@@ -691,7 +720,23 @@
         "priority": "0.9"
       },
       "lastModified": "2027-01-01",
-      "keywords": ["wireshark", "dumpcap", "pcap", "pcapng"]
+      "keywords": [
+        "wireshark",
+        "dumpcap",
+        "pcap",
+        "pcapng",
+        "Wi-Fi",
+        "phone",
+        "tablet",
+        "country map",
+        "median RTT",
+        "latency",
+        "network latency",
+        "nearby devices",
+        "device type",
+        "phone IP",
+        "Wi-Fi devices"
+      ]
     },
     {
       "id": "network-diagnostics",
@@ -707,7 +752,7 @@
       "section": "Released workbench",
       "sourcePath": "guides/network-diagnostics.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Choose from 13 checks. A next-hop or path draft carries the target forward and waits for you to run the next check."
       },
@@ -737,7 +782,7 @@
       "question": "Why does a service connect on one address but fail on another?",
       "sourcePath": "guides/connection-check.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Connection samples time successful TCP setup on one address. Failure counts and application health are separate."
       },
@@ -762,7 +807,7 @@
       "question": "Why does the same hostname resolve to different addresses?",
       "sourcePath": "guides/dns-lookup.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Explicit queries send the name to the chosen DNS server. The system resolver does not expose raw TTLs or response codes."
       },
@@ -787,7 +832,7 @@
       "question": "Why did TLS verification fail after the TCP connection succeeded?",
       "sourcePath": "guides/tls-certificate-check.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Verification stays enabled. The private CA input is held in memory and never installed or exported."
       },
@@ -812,7 +857,7 @@
       "question": "Did the server actually respond over HTTP/3?",
       "sourcePath": "guides/http3-check.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "The diagnostic sends HEAD /, even for a URL with another path. It does not follow redirects or fall back to TCP."
       },
@@ -837,7 +882,7 @@
       "question": "Why did my echo service accept bytes but return a partial reply?",
       "sourcePath": "guides/tcp-udp-exchange.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Raw exchanges send up to 4 KiB. A UDP socket alone cannot confirm delivery. Raw payload and reply bytes are omitted from exports."
       },
@@ -862,7 +907,7 @@
       "question": "Did the proxy accept a tunnel to the intended destination?",
       "sourcePath": "guides/proxy-check.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "ProtoPeek resolves the destination locally. Proxy handshakes use plaintext to the proxy and send no application data through the tunnel."
       },
@@ -887,7 +932,7 @@
       "question": "Which addresses are in this CIDR block?",
       "sourcePath": "guides/subnet-calculator.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Address arithmetic is local. It cannot tell which addresses are already assigned or reachable."
       },
@@ -912,7 +957,7 @@
       "question": "Which route did the kernel choose, and which hops actually answered?",
       "sourcePath": "guides/route-evidence.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Next hop reads the kernel. Network path sends active probes and measures round trips from the source, not per-link delays."
       },
@@ -937,7 +982,7 @@
       "question": "What does a saved packet capture show about one conversation?",
       "sourcePath": "guides/pcap-reader.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "The built-in file reader contacts no captured endpoints. Payload reconstruction is opt-in and cannot decrypt traffic."
       },
@@ -962,7 +1007,7 @@
       "question": "What changed in the map between two observations?",
       "sourcePath": "guides/network-snapshots.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Snapshots are browser-local. A missing observation does not prove an outage, and map lines do not establish physical links."
       },
@@ -987,7 +1032,7 @@
       "section": "Evidence guide",
       "sourcePath": "guides/route-and-nmap-evidence.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "The workbench includes macOS probing, Nmap-to-map previews and snapshot comparison. Installed-tool and real intermediate-hop acceptance remain separate."
       },
@@ -1022,7 +1067,7 @@
         "public IP BGP origin"
       ],
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Inspect local socket owners on Linux and Windows where permitted. Open an eligible TCP listener in Diagnostics without retyping the port."
       },
@@ -1068,7 +1113,7 @@
       "question": "Which local process is using port 8080?",
       "sourcePath": "guides/local-listeners.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Linux and Windows owner details depend on permissions. macOS socket ownership is unavailable in this release."
       },
@@ -1094,12 +1139,12 @@
       "sourcePath": "guides/extensions.md",
       "lastModified": "2027-01-01",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
-        "detail": "Find 37 entries, six native workbenches and 21 managed companions. Install verified tools on demand or get the optional Chrome and Edge helper."
+        "detail": "Find 40 entries, six native workbenches and 21 managed companions. Install verified tools on demand or get the optional Chrome and Edge helper."
       },
       "highlights": [
-        "37 entries",
+        "40 entries",
         "Built-in tools",
         "Verified downloads on demand",
         "Host-specific setup"
@@ -1134,6 +1179,10 @@
       "keywords": [
         "Extension store",
         "install tools",
+        "Prometheus",
+        "Grafana",
+        "OpenTelemetry Collector",
+        "pp extensions list",
         "Tailscale",
         "Cloudflare Tunnel",
         "NetBird",
@@ -1159,7 +1208,9 @@
         "jq",
         "grpcurl",
         "gallery-dl",
-        "yt-dlp"
+        "yt-dlp",
+        "managed companions",
+        "extension library"
       ]
     },
     {
@@ -1176,7 +1227,7 @@
       "question": "How do I join a Headscale network without losing my existing Tailscale account?",
       "sourcePath": "guides/tailscale-headscale.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "The installed Tailscale client handles login and account switching. ProtoPeek does not administer the Headscale server."
       },
@@ -1208,24 +1259,28 @@
       "question": "Is NetBird using a direct connection or a relay for this peer?",
       "sourcePath": "guides/netbird-connection.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Inspect the installed NetBird client on demand. Reconnect requires an eligible saved profile. Enrollment stays in the native client."
       },
       "keywords": [
         "NetBird",
-        "P2P",
+        "NetBird P2P",
         "relayed",
         "ICE candidates",
         "DNS groups",
         "reconnect",
-        "daemon"
+        "daemon",
+        "WireGuard",
+        "peer relay",
+        "NetBird VPN"
       ],
       "sitemap": {
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2027-01-01"
+      "lastModified": "2027-01-01",
+      "extension": "netbird"
     },
     {
       "id": "private-networks",
@@ -1241,7 +1296,7 @@
       "question": "Does an online VPN peer mean my service is reachable?",
       "sourcePath": "guides/private-networks.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Filter peers and choose an address to prepare a connection or route draft. Sign-in stays with the installed client."
       },
@@ -1284,10 +1339,11 @@
         "Windows cloudflared service",
         "cloudflared",
         "ingress",
-        "quick tunnel"
+        "quick tunnel",
+        "Zero Trust"
       ],
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Review config writes and temporary Windows/Linux publishing before acting. Installed tools, supported native lifetimes and real provider accounts remain prerequisites."
       },
@@ -1322,7 +1378,8 @@
       "sitemap": {
         "changefreq": "weekly",
         "priority": "0.9"
-      }
+      },
+      "extension": "cloudflared"
     },
     {
       "id": "share-local-service",
@@ -1338,7 +1395,7 @@
       "question": "Who can reach my demo, and how do I end the session?",
       "sourcePath": "guides/share-local-service.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Foreground sharing needs a compatible native client on Windows or Linux. Leaving the page does not stop an accepted session."
       },
@@ -1362,7 +1419,7 @@
       "question": "Can I manage this download locally?",
       "section": "Stable feature",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Pasting stays local. Check link requests the page. Some sites need an optional media tool."
       },
@@ -1416,7 +1473,7 @@
       "question": "When do I need aria2, and why won’t a partial download resume?",
       "sourcePath": "guides/aria2-downloads.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "The built-in HTTP(S) engine uses one connection per file. Unfinished downloads stay with their original engine."
       },
@@ -1425,7 +1482,8 @@
         "changefreq": "monthly",
         "priority": "0.8"
       },
-      "lastModified": "2027-01-01"
+      "lastModified": "2027-01-01",
+      "extension": "aria2"
     },
     {
       "id": "download-and-share",
@@ -1441,7 +1499,7 @@
       "question": "How do I move a saved download from the queue to Local transfer?",
       "sourcePath": "guides/downloader.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Select the saved file in your browser and confirm the intended device. The recipient must approve the transfer."
       },
@@ -1467,7 +1525,7 @@
       "sourcePath": "guides/media-downloads.md",
       "lastModified": "2027-01-01",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Save media or pages with native Go or optional site engines. Review the result and select a saved file before sharing it."
       },
@@ -1505,15 +1563,15 @@
       "kind": "guide",
       "generator": "markdown",
       "group": "files",
-      "title": "Local transfer",
+      "title": "Local transfer: send files over a LAN or VPN",
       "documentTitle": "ProtoPeek Local Transfer | Direct LAN and VPN File Sharing",
-      "description": "Send files directly between ProtoPeek devices with LAN discovery, TLS encryption, receiver approval and SHA-256 receipts.",
+      "description": "Send files directly between devices with local discovery, TLS encryption and receiver approval. Compare SHA-256 or a raw IPFS content ID after delivery.",
       "question": "How can I send files to a nearby device or an existing VPN peer?",
       "section": "Files",
       "sourcePath": "guides/local-transfer.md",
       "lastModified": "2027-01-01",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Select files and a destination device on an existing LAN or VPN. The recipient reviews the offer before an encrypted transfer starts."
       },
@@ -1526,7 +1584,18 @@
       "sitemap": {
         "changefreq": "weekly",
         "priority": "0.8"
-      }
+      },
+      "keywords": [
+        "P2P transfer",
+        "P2P file sharing",
+        "peer to peer transfer",
+        "send files",
+        "LAN transfer",
+        "direct transfer",
+        "local file sharing",
+        "peer to peer",
+        "pp share"
+      ]
     },
     {
       "id": "file-checksums",
@@ -1542,7 +1611,7 @@
       "question": "Did the other device receive the exact file I intended to send?",
       "sourcePath": "guides/file-checksums.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "The transfer receipt compares streamed bytes. Authenticating the original release requires a separately trusted digest."
       },
@@ -1567,7 +1636,7 @@
       "section": "Agent connection",
       "sourcePath": "guides/ai-agents.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Browse 32 CLI and MCP tools before pairing. Use json_graph to explore supplied JSON, or inspect an app’s connections and review tab requests with read-only access."
       },
@@ -1591,7 +1660,14 @@
         "CLI",
         "stdio",
         "pairing",
-        "json_graph"
+        "json_graph",
+        "extensions_list",
+        "agent tools",
+        "agent tool",
+        "CLI tools",
+        "MCP tools",
+        "Model Context Protocol",
+        "MCP extensions_list"
       ]
     },
     {
@@ -1608,7 +1684,7 @@
       "section": "Stable core and controls",
       "sourcePath": "guides/settings.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "Workspace data links to browser exports and the host queue. Updates are manual; managed installs use their package manager."
       },
@@ -1651,7 +1727,7 @@
       "group": "direction",
       "title": "Feature roadmap",
       "documentTitle": "ProtoPeek Feature Roadmap: Shipped, Next & Gated",
-      "description": "See what shipped in ProtoPeek v0.12.1, compare earlier releases and review proposed work on recovery, compatibility and upgrade checks.",
+      "description": "See what shipped in ProtoPeek v0.13.0, compare earlier releases and review proposed work on recovery, compatibility and upgrade checks.",
       "question": "What can I use today, and what is still in development?",
       "section": "Roadmap",
       "sourcePath": "guides/feature-roadmap.md",
@@ -1659,7 +1735,7 @@
       "status": {
         "label": "Stable + proposals",
         "tone": "mixed",
-        "detail": "v0.12.1 is the published stable release. The recovery and compatibility proposals have no scheduled release dates."
+        "detail": "v0.13.0 is the published stable release. The recovery and compatibility proposals have no scheduled release dates."
       },
       "highlights": ["Published versions", "Current development", "Proposed workflows"],
       "visual": "roadmap",
@@ -1760,7 +1836,7 @@
       "section": "Workspace guide",
       "sourcePath": "guides/ui-overhaul-2026-09.md",
       "status": {
-        "label": "Stable · v0.12.1",
+        "label": "Stable · v0.13.0",
         "tone": "stable",
         "detail": "The six destinations include Extensions. Dated legacy Edge and source preview captures document the builds they were taken from."
       },
@@ -1792,6 +1868,1023 @@
         "priority": "0.6"
       },
       "lastModified": "2027-01-01"
+    },
+    {
+      "id": "tailscale",
+      "path": "/tailscale/",
+      "slug": "tailscale",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "publish",
+      "taskFor": "extensions",
+      "title": "Tailscale, TailScout and MagicDNS",
+      "documentTitle": "Tailscale, TailScout and MagicDNS | ProtoPeek",
+      "description": "Find a Tailscale device, distinguish direct and relayed paths, and open an HTTPS or gRPC draft using the peer’s MagicDNS name in ProtoPeek.",
+      "question": "How do I reach a service on a tailnet peer by name?",
+      "sourcePath": "guides/reference/tailscale.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "Inspect the installed client and prepare a service request. TailScout remains available as a standalone native app."
+      },
+      "keywords": [
+        "tailnet",
+        "wireguard",
+        "private VPN",
+        "Tailscale DNS",
+        "peer relay",
+        "DERP",
+        "Taildrop",
+        "exit node",
+        "tailscale status"
+      ],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "tailscale"
+    },
+    {
+      "id": "ipfs",
+      "path": "/ipfs-content-ids/",
+      "slug": "ipfs-content-ids",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "files",
+      "taskFor": "local-transfer",
+      "title": "IPFS content IDs for peer-to-peer transfers",
+      "documentTitle": "IPFS content IDs for peer-to-peer transfers | ProtoPeek",
+      "description": "Compare a file received directly over a LAN or VPN with a trusted raw CIDv1. Verify up to 2 MiB offline with pp share cid and compare the result with Kubo.",
+      "question": "How can I check a file without sending it to an IPFS gateway?",
+      "sourcePath": "guides/reference/ipfs.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "Small transfers have a raw CID and SHA-256. Larger transfers keep the SHA-256 receipt. No content is advertised on IPFS."
+      },
+      "keywords": [
+        "P2P",
+        "Web3",
+        "content addressing",
+        "Kubo",
+        "Bitswap",
+        "raw block",
+        "pp share cid",
+        "CIDv1",
+        "CID",
+        "CIDs",
+        "decentralized"
+      ],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01"
+    },
+    {
+      "id": "prometheus",
+      "path": "/prometheus/",
+      "slug": "prometheus",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "publish",
+      "taskFor": "extensions",
+      "title": "Prometheus readiness and scrape health",
+      "documentTitle": "Prometheus readiness and scrape health | ProtoPeek",
+      "description": "Send one Prometheus readiness request from ProtoPeek, compare process health with query readiness and trace a gap in recent dashboard samples.",
+      "question": "Is Prometheus ready for queries, and are its targets up?",
+      "sourcePath": "guides/reference/prometheus.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "An editable GET checks an existing Prometheus instance. Scrape configuration and storage stay on the server."
+      },
+      "keywords": ["metrics", "monitoring", "9090", "ready", "healthy", "scraping"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "prometheus"
+    },
+    {
+      "id": "grafana",
+      "path": "/grafana/",
+      "slug": "grafana",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "publish",
+      "taskFor": "extensions",
+      "title": "Grafana health and data sources",
+      "documentTitle": "Grafana health and data sources | ProtoPeek",
+      "description": "Check Grafana’s /api/health response in ProtoPeek. Recognize a login redirect and tell a working dashboard database from a reachable data source.",
+      "question": "Why does a healthy Grafana server show an empty panel?",
+      "sourcePath": "guides/reference/grafana.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The health endpoint describes the Grafana server. Test each dashboard data source separately."
+      },
+      "keywords": ["observability", "3000", "dashboard", "api health", "database"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "grafana"
+    },
+    {
+      "id": "otelcol-contrib",
+      "path": "/opentelemetry-collector/",
+      "slug": "opentelemetry-collector",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "publish",
+      "taskFor": "extensions",
+      "title": "OpenTelemetry Collector health checks",
+      "documentTitle": "OpenTelemetry Collector health checks | ProtoPeek",
+      "description": "Check the health_check extension on a running OpenTelemetry Collector. Verify its listener and path, then distinguish HTTP health from OTLP delivery.",
+      "question": "Which port reports Collector health, and what does it prove?",
+      "sourcePath": "guides/reference/otelcol-contrib.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The example uses a Collector distribution with health_check enabled. ProtoPeek sends no traces or metrics."
+      },
+      "keywords": [
+        "OTel",
+        "otelcol-contrib",
+        "OTLP",
+        "13133",
+        "health_check",
+        "telemetry",
+        "observability"
+      ],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "otelcol-contrib"
+    },
+    {
+      "id": "caddy",
+      "path": "/caddy/",
+      "slug": "caddy",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "publish",
+      "taskFor": "extensions",
+      "title": "Caddy reverse proxy upstreams",
+      "documentTitle": "Caddy reverse proxy upstreams | ProtoPeek",
+      "description": "Review a Caddy admin API request in ProtoPeek and compare upstream addresses and failures with a direct request to the application behind the proxy.",
+      "question": "Is the reverse proxy up while its application is down?",
+      "sourcePath": "guides/reference/caddy.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The managed Caddy CLI and the running Caddy service can be separate installations."
+      },
+      "keywords": ["2019", "admin api", "reverse proxy", "upstream"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "caddy"
+    },
+    {
+      "id": "docker",
+      "path": "/docker/",
+      "slug": "docker",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "publish",
+      "taskFor": "extensions",
+      "title": "Docker published ports and localhost",
+      "documentTitle": "Docker published ports and localhost | ProtoPeek",
+      "description": "Read docker port output, select the host side of a TCP mapping and test a container’s HTTP endpoint from the machine running ProtoPeek.",
+      "question": "Which port should I use to reach an application in Docker?",
+      "sourcePath": "guides/reference/docker.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The Docker engine owns port mappings. The extension prepares a request for an existing application."
+      },
+      "keywords": ["container", "port mapping", "localhost", "Docker Desktop"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "docker"
+    },
+    {
+      "id": "podman",
+      "path": "/podman/",
+      "slug": "podman",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "publish",
+      "taskFor": "extensions",
+      "title": "Podman ports and rootless containers",
+      "documentTitle": "Podman ports and rootless containers | ProtoPeek",
+      "description": "Interpret podman port output for a rootless container, account for a Podman machine on Windows or macOS and check the forwarded service in ProtoPeek.",
+      "question": "Why does a published container port refuse a connection?",
+      "sourcePath": "guides/reference/podman.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "Check the Podman account and machine before testing the host port. The setup guide leaves container state alone."
+      },
+      "keywords": ["port mapping", "podman machine", "container", "VM"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "podman"
+    },
+    {
+      "id": "kubectl",
+      "path": "/kubectl/",
+      "slug": "kubectl",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "publish",
+      "taskFor": "extensions",
+      "title": "kubectl port-forward for Kubernetes Services",
+      "documentTitle": "kubectl port-forward for Kubernetes Services | ProtoPeek",
+      "description": "Verify the managed kubectl client, review a Kubernetes port forward and check one pod through a temporary local endpoint in ProtoPeek.",
+      "question": "How do I test a Kubernetes Service through a local port?",
+      "sourcePath": "guides/reference/kubectl.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "Get installs the client. You choose the cluster, context, namespace and lifetime of the forward."
+      },
+      "keywords": ["K8s", "port forward", "cluster", "pod", "ingress"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "kubectl"
+    },
+    {
+      "id": "ngrok",
+      "path": "/ngrok/",
+      "slug": "ngrok",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "publish",
+      "taskFor": "extensions",
+      "title": "ngrok endpoints for a local demo",
+      "documentTitle": "ngrok endpoints for a local demo | ProtoPeek",
+      "description": "Check a development service before sharing it with ngrok. Compare private and external responses, review edge access and close the demo endpoint.",
+      "question": "How do I tell a local application error from an ngrok access check?",
+      "sourcePath": "guides/reference/ngrok.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "Use a separately installed agent and your own ngrok account. The guide never starts a tunnel."
+      },
+      "keywords": ["tunnel", "webhook", "temporary URL", "publish"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "ngrok"
+    },
+    {
+      "id": "openssh",
+      "path": "/openssh/",
+      "slug": "openssh",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "publish",
+      "taskFor": "extensions",
+      "title": "OpenSSH local port forwarding",
+      "documentTitle": "OpenSSH local port forwarding | ProtoPeek",
+      "description": "Follow both ends of an SSH local port forward. Check the loopback listener, test the HTTP service from ProtoPeek and diagnose an early disconnect.",
+      "question": "Which machine does localhost refer to inside an SSH forward?",
+      "sourcePath": "guides/reference/openssh.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The SSH client handles identity, authentication and forwarding. The workbench uses the local application endpoint."
+      },
+      "keywords": ["SSH tunnel", "localhost", "ssh client", "loopback"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "openssh"
+    },
+    {
+      "id": "openssl",
+      "path": "/openssl/",
+      "slug": "openssl",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "diagnostics",
+      "taskFor": "network-diagnostics",
+      "title": "OpenSSL and TLS certificate checks",
+      "documentTitle": "OpenSSL and TLS certificate checks | ProtoPeek",
+      "description": "Compare openssl s_client with ProtoPeek TLS diagnostics. Check the server name, certificate identity and trust roots when two clients disagree.",
+      "question": "Why can a TLS connection finish with a verification error?",
+      "sourcePath": "guides/reference/openssl.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "OpenSSL is an optional external client. The built-in certificate check works without installing it."
+      },
+      "keywords": ["s_client", "SNI", "hostname verification", "trust store"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "openssl"
+    },
+    {
+      "id": "wireshark",
+      "path": "/wireshark/",
+      "slug": "wireshark",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "network",
+      "taskFor": "network-workbench",
+      "title": "Wireshark capture and saved packets",
+      "documentTitle": "Wireshark capture and saved packets | ProtoPeek",
+      "description": "Choose between opening a PCAP in ProtoPeek and using Wireshark’s dumpcap helper. Check capture privileges and identify the right local interface.",
+      "question": "Do I need a capture driver to read an existing packet file?",
+      "sourcePath": "guides/reference/wireshark.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "Live capture depends on host permissions. Opening a saved PCAP or PCAPNG uses the built-in reader."
+      },
+      "keywords": ["dumpcap", "pcapng", "capture permissions", "driver"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "wireshark"
+    },
+    {
+      "id": "nmap",
+      "path": "/nmap/",
+      "slug": "nmap",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "network",
+      "taskFor": "network-workbench",
+      "title": "Nmap results and local listeners",
+      "documentTitle": "Nmap results and local listeners | ProtoPeek",
+      "description": "Reconcile a saved Nmap report from your lab with the listening addresses on a host. Compare time, port and address family before interpreting differences.",
+      "question": "Why can a local listener be absent from a network report?",
+      "sourcePath": "guides/reference/nmap.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "Compare existing observations in context. Listener tables come from the host operating system."
+      },
+      "keywords": ["inventory", "report", "local socket", "host evidence"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "nmap"
+    },
+    {
+      "id": "grpcurl",
+      "path": "/grpcurl/",
+      "slug": "grpcurl",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "protocols",
+      "taskFor": "grpc-workbench",
+      "title": "grpcurl service discovery and descriptors",
+      "documentTitle": "grpcurl service discovery and descriptors | ProtoPeek",
+      "description": "Compare grpcurl service names with the gRPC workbench in ProtoPeek. Read a local descriptor set offline when a deployment has reflection disabled.",
+      "question": "How do I compare the deployed service with a local descriptor?",
+      "sourcePath": "guides/reference/grpcurl.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The managed CLI runs in a terminal. Reflection requires an explicit request to a running service."
+      },
+      "keywords": ["protoset", "protobuf", "list methods", "grpcurl list"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "grpcurl"
+    },
+    {
+      "id": "grpc-health-probe",
+      "path": "/grpc-health-probe/",
+      "slug": "grpc-health-probe",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "protocols",
+      "taskFor": "grpc-workbench",
+      "title": "gRPC health probe and serving status",
+      "documentTitle": "gRPC health probe and serving status | ProtoPeek",
+      "description": "Compare overall and named gRPC health checks with grpc-health-probe. Distinguish missing health support from a server reporting NOT_SERVING.",
+      "question": "Why does a named health check fail on a reachable gRPC server?",
+      "sourcePath": "guides/reference/grpc-health-probe.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The probe checks the standard health RPC. Your server decides which service names are registered."
+      },
+      "keywords": ["grpc-health-probe", "grpc.health.v1", "readiness", "Health Check"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "grpc-health-probe"
+    },
+    {
+      "id": "jq",
+      "path": "/jq/",
+      "slug": "jq",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "protocols",
+      "taskFor": "http-workbench",
+      "title": "jq filters for JSON responses",
+      "documentTitle": "jq filters for JSON responses | ProtoPeek",
+      "description": "Translate a JSON Pointer from the ProtoPeek graph into a jq filter. Try a small array on standard input and extract strings locally in a shell.",
+      "question": "How can I select the same field from every item in an array?",
+      "sourcePath": "guides/reference/jq.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The managed jq executable reads standard input. Use the built-in graph to locate a field visually."
+      },
+      "keywords": ["jq filter", "array", "command line", "JSON extraction"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "jq"
+    },
+    {
+      "id": "yq",
+      "path": "/yq/",
+      "slug": "yq",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "protocols",
+      "taskFor": "http-workbench",
+      "title": "yq for reading YAML configuration",
+      "documentTitle": "yq for reading YAML configuration | ProtoPeek",
+      "description": "Read a nested YAML value with Mike Farah’s yq in ProtoPeek. Compare a configured service port with the actual host listener without editing the file.",
+      "question": "How can I check a YAML port value without changing the file?",
+      "sourcePath": "guides/reference/yq.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The example reads standard input and leaves your configuration unchanged."
+      },
+      "keywords": ["YAML query", "configuration", "filter YAML"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "yq"
+    },
+    {
+      "id": "xh",
+      "path": "/xh/",
+      "slug": "xh",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "protocols",
+      "taskFor": "http-workbench",
+      "title": "xh HTTP request previews",
+      "documentTitle": "xh HTTP request previews | ProtoPeek",
+      "description": "Preview an HTTP POST offline with xh. Compare JSON strings and numeric arguments with a ProtoPeek draft before sending anything to your local API.",
+      "question": "What JSON body will this shell command send?",
+      "sourcePath": "guides/reference/xh.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The offline command prints a preview. Review the method and body before reproducing it against a service."
+      },
+      "keywords": ["REST client", "CLI", "JSON body", "offline POST"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "xh"
+    },
+    {
+      "id": "doggo",
+      "path": "/doggo/",
+      "slug": "doggo",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "diagnostics",
+      "taskFor": "network-diagnostics",
+      "title": "doggo and DNS record types",
+      "documentTitle": "doggo and DNS record types | ProtoPeek",
+      "description": "Compare A and AAAA answers from a local resolver with doggo and ProtoPeek. Separate an empty IPv6 answer from a service connectivity failure.",
+      "question": "Do the IPv4 and IPv6 answers describe the same deployment?",
+      "sourcePath": "guides/reference/doggo.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The example needs a test resolver you control. DNS answers and connection results are independent observations."
+      },
+      "keywords": ["DNS client", "A AAAA", "IPv6", "resolver"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "doggo"
+    },
+    {
+      "id": "dnslookup",
+      "path": "/dnslookup/",
+      "slug": "dnslookup",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "diagnostics",
+      "taskFor": "network-diagnostics",
+      "title": "dnslookup and encrypted DNS transports",
+      "documentTitle": "dnslookup and encrypted DNS transports | ProtoPeek",
+      "description": "Use dnslookup with a resolver you manage. Compare conventional and encrypted DNS, and tell a TLS handshake failure from a negative DNS response.",
+      "question": "How do I compare system DNS with a DNS over HTTPS endpoint?",
+      "sourcePath": "guides/reference/dnslookup.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "Encrypted DNS is a capability of the optional CLI. The built-in resolver checks supply a baseline."
+      },
+      "keywords": ["DoH", "DoT", "DNS over TLS", "DNS over HTTPS", "NXDOMAIN"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "dnslookup"
+    },
+    {
+      "id": "websocat",
+      "path": "/websocat/",
+      "slug": "websocat",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "protocols",
+      "taskFor": "event-streams",
+      "title": "websocat WebSocket text messages",
+      "documentTitle": "websocat WebSocket text messages | ProtoPeek",
+      "description": "Send one line to a local WebSocket echo service with websocat. Compare the terminal output with message types, lengths and replies in ProtoPeek.",
+      "question": "Why can a line in a terminal differ from a WebSocket message?",
+      "sourcePath": "guides/reference/websocat.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The terminal session and Event streams each open their own connection. The example requires a local echo service."
+      },
+      "keywords": ["WebSocket CLI", "ws", "echo", "text frames"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "websocat"
+    },
+    {
+      "id": "nats",
+      "path": "/nats-cli/",
+      "slug": "nats-cli",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "publish",
+      "taskFor": "extensions",
+      "title": "NATS CLI subjects and subscriptions",
+      "documentTitle": "NATS CLI subjects and subscriptions | ProtoPeek",
+      "description": "Use the managed NATS CLI with a disposable local server. Subscribe to one subject, publish a test message and check what a late subscriber misses.",
+      "question": "Why did a connected NATS subscriber miss a message?",
+      "sourcePath": "guides/reference/nats.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "Get installs the NATS client only. Use an isolated test account for messages and subscriptions."
+      },
+      "keywords": ["natscli", "pub sub", "broker", "messaging", "4222"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "nats"
+    },
+    {
+      "id": "k6",
+      "path": "/k6/",
+      "slug": "k6",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "protocols",
+      "taskFor": "http-workbench",
+      "title": "k6 checks for a local HTTP fixture",
+      "documentTitle": "k6 checks for a local HTTP fixture | ProtoPeek",
+      "description": "Run a single k6 iteration against your own HTTP fixture and check the status and exact response body before interpreting a timing result.",
+      "question": "Did the request finish quickly because the handler returned an error?",
+      "sourcePath": "guides/reference/k6.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The example uses one local request. Review k6 scripts before executing them on your machine."
+      },
+      "keywords": ["load test", "Grafana k6", "performance", "script"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "k6"
+    },
+    {
+      "id": "oha",
+      "path": "/oha/",
+      "slug": "oha",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "protocols",
+      "taskFor": "http-workbench",
+      "title": "oha HTTP timing and status counts",
+      "documentTitle": "oha HTTP timing and status counts | ProtoPeek",
+      "description": "Take three serial HTTP samples against a local fixture with oha. Review status counts and connection reuse before comparing response times.",
+      "question": "What can a small serial HTTP sample tell me?",
+      "sourcePath": "guides/reference/oha.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "Run the optional CLI explicitly against an approved test fixture. Short samples are useful for checking the setup."
+      },
+      "keywords": ["benchmark", "HTTP latency", "performance"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "oha"
+    },
+    {
+      "id": "vegeta",
+      "path": "/vegeta/",
+      "slug": "vegeta",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "protocols",
+      "taskFor": "http-workbench",
+      "title": "Vegeta reports and latency percentiles",
+      "documentTitle": "Vegeta reports and latency percentiles | ProtoPeek",
+      "description": "Read a saved Vegeta result locally. Compare status codes, errors, median and p95 latency between HTTP tests without sending another request.",
+      "question": "Did latency change, or did the mix of responses change?",
+      "sourcePath": "guides/reference/vegeta.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The report command reads an existing local file. Treat recorded responses as private data."
+      },
+      "keywords": ["load testing", "p95", "benchmark", "results.bin"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "vegeta"
+    },
+    {
+      "id": "rclone",
+      "path": "/rclone/",
+      "slug": "rclone",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "files",
+      "taskFor": "local-transfer",
+      "title": "rclone folder comparisons",
+      "documentTitle": "rclone folder comparisons | ProtoPeek",
+      "description": "Compare two directories with rclone check, interpret missing files and choose when to use a trusted SHA-256 receipt for a single transfer.",
+      "question": "How do I compare two folders without syncing them?",
+      "sourcePath": "guides/reference/rclone.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The local example needs no provider connection. Remote storage credentials stay in rclone."
+      },
+      "keywords": ["storage", "remote", "sync", "rclone check"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "rclone"
+    },
+    {
+      "id": "yt-dlp",
+      "path": "/yt-dlp/",
+      "slug": "yt-dlp",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "files",
+      "taskFor": "media-downloads",
+      "title": "yt-dlp video formats and downloads",
+      "documentTitle": "yt-dlp video formats and downloads | ProtoPeek",
+      "description": "Choose a media format in ProtoPeek and find out when yt-dlp needs FFmpeg or Deno. Check missing audio, extraction errors and the destination folder.",
+      "question": "Which helpers do I need for a video with audio?",
+      "sourcePath": "guides/reference/yt-dlp.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "Use sources you have permission to save. Media support varies by source, host and available helpers."
+      },
+      "keywords": ["video download", "extractor", "audio track", "ytdlp"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "yt-dlp"
+    },
+    {
+      "id": "gallery-dl",
+      "path": "/gallery-dl/",
+      "slug": "gallery-dl",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "files",
+      "taskFor": "media-downloads",
+      "title": "gallery-dl image collections",
+      "documentTitle": "gallery-dl image collections | ProtoPeek",
+      "description": "Choose between a direct image, page inspection and a gallery-dl collection. Check the saved files and identify incomplete results in ProtoPeek.",
+      "question": "When do I need a gallery extractor to save a collection?",
+      "sourcePath": "guides/reference/gallery-dl.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The helper supports selected sources. Use the publisher’s export option for private collections."
+      },
+      "keywords": ["gallery album", "gallery download", "gallerydl"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "gallery-dl"
+    },
+    {
+      "id": "deno",
+      "path": "/deno/",
+      "slug": "deno",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "files",
+      "taskFor": "media-downloads",
+      "title": "Deno for media downloads",
+      "documentTitle": "Deno for media downloads | ProtoPeek",
+      "description": "Check Deno availability in ProtoPeek and identify when yt-dlp needs a JavaScript runtime. Separate extraction failures from a later audio merge error.",
+      "question": "Why does a media job ask for a JavaScript runtime?",
+      "sourcePath": "guides/reference/deno.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The managed runtime supports media extraction. Ordinary direct HTTP downloads work without it."
+      },
+      "keywords": ["JavaScript runtime", "EJS", "yt-dlp helper"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "deno"
+    },
+    {
+      "id": "ffmpeg",
+      "path": "/ffmpeg/",
+      "slug": "ffmpeg",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "files",
+      "taskFor": "media-downloads",
+      "title": "FFmpeg audio, video and container formats",
+      "documentTitle": "FFmpeg audio, video and container formats | ProtoPeek",
+      "description": "Check when ProtoPeek needs FFmpeg to combine separate tracks. Diagnose a silent video, an incomplete merge or a container your player cannot read.",
+      "question": "Why did a video download finish without sound?",
+      "sourcePath": "guides/reference/ffmpeg.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "Merging streams and selecting a source format are separate stages of a media job."
+      },
+      "keywords": ["muxing", "codec", "merge audio", "MP4"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "ffmpeg"
+    },
+    {
+      "id": "codex",
+      "path": "/codex-cli/",
+      "slug": "codex-cli",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "preferences",
+      "taskFor": "ai-agents",
+      "title": "Codex CLI with ProtoPeek MCP",
+      "documentTitle": "Codex CLI with ProtoPeek MCP | ProtoPeek",
+      "description": "Connect Codex CLI to a local ProtoPeek MCP server, check discovery with codex mcp list and review a read-only extension lookup in the workbench.",
+      "question": "Which local process and pairing file does Codex CLI use?",
+      "sourcePath": "guides/reference/codex.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The profile generates a TOML fragment. The client launches ProtoPeek over stdio."
+      },
+      "keywords": ["OpenAI", "MCP server", "TOML", "stdio"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "codex"
+    },
+    {
+      "id": "claude-code",
+      "path": "/claude-code/",
+      "slug": "claude-code",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "preferences",
+      "taskFor": "ai-agents",
+      "title": "Claude Code MCP setup and project approval",
+      "documentTitle": "Claude Code MCP setup and project approval | ProtoPeek",
+      "description": "Review a local ProtoPeek server definition in Claude Code, resolve pending project approval and confirm which workbench handled a read-only call.",
+      "question": "Why is a configured MCP server still waiting for approval?",
+      "sourcePath": "guides/reference/claude-code.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "Claude Code handles project trust. The workbench controls pairing and permission to write."
+      },
+      "keywords": ["Anthropic", "pending approval", "WSL", "mcpServers"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "claude-code"
+    },
+    {
+      "id": "gemini-cli",
+      "path": "/gemini-cli/",
+      "slug": "gemini-cli",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "preferences",
+      "taskFor": "ai-agents",
+      "title": "Gemini CLI MCP servers and folder trust",
+      "documentTitle": "Gemini CLI MCP servers and folder trust | ProtoPeek",
+      "description": "Add a local ProtoPeek server to Gemini CLI. Check folder trust, configuration scope and process paths when the server is missing or disconnected.",
+      "question": "Which Gemini CLI settings apply in this folder?",
+      "sourcePath": "guides/reference/gemini-cli.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The client decides which configuration to load. Test discovery with the local catalog before making a request."
+      },
+      "keywords": ["Google", "MCP client", "mcpServers", "workspace"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "gemini-cli"
+    },
+    {
+      "id": "opencode",
+      "path": "/opencode/",
+      "slug": "opencode",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "preferences",
+      "taskFor": "ai-agents",
+      "title": "OpenCode local MCP configuration",
+      "documentTitle": "OpenCode local MCP configuration | ProtoPeek",
+      "description": "Configure ProtoPeek as a local MCP server in OpenCode. Check the command array, environment and pairing file, then verify the workbench version.",
+      "question": "What belongs in the OpenCode mcp configuration?",
+      "sourcePath": "guides/reference/opencode.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The OpenCode profile prepares a local process definition. No hosted ProtoPeek relay is required."
+      },
+      "keywords": ["stdio", "opencode.json", "MCP server", "environment"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "opencode"
+    },
+    {
+      "id": "ollama",
+      "path": "/ollama/",
+      "slug": "ollama",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "preferences",
+      "taskFor": "ai-agents",
+      "title": "Ollama model discovery over HTTP",
+      "documentTitle": "Ollama model discovery over HTTP | ProtoPeek",
+      "description": "Check the /api/tags endpoint on a local Ollama server. Inspect the models array in ProtoPeek and distinguish an empty inventory from a connection error.",
+      "question": "Which models does this Ollama server have installed?",
+      "sourcePath": "guides/reference/ollama.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The prepared GET lists models. It does not pull weights or generate text."
+      },
+      "keywords": ["11434", "LLM", "model list", "api tags"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "ollama"
+    },
+    {
+      "id": "lm-studio",
+      "path": "/lm-studio/",
+      "slug": "lm-studio",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "preferences",
+      "taskFor": "ai-agents",
+      "title": "LM Studio model lists and MCP setup",
+      "documentTitle": "LM Studio model lists and MCP setup | ProtoPeek",
+      "description": "Check LM Studio’s OpenAI-compatible model list from ProtoPeek, then configure the reverse connection so LM Studio can use local MCP tools.",
+      "question": "Why does the model endpoint work while MCP tools are missing?",
+      "sourcePath": "guides/reference/lm-studio.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "HTTP model discovery and stdio tool pairing have independent addresses, permissions and lifetimes."
+      },
+      "keywords": ["OpenAI compatible", "v1 models", "1234", "LMStudio"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "lm-studio"
+    },
+    {
+      "id": "chatgpt",
+      "path": "/chatgpt-web/",
+      "slug": "chatgpt-web",
+      "kind": "guide",
+      "generator": "markdown",
+      "group": "preferences",
+      "taskFor": "ai-agents",
+      "title": "ChatGPT web and local diagnostic summaries",
+      "documentTitle": "ChatGPT web and local diagnostic summaries | ProtoPeek",
+      "description": "Describe a local API problem in ChatGPT web using a minimal example. Review what stays private and when a paired local CLI client is appropriate.",
+      "question": "How do I explain an HTTP symptom without sharing the request?",
+      "sourcePath": "guides/reference/chatgpt.md",
+      "status": {
+        "label": "Stable · v0.13.0",
+        "tone": "stable",
+        "detail": "The external link and example prompt include no workbench results. You control anything pasted into a hosted conversation."
+      },
+      "keywords": ["companion prompt", "OpenAI", "redaction", "hosted chat"],
+      "sitemap": {
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      "lastModified": "2027-01-01",
+      "extension": "chatgpt"
     }
   ],
   "currentCapabilities": [
@@ -1823,7 +2916,7 @@
       "id": "agent-file-status",
       "label": "Local CLI and MCP",
       "guide": "ai-agents",
-      "summary": "v0.12.1 provides 32 local tools including json_graph, desktop_inspect and site_inspect. Inspect a link with download_inspect or check one download_queue job. With writes enabled, download_add supports files and media ranges."
+      "summary": "v0.13.0 provides 32 local tools including json_graph, desktop_inspect and site_inspect. Inspect a link with download_inspect or check one download_queue job. With writes enabled, download_add supports files and media ranges."
     },
     {
       "id": "media-downloads",
@@ -1889,7 +2982,7 @@
       "id": "extension-library",
       "label": "Optional extension library",
       "guide": "extensions",
-      "summary": "v0.12.1 offers 21 managed companions including kubectl. Choose Get to install one, or filter by Installed to remove a verified copy. Opening the library never installs a tool."
+      "summary": "v0.13.0 offers 21 managed companions including kubectl. Choose Get to install one, or filter by Installed to remove a verified copy. Opening the library never installs a tool."
     }
   ]
 }

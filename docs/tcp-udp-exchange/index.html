@@ -34,6 +34,7 @@
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Compare TCP and UDP replies","description":"Check a local echo service with a three-byte payload. Compare TCP streams and UDP datagrams, then interpret partial reads, missing replies and byte limits.","url":"https://protopeek.shreyam1008.com.np/tcp-udp-exchange/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/tcp-udp-exchange/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/tcp-udp-exchange.md","keywords":["TCP exchange","UDP exchange","echo","UTF-8","hex bytes","datagram"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Network diagnostics","item":"https://protopeek.shreyam1008.com.np/network-diagnostics/"},{"@type":"ListItem","position":4,"name":"Compare TCP and UDP replies","item":"https://protopeek.shreyam1008.com.np/tcp-udp-exchange/"}]}}</script>
+
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,8 +70,9 @@
               <p>Why did my echo service accept bytes but return a partial reply?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.12.1
+      <i aria-hidden="true"></i>Stable · v0.13.0
     </span>
+
 
 
             </div>
@@ -81,10 +83,12 @@
 
 
 
+
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
                 <p>Use <strong>Network → Diagnostics</strong> for a small exchange with a test service whose wire format you know. A TCP service reads a stream of bytes. A UDP service receives individual datagrams. Even when both use the same port number, they are separate endpoints.</p>
+<p><a href="https://www.rfc-editor.org/rfc/rfc9293.html" rel="noreferrer" target="_blank">TCP</a> preserves byte order but leaves message boundaries to the application. One write can arrive in several reads. <a href="https://www.rfc-editor.org/rfc/rfc768.html" rel="noreferrer" target="_blank">UDP</a> preserves datagram boundaries; delivery and ordering are up to the application.</p>
 <h2 id="check-a-local-echo-fixture">Check a local echo fixture</h2>
 <p>Suppose you run two echo fixtures on your own computer: a TCP server on <code>127.0.0.1:9001</code> that echoes one line and closes, and a UDP server on <code>127.0.0.1:9002</code> that echoes one datagram. Use the ports configured for your fixtures. ProtoPeek does not start the servers.</p>
 <ol><li><div class="pp-doc-list-title">Choose <strong>TCP exchange</strong> and enter <code>127.0.0.1:9001</code> as the target.</div><p>Use <code>host:port</code>, without a URL scheme. These exchanges do not negotiate TLS or construct an HTTP request.</p></li><li><div class="pp-doc-list-title">Choose <strong>Hex bytes</strong> under <strong>Payload encoding</strong>, enter <code>48 69 0a</code> and select <strong>Run diagnostic</strong>.</div><p>This sends the two letters <code>Hi</code> followed by a line feed. A matching echo shows three bytes sent, three received and <code>48690a</code> under <strong>Hexadecimal bytes</strong>.</p></li><li><div class="pp-doc-list-title">Switch to <strong>UDP exchange</strong> and use <code>127.0.0.1:9002</code>.</div><p>Check the encoding and payload again before running. The same three bytes now make up one datagram. ProtoPeek reads one reply.</p></li></ol>
@@ -141,7 +145,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

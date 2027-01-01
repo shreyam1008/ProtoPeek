@@ -23,6 +23,7 @@ type PublicPage = {
   generator: string;
   group?: string;
   taskFor?: string;
+  extension?: string;
   sourcePath?: string;
   lastModified?: string;
   title: string;
@@ -139,11 +140,38 @@ describe('connected public feature guides', () => {
     }
   });
 
+  it('covers each extension once with an example and an external reference', () => {
+    const catalog = ['community-catalog', 'extension-manifest'].flatMap(
+      (file) =>
+        JSON.parse(readRepositoryFile(`web/src/console/${file}.json`)) as Array<{ id: string }>
+    );
+    const expected = new Set([
+      ...catalog.map(({ id }) => id),
+      'yt-dlp',
+      'gallery-dl',
+      'deno',
+      'ffmpeg',
+    ]);
+    const pages = generatedPages.filter((page) => page.extension);
+    expect(pages.map((page) => page.extension).sort()).toEqual([...expected].sort());
+    const hub = parseHtml('docs/docs/index.html');
+    const extensions = parseHtml('docs/extensions/index.html');
+    for (const page of pages) {
+      const link = `a[href="${page.path}"]`;
+      expect(hub.querySelectorAll(`#extension-index ${link}`)).toHaveLength(1);
+      expect(extensions.querySelector(`.pp-task-guides ${link}`)).not.toBeNull();
+      const prose = parseHtml(`docs/${page.slug}/index.html`).querySelector('.pp-doc-prose');
+      expect(prose?.querySelectorAll('h2').length, page.id).toBeGreaterThan(1);
+      expect(prose?.querySelector('a[href^="https://"]'), page.id).not.toBeNull();
+      expect(prose?.querySelector('code, strong'), page.id).not.toBeNull();
+    }
+  });
+
   it('links installed clients, peer drafts and tab-local monitoring from their parent guides', () => {
     const hub = parseHtml('docs/docs/index.html');
     const tools = Array.from(hub.querySelectorAll('#tools a'));
     for (const [label, slug] of [
-      ['Tailscale', 'tailscale-headscale'],
+      ['Tailscale', 'tailscale'],
       ['NetBird', 'netbird-connection'],
     ]) {
       expect(tools.find((link) => link.textContent === label)?.getAttribute('href')).toBe(
@@ -181,7 +209,12 @@ describe('connected public feature guides', () => {
     expect(overview?.group).toBe(page.group);
     const parent = parseHtml(`docs/${overview?.slug}/index.html`);
     const related = parent.querySelector(`nav[aria-label="Task guides"] a[href="${page.path}"]`);
-    expect(related?.textContent).toBe(page.title);
+    if (page.extension && page.taskFor === 'extensions') {
+      expect(related?.getAttribute('title')).toBe(page.title);
+      expect(related?.textContent).toBeTruthy();
+    } else {
+      expect(related?.textContent).toBe(page.title);
+    }
     if (page.status?.tone === 'current') {
       expect(related?.parentElement?.textContent).toContain(page.status.label);
     }
@@ -403,7 +436,7 @@ describe('connected public feature guides', () => {
     expect(text).toContain('Safe resume requires a strong ETag');
     expect(text).toContain('Native-client/account acceptance remains separate');
     expect(text).toContain(
-      'Standard v0.12.1 builds include aria2 on Windows x64 and Linux x64, arm64 and x86'
+      'Standard v0.13.0 builds include aria2 on Windows x64 and Linux x64, arm64 and x86'
     );
     expect(text).toContain('Headscale administration and integrated sign-in/elevation');
     expect(text).not.toContain(

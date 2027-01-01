@@ -1,5 +1,41 @@
 # ProtoPeek distribution log
 
+## v0.13.0 release checkpoint — 1 January 2027
+
+[v0.13.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0) was published from `c0ba9a5bc18bc14eecbf913de953afe5ecc5c681` (release `506411197`).
+All 25 public files matched the verified draft. Verified 23 attestations
+against the tag and source, plus eight SPDX inventories.
+
+| Channel | Verification |
+| --- | --- |
+| Source and packaging | [Workflows](https://github.com/shreyam1008/ProtoPeek/pull/53), [master](https://github.com/shreyam1008/ProtoPeek/actions/runs/53131236326) and [release](https://github.com/shreyam1008/ProtoPeek/actions/runs/53132032177) passed, including the Snap lifecycle. |
+| Direct installers | [Draft](https://github.com/shreyam1008/ProtoPeek/actions/runs/53133141455) and [public](https://github.com/shreyam1008/ProtoPeek/actions/runs/53133742562) checks passed fresh installation and v0.12.1 upgrades on Linux x64 and Windows x64. Both macOS archives passed static checks. Native macOS direct installation and upgrade remain pending. |
+| Homebrew | [Formula](https://github.com/shreyam1008/homebrew-tap/pull/14) and [main CI](https://github.com/shreyam1008/homebrew-tap/actions/runs/53134567289) passed on Linux and macOS. |
+| Scoop | [Manifest](https://github.com/shreyam1008/scoop-bucket/pull/26) and [Windows CI](https://github.com/shreyam1008/scoop-bucket/actions/runs/53134421907) passed. |
+| APT | [Publication](https://github.com/shreyam1008/ProtoPeek/actions/runs/53133696511) and [Ubuntu install, upgrade and removal](https://github.com/shreyam1008/ProtoPeek/actions/runs/53134079351) passed. Verified both signatures, all six indexes and three package hashes. |
+| Microsoft Store | Verified the [x64 candidate](https://github.com/shreyam1008/ProtoPeek/actions/runs/53133696428) against the release archive. Submission and certification remain pending. |
+| WinGet community repository | The [Windows Server 2025 x64 check](https://github.com/shreyam1008/ProtoPeek/actions/runs/53134687742) validated the two local manifests with WinGet 1.30.320. No public listing yet. |
+
+For the WinGet candidate, `winget install --manifest` replaced v0.12.1 in place
+and retained one registration. Fresh installation and removal also passed.
+Both `pp.exe` and `protopeek.exe` matched the release hashes after each install.
+The separate [`winget upgrade --manifest` check](https://github.com/shreyam1008/ProtoPeek/actions/runs/53134184741)
+could not identify the installed local package. Community-source upgrades and
+native x86 and arm64 installation remain unverified.
+
+On Linux, `pp update` installed both commands byte for byte from the verified
+public archive. A v0.12.1 profile retained a saved HTTP request and a completed
+download. The direct CLI, paired CLI and MCP returned identical extension data.
+All 15 standalone managed commands ran with the published Linux client,
+including a gRPC health probe, a WebSocket exchange and local file comparisons.
+The Linux package ran against loopback HTTP, gRPC, WebSocket, SSE and Cap’n Proto
+services. Chromium, Firefox, paired CLI and MCP exercised Prometheus 3.17.0,
+Grafana 13.4.1 and OpenTelemetry Collector Contrib 0.167.0 locally. Device
+names and multipath locations used fixtures. The Linux networking job checked
+Tailscale 1.106.6, Headscale peers, NetBird and direct transfers with a raw CID.
+Kubo 0.43.2 agreed offline at 0, 3, 262,144 and 2,097,152 bytes.
+See the [screenshot record](screenshots.json).
+
 ## v0.12.1 release checkpoint — 1 January 2027
 
 [v0.12.1](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1) was published from `90d86245f61210e4a47390f999332cb67328cc6c` (release `506296418`).

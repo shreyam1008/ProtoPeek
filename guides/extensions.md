@@ -1,10 +1,16 @@
 # Optional tools with Extensions
 
-**ProtoPeek v0.12.1** has **37 entries**, six native workbenches and
+**ProtoPeek v0.13.0** has **40 entries**, six native workbenches and
 **21 managed companions**, including kubectl. Availability depends on the host
 operating system and architecture. Native-client/account acceptance remains separate.
 
 ## Start with what you need
+
+Use the [extension index](https://protopeek.shreyam1008.com.np/docs/#extension-index)
+to look up a name, read a worked example and check the vendor documentation.
+For example, compare [Docker port mappings](reference/docker.md) with
+[Podman](reference/podman.md), check a [Prometheus target](reference/prometheus.md)
+or try [jq on a local JSON response](reference/jq.md).
 
 Open **Extensions** or use **Find anything**. Try `filter JSON`, `gallery album`
 or `get kubectl`. Search results take you to a tool without installing it.
@@ -48,7 +54,7 @@ scan, capture, sign-in flow, model download or service. Cancelling a slow check 
 an OS filesystem lookup already waiting may still finish.
 
 Choose **Guide** to walk through the controls and prerequisites of the selected tool.
-Standard v0.12.1 builds include aria2 on Windows x64 and Linux x64, arm64 and x86.
+Standard v0.13.0 builds include aria2 on Windows x64 and Linux x64, arm64 and x86.
 Start a download to prepare it offline. For earlier lightweight Windows
 releases such as v0.9.0, the Store package builder included the verified
 offline ZIP inside the MSIX. See the
@@ -115,7 +121,8 @@ controls. It does not prove that your installed tool, account, permissions or en
 
 Choose the tool name to see requirements and supported actions. For a VPN client, capture driver or externally managed CLI, use the listed vendor installer or host package manager, then return to the entry and check the host.
 
-## Fourteen guided entries
+<a id="fourteen-guided-entries"></a>
+## Guided tools and clients
 
 These entries are setup and handoff paths.
 Command examples are static text to review, copy and run yourself; opening a guide does not start
@@ -159,8 +166,7 @@ and server startup are separate native actions; no model is downloaded by openin
 
 ## Check a local service
 
-**Current source · v0.13.0 candidate:** The library has 40 entries. Three new endpoint
-guides prepare local HTTP requests. Search for the tool, choose **Set up**, check the
+These three endpoint guides prepare local HTTP requests. Search for the tool, choose **Set up**, check the
 host, port and path, then **Open HTTP draft**. Only **Send** contacts the service.
 
 | Tool | Example GET | What to look for |

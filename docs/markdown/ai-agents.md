@@ -4,9 +4,15 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/ai-agents/)
 
-**Stable · v0.12.1.** Browse 32 CLI and MCP tools before pairing. Use json_graph to explore supplied JSON, or inspect an app’s connections and review tab requests with read-only access.
+**Stable · v0.13.0.** Browse 32 CLI and MCP tools before pairing. Use json_graph to explore supplied JSON, or inspect an app’s connections and review tab requests with read-only access.
 
-**ProtoPeek v0.12.1** has 32 local tools available through MCP over stdio and `pp agent`.
+The [Model Context Protocol](https://modelcontextprotocol.io/docs/learn/architecture)
+lets a client discover tools, inspect input schemas and request a specific
+operation. Here the client starts `protopeek mcp` as a local process. Pairing
+selects a running workbench. A hosted model can still receive tool results
+through your client, so review its privacy settings before using private data.
+
+**ProtoPeek v0.13.0** has 32 local tools available through MCP over stdio and `pp agent`.
 
 After [pairing](#connect-and-watch), use the read-only `json_graph` tool to find
 a field in supplied JSON. Pass `source` as a string to preserve numeric tokens
@@ -237,7 +243,7 @@ pp agent schema network_diagnose
 
 Discovery works before pairing. In search results, `writes: true` means a tool can change state. For HTTP, GET, HEAD and OPTIONS remain available with read-only pairing. Other methods require write access.
 
-**Current source · v0.13.0 candidate:** `pp extensions list` returns the same
+`pp extensions list` returns the same
 catalog as `echo '{}' | pp agent call extensions_list` or the MCP `extensions_list`
 tool. The direct command works offline without pairing. Use `extensions` for
 `extension_inspect` IDs, `managedIds` for companion IDs, and `exampleGETs` for
@@ -278,7 +284,7 @@ during initialization and by `workbench_info`. Ctrl+C or MCP cancellation stops 
 | `tailnet_inspect` | Installed Tailscale status and peers | Inspection |
 | `managed_tools` | Local status and versions of downloadable companions | Inspection |
 | `network_diagnose` | System DNS, a TLS handshake, or offline subnet math | One explicit target |
-| `extensions_list` | Original extension IDs and integration levels; use `managed_tools` for companion availability | Inspection, no host lookup |
+| `extensions_list` | Integration levels, managed IDs and health request examples; use `managed_tools` for local availability | Inspection, no host lookup |
 | `extension_inspect` | One selected entry’s CLI-location evidence; ChatGPT web remains external | Inspection, explicit host lookup for detectable entries |
 | `download_queue` | Engine health, counts and job evidence, optionally by `id` | Inspection |
 | `download_inspect` | Check one URL for response kind and media, file and stream counts | Inspection with one explicit GET |
@@ -373,3 +379,13 @@ did not run.
 
 See the [roadmap](https://protopeek.shreyam1008.com.np/feature-roadmap/), [HTTP workbench](https://protopeek.shreyam1008.com.np/http-workbench/),
 [Downloader](https://protopeek.shreyam1008.com.np/downloader/) and [settings](https://protopeek.shreyam1008.com.np/settings/).
+
+## Task guides
+
+- [Codex CLI with ProtoPeek MCP](https://protopeek.shreyam1008.com.np/codex-cli/) — Stable · v0.13.0
+- [Claude Code MCP setup and project approval](https://protopeek.shreyam1008.com.np/claude-code/) — Stable · v0.13.0
+- [Gemini CLI MCP servers and folder trust](https://protopeek.shreyam1008.com.np/gemini-cli/) — Stable · v0.13.0
+- [OpenCode local MCP configuration](https://protopeek.shreyam1008.com.np/opencode/) — Stable · v0.13.0
+- [Ollama model discovery over HTTP](https://protopeek.shreyam1008.com.np/ollama/) — Stable · v0.13.0
+- [LM Studio model lists and MCP setup](https://protopeek.shreyam1008.com.np/lm-studio/) — Stable · v0.13.0
+- [ChatGPT web and local diagnostic summaries](https://protopeek.shreyam1008.com.np/chatgpt-web/) — Stable · v0.13.0

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IPFS content IDs for peer-to-peer transfers | ProtoPeek</title>
+    <meta name="description" content="Compare a file received directly over a LAN or VPN with a trusted raw CIDv1. Verify up to 2 MiB offline with pp share cid and compare the result with Kubo." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/ipfs-content-ids/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/ipfs-content-ids.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="IPFS content IDs for peer-to-peer transfers | ProtoPeek" />
+    <meta property="og:description" content="Compare a file received directly over a LAN or VPN with a trusted raw CIDv1. Verify up to 2 MiB offline with pp share cid and compare the result with Kubo." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/ipfs-content-ids/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="IPFS content IDs for peer-to-peer transfers | ProtoPeek" />
+    <meta name="twitter:description" content="Compare a file received directly over a LAN or VPN with a trusted raw CIDv1. Verify up to 2 MiB offline with pp share cid and compare the result with Kubo." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"IPFS content IDs for peer-to-peer transfers","description":"Compare a file received directly over a LAN or VPN with a trusted raw CIDv1. Verify up to 2 MiB offline with pp share cid and compare the result with Kubo.","url":"https://protopeek.shreyam1008.com.np/ipfs-content-ids/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/ipfs-content-ids/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/reference/ipfs.md","keywords":["P2P","Web3","content addressing","Kubo","Bitswap","raw block","pp share cid","CIDv1","CID","CIDs","decentralized"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Local transfer: send files over a LAN or VPN","item":"https://protopeek.shreyam1008.com.np/local-transfer/"},{"@type":"ListItem","position":4,"name":"IPFS content IDs for peer-to-peer transfers","item":"https://protopeek.shreyam1008.com.np/ipfs-content-ids/"}]}}</script>
+
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/local-transfer/">Local transfer: send files over a LAN or VPN</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">IPFS content IDs for peer-to-peer transfers</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">IPFS content IDs for peer-to-peer transfers</h1>
+              <p>How can I check a file without sending it to an IPFS gateway?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.13.0
+    </span>
+
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p><a href="https://docs.ipfs.tech/concepts/content-addressing/" rel="noreferrer" target="_blank">IPFS</a> names content by its representation. A content identifier (CID) describes how to interpret and verify a block of bytes. A URL tells you where to ask for data. A CID lets you check a copy even when it arrived by another route.</p>
+<h2 id="where-the-peers-connect">Where the peers connect</h2>
+<p>In <strong>Files → Local transfer</strong>, the receiving device starts a temporary HTTPS listener. The sender uses a nearby announcement or the receiver&#39;s connection text, checks the session fingerprint and sends an offer. The receiver chooses whether to accept. The file travels between the devices over the available LAN or VPN route. A VPN can relay traffic. There is no ProtoPeek file server in the middle.</p>
+<p>The <strong>session fingerprint</strong> identifies the receiving certificate. The <strong>raw CID</strong> identifies the transferred bytes. A trusted fingerprint helps avoid sending the file to the wrong device. A trusted CID helps avoid using the wrong file.</p>
+<h2 id="check-a-copy-independently">Check a copy independently</h2>
+<ol><li><div class="pp-doc-list-title">Ask the sender to run <code>pp share cid example.txt</code> and give you the result over a trusted channel.</div></li><li><div class="pp-doc-list-title"><a href="/local-transfer/">Send and accept the file</a>. Open <strong>SHA-256</strong> on the completed transfer and choose <strong>Copy raw CID</strong>.</div></li><li><div class="pp-doc-list-title">Compare the whole string. To recheck a saved file, run <code>pp share cid -expect CID example.txt</code> with the expected ID. A mismatch exits 1.</div></li></ol>
+<p>For the three bytes <code>abc</code>, the result is <code>bafkreif2pall7dybz7vecqka3zo24irdwabwdi4wc55jznaq75q7eaavvu</code>. A trailing newline changes it. Renaming the file leaves it unchanged.</p>
+<h2 id="why-another-ipfs-tool-may-show-a-different-cid">Why another IPFS tool may show a different CID</h2>
+<p>ProtoPeek uses <a href="https://specs.ipfs.tech/cid/" rel="noreferrer" target="_blank">CIDv1</a>, the raw codec, a SHA-256 multihash and lowercase base32. It handles one block up to the <a href="https://specs.ipfs.tech/bitswap-protocol/" rel="noreferrer" target="_blank">2 MiB Bitswap interoperability limit</a>. An IPFS importer can split a file into UnixFS blocks and return a root for the tree. For a single-block comparison, Kubo&#39;s <code>ipfs --offline block put --cid-codec=raw example.txt</code> stores the block in your local IPFS repository. Use a disposable offline repository for private examples. ProtoPeek needs no Kubo installation.</p>
+<p>The transfer receipt reuses the completed digest. ProtoPeek never joins an IPFS swarm, advertises the block, looks up a gateway or requires a wallet. Anyone with the same data can compute the same ID. Treat IDs for private files as sensitive. Use <a href="/file-checksums/">file checksums</a> for larger transfers.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#where-the-peers-connect">Where the peers connect</a><a class="level-2" href="#check-a-copy-independently">Check a copy independently</a><a class="level-2" href="#why-another-ipfs-tool-may-show-a-different-cid">Why another IPFS tool may show a different CID</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/reference/ipfs.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/reference/ipfs.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/ipfs-content-ids.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>Small transfers have a raw CID and SHA-256. Larger transfers keep the SHA-256 receipt. No content is advertised on IPFS.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/local-transfer/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>Local transfer: send files over a LAN or VPN</strong>
+      </a>
+      <a href="/docs/#files">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Download and send files</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

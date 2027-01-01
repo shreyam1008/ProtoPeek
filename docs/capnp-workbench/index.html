@@ -33,7 +33,8 @@
     <meta name="twitter:description" content="Load Cap’n Proto schemas and call concrete bootstrap methods with exact 64-bit values, verified TLS, deadlines, cancellation and JSON export." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cap’n Proto workbench","description":"Load Cap’n Proto schemas and call concrete bootstrap methods with exact 64-bit values, verified TLS, deadlines, cancellation and JSON export.","url":"https://protopeek.shreyam1008.com.np/capnp-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/capnp-workbench/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/capnp-workbench.md","author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Cap’n Proto workbench","item":"https://protopeek.shreyam1008.com.np/capnp-workbench/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cap’n Proto workbench","description":"Load Cap’n Proto schemas and call concrete bootstrap methods with exact 64-bit values, verified TLS, deadlines, cancellation and JSON export.","url":"https://protopeek.shreyam1008.com.np/capnp-workbench/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/capnp-workbench/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/capnp-workbench.md","keywords":["capnp","Capn Proto","capability RPC"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Cap’n Proto workbench","item":"https://protopeek.shreyam1008.com.np/capnp-workbench/"}]}}</script>
+
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,8 +70,9 @@
               <p>How do I inspect a Cap’n Proto service?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.12.1
+      <i aria-hidden="true"></i>Stable · v0.13.0
     </span>
+
 
               <ul class="pp-doc-highlights" aria-label="Page highlights">
                     <li>Source or compiled schema</li><li>Exact integer values</li><li>Verified TLS and cancellation</li>
@@ -137,10 +139,12 @@
     </section>
 
 
+
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p>Open <strong>Inspect → Cap’n Proto</strong> for native Cap’n Proto RPC, implemented in Go. Stable v0.6.1 supports concrete bootstrap calls. Published v0.7.0 also includes the generic bindings and bounded capability plans below. Compiler, endpoint and native-platform acceptance remain separate.</p>
+                <p><a href="https://capnproto.org/rpc" rel="noreferrer" target="_blank">Cap’n Proto RPC</a> passes typed messages and references to callable interfaces, known as capabilities. The bootstrap interface is the starting point of a connection. For example, a catalog can return a reference to one item, and a later call on that reference can read the item&#39;s name.</p>
+<p>Open <strong>Inspect → Cap’n Proto</strong> for a bootstrap call or a bounded plan that uses a returned capability. The JSON editor represents values from the <a href="https://capnproto.org/language.html" rel="noreferrer" target="_blank">schema</a>. The client encodes the call using Cap’n Proto on the wire. A <code>.proto</code> file for gRPC describes a different format.</p>
 <h2 id="load-a-schema-then-make-a-call">Load a schema, then make a call</h2>
 <ol><li><div class="pp-doc-list-title">Choose your <code>.capnp</code> files together and select the root file, or paste a single source schema.</div><p>Source loading uses <code>capnp</code> from the ProtoPeek host&#39;s PATH. The compiler is optional and is installed separately using the <a href="https://capnproto.org/install.html" rel="noreferrer" target="_blank">official setup guide</a>.</p></li><li><div class="pp-doc-list-title">Without a compiler on the ProtoPeek host, load an unpacked binary CodeGeneratorRequest (<code>.bin</code>)</div><p>generated on another machine. For example, in a shell with binary-safe redirection:</p></li></ol>
 <pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="load-a-schema-then-make-a-call"><code data-lang="sh">   capnp compile -o- service.capnp &gt; service.bin</code></pre>
@@ -212,7 +216,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

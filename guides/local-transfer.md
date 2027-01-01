@@ -74,7 +74,11 @@ write access. File selection and approval stay on the participating devices.
 
 ## Compare a raw IPFS content ID
 
-**Current source · v0.13.0 candidate:** Open **SHA-256** on a completed
+See [direct transfer and IPFS receipts](reference/ipfs.md) for a worked
+example, a Kubo comparison and the difference between a session fingerprint
+and a content ID.
+
+Open **SHA-256** on a completed
 transfer of up to 2 MiB. Choose **Copy raw CID**. You can share this identifier
 separately from the file. Compare it over a trusted channel: a match identifies
 the bytes, while anyone with those bytes can generate the same ID.

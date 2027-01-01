@@ -1,12 +1,18 @@
-# HTTP workbench
+# HTTP workbench: REST requests and JSON
 
 > Send HTTP and REST requests locally. Explore JSON responses as a graph, copy a JSON Pointer and inspect headers, redirects, TLS and timing.
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/http-workbench/)
 
-**Stable · v0.12.1.** Choose Graph beside a JSON response to follow linked cards, search nested values and copy a path. Open a local JSON file without sending a request.
+**Stable · v0.13.0.** Choose Graph beside a JSON response to follow linked cards, search nested values and copy a path. Open a local JSON file without sending a request.
 
-v0.7.0 places request settings and response evidence in vertical tabs beside the editors.
+[HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview) exchanges
+a request for a response. The method states the intended action, the URL names the
+resource and headers describe such things as accepted formats and caching. REST
+APIs often use HTTP and JSON. An HTTP endpoint can just as easily return HTML,
+an image or an empty body.
+
+ProtoPeek places request settings and response evidence in vertical tabs beside the editors.
 Request and response remain visible together at desktop widths; narrow screens expose a pane
 switch. Arrow Up/Down navigates each side list.
 
@@ -16,6 +22,12 @@ ProtoPeek sends one bounded HTTP or REST request through the local Go process an
 
 Open **Inspect → HTTP**, paste the full URL, and choose **Send**. Status, body, headers and timing
 appear beside the request. No account, collection or discovery scan is needed first.
+
+For example, try `GET http://127.0.0.1:8080/health` on a local server you run.
+Check both the status and `Content-Type`. A `200` HTML login page is a useful clue
+when you expected JSON. Inspect redirects before changing the request. A `204`
+with no body can be a complete success. See [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+for methods and response codes.
 
 Open **Search tools** with **Ctrl+K**, type **HTTP**, and press **Enter**.
 From the workbench heading, press **Tab** and **Enter** on **Skip to request URL** to start typing.
@@ -129,7 +141,7 @@ truncated HTTP bodies stay in the body viewer. The graph accepts up to 2 MiB,
 50,000 values and 128 levels, with at most 40 cards open. If you reach the card
 limit, focus on one branch.
 
-![An order response opened in Graph, with delivery cost at /delivery/cost](https://protopeek.shreyam1008.com.np/assets/protopeek-v0.12.1-graph-20270101.webp)
+![An order response opened in Graph, with delivery cost at /delivery/cost](https://protopeek.shreyam1008.com.np/assets/protopeek-v0.13.0-graph-20270101.webp)
 
 ### Explore the same response from a terminal
 
@@ -237,6 +249,12 @@ ProtoPeek does not currently provide automatic OpenAPI endpoint discovery, OpenA
 
 ## Task guides
 
-- [Import a cURL request](https://protopeek.shreyam1008.com.np/curl-import/) — Stable · v0.12.1
-- [Import OpenAPI or Swagger JSON](https://protopeek.shreyam1008.com.np/openapi-import/) — Stable · v0.12.1
-- [Monitor requests in Session activity](https://protopeek.shreyam1008.com.np/session-activity/) — Stable · v0.12.1
+- [Import a cURL request](https://protopeek.shreyam1008.com.np/curl-import/) — Stable · v0.13.0
+- [Import OpenAPI or Swagger JSON](https://protopeek.shreyam1008.com.np/openapi-import/) — Stable · v0.13.0
+- [Monitor requests in Session activity](https://protopeek.shreyam1008.com.np/session-activity/) — Stable · v0.13.0
+- [jq filters for JSON responses](https://protopeek.shreyam1008.com.np/jq/) — Stable · v0.13.0
+- [yq for reading YAML configuration](https://protopeek.shreyam1008.com.np/yq/) — Stable · v0.13.0
+- [xh HTTP request previews](https://protopeek.shreyam1008.com.np/xh/) — Stable · v0.13.0
+- [k6 checks for a local HTTP fixture](https://protopeek.shreyam1008.com.np/k6/) — Stable · v0.13.0
+- [oha HTTP timing and status counts](https://protopeek.shreyam1008.com.np/oha/) — Stable · v0.13.0
+- [Vegeta reports and latency percentiles](https://protopeek.shreyam1008.com.np/vegeta/) — Stable · v0.13.0

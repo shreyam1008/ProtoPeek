@@ -4,11 +4,14 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/event-streams/)
 
-**Stable · v0.12.1.** Filter a bounded WebSocket or SSE timeline. Loading a WebSocket message into the composer does not send it.
+**Stable · v0.13.0.** Filter a bounded WebSocket or SSE timeline. Loading a WebSocket message into the composer does not send it.
 
-Open **Inspect → Event streams** to observe a service’s live messages through the local Go
-process. WebSocket and Server-Sent Events are available in stable v0.6.1. They retain their own
-connection and message evidence; this is separate from gRPC streaming RPCs.
+Open **Inspect → Event streams** to observe live messages through the local Go
+process. A [WebSocket](https://www.rfc-editor.org/rfc/rfc6455.html) carries text
+or binary messages in both directions. [Server-Sent Events](https://html.spec.whatwg.org/multipage/server-sent-events.html)
+deliver a stream of text events in a single HTTP response. A chat client might
+use the first to send and receive messages. A build monitor can use the second
+to receive progress updates. For typed RPC streams, use [gRPC](https://protopeek.shreyam1008.com.np/grpc-workbench/).
 
 ## Connect to one endpoint
 
@@ -80,4 +83,5 @@ Network and service permissions still belong to the host and upstream service.
 
 ## Task guides
 
-- [WebSocket vs SSE](https://protopeek.shreyam1008.com.np/websocket-vs-sse/) — Stable · v0.12.1
+- [WebSocket vs SSE](https://protopeek.shreyam1008.com.np/websocket-vs-sse/) — Stable · v0.13.0
+- [websocat WebSocket text messages](https://protopeek.shreyam1008.com.np/websocat/) — Stable · v0.13.0

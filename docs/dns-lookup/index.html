@@ -34,6 +34,7 @@
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Look up DNS records and compare resolvers","description":"Compare your system DNS answers with a chosen resolver. Read A and AAAA differences, alias limits, TTLs and response codes for a service you operate.","url":"https://protopeek.shreyam1008.com.np/dns-lookup/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/dns-lookup/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/dns-lookup.md","keywords":["DNS lookup","split DNS","CNAME","PTR","SOA","TTL","A and AAAA"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Network diagnostics","item":"https://protopeek.shreyam1008.com.np/network-diagnostics/"},{"@type":"ListItem","position":4,"name":"Look up DNS records and compare resolvers","item":"https://protopeek.shreyam1008.com.np/dns-lookup/"}]}}</script>
+
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -69,8 +70,9 @@
               <p>Why does the same hostname resolve to different addresses?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.12.1
+      <i aria-hidden="true"></i>Stable · v0.13.0
     </span>
+
 
 
             </div>
@@ -81,10 +83,12 @@
 
 
 
+
           <div class="pp-doc-main">
             <article class="pp-doc-article">
               <div class="pp-doc-prose">
-                <p>When a service works on one development machine but another connects to the old deployment, compare the answers <strong>for the same name and record type</strong>. Start on the machine running ProtoPeek. Its system resolver can differ from the browser&#39;s, especially with a VPN or container.</p>
+                <p>The <a href="https://www.rfc-editor.org/rfc/rfc1034.html" rel="noreferrer" target="_blank">Domain Name System</a> stores typed records under names. A resolver finds those records and can cache them for a limited time. A service name can intentionally have a private answer inside a VPN and a public one outside it.</p>
+<p>When a service works on one development machine but another connects to the old deployment, compare the answers <strong>for the same name and record type</strong>. Start on the machine running ProtoPeek. Its system resolver can differ from the browser&#39;s, especially with a VPN or container.</p>
 <h2 id="check-the-system-answer-first">Check the system answer first</h2>
 <ol><li><div class="pp-doc-list-title">Open <strong>Network → Diagnostics → DNS records</strong>.</div><p>Enter the full DNS name of your service, without a scheme, port or path. For example, use <code>jobs.lab.test</code> for a name configured in your own test zone.</p></li><li><div class="pp-doc-list-title">Select <strong>A</strong>, leave <strong>DNS server</strong> blank and choose <strong>Run diagnostic</strong>.</div><p>Record the observation time and IPv4 addresses. Use <strong>Export evidence</strong> before changing modes if you need the result later. Exports can contain internal names and addresses.</p></li><li><div class="pp-doc-list-title">Repeat for <strong>AAAA</strong> if the service has IPv6.</div><p>A correct IPv4 answer says nothing about the IPv6 target. For a reverse lookup, choose <strong>PTR</strong> and enter an IP address instead of a name.</p></li></ol>
 <p>The OS/Go path can return addresses without exposing a TTL, response code or upstream resolver. An unavailable TTL does not mean zero. A system <code>not-found</code> result alone cannot distinguish a missing name from a name with no records of the requested type.</p>
@@ -141,7 +145,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

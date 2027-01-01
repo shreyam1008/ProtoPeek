@@ -1,10 +1,10 @@
 # Install ProtoPeek with APT
 
-The signed v0.12.1 repository was verified over anonymous HTTPS on 1 January 2027.
+The signed v0.13.0 repository was verified over anonymous HTTPS on 1 January 2027.
 All three packages match the signed indexes and public release checksums; both
 InRelease and Release.gpg signatures verify with the committed key.
-The [native lifecycle check](https://github.com/shreyam1008/ProtoPeek/actions/runs/53117470990)
-passed fresh install, a real v0.11.0 upgrade, both aliases, HTTP startup, embedded
+The [native lifecycle check](https://github.com/shreyam1008/ProtoPeek/actions/runs/53134079351)
+passed fresh install, a real v0.12.1 upgrade, both aliases, HTTP startup, embedded
 assets, request guards and removal on Ubuntu amd64. The original
 [September install/remove receipt](https://github.com/shreyam1008/ProtoPeek/actions/runs/34683703441)
 remains historical evidence.

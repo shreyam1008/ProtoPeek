@@ -6,12 +6,18 @@
 
 Overview: [Manage Cloudflare Tunnel locally](https://protopeek.shreyam1008.com.np/cloudflare-tunnels/)
 
-**Stable · v0.12.1.** Foreground sharing needs a compatible native client on Windows or Linux. Leaving the page does not stop an accepted session.
+**Stable · v0.13.0.** Foreground sharing needs a compatible native client on Windows or Linux. Leaving the page does not stop an accepted session.
 
 For a short review of your own development app, decide who should be able to reach it
 before choosing a connector. In **Extensions → Share a local service**, Tailscale Serve is
 private to your tailnet under its access policy. Tailscale Funnel and Cloudflare Quick Tunnel
 create public endpoints.
+
+Review the provider's requirements for [Serve](https://tailscale.com/docs/features/tailscale-serve),
+[Funnel](https://tailscale.com/docs/features/tailscale-funnel) or
+[Quick Tunnels](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/).
+An existing named tunnel has its own lifecycle and configuration. See
+[Cloudflare Tunnel](https://protopeek.shreyam1008.com.np/cloudflare-tunnels/) before changing a persistent route.
 
 ## Choose an audience
 

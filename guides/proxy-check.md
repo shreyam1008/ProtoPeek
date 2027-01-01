@@ -1,5 +1,11 @@
 # Test HTTP CONNECT and SOCKS5 proxies
 
+An [HTTP CONNECT](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.3.6)
+request asks a proxy to open a tunnel to a destination.
+[SOCKS5](https://www.rfc-editor.org/rfc/rfc1928.html) negotiates an
+authentication method before asking for a connection. A proxy can accept
+the first step and decline the second.
+
 Separate the connection to your proxy from its answer about the destination. In
 **Network → Diagnostics**, the **HTTP proxy** and **SOCKS5 proxy** checks stop at the
 tunnel handshake. They do not configure a system proxy or route subsequent requests through it.

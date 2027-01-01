@@ -6,7 +6,12 @@
 
 Overview: [Network diagnostics](https://protopeek.shreyam1008.com.np/network-diagnostics/)
 
-**Stable · v0.12.1.** Explicit queries send the name to the chosen DNS server. The system resolver does not expose raw TTLs or response codes.
+**Stable · v0.13.0.** Explicit queries send the name to the chosen DNS server. The system resolver does not expose raw TTLs or response codes.
+
+The [Domain Name System](https://www.rfc-editor.org/rfc/rfc1034.html) stores
+typed records under names. A resolver finds those records and can cache them
+for a limited time. A service name can intentionally have a private answer
+inside a VPN and a public one outside it.
 
 When a service works on one development machine but another connects to the old deployment,
 compare the answers **for the same name and record type**. Start on the machine running

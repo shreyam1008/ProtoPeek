@@ -4,11 +4,17 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/network-diagnostics/)
 
-**Stable · v0.12.1.** Choose from 13 checks. A next-hop or path draft carries the target forward and waits for you to run the next check.
+**Stable · v0.13.0.** Choose from 13 checks. A next-hop or path draft carries the target forward and waits for you to run the next check.
 
-Published v0.7.0 includes **Network → Diagnostics** at `/network/diagnostics`. Choose a question,
+Use **Network → Diagnostics** at `/network/diagnostics`. Choose a question,
 enter one target and run it explicitly. The page makes no network requests on opening or
 changing modes. Results and private inputs live in this tab's memory.
+
+For a slow service, [check the name](https://protopeek.shreyam1008.com.np/dns-lookup/), compare [IPv4 and IPv6](https://protopeek.shreyam1008.com.np/connection-check/)
+and examine [certificate trust](https://protopeek.shreyam1008.com.np/tls-certificate-check/). If the connection
+works and the request still fails, compare [HTTP versions](https://protopeek.shreyam1008.com.np/http3-check/) or
+the [proxy handshake](https://protopeek.shreyam1008.com.np/proxy-check/). For a custom test service, check the
+expected [TCP or UDP](https://protopeek.shreyam1008.com.np/tcp-udp-exchange/) transport first.
 
 These 13 modes answer connection questions; they are separate from the HTTP/gRPC/WebSocket/SSE/
 Cap’n Proto workbenches, TCP port scanning and capture-file reading. HTTP/2 and HTTP/3 diagnostics
@@ -114,10 +120,13 @@ remain distinct CI gates; a successful web build alone is not native runtime evi
 
 ## Task guides
 
-- [Check IPv4 and IPv6 connectivity](https://protopeek.shreyam1008.com.np/connection-check/) — Stable · v0.12.1
-- [Look up DNS records and compare resolvers](https://protopeek.shreyam1008.com.np/dns-lookup/) — Stable · v0.12.1
-- [Check a TLS certificate chain](https://protopeek.shreyam1008.com.np/tls-certificate-check/) — Stable · v0.12.1
-- [Check HTTP/3 over QUIC](https://protopeek.shreyam1008.com.np/http3-check/) — Stable · v0.12.1
-- [Compare TCP and UDP replies](https://protopeek.shreyam1008.com.np/tcp-udp-exchange/) — Stable · v0.12.1
-- [Test HTTP CONNECT and SOCKS5 proxies](https://protopeek.shreyam1008.com.np/proxy-check/) — Stable · v0.12.1
-- [Calculate an IPv4 or IPv6 subnet](https://protopeek.shreyam1008.com.np/subnet-calculator/) — Stable · v0.12.1
+- [Check IPv4 and IPv6 connectivity](https://protopeek.shreyam1008.com.np/connection-check/) — Stable · v0.13.0
+- [Look up DNS records and compare resolvers](https://protopeek.shreyam1008.com.np/dns-lookup/) — Stable · v0.13.0
+- [Check a TLS certificate chain](https://protopeek.shreyam1008.com.np/tls-certificate-check/) — Stable · v0.13.0
+- [Check HTTP/3 over QUIC](https://protopeek.shreyam1008.com.np/http3-check/) — Stable · v0.13.0
+- [Compare TCP and UDP replies](https://protopeek.shreyam1008.com.np/tcp-udp-exchange/) — Stable · v0.13.0
+- [Test HTTP CONNECT and SOCKS5 proxies](https://protopeek.shreyam1008.com.np/proxy-check/) — Stable · v0.13.0
+- [Calculate an IPv4 or IPv6 subnet](https://protopeek.shreyam1008.com.np/subnet-calculator/) — Stable · v0.13.0
+- [OpenSSL and TLS certificate checks](https://protopeek.shreyam1008.com.np/openssl/) — Stable · v0.13.0
+- [doggo and DNS record types](https://protopeek.shreyam1008.com.np/doggo/) — Stable · v0.13.0
+- [dnslookup and encrypted DNS transports](https://protopeek.shreyam1008.com.np/dnslookup/) — Stable · v0.13.0

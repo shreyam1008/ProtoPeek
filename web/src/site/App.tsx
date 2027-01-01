@@ -26,6 +26,9 @@ function publicPagePath(id: string): string {
 
 const { version: stableVersion, url: stableReleaseUrl } = product.latestRelease;
 const repositoryUrl = product.repository;
+const installChannels = product.distributions.filter(
+  (entry) => entry.status === 'live' && entry.version && entry.channel !== 'GitHub Releases'
+);
 
 const siteNavigation = [
   { href: '#product', label: 'Product' },
@@ -155,16 +158,16 @@ const networkJourneys = [
 ] as const;
 
 const downloadsScreenshot = {
-  src: '/assets/protopeek-v0.12.1-downloads-20270101.webp',
-  alt: 'ProtoPeek v0.12.1 Downloads with selected page links beside a live audio download and three completed files',
+  src: '/assets/protopeek-v0.13.0-downloads-20270101.webp',
+  alt: 'ProtoPeek v0.13.0 Downloads with selected page links beside a live audio download and three completed files',
   width: 1440,
   height: 900,
   label: 'Downloads · Pick files from a page',
 } as const;
 
 const extensionsScreenshot = {
-  src: '/assets/protopeek-v0.12.1-extensions-20270101.webp',
-  alt: 'ProtoPeek v0.12.1 Extension store with search, filters and tool versions',
+  src: '/assets/protopeek-v0.13.0-extensions-20270101.webp',
+  alt: 'ProtoPeek v0.13.0 Extension store with search, filters and tool versions',
   width: 1440,
   height: 900,
   label: 'Extensions · Check requirements',
@@ -173,15 +176,15 @@ const extensionsScreenshot = {
 const verifiedScreenshots = [
   downloadsScreenshot,
   {
-    src: '/assets/protopeek-v0.12.1-desktop-20270101.webp',
-    alt: 'ProtoPeek v0.12.1 Inspect for Desktop showing live TCP traffic for a Chromium process tree',
+    src: '/assets/protopeek-v0.13.0-desktop-20270101.webp',
+    alt: 'ProtoPeek v0.13.0 Inspect for Desktop showing live TCP traffic for a Chromium process tree',
     width: 1440,
     height: 900,
     label: 'Inspect for Desktop · Find the process behind a connection',
   },
   {
-    src: '/assets/protopeek-v0.12.1-activity-20270101.webp',
-    alt: 'ProtoPeek v0.12.1 Session activity showing a successful HTTP request and a 503 response',
+    src: '/assets/protopeek-v0.13.0-activity-20270101.webp',
+    alt: 'ProtoPeek v0.13.0 Session activity showing a successful HTTP request and a 503 response',
     width: 1440,
     height: 900,
     label: 'Session activity · Compare outcomes',
@@ -193,24 +196,24 @@ const tour = [
   {
     name: 'Home',
     icon: House,
-    src: '/assets/protopeek-v0.12.1-home-20270101.webp',
-    alt: 'ProtoPeek v0.12.1 Home with unsent HTTP and gRPC drafts and quick starts',
+    src: '/assets/protopeek-v0.13.0-home-20270101.webp',
+    alt: 'ProtoPeek v0.13.0 Home with unsent HTTP and RPC drafts, streams and quick starts',
     action: 'Start with a service address',
-    href: publicPagePath('workspace-ui'),
+    href: publicPagePath('open-a-service'),
   },
   {
     name: 'Inspect',
     icon: Search,
-    src: '/assets/protopeek-v0.12.1-graph-20270101.webp',
-    alt: 'ProtoPeek v0.12.1 JSON graph linking a local order response to its customer, items and delivery details',
+    src: '/assets/protopeek-v0.13.0-graph-20270101.webp',
+    alt: 'ProtoPeek v0.13.0 JSON graph linking a local order response to its customer, items and delivery details',
     action: 'Find a nested value and copy its path',
     href: '/http-workbench/#explore-json-as-a-graph',
   },
   {
     name: 'Network',
     icon: Network,
-    src: '/assets/protopeek-v0.12.1-path-20270101.webp',
-    alt: 'ProtoPeek v0.12.1 Network path showing one responding hop to the loopback address',
+    src: '/assets/protopeek-v0.13.0-path-20270101.webp',
+    alt: 'ProtoPeek v0.13.0 Network path with a median RTT chart and one responding hop to the loopback address',
     action: 'Read hop replies and round-trip times',
     href: `${publicPagePath('network-workbench')}#network-path`,
   },
@@ -547,6 +550,7 @@ const searchableGuides = [
     title: journey.label,
     description: journey.detail,
     keywords: journey.title,
+    extension: undefined,
     aliases: [] as string[],
   })),
   ...publicPagesRegistry.pages
@@ -555,6 +559,7 @@ const searchableGuides = [
       path: page.path,
       title: page.title,
       description: page.description,
+      extension: page.extension,
       keywords: (page.highlights ?? []).join(' '),
       aliases: page.keywords ?? [],
     })),
@@ -612,7 +617,12 @@ function ProductTasks() {
           <p role="status" className="text-sm text-neutral-600" />
           <ul className="mt-3 divide-y divide-black/10 overflow-hidden rounded-2xl border border-black/10 bg-white empty:hidden">
             {searchableGuides.map((page) => (
-              <li key={page.path} data-aliases={page.aliases.join('|')} data-terms={page.keywords}>
+              <li
+                key={page.path}
+                data-extension={page.extension}
+                data-aliases={page.aliases.join('|')}
+                data-terms={page.keywords}
+              >
                 <a className="block px-5 py-4 hover:bg-paper" href={page.path}>
                   <strong className="text-base text-wire">{page.title}</strong>
                   <span className="mt-1 block text-sm text-neutral-600">{page.description}</span>
@@ -780,7 +790,7 @@ function Evidence() {
           </div>
           <p className="max-w-xl text-base leading-relaxed text-neutral-400 lg:justify-self-end">
             Pick files from a page, watch app traffic or check a result. Captured from the published
-            v0.12.1 Linux package on 1 January 2027.
+            v0.13.0 Linux package on 1 January 2027.
           </p>
         </div>
 
@@ -892,7 +902,7 @@ function Install() {
                 </span>
                 <span data-note="unix">
                   Tested on Linux x64. Homebrew passed on macOS. The macOS direct installer and
-                  upgrade checks for v0.12.1 are pending.
+                  upgrade checks for v0.13.0 are pending.
                 </span>
               </p>
               <noscript>
@@ -906,27 +916,32 @@ function Install() {
 
           <details className="mt-5 border-t border-black/15 pt-2">
             <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
-              APT, Snap, Flatpak and other downloads
+              Package versions, Microsoft Store and other downloads
             </summary>
             <p className="mt-2 text-neutral-600">
-              The GitHub installer above is the default. Signed APT, Homebrew and Scoop are also
-              available. A checksummed Snap candidate is attached to v{stableVersion}. Snap Store
-              publication requires maintainer credentials, desktop acceptance and classic review. No
-              Snap Store or Flatpak publication is claimed.
+              Each channel updates separately. Check the installed build with{' '}
+              <code className="whitespace-nowrap">pp -version</code>. Store versions refer to the US
+              x64 catalog.
             </p>
+            <ul id="package-versions" className="mt-2">
+              {installChannels.map(({ channel, url, version, verifiedAt }) => (
+                <li key={channel} className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <a className="site-link" href={url}>
+                    {channel} {version}
+                  </a>
+                  <small className="text-neutral-600">
+                    Checked <time dateTime={verifiedAt}>{verifiedAt}</time>
+                  </small>
+                </li>
+              ))}
+            </ul>
             <p className="mt-3 text-neutral-600">
-              Use the official{' '}
-              <a
-                className="text-wire underline"
-                href="https://apps.microsoft.com/detail/9MXQ75XW900Q"
-              >
-                Microsoft Store listing
-              </a>{' '}
-              to install or update ProtoPeek.
+              A checksummed Snap candidate is attached to v{stableVersion}. Snap Store publication
+              requires desktop acceptance and classic review. There is no Flatpak release.
             </p>
             <div className="mt-2 grid justify-items-start">
-              <a className="site-link" href={`${repositoryUrl}/blob/master/guides/apt.md`}>
-                Set up APT, then sudo apt install protopeek
+              <a className="site-link" href="/install/#install-through-an-owned-package-channel">
+                Install with APT, Homebrew or Scoop
               </a>
               <a className="site-link" href={`${repositoryUrl}/releases/latest`}>
                 Browse release packages

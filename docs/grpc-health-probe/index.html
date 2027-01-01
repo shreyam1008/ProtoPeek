@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>gRPC health probe and serving status | ProtoPeek</title>
+    <meta name="description" content="Compare overall and named gRPC health checks with grpc-health-probe. Distinguish missing health support from a server reporting NOT_SERVING." />
+    <meta name="author" content="Shreyam Adhikari" />
+    <meta name="creator" content="Shreyam Adhikari" />
+    <meta name="application-name" content="ProtoPeek" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#0b5cff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://protopeek.shreyam1008.com.np/grpc-health-probe/" />
+    <link rel="alternate" type="text/markdown" href="https://protopeek.shreyam1008.com.np/markdown/grpc-health-probe.md" title="Markdown guide" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/docs.css" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ProtoPeek" />
+    <meta property="og:title" content="gRPC health probe and serving status | ProtoPeek" />
+    <meta property="og:description" content="Compare overall and named gRPC health checks with grpc-health-probe. Distinguish missing health support from a server reporting NOT_SERVING." />
+    <meta property="og:url" content="https://protopeek.shreyam1008.com.np/grpc-health-probe/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:secure_url" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="gRPC health probe and serving status | ProtoPeek" />
+    <meta name="twitter:description" content="Compare overall and named gRPC health checks with grpc-health-probe. Distinguish missing health support from a server reporting NOT_SERVING." />
+    <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
+    <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"gRPC health probe and serving status","description":"Compare overall and named gRPC health checks with grpc-health-probe. Distinguish missing health support from a server reporting NOT_SERVING.","url":"https://protopeek.shreyam1008.com.np/grpc-health-probe/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/grpc-health-probe/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/reference/grpc-health-probe.md","keywords":["grpc-health-probe","grpc.health.v1","readiness","Health Check"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"gRPC workbench","item":"https://protopeek.shreyam1008.com.np/grpc-workbench/"},{"@type":"ListItem","position":4,"name":"gRPC health probe and serving status","item":"https://protopeek.shreyam1008.com.np/grpc-health-probe/"}]}}</script>
+
+  </head>
+  <body>
+    <a class="pp-skip-link" href="#main-content">Skip to content</a>
+    <div class="pp-doc-shell">
+      <div class="pp-doc-container">
+
+    <header class="pp-doc-topbar">
+      <a class="pp-doc-brand" href="/" aria-label="ProtoPeek home">
+        <span class="pp-doc-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M3.5 17h4l2.2-9 4.1 17 4.4-19 3.1 12H28.5"/><circle cx="28.5" cy="18" r="1.6"/></svg>
+        </span>
+        <strong>ProtoPeek</strong>
+      </a>
+      <nav class="pp-doc-nav" aria-label="Primary">
+        <a href="/#product">Product</a>
+        <a href="/docs/" aria-current="page">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg></a>
+      </nav>
+    </header>
+
+
+        <main id="main-content">
+
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/grpc-workbench/">gRPC workbench</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">gRPC health probe and serving status</span>
+    </nav>
+
+          <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
+          <div class="pp-doc-hero-grid">
+            <div class="pp-doc-hero-copy">
+              <h1 id="page-title">gRPC health probe and serving status</h1>
+              <p>Why does a named health check fail on a reachable gRPC server?</p>
+
+    <span class="pp-page-status is-stable is-full">
+      <i aria-hidden="true"></i>Stable · v0.13.0
+    </span>
+
+
+
+            </div>
+
+          </div>
+          </section>
+
+
+
+
+
+          <div class="pp-doc-main">
+            <article class="pp-doc-article">
+              <div class="pp-doc-prose">
+                <p><a href="https://github.com/grpc-ecosystem/grpc-health-probe" rel="noreferrer" target="_blank">grpc-health-probe</a> calls the standard <code>grpc.health.v1.Health/Check</code> method. A server can accept a TCP connection and answer RPCs while a particular service reports <code>NOT_SERVING</code>.</p>
+<h2 id="compare-the-overall-and-named-checks">Compare the overall and named checks</h2>
+<p>Install the managed CLI in <strong>Extensions</strong>. For a local, plaintext test server that implements the health protocol, try:</p>
+<pre class="pp-doc-code" tabindex="0" role="group" aria-labelledby="compare-the-overall-and-named-checks"><code data-lang="sh">pp extensions run grpc-health-probe -addr=127.0.0.1:50051
+pp extensions run grpc-health-probe -addr=127.0.0.1:50051 -service=demo.Catalog</code></pre>
+<p>Replace <code>demo.Catalog</code> with the registered service name. The first command asks about the empty service name, commonly used for overall health. In <a href="/grpc-workbench/#ask-health-directly">Inspect → gRPC</a>, use the same target, transport and service name. The health RPC can work with reflection off.</p>
+<h2 id="interpret-a-nonzero-exit">Interpret a nonzero exit</h2>
+<p>Separate a connection error from a missing health implementation, an unknown service and a reported unhealthy state. Check the status and error text. <code>SERVING</code> reports the server&#39;s own assessment. Verify application behavior with a suitable read-only call. See <a href="https://grpc.io/docs/guides/health-checking/" rel="noreferrer" target="_blank">gRPC health checking</a>.</p>
+              </div>
+            </article>
+
+            <aside class="pp-doc-aside">
+              <nav class="pp-doc-side-card" aria-labelledby="contents-label">
+                <div id="contents-label" class="pp-doc-side-label">On this page</div>
+                <div class="pp-doc-toc">
+                  <a class="level-2" href="#compare-the-overall-and-named-checks">Compare the overall and named checks</a><a class="level-2" href="#interpret-a-nonzero-exit">Interpret a nonzero exit</a>
+                </div>
+              </nav>
+
+              <section class="pp-doc-side-card">
+                <div class="pp-doc-side-label">Source</div>
+                <div class="pp-doc-source-path">guides/reference/grpc-health-probe.md</div>
+                <a href="https://github.com/shreyam1008/ProtoPeek/blob/master/guides/reference/grpc-health-probe.md" rel="noreferrer" target="_blank">Open source</a>
+                · <a href="https://protopeek.shreyam1008.com.np/markdown/grpc-health-probe.md">Read Markdown</a>
+              </section>
+
+              <section class="pp-doc-side-card pp-doc-boundary-card">
+                    <div class="pp-doc-side-label">Scope</div>
+                    <p>The probe checks the standard health RPC. Your server decides which service names are registered.</p>
+                  </section>
+            </aside>
+          </div>
+
+
+    <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
+      <a href="/grpc-workbench/">
+        <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
+        <strong>gRPC workbench</strong>
+      </a>
+      <a href="/docs/#protocols">
+        <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <strong>Inspect services</strong>
+      </a>
+    </nav>
+
+        </main>
+
+    <footer class="pp-doc-footer">
+      <div>
+        <strong>ProtoPeek</strong>
+        <p>Built by <a href="https://shreyam1008.com.np/" rel="noreferrer" target="_blank">Shreyam Adhikari</a>.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/docs/">Guides</a>
+        <a href="/install/">Download</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
+      </nav>
+    </footer>
+
+      </div>
+    </div>
+  </body>
+</html>

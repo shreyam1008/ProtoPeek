@@ -1,5 +1,12 @@
 # From a private peer to a service
 
+A private network gives devices addresses and rules for reaching one another.
+Start with the client that manages the connection:
+[Tailscale and TailScout](reference/tailscale.md),
+[Tailscale with Headscale](tailscale-headscale.md) or
+[NetBird](netbird-connection.md). Then carry a single peer address into the
+workbench that can answer your question.
+
 Use the installed Tailscale or NetBird client to find a device, then check a specific service
 on that device. You can filter the peer list and carry a selected address
 into a connection check, HTTP request or gRPC connection without retyping it.
@@ -48,7 +55,7 @@ the destination's own draft-saving settings apply. Peer searches are not saved.
 
 ## Use a MagicDNS name in a service draft
 
-**Current source · v0.13.0 candidate:** If a certificate covers a name such as
+If a certificate covers a name such as
 `api.lab.ts.net`, connecting by IP alone can fail hostname verification.
 Under **Extensions**, search for **TailScout** to open Tailscale. Inspect the
 client and filter **Devices** by **MagicDNS**. Pick the device, set `443`

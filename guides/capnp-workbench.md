@@ -1,8 +1,15 @@
 # Cap’n Proto workbench
 
-Open **Inspect → Cap’n Proto** for native Cap’n Proto RPC, implemented in Go. Stable v0.6.1
-supports concrete bootstrap calls. Published v0.7.0 also includes the generic bindings and bounded
-capability plans below. Compiler, endpoint and native-platform acceptance remain separate.
+[Cap’n Proto RPC](https://capnproto.org/rpc) passes typed messages and references
+to callable interfaces, known as capabilities. The bootstrap interface is the
+starting point of a connection. For example, a catalog can return a reference to
+one item, and a later call on that reference can read the item's name.
+
+Open **Inspect → Cap’n Proto** for a bootstrap call or a bounded plan that
+uses a returned capability. The JSON editor represents values from the
+[schema](https://capnproto.org/language.html). The client encodes the call
+using Cap’n Proto on the wire. A `.proto` file for gRPC describes a different
+format.
 
 ## Load a schema, then make a call
 

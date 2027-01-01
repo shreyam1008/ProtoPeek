@@ -4,7 +4,7 @@ The default resolver installs the [latest published stable release](https://gith
 from immutable, checksum-verified GitHub assets. It never falls back to a draft or prerelease.
 A source tag or candidate build does not make an archive available.
 
-**v0.12.1:** Fresh installs and upgrades from v0.11.0 passed on Linux x64 and Windows x64.
+**v0.13.0:** Fresh installs and upgrades from v0.12.1 passed on Linux x64 and Windows x64.
 Homebrew installation passed on Linux and macOS. Both macOS release archives were checked
 against the tagged source. The direct installer and upgrade on macOS still need a native run.
 
@@ -34,6 +34,14 @@ For Debian or Ubuntu, follow the [signed APT setup](https://github.com/shreyam10
 then install or upgrade through your package manager. Its indexes and package checksums
 are verified independently from the direct installer.
 
+On Windows, [compare the package versions](https://protopeek.shreyam1008.com.np/#package-versions)
+before choosing between a direct download, Scoop and the [Microsoft Store](https://apps.microsoft.com/detail/9MXQ75XW900Q).
+Use `pp -version` to check which build your terminal opens. If the version differs from
+the one you installed, run `Get-Command protopeek -All` in PowerShell to see the paths.
+Update a Store installation in the Store.
+The Store listing is separate from the WinGet community repository. Use the
+direct installer or Scoop for the two command aliases on Windows.
+
 ## Install through the release resolver
 
 ```sh
@@ -46,7 +54,7 @@ command unless an unrelated `pp` already occupies the install directory; that
 file is never overwritten. Older verified archives that contain only
 `protopeek` are supported by deriving the alias from that verified binary.
 
-Standard v0.12.1 Windows x64 and Linux x64, arm64 and x86 builds include
+Standard v0.13.0 Windows x64 and Linux x64, arm64 and x86 builds include
 aria2 1.37.0. No additional ZIP or install step is needed. ProtoPeek checks the
 configured executable and PATH first. The included engine is verified and extracted
 into the user cache on first use. Existing unfinished built-in jobs keep their engine.

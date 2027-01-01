@@ -4,9 +4,9 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/route-evidence/)
 
-Overview: [Network workbench](https://protopeek.shreyam1008.com.np/network-workbench/)
+Overview: [Network workbench: devices, packets and latency](https://protopeek.shreyam1008.com.np/network-workbench/)
 
-**Stable · v0.12.1.** Next hop reads the kernel. Network path sends active probes and measures round trips from the source, not per-link delays.
+**Stable · v0.13.0.** Next hop reads the kernel. Network path sends active probes and measures round trips from the source, not per-link delays.
 
 Use **Next hop** to answer "Which interface would my machine choose for this address?"
 Use **Network path** to answer "Which hops replied during this trace?" The first reads a
@@ -37,6 +37,13 @@ If you need hop replies on a path you operate, open **Network → Network path**
 the same numeric address. Review **Probe plan and limits** before choosing **Trace path**.
 Auto uses native UDP on Linux and ICMP on Windows and macOS, subject to host support.
 Record the method, destination and observation time with the result.
+
+Routers can send an [ICMP Time Exceeded](https://www.rfc-editor.org/rfc/rfc792.html)
+message when a probe reaches its hop limit. Routers can also limit these replies.
+Select a column in **Median RTT by hop** to inspect each responding IP and
+its missing replies. Multiple addresses at one hop can reflect different paths.
+The chart keeps their timings separate. For optional country pins, review the
+[location lookup and its privacy limits](https://protopeek.shreyam1008.com.np/network-workbench/#optional-provider-and-location-labels).
 
 Imagine hop 1 replies in 3 ms, hop 2 times out, hop 3 replies in 22 ms and the destination
 replies in 15 ms. That is a consistent result:

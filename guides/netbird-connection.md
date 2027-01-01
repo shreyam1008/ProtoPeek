@@ -1,5 +1,11 @@
 # Check a NetBird peer connection
 
+[NetBird](https://docs.netbird.io/) connects devices with an encrypted
+WireGuard network. A management service distributes peer information and
+access rules. The local client reports how it reaches each peer. For example,
+a database may have a private address that remains stable as its host moves
+between Wi-Fi networks.
+
 The NetBird client can report a working connection to Management while a particular peer
 is disconnected. It can also list an available relay while your traffic goes directly to
 that peer. Check the peer's own **Connection** value to tell these cases apart.

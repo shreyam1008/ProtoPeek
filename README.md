@@ -7,10 +7,10 @@ Your browser is the interface. No ProtoPeek account or database is required.
 
 [Website](https://protopeek.shreyam1008.com.np/) · [Guides](https://protopeek.shreyam1008.com.np/docs/) · [Releases](https://github.com/shreyam1008/ProtoPeek/releases) · [Issues](https://github.com/shreyam1008/ProtoPeek/issues)
 
-> **[New in v0.12.1](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1):** Choose **Graph** beside a JSON response to
-> explore linked cards, find a nested value and copy its path. Open a local response
-> from **HTTP → Body → Open JSON**, use `pp graph response.json` or call `json_graph`
-> through the paired CLI or MCP. [Explore JSON](guides/http-workbench.md#explore-json-as-a-graph).
+> **[New in v0.13.0](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0):** [Open a service](guides/open-a-service.md)
+> from Home, including WebSocket, SSE and Cap’n Proto. Find nearby devices by advertised
+> name and compare [round trips by hop](guides/network-workbench.md#network-path).
+> Run `pp extensions list` offline for the same catalog as the `extensions_list` MCP tool.
 
 <a id="install"></a>
 
@@ -49,9 +49,9 @@ and management tools.
 
 [Homebrew, Scoop, APT, pinned installs and uninstall](guides/INSTALLING.md) · [HTTP guide](guides/http-workbench.md) · [gRPC guide](guides/grpc-workbench.md)
 
-[![ProtoPeek Home with service drafts, inspection, network, file and agent tools](web/site/public/assets/protopeek-v0.12.1-home-20270101.webp)](https://protopeek.shreyam1008.com.np/#top)
+[![ProtoPeek Home with service drafts, inspection, network, file and agent tools](web/site/public/assets/protopeek-v0.13.0-home-20270101.webp)](https://protopeek.shreyam1008.com.np/#top)
 
-*Published Linux v0.12.1. [Preview four workflows](https://protopeek.shreyam1008.com.np/#top) · [CLI and MCP](guides/ai-agents.md) · [Screenshot record](guides/screenshots.json).*
+*Published Linux v0.13.0. [Preview four workflows](https://protopeek.shreyam1008.com.np/#top) · [CLI and MCP](guides/ai-agents.md) · [Screenshot record](guides/screenshots.json).*
 
 ## Start with a question
 
@@ -60,7 +60,7 @@ and management tools.
   action, or select **Website** and open a DevTools HAR from one tab.
 - **Why does a name work on one computer but not another?** [Compare DNS answers](guides/dns-lookup.md),
   [check IPv4 and IPv6](guides/connection-check.md) and compare the [next hop with the measured path](guides/route-evidence.md).
-- **Is the private service reachable?** In **Extensions**, inspect the installed Tailscale or
+- **Is the private service reachable?** In **Extensions**, inspect the installed [Tailscale client](guides/reference/tailscale.md) or
   NetBird client. Check the account and peer before sending a request.
   [Open the selected peer in Diagnostics, HTTP or gRPC](guides/private-networks.md) and
   [filter session activity](guides/session-activity.md) for errors.
@@ -69,7 +69,8 @@ and management tools.
   address and port into a connection check. Review the TLS choice before running it.
 - **How do I get a file to another machine?** [Choose built-in HTTP(S) or aria2](guides/aria2-downloads.md)
   to download it, then use [Local transfer](guides/local-transfer.md) over a LAN or existing VPN.
-  The recipient reviews the offer. [Verify the checksum](guides/file-checksums.md) after transfer.
+  The recipient reviews the offer. [Verify the checksum](guides/file-checksums.md) or
+  [compare a raw IPFS content ID](guides/reference/ipfs.md) after transfer.
 - **Can an agent check my queue?** Run `pp agent search downloads` to discover the local tools.
   [Pair a read-only CLI or MCP client](guides/ai-agents.md) to inspect one job with
   `download_queue` or check receiver decisions with `local_transfer_status`.
@@ -92,7 +93,7 @@ The paired tools are `desktop_inspect` and `site_inspect`.
 | Find a connection problem | [Network diagnostics](guides/network-diagnostics.md) | 13 diagnostics for DNS, TCP/TLS, proxies, protocol checks and offline subnet planning |
 | Understand a website | [Website evidence](guides/website-analysis-security.md), [offline review](guides/security.md) | DNS, certificate and response headers; offline review of owner-supplied headers and package manifests |
 | Understand the host or path | [This Device](guides/this-pc.md), [Network](guides/network-workbench.md) | Local listeners, selected routes, measured hops, packet evidence and saved maps |
-| Set up an optional tool | [Extensions](guides/extensions.md) | 37 entries with clearly labelled integration levels; install supported companions when needed |
+| Set up an optional tool | [Extensions](guides/extensions.md) | 40 entries with clearly labelled integration levels; install supported companions when needed |
 | Send a local file | [Local transfer](guides/local-transfer.md) | Encrypted direct ProtoPeek-to-ProtoPeek transfer over LAN or existing VPN routes; receiver approval and SHA-256 receipts |
 | Download an artifact | [Downloader](https://protopeek.shreyam1008.com.np/downloader/) | Resumable local queue and SHA-256 evidence |
 | Save media or a page | [Media downloads](guides/media-downloads.md) | Native direct files and HTML media; optional verified site engines and webpage archives |
@@ -103,18 +104,16 @@ They remain optional: opening the workbench does not download them or start thei
 
 Choose **Guide** for an interactive tour of the active workbench.
 
-**Extensions:** Search by task or tool in **Extensions** or **Find anything**.
+**Extensions:** Try editable [health requests](guides/extensions.md#check-a-local-service) for Prometheus, Grafana and OpenTelemetry Collector. Search by task or tool in **Extensions** or **Find anything**.
 Choose **Get** beside the download size. **Installed → Remove** deletes a verified managed copy
-after confirmation. The library has 37 entries and 21 managed companions, including kubectl.
+after confirmation. The library has 40 entries and 21 managed companions, including kubectl.
 Use **Open** for a workbench, **Use in terminal** for a standalone command or **Set up** for
 software that needs a system installer.
 
 Run `pp extensions status --json` to inspect versions or `pp agent search subnet` to discover an agent workflow.
 See the [extension guide](guides/extensions.md) for supported hosts.
 
-**Current source · v0.13.0 candidate:** [Home](guides/open-a-service.md) also prepares WebSocket, SSE and Cap’n Proto drafts. In [Network](guides/network-workbench.md), filter nearby IPs by advertised name or device clue and select a hop to see its round trip. The 40-entry library adds Prometheus, Grafana and OpenTelemetry Collector health requests. `pp extensions list` and `extensions_list` expose the same offline catalog.
-
-**Current source · v0.13.0 candidate:** Find TailScout in Extensions to prepare a [Tailscale MagicDNS service draft](guides/private-networks.md). For [peer-to-peer transfers](guides/local-transfer.md), compare a small file with `pp share cid -expect CID FILE` offline.
+Find TailScout in Extensions to prepare a [Tailscale MagicDNS service draft](guides/private-networks.md). For [peer-to-peer transfers](guides/local-transfer.md), compare a small file with `pp share cid -expect CID FILE` offline.
 
 **In v0.11.0:** The Extension store puts pinned tools first and shows
 versions, download sizes and setup actions on each card. Select the running version in
@@ -145,7 +144,7 @@ aria2 entirely. See the [Downloads guide](guides/downloader.md).
 | **Stable** | Default installers select the [latest published stable archive](https://github.com/shreyam1008/ProtoPeek/releases/latest), never a draft or prerelease. |
 | **Package channels** | Homebrew, Scoop and APT pin independently promoted versions. Check the installed version and the channel's current manifest. |
 | **Nightly** | Manually refreshed opt-in preview from main/master; read the [release page](https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.0.0-nightly) for the archive’s source. Stable/package promotion is separate. |
-| **v0.12.1 build** | 30 workbenches, 37 extension entries and 32 local CLI/MCP tools. Run `pp -version` and `pp agent tools` to check your installation. |
+| **v0.13.0 build** | 30 workbenches, 40 extension entries and 32 local CLI/MCP tools. Run `pp -version` and `pp agent tools` to check your installation. |
 | **Source** | Check the [versioned roadmap](guides/feature-roadmap.md) for proposals and the checks required before they ship. |
 | **Legacy Edge** | Older manual preview archives and dated screenshots, retained as historical evidence. It is not the recommended rolling channel. |
 
@@ -155,17 +154,17 @@ Extensions. The [roadmap](guides/feature-roadmap.md) separates shipped features,
 and external acceptance. The [workspace guide](guides/ui-overhaul-2026-09.md) explains navigation.
 
 <details>
-<summary>Home, HTTP, Session activity, Extensions and Downloads · published Linux v0.12.1</summary>
+<summary>Home, HTTP, Session activity, Extensions and Downloads · published Linux v0.13.0</summary>
 
-![ProtoPeek v0.12.1 Home with HTTP or gRPC draft entry](web/site/public/assets/protopeek-v0.12.1-home-20270101.webp)
+![ProtoPeek v0.13.0 Home with service drafts and quick starts](web/site/public/assets/protopeek-v0.13.0-home-20270101.webp)
 
-![ProtoPeek v0.12.1 HTTP workbench showing a 200 response from a local example service](web/site/public/assets/protopeek-v0.12.1-http-20270101.webp)
+![ProtoPeek v0.13.0 HTTP workbench showing a 200 response from a local example service](web/site/public/assets/protopeek-v0.13.0-http-20270101.webp)
 
-![ProtoPeek v0.12.1 Session activity comparing a 200 and a 503 response](web/site/public/assets/protopeek-v0.12.1-activity-20270101.webp)
+![ProtoPeek v0.13.0 Session activity comparing a 200 and a 503 response](web/site/public/assets/protopeek-v0.13.0-activity-20270101.webp)
 
-![ProtoPeek v0.12.1 Downloads with a live audio download](web/site/public/assets/protopeek-v0.12.1-downloads-20270101.webp)
+![ProtoPeek v0.13.0 Downloads with a live audio download](web/site/public/assets/protopeek-v0.13.0-downloads-20270101.webp)
 
-![ProtoPeek v0.12.1 Extensions with 37 entries](web/site/public/assets/protopeek-v0.12.1-extensions-20270101.webp)
+![ProtoPeek v0.13.0 Extensions with 40 entries](web/site/public/assets/protopeek-v0.13.0-extensions-20270101.webp)
 
 Captured on 1 January 2027 with isolated storage. The two HTTP responses came from a local
 example service. Opening Extensions did not install any tools.
@@ -265,13 +264,15 @@ go install github.com/shreyam1008/ProtoPeek/cmd/pp@latest
 
 ## Distribution status
 
-GitHub Releases, signed APT, Homebrew and Scoop provide **v0.12.1**. The public installers
-passed fresh installs and upgrades from v0.11.0 on Linux x64 and Windows x64. Homebrew passed
+GitHub Releases, signed APT, Homebrew and Scoop provide **v0.13.0**. The public installers
+passed fresh installs and upgrades from v0.12.1 on Linux x64 and Windows x64. Homebrew passed
 on Linux and macOS. The separate macOS direct installer and upgrade checks are pending.
 
 The GitHub Snap passed installation and removal on hosted Ubuntu. Snap Store publication is
 pending. The [Microsoft Store](https://apps.microsoft.com/detail/9MXQ75XW900Q) last delivered
-v0.7.0.0 in our checks; [v0.12.1.0 is a package candidate](guides/microsoft-store.md).
+v0.7.0.0 in our checks; [v0.13.0.0 is a package candidate](guides/microsoft-store.md).
+On Windows, [compare package versions](https://protopeek.shreyam1008.com.np/#package-versions)
+before installing. The WinGet community listing is still pending.
 See the [distribution log](guides/distribution-log.md) for the checks behind each channel and
 the [distribution tracker](https://shreyam1008.com.np/projects/#distribution-protopeek) for links.
 

@@ -1,7 +1,7 @@
 # Open a service from Home
 
 Start with the address your application actually uses. If you already know the protocol,
-**Home → Open a service** can fill the HTTP or gRPC editor without contacting that address.
+**Home → Open a service** can fill an HTTP, gRPC, WebSocket, SSE or Cap’n Proto draft without contacting that address.
 This is useful when you want to check a path, port or transport before the first request.
 
 ## Tell the two addresses apart
@@ -31,7 +31,9 @@ review which one to keep. **Send** runs the [HTTP request](http-workbench.md).
 **Connect** starts the [gRPC connection](grpc-workbench.md); invoking a method is a separate
 step. If you have a command rather than an address, use [Import cURL](curl-import.md).
 
-**Current source · v0.13.0 candidate:** Home also prepares these drafts in memory:
+## Prepare a stream or Cap’n Proto draft
+
+Home keeps these drafts in memory until the destination opens:
 
 | Workbench | Example service address | Next action |
 | --- | --- | --- |

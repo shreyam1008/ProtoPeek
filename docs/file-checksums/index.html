@@ -33,7 +33,8 @@
     <meta name="twitter:description" content="Check an archive against its published SHA-256, send it over a LAN or existing VPN, then compare the receiver’s digest with the original checksum." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Verify SHA-256 when sharing files","description":"Check an archive against its published SHA-256, send it over a LAN or existing VPN, then compare the receiver’s digest with the original checksum.","url":"https://protopeek.shreyam1008.com.np/file-checksums/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/file-checksums/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/file-checksums.md","keywords":["SHA256","file integrity","checksum","LAN file sharing","transfer receipt"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Local transfer","item":"https://protopeek.shreyam1008.com.np/local-transfer/"},{"@type":"ListItem","position":4,"name":"Verify SHA-256 when sharing files","item":"https://protopeek.shreyam1008.com.np/file-checksums/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Verify SHA-256 when sharing files","description":"Check an archive against its published SHA-256, send it over a LAN or existing VPN, then compare the receiver’s digest with the original checksum.","url":"https://protopeek.shreyam1008.com.np/file-checksums/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/file-checksums/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/file-checksums.md","keywords":["SHA256","file integrity","checksum","LAN file sharing","transfer receipt"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Local transfer: send files over a LAN or VPN","item":"https://protopeek.shreyam1008.com.np/local-transfer/"},{"@type":"ListItem","position":4,"name":"Verify SHA-256 when sharing files","item":"https://protopeek.shreyam1008.com.np/file-checksums/"}]}}</script>
+
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -59,7 +60,7 @@
         <main id="main-content">
 
     <nav class="pp-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/local-transfer/">Local transfer</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Verify SHA-256 when sharing files</span>
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/local-transfer/">Local transfer: send files over a LAN or VPN</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Verify SHA-256 when sharing files</span>
     </nav>
 
           <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
@@ -69,14 +70,16 @@
               <p>Did the other device receive the exact file I intended to send?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.12.1
+      <i aria-hidden="true"></i>Stable · v0.13.0
     </span>
+
 
 
             </div>
 
           </div>
           </section>
+
 
 
 
@@ -126,7 +129,7 @@
     <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
       <a href="/local-transfer/">
         <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
-        <strong>Local transfer</strong>
+        <strong>Local transfer: send files over a LAN or VPN</strong>
       </a>
       <a href="/docs/#files">
         <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
@@ -144,7 +147,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

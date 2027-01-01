@@ -4,13 +4,23 @@
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/extensions/)
 
-**Stable · v0.12.1.** Find 37 entries, six native workbenches and 21 managed companions. Install verified tools on demand or get the optional Chrome and Edge helper.
+**Stable · v0.13.0.** Find 40 entries, six native workbenches and 21 managed companions. Install verified tools on demand or get the optional Chrome and Edge helper.
 
-**ProtoPeek v0.12.1** has **37 entries**, six native workbenches and
+## Find an extension
+
+[aria2](https://protopeek.shreyam1008.com.np/aria2-downloads/) · [Caddy](https://protopeek.shreyam1008.com.np/caddy/) · [ChatGPT web](https://protopeek.shreyam1008.com.np/chatgpt-web/) · [Claude Code](https://protopeek.shreyam1008.com.np/claude-code/) · [Cloudflare Tunnel](https://protopeek.shreyam1008.com.np/cloudflare-tunnels/) · [Codex CLI](https://protopeek.shreyam1008.com.np/codex-cli/) · [Deno](https://protopeek.shreyam1008.com.np/deno/) · [dnslookup](https://protopeek.shreyam1008.com.np/dnslookup/) · [Docker](https://protopeek.shreyam1008.com.np/docker/) · [doggo](https://protopeek.shreyam1008.com.np/doggo/) · [FFmpeg](https://protopeek.shreyam1008.com.np/ffmpeg/) · [gallery-dl](https://protopeek.shreyam1008.com.np/gallery-dl/) · [Gemini CLI](https://protopeek.shreyam1008.com.np/gemini-cli/) · [Grafana](https://protopeek.shreyam1008.com.np/grafana/) · [gRPC health probe](https://protopeek.shreyam1008.com.np/grpc-health-probe/) · [grpcurl](https://protopeek.shreyam1008.com.np/grpcurl/) · [jq](https://protopeek.shreyam1008.com.np/jq/) · [k6](https://protopeek.shreyam1008.com.np/k6/) · [kubectl](https://protopeek.shreyam1008.com.np/kubectl/) · [LM Studio](https://protopeek.shreyam1008.com.np/lm-studio/) · [NATS CLI](https://protopeek.shreyam1008.com.np/nats-cli/) · [NetBird](https://protopeek.shreyam1008.com.np/netbird-connection/) · [ngrok](https://protopeek.shreyam1008.com.np/ngrok/) · [Nmap](https://protopeek.shreyam1008.com.np/nmap/) · [oha](https://protopeek.shreyam1008.com.np/oha/) · [Ollama](https://protopeek.shreyam1008.com.np/ollama/) · [OpenCode](https://protopeek.shreyam1008.com.np/opencode/) · [OpenSSH](https://protopeek.shreyam1008.com.np/openssh/) · [OpenSSL](https://protopeek.shreyam1008.com.np/openssl/) · [OpenTelemetry Collector](https://protopeek.shreyam1008.com.np/opentelemetry-collector/) · [Podman](https://protopeek.shreyam1008.com.np/podman/) · [Prometheus](https://protopeek.shreyam1008.com.np/prometheus/) · [rclone](https://protopeek.shreyam1008.com.np/rclone/) · [Tailscale](https://protopeek.shreyam1008.com.np/tailscale/) · [Vegeta](https://protopeek.shreyam1008.com.np/vegeta/) · [websocat](https://protopeek.shreyam1008.com.np/websocat/) · [Wireshark capture](https://protopeek.shreyam1008.com.np/wireshark/) · [xh](https://protopeek.shreyam1008.com.np/xh/) · [yq](https://protopeek.shreyam1008.com.np/yq/) · [yt-dlp](https://protopeek.shreyam1008.com.np/yt-dlp/)
+
+**ProtoPeek v0.13.0** has **40 entries**, six native workbenches and
 **21 managed companions**, including kubectl. Availability depends on the host
 operating system and architecture. Native-client/account acceptance remains separate.
 
 ## Start with what you need
+
+Use the [extension index](https://protopeek.shreyam1008.com.np/docs/#extension-index)
+to look up a name, read a worked example and check the vendor documentation.
+For example, compare [Docker port mappings](https://protopeek.shreyam1008.com.np/docker/) with
+[Podman](https://protopeek.shreyam1008.com.np/podman/), check a [Prometheus target](https://protopeek.shreyam1008.com.np/prometheus/)
+or try [jq on a local JSON response](https://protopeek.shreyam1008.com.np/jq/).
 
 Open **Extensions** or use **Find anything**. Try `filter JSON`, `gallery album`
 or `get kubectl`. Search results take you to a tool without installing it.
@@ -54,7 +64,7 @@ scan, capture, sign-in flow, model download or service. Cancelling a slow check 
 an OS filesystem lookup already waiting may still finish.
 
 Choose **Guide** to walk through the controls and prerequisites of the selected tool.
-Standard v0.12.1 builds include aria2 on Windows x64 and Linux x64, arm64 and x86.
+Standard v0.13.0 builds include aria2 on Windows x64 and Linux x64, arm64 and x86.
 Start a download to prepare it offline. For earlier lightweight Windows
 releases such as v0.9.0, the Store package builder included the verified
 offline ZIP inside the MSIX. See the
@@ -121,7 +131,8 @@ controls. It does not prove that your installed tool, account, permissions or en
 
 Choose the tool name to see requirements and supported actions. For a VPN client, capture driver or externally managed CLI, use the listed vendor installer or host package manager, then return to the entry and check the host.
 
-## Fourteen guided entries
+<a id="fourteen-guided-entries"></a>
+## Guided tools and clients
 
 These entries are setup and handoff paths.
 Command examples are static text to review, copy and run yourself; opening a guide does not start
@@ -165,8 +176,7 @@ and server startup are separate native actions; no model is downloaded by openin
 
 ## Check a local service
 
-**Current source · v0.13.0 candidate:** The library has 40 entries. Three new endpoint
-guides prepare local HTTP requests. Search for the tool, choose **Set up**, check the
+These three endpoint guides prepare local HTTP requests. Search for the tool, choose **Set up**, check the
 host, port and path, then **Open HTTP draft**. Only **Send** contacts the service.
 
 | Tool | Example GET | What to look for |
@@ -282,6 +292,17 @@ entry does not require a new ProtoPeek plugin or background service.
 
 ## Task guides
 
-- [Add a Headscale account in Tailscale](https://protopeek.shreyam1008.com.np/tailscale-headscale/) — Stable · v0.12.1
-- [Check a NetBird peer connection](https://protopeek.shreyam1008.com.np/netbird-connection/) — Stable · v0.12.1
-- [From a private peer to a service](https://protopeek.shreyam1008.com.np/private-networks/) — Stable · v0.12.1
+- [Add a Headscale account in Tailscale](https://protopeek.shreyam1008.com.np/tailscale-headscale/) — Stable · v0.13.0
+- [Check a NetBird peer connection](https://protopeek.shreyam1008.com.np/netbird-connection/) — Stable · v0.13.0
+- [From a private peer to a service](https://protopeek.shreyam1008.com.np/private-networks/) — Stable · v0.13.0
+- [Tailscale, TailScout and MagicDNS](https://protopeek.shreyam1008.com.np/tailscale/) — Stable · v0.13.0
+- [Prometheus readiness and scrape health](https://protopeek.shreyam1008.com.np/prometheus/) — Stable · v0.13.0
+- [Grafana health and data sources](https://protopeek.shreyam1008.com.np/grafana/) — Stable · v0.13.0
+- [OpenTelemetry Collector health checks](https://protopeek.shreyam1008.com.np/opentelemetry-collector/) — Stable · v0.13.0
+- [Caddy reverse proxy upstreams](https://protopeek.shreyam1008.com.np/caddy/) — Stable · v0.13.0
+- [Docker published ports and localhost](https://protopeek.shreyam1008.com.np/docker/) — Stable · v0.13.0
+- [Podman ports and rootless containers](https://protopeek.shreyam1008.com.np/podman/) — Stable · v0.13.0
+- [kubectl port-forward for Kubernetes Services](https://protopeek.shreyam1008.com.np/kubectl/) — Stable · v0.13.0
+- [ngrok endpoints for a local demo](https://protopeek.shreyam1008.com.np/ngrok/) — Stable · v0.13.0
+- [OpenSSH local port forwarding](https://protopeek.shreyam1008.com.np/openssh/) — Stable · v0.13.0
+- [NATS CLI subjects and subscriptions](https://protopeek.shreyam1008.com.np/nats-cli/) — Stable · v0.13.0

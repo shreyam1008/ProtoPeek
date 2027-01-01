@@ -1,10 +1,10 @@
-# Local transfer
+# Local transfer: send files over a LAN or VPN
 
-> Send files directly between ProtoPeek devices with LAN discovery, TLS encryption, receiver approval and SHA-256 receipts.
+> Send files directly between devices with local discovery, TLS encryption and receiver approval. Compare SHA-256 or a raw IPFS content ID after delivery.
 
 [Read the HTML guide](https://protopeek.shreyam1008.com.np/local-transfer/)
 
-**Stable · v0.12.1.** Select files and a destination device on an existing LAN or VPN. The recipient reviews the offer before an encrypted transfer starts.
+**Stable · v0.13.0.** Select files and a destination device on an existing LAN or VPN. The recipient reviews the offer before an encrypted transfer starts.
 
 Send a file directly between devices on a LAN or an existing VPN. Use the
 workbench, a [terminal](#send-and-receive-from-a-terminal) or one of each.
@@ -80,7 +80,11 @@ write access. File selection and approval stay on the participating devices.
 
 ## Compare a raw IPFS content ID
 
-**Current source · v0.13.0 candidate:** Open **SHA-256** on a completed
+See [direct transfer and IPFS receipts](https://protopeek.shreyam1008.com.np/ipfs-content-ids/) for a worked
+example, a Kubo comparison and the difference between a session fingerprint
+and a content ID.
+
+Open **SHA-256** on a completed
 transfer of up to 2 MiB. Choose **Copy raw CID**. You can share this identifier
 separately from the file. Compare it over a trusted channel: a match identifies
 the bytes, while anyone with those bytes can generate the same ID.
@@ -170,4 +174,6 @@ growth visible; the current production build reports the actual chunk sizes.
 
 ## Task guides
 
-- [Verify SHA-256 when sharing files](https://protopeek.shreyam1008.com.np/file-checksums/) — Stable · v0.12.1
+- [Verify SHA-256 when sharing files](https://protopeek.shreyam1008.com.np/file-checksums/) — Stable · v0.13.0
+- [IPFS content IDs for peer-to-peer transfers](https://protopeek.shreyam1008.com.np/ipfs-content-ids/) — Stable · v0.13.0
+- [rclone folder comparisons](https://protopeek.shreyam1008.com.np/rclone/) — Stable · v0.13.0

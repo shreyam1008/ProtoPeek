@@ -9,32 +9,48 @@
   },
   {
     "path": "/docs/",
-    "title": "Features and guides",
-    "description": "Find a ProtoPeek tool or task: import API requests, check DNS and TLS, read PCAP files, compare routes, share services or verify a file transfer.",
+    "title": "Protocol, tool and extension guides",
+    "description": "Search ProtoPeek guides for HTTP, gRPC, WebSocket, SSE, Cap’n Proto, private networks, direct file transfers, local agents and all 40 extensions.",
     "keywords": []
   },
   {
     "path": "/install/",
     "title": "Install ProtoPeek",
-    "description": "Install, upgrade, roll back, or remove ProtoPeek on macOS, Linux, and Windows with verified releases, Homebrew, Scoop, direct scripts, or Docker.",
-    "keywords": []
+    "description": "Install, upgrade or remove ProtoPeek on Windows, macOS or Linux. Compare the direct installer, signed APT, Homebrew, Scoop and Microsoft Store versions.",
+    "keywords": [
+      "Microsoft Store",
+      "APT",
+      "Scoop",
+      "Homebrew",
+      "Windows",
+      "WinGet",
+      "package versions",
+      "Debian",
+      "Ubuntu",
+      "macOS",
+      "install.sh",
+      "install.ps1"
+    ]
   },
   {
     "path": "/open-a-service/",
     "title": "Open a service from Home",
-    "description": "Open ProtoPeek locally, choose the right service address for HTTP or gRPC, and check the transport, port and path before sending a request.",
+    "description": "Prepare an HTTP, gRPC, WebSocket, SSE or Cap’n Proto draft from Home. Check the destination, transport and port before connecting to a service.",
     "keywords": [
       "Home",
       "service address",
       "localhost",
       "8844",
       "first request",
-      "plaintext"
+      "plaintext",
+      "WebSocket draft",
+      "SSE draft",
+      "Cap’n Proto draft"
     ]
   },
   {
     "path": "/http-workbench/",
-    "title": "HTTP workbench",
+    "title": "HTTP workbench: REST requests and JSON",
     "description": "Send HTTP and REST requests locally. Explore JSON responses as a graph, copy a JSON Pointer and inspect headers, redirects, TLS and timing.",
     "keywords": [
       "JSON graph",
@@ -55,13 +71,21 @@
     "path": "/event-streams/",
     "title": "WebSocket and SSE workbench",
     "description": "Connect to WebSocket or SSE services locally, inspect bounded message timelines, send text or binary WebSocket data, and stop each session explicitly.",
-    "keywords": []
+    "keywords": [
+      "Server Sent Events",
+      "eventsource",
+      "event stream"
+    ]
   },
   {
     "path": "/capnp-workbench/",
     "title": "Cap’n Proto workbench",
     "description": "Load Cap’n Proto schemas and call concrete bootstrap methods with exact 64-bit values, verified TLS, deadlines, cancellation and JSON export.",
-    "keywords": []
+    "keywords": [
+      "capnp",
+      "Capn Proto",
+      "capability RPC"
+    ]
   },
   {
     "path": "/inspect-desktop/",
@@ -166,13 +190,24 @@
   },
   {
     "path": "/network-workbench/",
-    "title": "Network workbench",
+    "title": "Network workbench: devices, packets and latency",
     "description": "Inspect TCP ports, PCAP/PCAPNG files, nearby devices and measured paths. Use optional dumpcap/Nmap with explicit scope and source-labelled evidence.",
     "keywords": [
       "wireshark",
       "dumpcap",
       "pcap",
-      "pcapng"
+      "pcapng",
+      "Wi-Fi",
+      "phone",
+      "tablet",
+      "country map",
+      "median RTT",
+      "latency",
+      "network latency",
+      "nearby devices",
+      "device type",
+      "phone IP",
+      "Wi-Fi devices"
     ]
   },
   {
@@ -347,6 +382,10 @@
     "keywords": [
       "Extension store",
       "install tools",
+      "Prometheus",
+      "Grafana",
+      "OpenTelemetry Collector",
+      "pp extensions list",
       "Tailscale",
       "Cloudflare Tunnel",
       "NetBird",
@@ -372,7 +411,9 @@
       "jq",
       "grpcurl",
       "gallery-dl",
-      "yt-dlp"
+      "yt-dlp",
+      "managed companions",
+      "extension library"
     ]
   },
   {
@@ -392,14 +433,18 @@
     "path": "/netbird-connection/",
     "title": "Check a NetBird peer connection",
     "description": "Compare a NetBird peer’s connection type, ICE candidates and relay with Management and Signal status. Find out why reconnect may be unavailable.",
+    "extension": "netbird",
     "keywords": [
       "NetBird",
-      "P2P",
+      "NetBird P2P",
       "relayed",
       "ICE candidates",
       "DNS groups",
       "reconnect",
-      "daemon"
+      "daemon",
+      "WireGuard",
+      "peer relay",
+      "NetBird VPN"
     ]
   },
   {
@@ -420,6 +465,7 @@
     "path": "/cloudflare-tunnels/",
     "title": "Manage Cloudflare Tunnel locally",
     "description": "Inspect cloudflared on the real host, compare versions, use guarded canonical-service controls, and trace config authority.",
+    "extension": "cloudflared",
     "keywords": [
       "cloudflared service",
       "Cloudflare Tunnel",
@@ -430,7 +476,8 @@
       "Windows cloudflared service",
       "cloudflared",
       "ingress",
-      "quick tunnel"
+      "quick tunnel",
+      "Zero Trust"
     ]
   },
   {
@@ -467,6 +514,7 @@
     "path": "/aria2-downloads/",
     "title": "Choose aria2 or built-in downloads",
     "description": "Choose a local HTTP download engine, configure aria2c without losing an existing queue and understand strong ETags, byte ranges and preserved partial files.",
+    "extension": "aria2",
     "keywords": [
       "aria2c",
       "resumable download",
@@ -514,9 +562,19 @@
   },
   {
     "path": "/local-transfer/",
-    "title": "Local transfer",
-    "description": "Send files directly between ProtoPeek devices with LAN discovery, TLS encryption, receiver approval and SHA-256 receipts.",
-    "keywords": []
+    "title": "Local transfer: send files over a LAN or VPN",
+    "description": "Send files directly between devices with local discovery, TLS encryption and receiver approval. Compare SHA-256 or a raw IPFS content ID after delivery.",
+    "keywords": [
+      "P2P transfer",
+      "P2P file sharing",
+      "peer to peer transfer",
+      "send files",
+      "LAN transfer",
+      "direct transfer",
+      "local file sharing",
+      "peer to peer",
+      "pp share"
+    ]
   },
   {
     "path": "/file-checksums/",
@@ -543,7 +601,14 @@
       "CLI",
       "stdio",
       "pairing",
-      "json_graph"
+      "json_graph",
+      "extensions_list",
+      "agent tools",
+      "agent tool",
+      "CLI tools",
+      "MCP tools",
+      "Model Context Protocol",
+      "MCP extensions_list"
     ]
   },
   {
@@ -562,7 +627,7 @@
   {
     "path": "/feature-roadmap/",
     "title": "Feature roadmap",
-    "description": "See what shipped in ProtoPeek v0.12.1, compare earlier releases and review proposed work on recovery, compatibility and upgrade checks.",
+    "description": "See what shipped in ProtoPeek v0.13.0, compare earlier releases and review proposed work on recovery, compatibility and upgrade checks.",
     "keywords": []
   },
   {
@@ -588,5 +653,477 @@
     "title": "Workspace navigation and design",
     "description": "Find ProtoPeek tools in six destinations, return to recent tools, collapse the sidebar, and understand browser-local request recovery and its limits.",
     "keywords": []
+  },
+  {
+    "path": "/tailscale/",
+    "title": "Tailscale, TailScout and MagicDNS",
+    "description": "Find a Tailscale device, distinguish direct and relayed paths, and open an HTTPS or gRPC draft using the peer’s MagicDNS name in ProtoPeek.",
+    "extension": "tailscale",
+    "keywords": [
+      "tailnet",
+      "wireguard",
+      "private VPN",
+      "Tailscale DNS",
+      "peer relay",
+      "DERP",
+      "Taildrop",
+      "exit node",
+      "tailscale status"
+    ]
+  },
+  {
+    "path": "/ipfs-content-ids/",
+    "title": "IPFS content IDs for peer-to-peer transfers",
+    "description": "Compare a file received directly over a LAN or VPN with a trusted raw CIDv1. Verify up to 2 MiB offline with pp share cid and compare the result with Kubo.",
+    "keywords": [
+      "P2P",
+      "Web3",
+      "content addressing",
+      "Kubo",
+      "Bitswap",
+      "raw block",
+      "pp share cid",
+      "CIDv1",
+      "CID",
+      "CIDs",
+      "decentralized"
+    ]
+  },
+  {
+    "path": "/prometheus/",
+    "title": "Prometheus readiness and scrape health",
+    "description": "Send one Prometheus readiness request from ProtoPeek, compare process health with query readiness and trace a gap in recent dashboard samples.",
+    "extension": "prometheus",
+    "keywords": [
+      "metrics",
+      "monitoring",
+      "9090",
+      "ready",
+      "healthy",
+      "scraping"
+    ]
+  },
+  {
+    "path": "/grafana/",
+    "title": "Grafana health and data sources",
+    "description": "Check Grafana’s /api/health response in ProtoPeek. Recognize a login redirect and tell a working dashboard database from a reachable data source.",
+    "extension": "grafana",
+    "keywords": [
+      "observability",
+      "3000",
+      "dashboard",
+      "api health",
+      "database"
+    ]
+  },
+  {
+    "path": "/opentelemetry-collector/",
+    "title": "OpenTelemetry Collector health checks",
+    "description": "Check the health_check extension on a running OpenTelemetry Collector. Verify its listener and path, then distinguish HTTP health from OTLP delivery.",
+    "extension": "otelcol-contrib",
+    "keywords": [
+      "OTel",
+      "otelcol-contrib",
+      "OTLP",
+      "13133",
+      "health_check",
+      "telemetry",
+      "observability"
+    ]
+  },
+  {
+    "path": "/caddy/",
+    "title": "Caddy reverse proxy upstreams",
+    "description": "Review a Caddy admin API request in ProtoPeek and compare upstream addresses and failures with a direct request to the application behind the proxy.",
+    "extension": "caddy",
+    "keywords": [
+      "2019",
+      "admin api",
+      "reverse proxy",
+      "upstream"
+    ]
+  },
+  {
+    "path": "/docker/",
+    "title": "Docker published ports and localhost",
+    "description": "Read docker port output, select the host side of a TCP mapping and test a container’s HTTP endpoint from the machine running ProtoPeek.",
+    "extension": "docker",
+    "keywords": [
+      "container",
+      "port mapping",
+      "localhost",
+      "Docker Desktop"
+    ]
+  },
+  {
+    "path": "/podman/",
+    "title": "Podman ports and rootless containers",
+    "description": "Interpret podman port output for a rootless container, account for a Podman machine on Windows or macOS and check the forwarded service in ProtoPeek.",
+    "extension": "podman",
+    "keywords": [
+      "port mapping",
+      "podman machine",
+      "container",
+      "VM"
+    ]
+  },
+  {
+    "path": "/kubectl/",
+    "title": "kubectl port-forward for Kubernetes Services",
+    "description": "Verify the managed kubectl client, review a Kubernetes port forward and check one pod through a temporary local endpoint in ProtoPeek.",
+    "extension": "kubectl",
+    "keywords": [
+      "K8s",
+      "port forward",
+      "cluster",
+      "pod",
+      "ingress"
+    ]
+  },
+  {
+    "path": "/ngrok/",
+    "title": "ngrok endpoints for a local demo",
+    "description": "Check a development service before sharing it with ngrok. Compare private and external responses, review edge access and close the demo endpoint.",
+    "extension": "ngrok",
+    "keywords": [
+      "tunnel",
+      "webhook",
+      "temporary URL",
+      "publish"
+    ]
+  },
+  {
+    "path": "/openssh/",
+    "title": "OpenSSH local port forwarding",
+    "description": "Follow both ends of an SSH local port forward. Check the loopback listener, test the HTTP service from ProtoPeek and diagnose an early disconnect.",
+    "extension": "openssh",
+    "keywords": [
+      "SSH tunnel",
+      "localhost",
+      "ssh client",
+      "loopback"
+    ]
+  },
+  {
+    "path": "/openssl/",
+    "title": "OpenSSL and TLS certificate checks",
+    "description": "Compare openssl s_client with ProtoPeek TLS diagnostics. Check the server name, certificate identity and trust roots when two clients disagree.",
+    "extension": "openssl",
+    "keywords": [
+      "s_client",
+      "SNI",
+      "hostname verification",
+      "trust store"
+    ]
+  },
+  {
+    "path": "/wireshark/",
+    "title": "Wireshark capture and saved packets",
+    "description": "Choose between opening a PCAP in ProtoPeek and using Wireshark’s dumpcap helper. Check capture privileges and identify the right local interface.",
+    "extension": "wireshark",
+    "keywords": [
+      "dumpcap",
+      "pcapng",
+      "capture permissions",
+      "driver"
+    ]
+  },
+  {
+    "path": "/nmap/",
+    "title": "Nmap results and local listeners",
+    "description": "Reconcile a saved Nmap report from your lab with the listening addresses on a host. Compare time, port and address family before interpreting differences.",
+    "extension": "nmap",
+    "keywords": [
+      "inventory",
+      "report",
+      "local socket",
+      "host evidence"
+    ]
+  },
+  {
+    "path": "/grpcurl/",
+    "title": "grpcurl service discovery and descriptors",
+    "description": "Compare grpcurl service names with the gRPC workbench in ProtoPeek. Read a local descriptor set offline when a deployment has reflection disabled.",
+    "extension": "grpcurl",
+    "keywords": [
+      "protoset",
+      "protobuf",
+      "list methods",
+      "grpcurl list"
+    ]
+  },
+  {
+    "path": "/grpc-health-probe/",
+    "title": "gRPC health probe and serving status",
+    "description": "Compare overall and named gRPC health checks with grpc-health-probe. Distinguish missing health support from a server reporting NOT_SERVING.",
+    "extension": "grpc-health-probe",
+    "keywords": [
+      "grpc-health-probe",
+      "grpc.health.v1",
+      "readiness",
+      "Health Check"
+    ]
+  },
+  {
+    "path": "/jq/",
+    "title": "jq filters for JSON responses",
+    "description": "Translate a JSON Pointer from the ProtoPeek graph into a jq filter. Try a small array on standard input and extract strings locally in a shell.",
+    "extension": "jq",
+    "keywords": [
+      "jq filter",
+      "array",
+      "command line",
+      "JSON extraction"
+    ]
+  },
+  {
+    "path": "/yq/",
+    "title": "yq for reading YAML configuration",
+    "description": "Read a nested YAML value with Mike Farah’s yq in ProtoPeek. Compare a configured service port with the actual host listener without editing the file.",
+    "extension": "yq",
+    "keywords": [
+      "YAML query",
+      "configuration",
+      "filter YAML"
+    ]
+  },
+  {
+    "path": "/xh/",
+    "title": "xh HTTP request previews",
+    "description": "Preview an HTTP POST offline with xh. Compare JSON strings and numeric arguments with a ProtoPeek draft before sending anything to your local API.",
+    "extension": "xh",
+    "keywords": [
+      "REST client",
+      "CLI",
+      "JSON body",
+      "offline POST"
+    ]
+  },
+  {
+    "path": "/doggo/",
+    "title": "doggo and DNS record types",
+    "description": "Compare A and AAAA answers from a local resolver with doggo and ProtoPeek. Separate an empty IPv6 answer from a service connectivity failure.",
+    "extension": "doggo",
+    "keywords": [
+      "DNS client",
+      "A AAAA",
+      "IPv6",
+      "resolver"
+    ]
+  },
+  {
+    "path": "/dnslookup/",
+    "title": "dnslookup and encrypted DNS transports",
+    "description": "Use dnslookup with a resolver you manage. Compare conventional and encrypted DNS, and tell a TLS handshake failure from a negative DNS response.",
+    "extension": "dnslookup",
+    "keywords": [
+      "DoH",
+      "DoT",
+      "DNS over TLS",
+      "DNS over HTTPS",
+      "NXDOMAIN"
+    ]
+  },
+  {
+    "path": "/websocat/",
+    "title": "websocat WebSocket text messages",
+    "description": "Send one line to a local WebSocket echo service with websocat. Compare the terminal output with message types, lengths and replies in ProtoPeek.",
+    "extension": "websocat",
+    "keywords": [
+      "WebSocket CLI",
+      "ws",
+      "echo",
+      "text frames"
+    ]
+  },
+  {
+    "path": "/nats-cli/",
+    "title": "NATS CLI subjects and subscriptions",
+    "description": "Use the managed NATS CLI with a disposable local server. Subscribe to one subject, publish a test message and check what a late subscriber misses.",
+    "extension": "nats",
+    "keywords": [
+      "natscli",
+      "pub sub",
+      "broker",
+      "messaging",
+      "4222"
+    ]
+  },
+  {
+    "path": "/k6/",
+    "title": "k6 checks for a local HTTP fixture",
+    "description": "Run a single k6 iteration against your own HTTP fixture and check the status and exact response body before interpreting a timing result.",
+    "extension": "k6",
+    "keywords": [
+      "load test",
+      "Grafana k6",
+      "performance",
+      "script"
+    ]
+  },
+  {
+    "path": "/oha/",
+    "title": "oha HTTP timing and status counts",
+    "description": "Take three serial HTTP samples against a local fixture with oha. Review status counts and connection reuse before comparing response times.",
+    "extension": "oha",
+    "keywords": [
+      "benchmark",
+      "HTTP latency",
+      "performance"
+    ]
+  },
+  {
+    "path": "/vegeta/",
+    "title": "Vegeta reports and latency percentiles",
+    "description": "Read a saved Vegeta result locally. Compare status codes, errors, median and p95 latency between HTTP tests without sending another request.",
+    "extension": "vegeta",
+    "keywords": [
+      "load testing",
+      "p95",
+      "benchmark",
+      "results.bin"
+    ]
+  },
+  {
+    "path": "/rclone/",
+    "title": "rclone folder comparisons",
+    "description": "Compare two directories with rclone check, interpret missing files and choose when to use a trusted SHA-256 receipt for a single transfer.",
+    "extension": "rclone",
+    "keywords": [
+      "storage",
+      "remote",
+      "sync",
+      "rclone check"
+    ]
+  },
+  {
+    "path": "/yt-dlp/",
+    "title": "yt-dlp video formats and downloads",
+    "description": "Choose a media format in ProtoPeek and find out when yt-dlp needs FFmpeg or Deno. Check missing audio, extraction errors and the destination folder.",
+    "extension": "yt-dlp",
+    "keywords": [
+      "video download",
+      "extractor",
+      "audio track",
+      "ytdlp"
+    ]
+  },
+  {
+    "path": "/gallery-dl/",
+    "title": "gallery-dl image collections",
+    "description": "Choose between a direct image, page inspection and a gallery-dl collection. Check the saved files and identify incomplete results in ProtoPeek.",
+    "extension": "gallery-dl",
+    "keywords": [
+      "gallery album",
+      "gallery download",
+      "gallerydl"
+    ]
+  },
+  {
+    "path": "/deno/",
+    "title": "Deno for media downloads",
+    "description": "Check Deno availability in ProtoPeek and identify when yt-dlp needs a JavaScript runtime. Separate extraction failures from a later audio merge error.",
+    "extension": "deno",
+    "keywords": [
+      "JavaScript runtime",
+      "EJS",
+      "yt-dlp helper"
+    ]
+  },
+  {
+    "path": "/ffmpeg/",
+    "title": "FFmpeg audio, video and container formats",
+    "description": "Check when ProtoPeek needs FFmpeg to combine separate tracks. Diagnose a silent video, an incomplete merge or a container your player cannot read.",
+    "extension": "ffmpeg",
+    "keywords": [
+      "muxing",
+      "codec",
+      "merge audio",
+      "MP4"
+    ]
+  },
+  {
+    "path": "/codex-cli/",
+    "title": "Codex CLI with ProtoPeek MCP",
+    "description": "Connect Codex CLI to a local ProtoPeek MCP server, check discovery with codex mcp list and review a read-only extension lookup in the workbench.",
+    "extension": "codex",
+    "keywords": [
+      "OpenAI",
+      "MCP server",
+      "TOML",
+      "stdio"
+    ]
+  },
+  {
+    "path": "/claude-code/",
+    "title": "Claude Code MCP setup and project approval",
+    "description": "Review a local ProtoPeek server definition in Claude Code, resolve pending project approval and confirm which workbench handled a read-only call.",
+    "extension": "claude-code",
+    "keywords": [
+      "Anthropic",
+      "pending approval",
+      "WSL",
+      "mcpServers"
+    ]
+  },
+  {
+    "path": "/gemini-cli/",
+    "title": "Gemini CLI MCP servers and folder trust",
+    "description": "Add a local ProtoPeek server to Gemini CLI. Check folder trust, configuration scope and process paths when the server is missing or disconnected.",
+    "extension": "gemini-cli",
+    "keywords": [
+      "Google",
+      "MCP client",
+      "mcpServers",
+      "workspace"
+    ]
+  },
+  {
+    "path": "/opencode/",
+    "title": "OpenCode local MCP configuration",
+    "description": "Configure ProtoPeek as a local MCP server in OpenCode. Check the command array, environment and pairing file, then verify the workbench version.",
+    "extension": "opencode",
+    "keywords": [
+      "stdio",
+      "opencode.json",
+      "MCP server",
+      "environment"
+    ]
+  },
+  {
+    "path": "/ollama/",
+    "title": "Ollama model discovery over HTTP",
+    "description": "Check the /api/tags endpoint on a local Ollama server. Inspect the models array in ProtoPeek and distinguish an empty inventory from a connection error.",
+    "extension": "ollama",
+    "keywords": [
+      "11434",
+      "LLM",
+      "model list",
+      "api tags"
+    ]
+  },
+  {
+    "path": "/lm-studio/",
+    "title": "LM Studio model lists and MCP setup",
+    "description": "Check LM Studio’s OpenAI-compatible model list from ProtoPeek, then configure the reverse connection so LM Studio can use local MCP tools.",
+    "extension": "lm-studio",
+    "keywords": [
+      "OpenAI compatible",
+      "v1 models",
+      "1234",
+      "LMStudio"
+    ]
+  },
+  {
+    "path": "/chatgpt-web/",
+    "title": "ChatGPT web and local diagnostic summaries",
+    "description": "Describe a local API problem in ChatGPT web using a minimal example. Review what stays private and when a paired local CLI client is appropriate.",
+    "extension": "chatgpt",
+    "keywords": [
+      "companion prompt",
+      "OpenAI",
+      "redaction",
+      "hosted chat"
+    ]
   }
 ]

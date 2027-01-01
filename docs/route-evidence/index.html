@@ -33,7 +33,8 @@
     <meta name="twitter:description" content="Check the source IP, interface and next hop selected by your kernel. Compare that decision with a bounded trace, silent hops and round-trip times." />
     <meta name="twitter:image" content="https://protopeek.shreyam1008.com.np/protopeek-social-v3.png" />
     <meta name="twitter:image:alt" content="ProtoPeek local systems workbench with protocol, network, machine, security, and download evidence" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Next hop vs network path","description":"Check the source IP, interface and next hop selected by your kernel. Compare that decision with a bounded trace, silent hops and round-trip times.","url":"https://protopeek.shreyam1008.com.np/route-evidence/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/route-evidence/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/route-evidence.md","keywords":["traceroute","route lookup","gateway","RTT","VPN","source address"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Network workbench","item":"https://protopeek.shreyam1008.com.np/network-workbench/"},{"@type":"ListItem","position":4,"name":"Next hop vs network path","item":"https://protopeek.shreyam1008.com.np/route-evidence/"}]}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Next hop vs network path","description":"Check the source IP, interface and next hop selected by your kernel. Compare that decision with a bounded trace, silent hops and round-trip times.","url":"https://protopeek.shreyam1008.com.np/route-evidence/","mainEntityOfPage":"https://protopeek.shreyam1008.com.np/route-evidence/","dateModified":"2027-01-01","isBasedOn":"https://github.com/shreyam1008/ProtoPeek/blob/master/guides/route-evidence.md","keywords":["traceroute","route lookup","gateway","RTT","VPN","source address"],"author":{"@type":"Person","name":"Shreyam Adhikari","url":"https://shreyam1008.com.np/"},"isPartOf":{"@type":"WebSite","name":"ProtoPeek","url":"https://protopeek.shreyam1008.com.np/"},"about":{"@type":"SoftwareApplication","@id":"https://protopeek.shreyam1008.com.np/#software","name":"ProtoPeek","operatingSystem":["Linux","macOS","Windows"],"applicationCategory":"DeveloperApplication"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://protopeek.shreyam1008.com.np/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://protopeek.shreyam1008.com.np/docs/"},{"@type":"ListItem","position":3,"name":"Network workbench: devices, packets and latency","item":"https://protopeek.shreyam1008.com.np/network-workbench/"},{"@type":"ListItem","position":4,"name":"Next hop vs network path","item":"https://protopeek.shreyam1008.com.np/route-evidence/"}]}}</script>
+
   </head>
   <body>
     <a class="pp-skip-link" href="#main-content">Skip to content</a>
@@ -59,7 +60,7 @@
         <main id="main-content">
 
     <nav class="pp-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/network-workbench/">Network workbench</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Next hop vs network path</span>
+      <a href="/">Home</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/docs/">Guides</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><a href="/network-workbench/">Network workbench: devices, packets and latency</a><svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg><span aria-current="page">Next hop vs network path</span>
     </nav>
 
           <section class="pp-doc-hero is-compact" aria-labelledby="page-title">
@@ -69,14 +70,16 @@
               <p>Which route did the kernel choose, and which hops actually answered?</p>
 
     <span class="pp-page-status is-stable is-full">
-      <i aria-hidden="true"></i>Stable · v0.12.1
+      <i aria-hidden="true"></i>Stable · v0.13.0
     </span>
+
 
 
             </div>
 
           </div>
           </section>
+
 
 
 
@@ -92,6 +95,7 @@
 <p>If the result instead names the office LAN, compare the target IP with your intended VPN prefix. For a hostname, inspect each returned address: IPv4 and IPv6 can select different interfaces. A proxy can also be the actual destination of an application connection. See <a href="/dns-lookup/">DNS comparison</a> and <a href="/proxy-check/">proxy checks</a>.</p>
 <h2 id="read-a-trace-to-the-same-address">Read a trace to the same address</h2>
 <p>If you need hop replies on a path you operate, open <strong>Network → Network path</strong> and enter the same numeric address. Review <strong>Probe plan and limits</strong> before choosing <strong>Trace path</strong>. Auto uses native UDP on Linux and ICMP on Windows and macOS, subject to host support. Record the method, destination and observation time with the result.</p>
+<p>Routers can send an <a href="https://www.rfc-editor.org/rfc/rfc792.html" rel="noreferrer" target="_blank">ICMP Time Exceeded</a> message when a probe reaches its hop limit. Routers can also limit these replies. Select a column in <strong>Median RTT by hop</strong> to inspect each responding IP and its missing replies. Multiple addresses at one hop can reflect different paths. The chart keeps their timings separate. For optional country pins, review the <a href="/network-workbench/#optional-provider-and-location-labels">location lookup and its privacy limits</a>.</p>
 <p>Imagine hop 1 replies in 3 ms, hop 2 times out, hop 3 replies in 22 ms and the destination replies in 15 ms. That is a consistent result:</p>
 <ul><li>Hop 2 supplied no matching response before the deadline. Later responses show why the gap alone is not proof of a broken link.</li><li>The 22 ms and 15 ms values are independent round trips from the source. Subtracting them would produce a meaningless negative link delay.</li><li>A destination median needs replies from the exact pinned target. The last router to answer cannot stand in for a silent destination.</li></ul>
 <h2 id="compare-before-and-after">Compare before and after</h2>
@@ -125,7 +129,7 @@
     <nav class="pp-related-navigation" aria-label="Related ProtoPeek guides">
       <a href="/network-workbench/">
         <span><svg class="pp-inline-icon is-back" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg> Overview</span>
-        <strong>Network workbench</strong>
+        <strong>Network workbench: devices, packets and latency</strong>
       </a>
       <a href="/docs/#network">
         <span>More guides <svg class="pp-inline-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
@@ -143,7 +147,7 @@
       <nav aria-label="Footer">
         <a href="/docs/">Guides</a>
         <a href="/install/">Download</a>
-        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.12.1" rel="noreferrer" target="_blank">Release notes</a>
+        <a href="https://github.com/shreyam1008/ProtoPeek/releases/tag/v0.13.0" rel="noreferrer" target="_blank">Release notes</a>
         <a href="https://github.com/shreyam1008/ProtoPeek" rel="noreferrer" target="_blank">GitHub</a>
       </nav>
     </footer>

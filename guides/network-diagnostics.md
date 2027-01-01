@@ -1,8 +1,14 @@
 # Network diagnostics
 
-Published v0.7.0 includes **Network → Diagnostics** at `/network/diagnostics`. Choose a question,
+Use **Network → Diagnostics** at `/network/diagnostics`. Choose a question,
 enter one target and run it explicitly. The page makes no network requests on opening or
 changing modes. Results and private inputs live in this tab's memory.
+
+For a slow service, [check the name](dns-lookup.md), compare [IPv4 and IPv6](connection-check.md)
+and examine [certificate trust](tls-certificate-check.md). If the connection
+works and the request still fails, compare [HTTP versions](http3-check.md) or
+the [proxy handshake](proxy-check.md). For a custom test service, check the
+expected [TCP or UDP](tcp-udp-exchange.md) transport first.
 
 These 13 modes answer connection questions; they are separate from the HTTP/gRPC/WebSocket/SSE/
 Cap’n Proto workbenches, TCP port scanning and capture-file reading. HTTP/2 and HTTP/3 diagnostics

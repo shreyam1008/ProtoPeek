@@ -1,5 +1,11 @@
 # Check a TLS certificate chain
 
+[TLS](https://www.rfc-editor.org/rfc/rfc8446.html) protects data in transit.
+During the handshake a client can authenticate a server by checking its
+certificate against a trusted issuer and the intended service name. A
+development certificate for `localhost` may lack an entry for `127.0.0.1`,
+even when both destinations reach the same listener.
+
 Use **Network → Diagnostics → TLS certificates** to check a service's identity and trust
 before sending an HTTP request or RPC. The important distinction is between **what the server
 sent** and **what the client could verify**.

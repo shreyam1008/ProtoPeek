@@ -1,11 +1,16 @@
 # Inspect Cloudflare Tunnel locally with ProtoPeek
 
-ProtoPeek’s **Cloudflare Tunnel** workspace gives a local machine one clear operations view without
-creating another repository, daemon, or dashboard. It reads the real Cloudflare primitives already
-on that host—`cloudflared`, the canonical operating-system service, and documented YAML
-locations—and keeps the evidence beside ProtoPeek’s existing HTTP, gRPC, network, and machine
-tools: the [HTTP workbench](/http-workbench/), [gRPC workbench](/grpc-workbench/),
-[network workbench](/network-workbench/), and [This Device](/this-pc/).
+[Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/)
+uses a connector named `cloudflared` to establish outbound connections to
+Cloudflare. Incoming requests can then reach a configured local service.
+The connector, hostname route and application can each fail independently.
+
+Open **Extensions → Cloudflare Tunnel → Inspect this host**. Check which
+connector and service are running, then identify the active configuration.
+For an HTTP origin such as `http://127.0.0.1:8080`, verify its
+[listener](local-listeners.md) and [HTTP response](http-workbench.md)
+from the connector host before changing ingress. For a short demo see
+[temporary service sharing](share-local-service.md).
 
 The foundation below records historical v0.6.1 behavior. Published v0.7.0 includes the additional
 operations documented below; software availability is not installed-service or provider-account

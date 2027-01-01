@@ -5,7 +5,7 @@ import { mkdir, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 const identifier = 'ShreyamAdhikari.ProtoPeek';
-const manifestVersion = '1.12.0';
+const manifestVersion = '1.28.0';
 const repository = 'https://github.com/shreyam1008/ProtoPeek';
 type ReleaseAsset = { name: string; browser_download_url: string; size: number; digest?: string };
 type Release = {
