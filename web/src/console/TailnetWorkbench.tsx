@@ -214,9 +214,8 @@ export function TailnetWorkbench() {
       ) : null}
       {!snapshot ? (
         <EmptyState title="Find a device on your tailnet">
-          Inspect Tailscale to see peers, routes and Taildrop recipients, or open a service draft.
-          For Headscale, inspect the installed client and choose Accounts.{' '}
-          <a href="#/extensions/netbird">Using NetBird?</a>
+          Coming from TailScout? Inspect Tailscale for peers, routes and Taildrop. For Headscale,
+          choose Accounts after inspection. <a href="#/extensions/netbird">Using NetBird?</a>
         </EmptyState>
       ) : !snapshot.available ? (
         <p>
@@ -347,6 +346,12 @@ export function TailnetWorkbench() {
                         <dd>{peer.lastSeen || 'Unknown'}</dd>
                         <dt>Last handshake</dt>
                         <dd>{peer.lastHandshake || 'Unknown'}</dd>
+                        {peer.lastProtocol && (
+                          <>
+                            <dt>Last protocol</dt>
+                            <dd>{peer.lastProtocol} · most recent connection, even when idle</dd>
+                          </>
+                        )}
                         <dt>Key expiry</dt>
                         <dd>{peer.keyExpiry || 'Not reported'}</dd>
                       </dl>

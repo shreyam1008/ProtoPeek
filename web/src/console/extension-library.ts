@@ -18,7 +18,7 @@ const integrations = extensionCatalog.map((guide) => ({
   ...guide,
   guide,
   description: guide.summary,
-  keywords: `${capabilityLabels[guide.capability]} ${guide.id === 'tailscale' ? 'headscale vpn wireguard' : ''}`,
+  keywords: `${capabilityLabels[guide.capability]} ${guide.id === 'tailscale' ? 'tailscout headscale magicdns taildrop vpn wireguard' : ''}`,
   managed: ['cloudflared', 'aria2'].includes(guide.id) || !!communityExtension(guide.id),
 }));
 export const library: LibraryEntry[] = [

@@ -3,6 +3,8 @@ package cli
 import (
 	"bufio"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"flag"
 	"fmt"
 	"io"
@@ -16,9 +18,12 @@ import (
 
 const shareUsage = `Usage:
   pp share nearby
+  pp share cid [-expect CID] FILE
   pp share receive [-dir FOLDER] [-name NAME] [-port PORT]
   pp share send -to 'IP:port#fingerprint' [-name NAME] FILE [FILE...]
 
+CID prints the raw IPFS CIDv1 of a local file up to 2 MiB, offline. Use -expect
+to compare it with a trusted raw CID. A mismatch exits 1. No publishing or lookup.
 Nearby lists receiver names and connection text on the LAN for three seconds.
 Receive in an existing folder (default: ~/Downloads) for up to one hour.
 Share the connection text with the sender. Compare fingerprints before sending.
@@ -48,13 +53,16 @@ func runShare(ctx context.Context, args []string, stdin io.Reader, stdout, stder
 		}
 		return 0
 	}
-	if len(args) == 0 || args[0] != "send" && args[0] != "receive" {
+	if len(args) == 0 || args[0] != "send" && args[0] != "receive" && args[0] != "cid" {
 		fmt.Fprintln(stderr, shareUsage)
 		return 2
 	}
 	flags := flag.NewFlagSet("share "+args[0], flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	flags.Usage = func() { fmt.Fprintln(stderr, shareUsage) }
+	if args[0] == "cid" {
+		return shareCID(ctx, flags, args[1:], stdout, stderr)
+	}
 	name := flags.String("name", "ProtoPeek", "display name")
 	var to, dir string
 	var port int
@@ -119,6 +127,55 @@ func runShare(ctx context.Context, args []string, stdin io.Reader, stdout, stder
 	}
 	defer service.Stop()
 	return receiveFiles(ctx, service, stdin, stdout, stderr)
+}
+
+func shareCID(ctx context.Context, flags *flag.FlagSet, args []string, stdout, stderr io.Writer) int {
+	var expect string
+	flags.Func("expect", "trusted raw CIDv1", func(value string) error {
+		if value == "" || expect != "" {
+			return fmt.Errorf("supply one non-empty CID")
+		}
+		expect = value
+		return nil
+	})
+	if err := flags.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			return 0
+		}
+		return 2
+	}
+	if flags.NArg() != 1 {
+		flags.Usage()
+		return 2
+	}
+	if ctx.Err() != nil {
+		return 130
+	}
+	path := flags.Arg(0)
+	info, err := os.Stat(path)
+	if err != nil || !info.Mode().IsRegular() || info.Size() > localshare.MaxBlockSize {
+		fmt.Fprintln(stderr, "Choose a regular file of at most 2 MiB for a single raw block.")
+		return 1
+	}
+	file, err := os.Open(path)
+	if err != nil {
+		fmt.Fprintln(stderr, "Cannot read file.")
+		return 1
+	}
+	defer file.Close()
+	hash := sha256.New()
+	n, err := io.Copy(hash, io.LimitReader(file, localshare.MaxBlockSize+1))
+	if err != nil || n != info.Size() {
+		fmt.Fprintln(stderr, "Cannot read file or its size changed.")
+		return 1
+	}
+	cid := localshare.RawCID(n, hex.EncodeToString(hash.Sum(nil)))
+	if expect != "" && cid != expect {
+		fmt.Fprintln(stderr, "File does not match the expected lowercase base32 raw CIDv1.")
+		return 1
+	}
+	fmt.Fprintln(stdout, cid)
+	return 0
 }
 
 func sendFile(ctx context.Context, sender *localshare.Sender, path string, stdout, stderr io.Writer) bool {

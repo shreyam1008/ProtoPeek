@@ -1044,6 +1044,7 @@ const rootUsageFormat = `Usage:
 	%[1]s [flags] [address]
 	%[1]s download [flags] URL [URL...]
 	%[1]s share nearby
+	%[1]s share cid [-expect CID] FILE
 	%[1]s share receive [flags]
 	%[1]s share send -to CONNECTION FILE [FILE...]
 	%[1]s migrate-gobarry [flags]

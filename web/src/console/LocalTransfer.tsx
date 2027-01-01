@@ -31,6 +31,7 @@ type Job = {
   error?: string;
   path?: string;
   sha256?: string;
+  rawCid?: string;
   directory?: string;
   bytesPerSecond?: number;
   etaSeconds?: number;
@@ -207,14 +208,14 @@ function Sharing() {
       selectPeer(fingerprint.toLowerCase());
     }
   }
-  async function copy(text: string) {
+  async function copy(text: string, cid = false) {
     setError('');
     setNotice('');
     try {
       await navigator.clipboard.writeText(text);
-      setNotice('Connection copied. Share it with the sender.');
+      setNotice(cid ? 'Raw CID copied.' : 'Connection copied. Share it with the sender.');
     } catch {
-      setError('Clipboard unavailable. Select and copy the connection text below.');
+      setError('Clipboard unavailable. Select and copy the text manually.');
     }
   }
   async function send() {
@@ -269,6 +270,7 @@ function Sharing() {
   function transfers(jobs: Job[]) {
     return jobs.map((job) => {
       const incoming = job.direction === 'receive';
+      const rawCid = job.rawCid;
       const ongoing = active.has(job.state);
       const Icon = incoming ? ArrowDownToLine : Send;
       return (
@@ -303,13 +305,25 @@ function Sharing() {
               </>
             )}
             {job.error && <p className="pp-share-error">{safeDownloadMessage(job.error)}</p>}
-            {job.sha256 && (
+            {job.state === 'completed' && job.sha256 && (
               <details>
                 <summary>
                   <ShieldCheck size={14} /> SHA-256{' '}
                   {incoming ? 'of received file' : 'matched receiver'}
+                  {rawCid && ' · IPFS CID'}
                 </summary>
                 <code>{job.sha256}</code>
+                {rawCid ? (
+                  <>
+                    <p>
+                      <code>{rawCid}</code>
+                    </p>
+                    <button type="button" onClick={() => void copy(rawCid, true)}>
+                      Copy raw CID
+                    </button>
+                    <small> One raw block. Nothing published.</small>
+                  </>
+                ) : null}
               </details>
             )}
             {job.path && (

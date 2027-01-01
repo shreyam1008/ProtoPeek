@@ -181,6 +181,10 @@ def main():
         recorded = next(item for item in completed["jobs"] if item["id"] == job["id"])
         if recorded["sha256"] != digest or destination.read_bytes() != payload:
             raise RuntimeError("received bytes or reported SHA-256 differ")
+        cid = "b" + base64.b32encode(bytes.fromhex("01551220" + digest)).decode().rstrip("=").lower()
+        if recorded.get("rawCid") != cid or "rawCid" in job:
+            raise RuntimeError("expected the raw CID on the completed receipt only")
+        subprocess.run([sys.argv[1], "share", "cid", "-expect", cid, destination], check=True, timeout=10)
         for name in namespaces:
             if invoke(name, "/api/local-share/stop", {})["running"]:
                 raise RuntimeError("transfer listener did not stop")

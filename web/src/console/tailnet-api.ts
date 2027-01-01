@@ -2,6 +2,8 @@ export type TailPeer = {
   id: string;
   name: string;
   dnsName: string;
+  serviceDNS?: string;
+  lastProtocol?: string;
   os: string;
   ips: string[];
   routes: string[];

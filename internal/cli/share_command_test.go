@@ -15,6 +15,32 @@ import (
 	"time"
 )
 
+func TestOfflineShareCID(t *testing.T) {
+	const cid = "bafkreif2pall7dybz7vecqka3zo24irdwabwdi4wc55jznaq75q7eaavvu"
+	path := filepath.Join(t.TempDir(), "example")
+	if err := os.WriteFile(path, []byte("abc"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	check := func(code int, args ...string) {
+		t.Helper()
+		var out, log bytes.Buffer
+		got := runShare(t.Context(), append([]string{"cid"}, args...), nil, &out, &log)
+		if got != code || (got == 0 && out.String() != cid+"\n") || (got != 0 && out.Len() != 0) {
+			t.Errorf("%v: code %d, out %q, stderr %q", args, got, out.String(), log.String())
+		}
+	}
+	check(0, path)
+	check(0, "-expect", cid, path)
+	check(1, "-expect", "different", path)
+	check(2, "-expect=", path)
+	check(2, path, path)
+	check(1, filepath.Dir(path))
+	if err := os.Truncate(path, 2<<20+1); err != nil {
+		t.Fatal(err)
+	}
+	check(1, path)
+}
+
 func TestShareRequiresAnInvitationAndExplicitFiles(t *testing.T) {
 	for _, args := range [][]string{
 		{"send", "report.txt"}, {"send", "-to", "receiver"}, {"receive", "report.txt"},

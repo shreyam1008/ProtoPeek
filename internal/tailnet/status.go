@@ -18,6 +18,8 @@ type Peer struct {
 	ID                string   `json:"id"`
 	Name              string   `json:"name"`
 	DNSName           string   `json:"dnsName"`
+	ServiceDNS        string   `json:"serviceDNS,omitempty"`
+	LastProtocol      string   `json:"lastProtocol,omitempty"`
 	OS                string   `json:"os"`
 	IPs               []string `json:"ips"`
 	Routes            []string `json:"routes"`
@@ -67,15 +69,18 @@ type rawPeer struct {
 	Online                                                                    *bool
 	Active, ExitNode, ExitNodeOption                                          bool
 	TaildropTarget                                                            int
-	LastSeen, LastHandshake, KeyExpiry                                        string
+	LastSeen, LastHandshake, KeyExpiry, LastProtocol                          string
 	RxBytes, TxBytes                                                          uint64
 }
 type rawStatus struct {
 	Version, BackendState, MagicDNSSuffix string
-	CurrentTailnet                        *struct{ Name string }
-	Self                                  *rawPeer
-	Peer                                  map[string]*rawPeer
-	Health                                []string
+	CurrentTailnet                        *struct {
+		Name, MagicDNSSuffix string
+		MagicDNSEnabled      bool
+	}
+	Self   *rawPeer
+	Peer   map[string]*rawPeer
+	Health []string
 }
 
 func text(value string, limit int) string {
@@ -99,6 +104,12 @@ func normalizePeer(raw *rawPeer) Peer {
 		LastSeen:          observedTime(raw.LastSeen), LastHandshake: observedTime(raw.LastHandshake),
 		KeyExpiry: observedTime(raw.KeyExpiry),
 		RxBytes:   strconv.FormatUint(raw.RxBytes, 10), TxBytes: strconv.FormatUint(raw.TxBytes, 10),
+	}
+	// This is historical evidence, including when a peer is idle. Keep
+	// arbitrary client data and unrecognised future values out of the UI.
+	switch raw.LastProtocol {
+	case "wg-v1", "wg-v1-ts-pqh-v1":
+		peer.LastProtocol = raw.LastProtocol
 	}
 	for _, value := range raw.TailscaleIPs {
 		if addr, err := netip.ParseAddr(value); err == nil && addr.Zone() == "" && !addr.IsUnspecified() && !addr.IsMulticast() {
@@ -152,6 +163,36 @@ func normalizePeer(raw *rawPeer) Peer {
 	return peer
 }
 
+// Allow only a single device label under this tailnet's enabled MagicDNS
+// suffix. Check the original values before truncation for display.
+func serviceDNS(name, suffix string) string {
+	name = strings.TrimSuffix(name, ".")
+	suffix = strings.TrimSuffix(suffix, ".")
+	label, domain, ok := strings.Cut(name, ".")
+	if !ok || label == "" || len(name) > 253 || !strings.EqualFold(domain, suffix) || !strings.Contains(domain, ".") {
+		return ""
+	}
+	// A URL parser can reinterpret a numeric final label (including
+	// hexadecimal) as an IPv4 literal. Require a conventional DNS suffix.
+	last := domain[strings.LastIndexByte(domain, '.')+1:]
+	for _, c := range last {
+		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z') {
+			return ""
+		}
+	}
+	for _, part := range strings.Split(name, ".") {
+		if len(part) == 0 || len(part) > 63 || part[0] == '-' || part[len(part)-1] == '-' {
+			return ""
+		}
+		for _, c := range part {
+			if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-') {
+				return ""
+			}
+		}
+	}
+	return strings.ToLower(name)
+}
+
 func parseStatus(data []byte) (Snapshot, error) {
 	result := Snapshot{Peers: []Peer{}, Profiles: []Profile{}, Warnings: []string{}, State: "Unknown"}
 	if len(data) > maxOutput || strings.TrimSpace(string(data)) == "null" {
@@ -167,6 +208,9 @@ func parseStatus(data []byte) (Snapshot, error) {
 	}
 	if raw.CurrentTailnet != nil {
 		result.Tailnet = text(raw.CurrentTailnet.Name, 253)
+		if raw.CurrentTailnet.MagicDNSSuffix != "" {
+			result.MagicDNS = text(raw.CurrentTailnet.MagicDNSSuffix, 253)
+		}
 	}
 	if raw.Self != nil {
 		self := normalizePeer(raw.Self)
@@ -192,6 +236,9 @@ func parseStatus(data []byte) (Snapshot, error) {
 			break
 		}
 		peer := normalizePeer(raw.Peer[key])
+		if network := raw.CurrentTailnet; network != nil && network.MagicDNSEnabled && len(peer.IPs) > 0 {
+			peer.ServiceDNS = serviceDNS(raw.Peer[key].DNSName, network.MagicDNSSuffix)
+		}
 		if peer.ID == "" {
 			digest := sha256.Sum256([]byte(key))
 			peer.ID = "unknown-" + hex.EncodeToString(digest[:8])

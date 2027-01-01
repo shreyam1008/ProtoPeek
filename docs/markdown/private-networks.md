@@ -54,6 +54,21 @@ and observation time. No account, key, command output or peer list goes with it.
 observation is more than five minutes old. Opening a draft does not contact the peer. Once open,
 the destination's own draft-saving settings apply. Peer searches are not saved.
 
+## Use a MagicDNS name in a service draft
+
+**Current source · v0.13.0 candidate:** If a certificate covers a name such as
+`api.lab.ts.net`, connecting by IP alone can fail hostname verification.
+Under **Extensions**, search for **TailScout** to open Tailscale. Inspect the
+client and filter **Devices** by **MagicDNS**. Pick the device, set `443`
+and **TLS**, then select **Use MagicDNS for service drafts**. Check the
+complete name before choosing **HTTPS draft**, **gRPC draft** or **Diagnostics draft**.
+
+This option requires an assigned IP, enabled [MagicDNS](https://tailscale.com/docs/features/magicdns)
+and a device name under the reported tailnet suffix. Your OS still needs to resolve it
+when you connect. Check local DNS settings if that fails. The selected IP remains
+the target for route drafts and peer inspection. **Last protocol**, when reported,
+describes the most recent connection and can remain visible while idle.
+
 ## Client actions
 
 - **Tailscale:** **Check peer connection** actively sends up to three native pings to the

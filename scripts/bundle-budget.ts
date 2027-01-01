@@ -42,8 +42,8 @@ export const consoleBundleBudgets: BundleBudget[] = [
   {
     label: 'Local transfer JavaScript',
     pattern: /^LocalTransfer-.+\.js$/,
-    // Includes event-driven offers, session expiry, live rates and saved-file actions.
-    maxRawBytes: 13 * kibibyte,
+    // Raw CID receipts reuse the transfer digest. Retain the 5 KiB wire limit.
+    maxRawBytes: 13.25 * kibibyte,
     maxGzipBytes: 5 * kibibyte,
   },
   {
@@ -156,8 +156,9 @@ export const consoleBundleBudgets: BundleBudget[] = [
   {
     label: 'Shared private peer picker JavaScript',
     pattern: /^PrivatePeerExplorer-.+\.js$/,
-    maxRawBytes: 9.5 * kibibyte,
-    maxGzipBytes: 3.6 * kibibyte,
+    // An opt-in MagicDNS target stays separate from the assigned route IP.
+    maxRawBytes: 9.75 * kibibyte,
+    maxGzipBytes: 3.75 * kibibyte,
   },
   {
     label: 'Offline website review JavaScript',

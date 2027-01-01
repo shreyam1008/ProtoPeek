@@ -15,6 +15,8 @@ protopeek \- open the local ProtoPeek gRPC and HTTP workbench
 .I URL
 .br
 .B protopeek share nearby
+.PP
+.B protopeek share cid [-expect CID] FILE
 .br
 .B protopeek share receive
 .RI [ -dir " FOLDER" ] " " [ -name " NAME" ] " " [ -port " PORT" ]
@@ -222,6 +224,11 @@ During downloads, progress is written to standard error and completed file
 paths or the media job directory to standard output. Interrupting the command
 returns status 130. Partial data and any aria2 session are kept for later use.
 .SH LOCAL TRANSFER
+.TP
+.B share cid
+Print the lowercase base32 raw IPFS CIDv1 of one regular file up to 2 MiB
+using SHA-256. With -expect CID, return 1 on a mismatch. The operation is
+offline. A UnixFS root CID can differ from the single raw block ID.
 .TP
 .B share nearby
 Ask for nearby receivers over IPv4 multicast for three seconds.

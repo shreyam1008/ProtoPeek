@@ -12,6 +12,8 @@ pp \- short executable name for ProtoPeek
 .I URL
 .br
 .B pp share nearby
+.PP
+.B pp share cid [-expect CID] FILE
 .br
 .B pp share receive
 .RI [ -dir " FOLDER" ] " " [ -name " NAME" ] " " [ -port " PORT" ]
@@ -119,6 +121,9 @@ lists receivers. Compare the full fingerprint and give the receiver's
 IP:port#fingerprint to
 .BR "pp share send -to" .
 Each completed file prints a SHA-256 and local path.
+.B pp share cid [-expect CID] FILE
+prints or verifies a raw IPFS CIDv1 offline for one local file up to 2 MiB.
+An unexpected ID returns exit status 1.
 See
 .BR protopeek (1)
 for details.
